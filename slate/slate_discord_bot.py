@@ -88,6 +88,11 @@ from slate.discord_onboarding import (
     get_onboarding_manager, OnboardingManager,
     build_welcome_dm_embed,
 )
+from slate.discord_autoresponder import AutoResponder, QuestionDetector
+from slate.discord_workflows import WorkflowEngine
+from slate.discord_showcase import ShowcaseScheduler
+from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer
+from slate.discord_interactive import SupportResponseView
 
 # ── Constants ─────────────────────────────────────────────────────────
 
@@ -106,7 +111,7 @@ PAGES_URL = "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/"
 
 # SLATE invite link (with permissions integer)
 INVITE_URL = "https://discord.gg/2A4tUnzg2B"
-BOT_VERSION = "2.0.0"
+BOT_VERSION = "4.0.0"
 
 # Owner identification for admin functions
 OWNER_ID = os.environ.get("DISCORD_OWNER_ID", "")
@@ -409,6 +414,15 @@ class SlateBot:
         self.bot: Optional[commands.Bot] = None
         self._start_time = time.time()
         self._server_setup_done = False
+        # Context & knowledge systems
+        self.rolling_buffer = RollingChannelBuffer()
+        self.context_builder = KnowledgeContextBuilder(
+            self.rolling_buffer, self.security,
+        )
+        # Agentic subsystems (initialized after bot creation in create_bot)
+        self.autoresponder: Optional[AutoResponder] = None
+        self.workflow_engine: Optional[WorkflowEngine] = None
+        self.showcase: Optional[ShowcaseScheduler] = None
 
     def create_bot(self) -> "commands.Bot":
         """Create the Discord bot with minimal intents."""
@@ -431,9 +445,20 @@ class SlateBot:
             help_command=None,
         )
 
+        self.bot = bot
+
+        # Initialize agentic subsystems (with context builder)
+        self.autoresponder = AutoResponder(
+            bot, self.security, self.community, self.onboarding,
+            context_builder=self.context_builder,
+        )
+        self.workflow_engine = WorkflowEngine(
+            bot, self.security, self.onboarding,
+        )
+        self.showcase = ShowcaseScheduler(bot, self.security)
+
         self._register_events(bot)
         self._register_commands(bot)
-        self.bot = bot
         return bot
 
     def _register_events(self, bot: "commands.Bot"):
@@ -486,6 +511,26 @@ class SlateBot:
                         except Exception as e:
                             logger.error(f"Server setup failed: {e}")
 
+            # ── Load Knowledge Caches ──────────────────────────────
+            try:
+                specs_loaded = self.context_builder.load_spec_cache()
+                tree_loaded = self.context_builder.load_tech_tree_cache()
+                kb_loaded = self.context_builder.load_kb_topics()
+                logger.info(
+                    f"Knowledge caches loaded: {specs_loaded} specs, "
+                    f"{tree_loaded} tech tree nodes, {kb_loaded} KB topics"
+                )
+            except Exception as e:
+                logger.error(f"Failed to load knowledge caches: {e}")
+
+            # ── Start Agentic Background Tasks ──────────────────────
+            if self.autoresponder:
+                await self.autoresponder.start_background_tasks()
+                logger.info("Auto-responder background tasks started")
+            if self.showcase:
+                bot.loop.create_task(self.showcase.run_loop())
+                logger.info("Showcase scheduler started")
+
         @bot.event
         async def on_guild_join(guild: discord.Guild):
             """If bot is added to an unauthorized guild, leave immediately."""
@@ -536,6 +581,14 @@ class SlateBot:
             if message.author.bot:
                 return
 
+            # Record ALL guild messages in rolling buffer (before any processing)
+            # This builds the rolling context that makes the bot conversation-aware
+            if message.guild and message.content:
+                try:
+                    self.rolling_buffer.record(message)
+                except Exception:
+                    pass  # Never fail on buffer recording
+
             # Block DMs — slate.bot is community-only, no private conversations
             if not message.guild:
                 dm_embed = discord.Embed(
@@ -579,10 +632,35 @@ class SlateBot:
                 )
                 return
 
-            # Only respond when the bot is @mentioned
-            if not bot.user or bot.user not in message.mentions:
+            # ── Check for text-based bot mentions (not @mention) ────
+            # Users may say "slate bot", "slate.bot", "slatebot" etc.
+            # Treat these as direct bot invocations — respond immediately
+            content_lower = message.content.lower().strip()
+            is_text_mention = False
+            text_mention_patterns = [
+                "slate bot", "slate.bot", "slatebot", "slate bot,",
+                "hey slate", "yo slate bot", "hi slate bot",
+            ]
+            for pattern in text_mention_patterns:
+                if pattern in content_lower:
+                    is_text_mention = True
+                    break
+
+            is_at_mention = bot.user and bot.user in message.mentions
+
+            # ── Route to autoresponder for non-mention messages ────
+            # The autoresponder monitors ALL guild messages for SLATE questions
+            # and auto-responds after 10 seconds if nobody answers.
+            if not is_at_mention and not is_text_mention:
+                # Not directed at the bot → pass to autoresponder for detection
+                if self.autoresponder and message.guild:
+                    try:
+                        await self.autoresponder.on_message(message)
+                    except Exception as e:
+                        logger.debug(f"Autoresponder error: {e}")
                 return
 
+            # ── Direct bot invocation (@ mention or text mention) ──────
             # Guild lock check
             if GUILD_LOCK_ENABLED and message.guild:
                 if message.guild.id != ALLOWED_GUILD_ID:
@@ -598,19 +676,60 @@ class SlateBot:
                     )
                     return
 
-            # Extract the question (remove the @mention)
+            # Extract the question (remove @mention tags AND text mentions)
             question = message.content
             for mention in message.mentions:
                 question = question.replace(f"<@{mention.id}>", "").replace(f"<@!{mention.id}>", "")
-            question = question.strip()
+            # Also strip text mentions of the bot name
+            import re as _re
+            question = _re.sub(
+                r"(?i)\b(hey\s+)?slate[\s.]?bot[,:]?\s*", "", question,
+            ).strip()
 
             if not question:
-                await message.reply(
-                    "👋 Hey! I'm **slate.bot** — the SLATE community AI assistant.\n\n"
-                    "**Ask me anything about SLATE!** Just @mention me with your question.\n"
-                    "You can also use `/slate-support` for a dedicated support thread.\n\n"
-                    "*Powered by slate.ai (local Ollama inference)*"
+                # Empty mention — give an animated, helpful response with context
+                # about what the bot can do and recent activity
+                embed = discord.Embed(
+                    title="⚡ slate.bot — Ready to Help",
+                    description=(
+                        "I'm the **SLATE AI assistant** — powered by local Ollama inference "
+                        "with knowledge of all 24+ specs, the tech tree, and the full SLATE architecture.\n\n"
+                        "**What can I help with?**"
+                    ),
+                    color=SLATE_COLOR,
+                    timestamp=datetime.now(timezone.utc),
                 )
+                embed.add_field(
+                    name="💬 Ask Me Anything",
+                    value=(
+                        "Just type your question! Examples:\n"
+                        "• `@slate.bot my dashboard won't load`\n"
+                        "• `@slate.bot how do I set up GPUs?`\n"
+                        "• `@slate.bot explain the tech tree`"
+                    ),
+                    inline=False,
+                )
+                embed.add_field(
+                    name="🔧 I Can Generate",
+                    value=(
+                        "• **Copilot/Claude Code prompts** for your issue\n"
+                        "• **Mini-specs** for new features\n"
+                        "• **Task breakdowns** with actionable steps"
+                    ),
+                    inline=True,
+                )
+                embed.add_field(
+                    name="⚡ Quick Commands",
+                    value=(
+                        "• `/slate-support` — AI Q&A\n"
+                        "• `/slate-health` — System health\n"
+                        "• `/slate-status` — Live status\n"
+                        "• `/slate-workflow` — Diagnostics"
+                    ),
+                    inline=True,
+                )
+                embed.set_footer(text=SLATE_FOOTER)
+                await message.reply(embed=embed)
                 return
 
             # Validate input through security gate
@@ -623,17 +742,31 @@ class SlateBot:
                 return
 
             # Hardware-aware rate limiting via community manager
+            # Owner (slate.git) has unlimited access — no rate limits
             user_id = str(message.author.id)
-            tier_check = self.community.check_question_limit_hardware_aware(user_id)
-            if not tier_check.allowed:
-                await message.reply(
-                    f"⏳ {tier_check.reason}\n"
-                    f"Upgrade via `/slate-register` for higher limits!"
-                )
-                return
+            is_owner = (
+                message.guild and message.guild.owner_id == message.author.id
+            )
+            if not is_owner:
+                tier_check = self.community.check_question_limit_hardware_aware(user_id)
+                if not tier_check.allowed:
+                    await message.reply(
+                        f"⏳ {tier_check.reason}\n"
+                        f"Upgrade via `/slate-register` for higher limits!"
+                    )
+                    return
 
             # Show typing indicator while generating response
             async with message.channel.typing():
+                # Build knowledge context from all SLATE sources
+                knowledge_ctx = ""
+                try:
+                    knowledge_ctx = await self.context_builder.build_context(
+                        question, message.channel.id,
+                    )
+                except Exception as e:
+                    logger.debug(f"Context builder error: {e}")
+
                 # Check system load first — fallback to KB if busy
                 is_busy, busy_reason = _check_system_busy()
 
@@ -642,8 +775,13 @@ class SlateBot:
 
                 if not is_busy:
                     try:
-                        # Try agentic AI (local Ollama) first
-                        ai_response = await self.onboarding.get_ai_support_response(question)
+                        # Try knowledge-aware AI (local Ollama with full context)
+                        if knowledge_ctx:
+                            ai_response = await self.onboarding.get_ai_support_response_with_knowledge(
+                                question, knowledge_ctx,
+                            )
+                        else:
+                            ai_response = await self.onboarding.get_ai_support_response(question)
                         source = "🧠 AI"
                     except Exception:
                         ai_response = None
@@ -683,10 +821,26 @@ class SlateBot:
             )
             embed.set_footer(text=f"slate.bot • {source} • Use /slate-support for detailed help")
 
-            await message.reply(embed=embed)
+            # Attach interactive buttons (Prompt Engineer Fix, View Spec, Resolved)
+            spec_matches = self.context_builder.get_last_spec_matches()
+            view = SupportResponseView(
+                question, self.context_builder, self.security,
+                self.onboarding, spec_matches,
+            )
+            await message.reply(embed=embed, view=view)
 
-            # Record the question
-            self.community.record_question(user_id)
+            # Record the question (skip for owner — unlimited)
+            if not is_owner:
+                self.community.record_question(user_id)
+
+            # Start conversation tracking for multi-turn
+            if self.autoresponder:
+                if not self.autoresponder.conversations.is_in_conversation(
+                    message.author.id, message.channel.id
+                ):
+                    self.autoresponder.conversations.start_conversation(
+                        message.author.id, message.channel.id, question
+                    )
 
             # Audit log
             self.security.audit_log(
@@ -1021,12 +1175,26 @@ class SlateBot:
                 clean_question = validation.filtered_content
                 is_busy, busy_reason = _check_system_busy()
 
+                # Build knowledge context from all SLATE sources
+                knowledge_ctx = ""
+                try:
+                    knowledge_ctx = await self.context_builder.build_context(
+                        clean_question, interaction.channel_id,
+                    )
+                except Exception:
+                    pass
+
                 ai_answer = None
                 if not is_busy:
-                    # Try agentic AI first (local Ollama)
-                    ai_answer = await self.onboarding.get_ai_support_response(
-                        clean_question, tier_check.tier,
-                    )
+                    # Try knowledge-aware AI first (local Ollama with context)
+                    if knowledge_ctx:
+                        ai_answer = await self.onboarding.get_ai_support_response_with_knowledge(
+                            clean_question, knowledge_ctx,
+                        )
+                    else:
+                        ai_answer = await self.onboarding.get_ai_support_response(
+                            clean_question, tier_check.tier,
+                        )
 
                 # Fall back to keyword matching if AI unavailable or system busy
                 if not ai_answer:
@@ -1086,7 +1254,14 @@ class SlateBot:
                         )
 
                 embed.set_footer(text="🤖 You are interacting with slate.ai — SLATE Community Support (local inference)")
-                await interaction.followup.send(embed=embed)
+
+                # Attach interactive buttons to /slate-support responses too
+                spec_matches = self.context_builder.get_last_spec_matches()
+                view = SupportResponseView(
+                    clean_question, self.context_builder, self.security,
+                    self.onboarding, spec_matches,
+                )
+                await interaction.followup.send(embed=embed, view=view)
 
                 # Record the question
                 self.community.record_question(str(interaction.user.id))
@@ -1782,6 +1957,68 @@ class SlateBot:
 
             self.security.audit_log(
                 "command", str(interaction.user.id), "/slate-catchphrase",
+            )
+
+        # ── /slate-workflow ────────────────────────────────────────
+
+        @bot.tree.command(
+            name="slate-workflow",
+            description="Run an agentic workflow (diagnose, specs, digest)",
+        )
+        @app_commands.describe(
+            workflow="Workflow to run: diagnose, specs, digest",
+        )
+        @app_commands.choices(workflow=[
+            app_commands.Choice(name="🔍 System Diagnose", value="diagnose"),
+            app_commands.Choice(name="📑 Spec Explorer", value="specs"),
+            app_commands.Choice(name="📊 Daily Digest", value="digest"),
+        ])
+        async def cmd_workflow(
+            interaction: discord.Interaction,
+            workflow: app_commands.Choice[str],
+        ):
+            if not await self._check_access(interaction):
+                return
+
+            await interaction.response.defer()
+
+            if not self.workflow_engine:
+                await interaction.followup.send(
+                    "⚠️ Workflow engine not initialized.", ephemeral=True,
+                )
+                return
+
+            try:
+                result = await self.workflow_engine.execute(
+                    workflow.value,
+                    interaction.channel,
+                    user=interaction.user,
+                )
+
+                if not result:
+                    await interaction.followup.send(
+                        f"⚠️ Unknown workflow: `{workflow.value}`", ephemeral=True,
+                    )
+                    return
+
+                # The workflow engine already posted progress messages to the channel.
+                # Send a brief ephemeral summary to the user who triggered it.
+                await interaction.followup.send(
+                    f"✅ Workflow **{result.workflow_name}** complete — "
+                    f"{result.steps_completed}/{result.total_steps} steps passed "
+                    f"({result.duration_ms:.0f}ms)",
+                    ephemeral=True,
+                )
+
+            except Exception as e:
+                logger.error(f"Workflow execution error: {e}", exc_info=True)
+                await interaction.followup.send(
+                    "⚠️ Workflow encountered an error. Check logs.", ephemeral=True,
+                )
+
+            self.security.audit_log(
+                "workflow", str(interaction.user.id),
+                f"/slate-workflow {workflow.value}",
             )
 
     async def start(self):

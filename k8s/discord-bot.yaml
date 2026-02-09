@@ -77,6 +77,15 @@ data:
   DISCORD_PORT: "8086"
   LOG_LEVEL: "INFO"
   SLATE_MODE: "production"
+  # Agentic features
+  AUTO_RESPONSE_ENABLED: "true"
+  AUTO_RESPONSE_DELAY_SECONDS: "10"
+  CONVERSATION_TIMEOUT_SECONDS: "60"
+  CONVERSATION_MAX_TURNS: "10"
+  SHOWCASE_ENABLED: "true"
+  SHOWCASE_CHANNEL: "slate-status"
+  WORKFLOW_ENABLED: "true"
+  OLLAMA_HOST: "ollama-svc:11434"
 ---
 # ─────────────────────────────────────────────────────────────────────────────
 # Deployment: Discord bot with security hardening

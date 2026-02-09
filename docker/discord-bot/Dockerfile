@@ -62,6 +62,21 @@ COPY slate/discord_onboarding.py slate/
 # Federation API (cross-instance status sharing)
 COPY slate/discord_federation.py slate/
 
+# Agentic auto-responder (question detection, conversations, deferred queue)
+COPY slate/discord_autoresponder.py slate/
+
+# Agentic workflow engine (multi-step task execution)
+COPY slate/discord_workflows.py slate/
+
+# Showcase scheduler (automated system presence messages)
+COPY slate/discord_showcase.py slate/
+
+# Knowledge context builder (rolling buffer, spec/tech-tree/KB caching)
+COPY slate/discord_context.py slate/
+
+# Interactive views (buttons: Prompt Engineer Fix, View Spec, Resolved)
+COPY slate/discord_interactive.py slate/
+
 # Discord webhook config (embeds, colors)
 COPY slate/slate_discord.py slate/
 

@@ -555,14 +555,18 @@
     },
     {
       "id": "discord-interactive",
-      "name": "Discord Interactive Bot",
+      "name": "Discord Community Bot (slate.bot)",
       "status": "complete",
       "phase": 3,
-      "description": "Full Discord bot with slash commands, security gate (rate limiting, content filtering, role-based access), K8s deployment manifest, 4 command categories (status/workflow/runner/help)",
+      "description": "Full Discord bot (slate.bot) with 9 slash commands, @mention AI support, agentic Ollama inference, 7-layer security gate, hardware-aware rate limiting, 20+ topic knowledge base, SLATE-to-SLATE federation, tier-based community management, server auto-setup (spec 027)",
       "paths": [
         "slate/slate_discord_bot.py",
         "slate/discord_security.py",
-        "k8s/discord-bot.yaml"
+        "slate/discord_onboarding.py",
+        "slate/discord_federation.py",
+        "slate/slate_community.py",
+        "k8s/discord-bot.yaml",
+        "specs/027-discord-community-bot/spec.md"
       ]
     },
     {

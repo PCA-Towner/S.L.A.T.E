@@ -1071,6 +1071,370 @@ class AgenticSupport:
 
         return None
 
+    async def get_response_with_context(
+        self, question: str, context: list[dict], user_tier: int = 0,
+    ) -> Optional[str]:
+        """
+        Get an AI-generated response with multi-turn conversation context.
+
+        Args:
+            question: The latest user message
+            context: List of {role: "user"|"assistant", content: str} dicts
+        """
+        if not await self.check_available():
+            return None
+
+        try:
+            import urllib.request
+
+            # Build message list: system + conversation history + new question
+            messages = [{"role": "system", "content": self.SYSTEM_PROMPT}]
+            for msg in context:
+                messages.append({
+                    "role": msg["role"],
+                    "content": msg["content"],
+                })
+            # Add the latest question (may already be in context, but ensure it's last)
+            if not context or context[-1].get("content") != question:
+                messages.append({"role": "user", "content": question})
+
+            payload = {
+                "model": self.MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {
+                    "temperature": 0.3,
+                    "top_p": 0.9,
+                    "num_predict": 500,
+                },
+            }
+
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{self.OLLAMA_URL}/api/chat",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.status == 200:
+                    result = json.loads(resp.read().decode())
+                    content = result.get("message", {}).get("content", "")
+                    if content:
+                        safe = self.security.sanitize_output(content)
+                        if safe.allowed:
+                            if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
+                                safe.filtered_content = (
+                                    safe.filtered_content[:self.MAX_RESPONSE_LENGTH - 3]
+                                    + "..."
+                                )
+                            return safe.filtered_content
+                        else:
+                            logger.warning(f"AI response blocked by security gate")
+                            return None
+
+        except Exception as e:
+            logger.error(f"Ollama context inference error: {e}")
+
+        return None
+
+    async def get_response_with_knowledge(
+        self,
+        question: str,
+        knowledge_context: str,
+        conversation_history: Optional[list[dict]] = None,
+        user_tier: int = 0,
+    ) -> Optional[str]:
+        """
+        Generate response with full knowledge context injected.
+
+        This is the primary response method for knowledge-aware responses.
+        The knowledge_context is assembled by KnowledgeContextBuilder and
+        contains spec summaries, tech tree nodes, KB matches, and rolling
+        channel conversation.
+        """
+        if not await self.check_available():
+            return None
+
+        try:
+            import urllib.request
+
+            # Build messages: system prompt + knowledge context + history + question
+            messages = [
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+            ]
+
+            # Inject knowledge context as additional system context
+            if knowledge_context:
+                messages.append({
+                    "role": "system",
+                    "content": knowledge_context,
+                })
+
+            # Add conversation history if multi-turn
+            if conversation_history:
+                for msg in conversation_history[-6:]:  # Last 6 turns
+                    messages.append({
+                        "role": msg.get("role", "user"),
+                        "content": msg.get("content", ""),
+                    })
+
+            # Add the latest question
+            if (
+                not conversation_history
+                or conversation_history[-1].get("content") != question
+            ):
+                messages.append({"role": "user", "content": question})
+
+            payload = {
+                "model": self.MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {
+                    "temperature": 0.3,
+                    "top_p": 0.9,
+                    "num_predict": 700,  # More tokens for detailed responses
+                },
+            }
+
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{self.OLLAMA_URL}/api/chat",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                if resp.status == 200:
+                    result = json.loads(resp.read().decode())
+                    content = result.get("message", {}).get("content", "")
+                    if content:
+                        safe = self.security.sanitize_output(content)
+                        if safe.allowed:
+                            if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
+                                safe.filtered_content = (
+                                    safe.filtered_content[:self.MAX_RESPONSE_LENGTH - 3]
+                                    + "..."
+                                )
+                            return safe.filtered_content
+                        else:
+                            logger.warning("Knowledge-aware response blocked by security gate")
+                            return None
+
+        except Exception as e:
+            logger.error(f"Ollama knowledge inference error: {e}")
+
+        return None
+
+    async def generate_engineer_prompt(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """
+        Generate a targeted IDE prompt using spec-kit knowledge.
+
+        Creates a prompt that a developer can paste into Copilot or Claude Code
+        to fix their specific issue. Includes project context, relevant specs,
+        key files, and specific diagnostic steps.
+        """
+        if not await self.check_available():
+            return None
+
+        try:
+            import urllib.request
+
+            prompt_instruction = (
+                "You are a prompt engineer for the S.L.A.T.E. project. "
+                "Generate a TARGETED prompt that a developer can paste into "
+                "GitHub Copilot or Claude Code to fix their issue.\n\n"
+                "The prompt MUST include:\n"
+                "1. Project context (SLATE — Python 3.11+, FastAPI, D3.js, Ollama)\n"
+                "2. The specific issue described by the user\n"
+                "3. Key files to look at (use actual SLATE file paths from the context)\n"
+                "4. What to diagnose and fix (specific, actionable steps)\n"
+                "5. Expected behavior after the fix\n\n"
+                "Keep it under 400 words. Be SPECIFIC, not generic. "
+                "Reference actual SLATE architecture from the context provided.\n"
+                "Do NOT include any IP addresses, port numbers, or sensitive info.\n"
+                "Output ONLY the prompt text — no explanation around it."
+            )
+
+            messages = [
+                {"role": "system", "content": prompt_instruction},
+            ]
+            if knowledge_context:
+                messages.append({"role": "system", "content": knowledge_context})
+            messages.append({
+                "role": "user",
+                "content": f"Generate a copilot/Claude Code prompt for this issue: {question}",
+            })
+
+            payload = {
+                "model": self.MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {
+                    "temperature": 0.4,
+                    "top_p": 0.9,
+                    "num_predict": 600,
+                },
+            }
+
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{self.OLLAMA_URL}/api/chat",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.status == 200:
+                    result = json.loads(resp.read().decode())
+                    content = result.get("message", {}).get("content", "")
+                    if content:
+                        safe = self.security.sanitize_output(content)
+                        if safe.allowed:
+                            return safe.filtered_content[:2000]
+
+        except Exception as e:
+            logger.error(f"Prompt engineer generation error: {e}")
+
+        return None
+
+    async def generate_mini_spec(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """
+        Generate a mini-specification for the user's fix/integration.
+
+        Uses the spec-kit format: Problem → Approach → Steps → Key Files → Verification
+        """
+        if not await self.check_available():
+            return None
+
+        try:
+            import urllib.request
+
+            spec_instruction = (
+                "You are a specification writer for the S.L.A.T.E. project. "
+                "Generate a MINI-SPEC for the user's issue using this format:\n\n"
+                "## Problem\n(describe the issue)\n\n"
+                "## Root Cause Analysis\n(likely causes based on SLATE architecture)\n\n"
+                "## Solution Approach\n(numbered steps to fix)\n\n"
+                "## Key Files\n(actual SLATE file paths from context)\n\n"
+                "## Verification\n(how to confirm the fix works)\n\n"
+                "Be specific to SLATE. Use actual file paths and architecture details "
+                "from the context. Keep each section concise (2-4 lines). "
+                "Do NOT include IP addresses or sensitive info."
+            )
+
+            messages = [
+                {"role": "system", "content": spec_instruction},
+            ]
+            if knowledge_context:
+                messages.append({"role": "system", "content": knowledge_context})
+            messages.append({
+                "role": "user",
+                "content": f"Generate a mini-spec for: {question}",
+            })
+
+            payload = {
+                "model": self.MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {"temperature": 0.3, "num_predict": 700},
+            }
+
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{self.OLLAMA_URL}/api/chat",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.status == 200:
+                    result = json.loads(resp.read().decode())
+                    content = result.get("message", {}).get("content", "")
+                    if content:
+                        safe = self.security.sanitize_output(content)
+                        if safe.allowed:
+                            return safe.filtered_content[:3000]
+
+        except Exception as e:
+            logger.error(f"Mini-spec generation error: {e}")
+
+        return None
+
+    async def generate_task_breakdown(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """
+        Generate an actionable task breakdown for the user's issue.
+
+        Produces a numbered checklist the user can follow step-by-step.
+        """
+        if not await self.check_available():
+            return None
+
+        try:
+            import urllib.request
+
+            task_instruction = (
+                "You are a task planner for the S.L.A.T.E. project. "
+                "Generate an ACTIONABLE task breakdown for the user's issue.\n\n"
+                "Format as a numbered checklist:\n"
+                "1. [ ] Task description (file: specific_file.py)\n"
+                "2. [ ] Task description (command: specific_command)\n"
+                "...\n\n"
+                "Include 4-8 specific, actionable tasks. "
+                "Reference actual SLATE files and commands from the context. "
+                "Each task should be completable in 5-15 minutes. "
+                "Do NOT include IP addresses or sensitive info."
+            )
+
+            messages = [
+                {"role": "system", "content": task_instruction},
+            ]
+            if knowledge_context:
+                messages.append({"role": "system", "content": knowledge_context})
+            messages.append({
+                "role": "user",
+                "content": f"Generate a task breakdown for: {question}",
+            })
+
+            payload = {
+                "model": self.MODEL,
+                "messages": messages,
+                "stream": False,
+                "options": {"temperature": 0.3, "num_predict": 500},
+            }
+
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{self.OLLAMA_URL}/api/chat",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.status == 200:
+                    result = json.loads(resp.read().decode())
+                    content = result.get("message", {}).get("content", "")
+                    if content:
+                        safe = self.security.sanitize_output(content)
+                        if safe.allowed:
+                            return safe.filtered_content[:2500]
+
+        except Exception as e:
+            logger.error(f"Task breakdown generation error: {e}")
+
+        return None
+
 
 # ── Onboarding Manager ────────────────────────────────────────────────
 
@@ -1195,6 +1559,45 @@ class OnboardingManager:
     ) -> Optional[str]:
         """Get AI-powered support response via local Ollama."""
         return await self.agentic.get_response(question, user_tier)
+
+    async def get_ai_support_response_with_context(
+        self,
+        question: str,
+        context: list[dict],
+        user_tier: int = 0,
+    ) -> Optional[str]:
+        """Get AI response with multi-turn conversation context."""
+        return await self.agentic.get_response_with_context(question, context, user_tier)
+
+    async def get_ai_support_response_with_knowledge(
+        self,
+        question: str,
+        knowledge_context: str,
+        conversation_history: Optional[list[dict]] = None,
+        user_tier: int = 0,
+    ) -> Optional[str]:
+        """Get AI response with full knowledge context from context builder."""
+        return await self.agentic.get_response_with_knowledge(
+            question, knowledge_context, conversation_history, user_tier,
+        )
+
+    async def generate_engineer_prompt(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """Generate a targeted IDE prompt using spec-kit knowledge."""
+        return await self.agentic.generate_engineer_prompt(question, knowledge_context)
+
+    async def generate_mini_spec(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """Generate a mini-specification for the user's fix/integration."""
+        return await self.agentic.generate_mini_spec(question, knowledge_context)
+
+    async def generate_task_breakdown(
+        self, question: str, knowledge_context: str,
+    ) -> Optional[str]:
+        """Generate an actionable task breakdown for the user's issue."""
+        return await self.agentic.generate_task_breakdown(question, knowledge_context)
 
     def get_onboarding_status(self) -> dict:
         """Get onboarding system status."""
