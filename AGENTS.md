@@ -1,5 +1,5 @@
 # S.L.A.T.E. Agent Instructions
-# Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add Spec 025 modules, Docker stable image
+# Modified: 2026-02-09T18:00:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, Spec 026 analytics/alignment/cost system
 
 ## Overview
 SLATE (Synchronized Living Architecture for Transformation and Evolution) is a local-first
@@ -155,6 +155,18 @@ python slate/slate_chromadb.py --reset         # Reset all collections
 
 # Benchmarks
 python slate/slate_benchmark.py                # Run benchmarks
+
+# Alignment Metrics (Spec 026)
+python slate/slate_alignment.py --scan         # Full alignment scan (codebase ↔ Docker ↔ GitHub)
+python slate/slate_alignment.py --score        # Quick alignment score
+python slate/slate_alignment.py --docker-diff  # Docker vs local diff
+python slate/slate_alignment.py --set-morph <level>  # Set morph tolerance (locked/conservative/moderate/experimental)
+
+# Analytics & Cost Transparency (Spec 026)
+python slate/slate_analytics.py --summary      # Token usage & cost summary
+python slate/slate_analytics.py --costs        # Cost breakdown by provider
+python slate/slate_analytics.py --system-specs # Development reference system specs
+python slate/slate_analytics.py --record-tokens <provider> <input> <output> --model <name>  # Record token usage
 ```
 
 ### Kubernetes Deployment
@@ -801,3 +813,51 @@ python slate/slate_runtime.py --check-all     # All 11 integrations (Python, ven
 - **Dashboard**: http://127.0.0.1:8080
 - **Inference Speed**: ~100 tok/s (slate-coder), ~308 tok/s (slate-fast)
 - **ChromaDB**: 10398 embeddings, last indexed 2026-02-07
+- **Alignment**: A+ (97.1%) — codebase ↔ Docker ↔ GitHub fully aligned
+
+## Development Reference System (Spec 026)
+
+The following hardware is the canonical system on which SLATE v3.0.0-stable
+is built, tested, and benchmarked. Custom installs should compare against
+these specs for compatibility.
+
+| Component       | Specification                                        |
+|----------------|------------------------------------------------------|
+| **CPU**         | Intel Core Ultra 9 285K — 24C/24T, 3.7 GHz, Arrow Lake |
+| **GPU 0**       | NVIDIA GeForce RTX 5070 Ti — 16 GB GDDR7, PCIe Gen5 x8, Blackwell |
+| **GPU 1**       | NVIDIA GeForce RTX 5070 Ti — 16 GB GDDR7, PCIe Gen5 x8, Blackwell |
+| **Total VRAM**  | 32 GB GDDR7                                          |
+| **RAM**         | 64 GB DDR5-6000 — 4× 16 GB Team Group UD5-6000 @ 6333 MT/s |
+| **Motherboard** | ASUS ProArt Z890-CREATOR WIFI (Z890)                 |
+| **Storage**     | WD_BLACK SN850X 1 TB NVMe + Samsung T7 Shield 2 TB  |
+| **OS**          | Windows 11 Build 26200 — WSL2 for Docker/K8s         |
+| **GPU Driver**  | NVIDIA 581.42                                        |
+
+### Recommended AI Model Stack
+
+| Purpose              | Model               | Provider    | Rationale                    |
+|---------------------|----------------------|-------------|------------------------------|
+| **Primary Agent**    | Claude Opus 4.6      | Anthropic   | Best-in-class reasoning & code generation. Recommended for professional systems development. |
+| **Local Inference**  | slate-fast/coder     | Ollama      | Zero-cost local AI for routine tasks |
+| **Code Completion**  | GitHub Copilot       | Microsoft   | Real-time inline completions |
+
+### Cost Transparency
+
+| Provider         | Pricing                          | Rate                           |
+|-----------------|----------------------------------|--------------------------------|
+| **Anthropic**    | Per-token (Claude Opus 4.6)      | $15/MTok in, $75/MTok out      |
+| **Ollama**       | Local inference                  | $0.00 (electricity only)       |
+| **GitHub Copilot** | Subscription                   | $10-39/mo                      |
+| **Infrastructure** | Compute                        | ~$0.22/hr (dual-GPU amortized) |
+
+### Analytics API Endpoints
+
+| Endpoint                    | Method | Description                          |
+|----------------------------|--------|--------------------------------------|
+| `/api/analytics`           | GET    | Full analytics data                  |
+| `/api/analytics/tokens`    | GET    | Token usage breakdown                |
+| `/api/analytics/costs`     | GET    | Cost analysis by provider            |
+| `/api/analytics/record`    | POST   | Pipe auth billing data               |
+| `/api/system/specs`        | GET    | Development system specs             |
+| `/api/alignment`           | GET    | Alignment metrics report             |
+| `/api/alignment/morph`     | POST   | Set morph distance level             |

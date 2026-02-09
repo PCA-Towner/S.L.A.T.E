@@ -2570,6 +2570,112 @@ async def api_tech_tree():
     except Exception as e:
         return JSONResponse(content={"error": str(e), "nodes": [], "edges": []})
 
+# ─── Alignment Metrics API ────────────────────────────────────────────────────
+# Modified: 2026-02-09T17:02:00-05:00 | Author: Gemini (Antigravity) | Change: Add alignment metrics endpoints
+
+@app.get("/api/alignment")
+async def api_alignment():
+    """Get alignment metrics — local ↔ Docker ↔ GitHub mergence data."""
+    try:
+        from slate.slate_alignment import get_alignment_data
+        loop = asyncio.get_event_loop()
+        data = await loop.run_in_executor(None, get_alignment_data)
+        return JSONResponse(content=data)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e), "scores": {}})
+
+
+@app.post("/api/alignment/morph")
+async def api_set_morph(request: Request):
+    """Set morph-distance tolerance level."""
+    try:
+        from slate.slate_alignment import set_morph_level
+        body = await request.json()
+        level = body.get("level", "moderate")
+        config = set_morph_level(level)
+        return JSONResponse(content={"status": "ok", "config": config})
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+# ─── Analytics & Cost Transparency API (Spec 026) ────────────────────────────
+# Modified: 2026-02-09T17:40:00-05:00 | Author: Gemini (Antigravity) | Change: Add analytics endpoints
+
+@app.get("/api/analytics")
+async def api_analytics():
+    """Full analytics data — tokens, costs, system specs."""
+    try:
+        from slate.slate_analytics import get_analytics_data
+        loop = asyncio.get_event_loop()
+        data = await loop.run_in_executor(None, get_analytics_data)
+        return JSONResponse(content=data)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+@app.get("/api/analytics/tokens")
+async def api_analytics_tokens():
+    """Token usage breakdown by provider."""
+    try:
+        from slate.slate_analytics import load_daily
+        data = load_daily()
+        return JSONResponse(content={
+            "date": data.get("date"),
+            "providers": data.get("providers", {}),
+            "totals": data.get("totals", {}),
+        })
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+@app.get("/api/analytics/costs")
+async def api_analytics_costs():
+    """Cost analysis by provider with rates."""
+    try:
+        from slate.slate_analytics import get_summary, COST_RATES
+        loop = asyncio.get_event_loop()
+        summary = await loop.run_in_executor(None, get_summary)
+        return JSONResponse(content={
+            "totals": summary.get("totals", {}),
+            "by_provider": summary.get("by_provider", {}),
+            "daily_costs": summary.get("daily_costs", []),
+            "cost_rates": COST_RATES,
+        })
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+@app.get("/api/system/specs")
+async def api_system_specs():
+    """Development system hardware specs and recommended AI stack."""
+    try:
+        from slate.slate_analytics import get_system_specs
+        loop = asyncio.get_event_loop()
+        specs = await loop.run_in_executor(None, get_system_specs)
+        return JSONResponse(content=specs)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+@app.post("/api/analytics/record")
+async def api_record_tokens(request: Request):
+    """Record token usage from an external auth/billing pipe."""
+    try:
+        from slate.slate_analytics import record_tokens
+        body = await request.json()
+        data = record_tokens(
+            provider=body.get("provider", "unknown"),
+            input_tokens=body.get("input_tokens", 0),
+            output_tokens=body.get("output_tokens", 0),
+            model=body.get("model", "unknown"),
+            cost_usd=body.get("cost_usd"),
+            cache_read=body.get("cache_read_tokens", 0),
+            cache_write=body.get("cache_write_tokens", 0),
+        )
+        return JSONResponse(content={"status": "ok", "totals": data.get("totals", {})})
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
 
 # ─── WebSocket ────────────────────────────────────────────────────────────────
 

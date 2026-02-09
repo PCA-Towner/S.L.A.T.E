@@ -1,0 +1,396 @@
+{
+  "timestamp": "2026-02-09T23:00:28.845785+00:00",
+  "version": "3.0.0-stable",
+  "morph_config": {
+    "level": "moderate",
+    "version": "3.0.0-stable",
+    "created": "2026-02-09T22:05:27.805842+00:00",
+    "modified": "2026-02-09T22:05:27.805842+00:00",
+    "description": "Moderate drift. Source modifications tracked but allowed.",
+    "max_drift_files": 25,
+    "auto_update": false,
+    "allow_local_edits": true,
+    "sync_on_pull": false
+  },
+  "identity_files": {
+    "AGENTS.md": {
+      "hash": "82eea7db8de0bd57",
+      "size": 39949,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "pyproject.toml": {
+      "hash": "4053b305d4834b58",
+      "size": 3039,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "Dockerfile": {
+      "hash": "f4279ad590ec3f83",
+      "size": 5692,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "Dockerfile.cpu": {
+      "hash": "c219dc3d9a522aa0",
+      "size": 3935,
+      "modified": "2026-02-09T02:54:12+00:00",
+      "exists": true
+    },
+    "docker-compose.yml": {
+      "hash": "5ce2ec8472a0135e",
+      "size": 8863,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "agents/slate_dashboard_server.py": {
+      "hash": "6dcb4835c45e04fc",
+      "size": 366773,
+      "modified": "2026-02-09T22:53:04+00:00",
+      "exists": true
+    },
+    "slate_web/dashboard_template.py": {
+      "hash": "a96cb091ae7e9f2f",
+      "size": 236014,
+      "modified": "2026-02-09T22:05:54+00:00",
+      "exists": true
+    },
+    "slate_web/generated/dashboard-preview.html": {
+      "hash": "9979ac939c743e22",
+      "size": 124436,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/pages/index.html": {
+      "hash": "6f7139f4be8ed836",
+      "size": 173108,
+      "modified": "2026-02-09T22:49:42+00:00",
+      "exists": true
+    },
+    "docs/pages/status.html": {
+      "hash": "2e743331bb0a9110",
+      "size": 41198,
+      "modified": "2026-02-09T22:54:12+00:00",
+      "exists": true
+    },
+    "docs/pages/brand.html": {
+      "hash": "1021f85a85ee82df",
+      "size": 23111,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/pages/components.html": {
+      "hash": "65dc93a82d271d73",
+      "size": 88650,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/pages/tech-tree.html": {
+      "hash": "3cb6dd62437edde9",
+      "size": 27033,
+      "modified": "2026-02-09T11:50:10+00:00",
+      "exists": true
+    },
+    "docs/pages/avatar.html": {
+      "hash": "3db2df5622e8b13c",
+      "size": 31446,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/pages/404.html": {
+      "hash": "cbee0402f849364f",
+      "size": 10364,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/pages/css/watchmaker.css": {
+      "hash": "0f328adc0bc22578",
+      "size": 12527,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "docs/report/index.html": {
+      "hash": "e695950d2c00a739",
+      "size": 65258,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    },
+    "plugins/slate-copilot/src/slateUnifiedDashboardView.ts": {
+      "hash": "906fe5f110349082",
+      "size": 129302,
+      "modified": "2026-02-09T22:41:34+00:00",
+      "exists": true
+    }
+  },
+  "version_references": {
+    "current": [
+      {
+        "file": "AGENTS.md",
+        "line": 2,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "# Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add Spec 025 modules, Dock"
+      },
+      {
+        "file": "pyproject.toml",
+        "line": 1,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "# Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable"
+      },
+      {
+        "file": "Dockerfile",
+        "line": 2,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "# Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add Spec 025 modules"
+      },
+      {
+        "file": "docker-compose.yml",
+        "line": 2,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "# Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, GHCR image tags"
+      },
+      {
+        "file": "agents\\slate_dashboard_server.py",
+        "line": 2829,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "/* \u2550\u2550\u2550 SLATE UNIFIED DESIGN SYSTEM v3.0.0-stable \u2550\u2550\u2550 */"
+      },
+      {
+        "file": "agents\\slate_dashboard_server.py",
+        "line": 5767,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<span>v3.0.0-stable &bull; Synchronized Living Architecture</span>"
+      },
+      {
+        "file": "slate_web\\dashboard_template.py",
+        "line": 2619,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<span id=\"topbar-status-text\">v3.0.0-stable</span>"
+      },
+      {
+        "file": "slate_web\\generated\\dashboard-preview.html",
+        "line": 1396,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<span class=\"subtitle\">v3.0.0-stable &bull; Synchronized Living Architecture</span>"
+      },
+      {
+        "file": "docs\\pages\\status.html",
+        "line": 560,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<div class=\"header-subtitle\">v3.0.0-stable</div>"
+      },
+      {
+        "file": "docs\\pages\\status.html",
+        "line": 923,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<div class=\"metric-sub\">Weight: 40% \u2014 All files reference v3.0.0-stable</div>"
+      },
+      {
+        "file": "docs\\pages\\status.html",
+        "line": 956,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<a href=\"https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E\">S.L.A.T.E.</a> v3.0.0-stable &bull;"
+      },
+      {
+        "file": "docs\\pages\\brand.html",
+        "line": 3,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add meta, agent colors "
+      },
+      {
+        "file": "docs\\pages\\components.html",
+        "line": 13,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add status/brand nav li"
+      },
+      {
+        "file": "docs\\pages\\components.html",
+        "line": 1923,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "SLATE Watchmaker Component Showcase \u2014 v3.0.0-stable<br>"
+      },
+      {
+        "file": "docs\\pages\\404.html",
+        "line": 302,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<a href=\"https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E\">S.L.A.T.E.</a> v3.0.0-stable &bull;"
+      },
+      {
+        "file": "docs\\pages\\css\\watchmaker.css",
+        "line": 2,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "SLATE Watchmaker Design System v3.0.0-stable"
+      },
+      {
+        "file": "docs\\report\\index.html",
+        "line": 7,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<title>S.L.A.T.E. Project Report Brochure - v3.0.0-stable</title>"
+      },
+      {
+        "file": "docs\\report\\index.html",
+        "line": 398,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<span class=\"version-badge\">v3.0.0-stable &bull; 11/11 Integrations &bull; 9/9 K8s Deploys &bull; Dual RTX"
+      },
+      {
+        "file": "docs\\report\\index.html",
+        "line": 532,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "&#9474; S.L.A.T.E. v3.0.0-stable &#9474;"
+      },
+      {
+        "file": "docs\\report\\index.html",
+        "line": 1669,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "<p><strong>S.L.A.T.E. Project Report v3.0.0-stable</strong> &mdash; Enhanced with Live System Telemetry</p>"
+      },
+      {
+        "file": "plugins\\slate-copilot\\src\\slateUnifiedDashboardView.ts",
+        "line": 752,
+        "match": "v3.0.0-stable",
+        "classification": "current",
+        "context": "'welcome:intro': 'echo SLATE v3.0.0-stable ready',"
+      }
+    ],
+    "partial": [
+      {
+        "file": "agents\\slate_dashboard_server.py",
+        "line": 2826,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<title>S.L.A.T.E. Dashboard \u2014 v3.0.0</title>"
+      },
+      {
+        "file": "slate_web\\generated\\dashboard-preview.html",
+        "line": 9,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<title>S.L.A.T.E. \u2014 v3.0.0</title>"
+      },
+      {
+        "file": "slate_web\\generated\\dashboard-preview.html",
+        "line": 12,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "SLATE Design System v3.0.0"
+      },
+      {
+        "file": "docs\\pages\\index.html",
+        "line": 1620,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<span>v3.0.0 EXPERIMENTAL | AI-Generated | Vibe Coded | Open Source</span>"
+      },
+      {
+        "file": "docs\\pages\\index.html",
+        "line": 2215,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "STABLE IMAGE v3.0.0</div>"
+      },
+      {
+        "file": "docs\\pages\\index.html",
+        "line": 2523,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "TECH TREE v3.0.0</div>"
+      },
+      {
+        "file": "docs\\pages\\brand.html",
+        "line": 10,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<title>SLATE Brand System \u2014 v3.0.0</title>"
+      },
+      {
+        "file": "docs\\pages\\components.html",
+        "line": 10,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<title>SLATE Watchmaker Components \u2014 v3.0.0</title>"
+      },
+      {
+        "file": "docs\\pages\\tech-tree.html",
+        "line": 7,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<title>SLATE Tech Tree - v3.0.0</title>"
+      },
+      {
+        "file": "docs\\pages\\tech-tree.html",
+        "line": 148,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<span class=\"chip chip-version\">v3.0.0</span>"
+      },
+      {
+        "file": "docs\\pages\\avatar.html",
+        "line": 334,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "<div class=\"progress-title\">Tech Tree v3.0.0</div>"
+      },
+      {
+        "file": "docs\\pages\\avatar.html",
+        "line": 585,
+        "match": "v3.0.0",
+        "classification": "partial",
+        "context": "coreLabel.textContent = 'v3.0.0';"
+      }
+    ],
+    "stale": [],
+    "future": [
+      {
+        "file": "slate_web\\dashboard_template.py",
+        "line": 56,
+        "match": "v4.0",
+        "classification": "future",
+        "context": "SLATE Design System v4.0"
+      },
+      {
+        "file": "docs\\pages\\index.html",
+        "line": 2815,
+        "match": "v4.0",
+        "classification": "future",
+        "context": "<div class=\"version\">v4.0</div>"
+      }
+    ],
+    "legacy": []
+  },
+  "docker_alignment": {
+    "docker_available": true,
+    "container_running": true,
+    "files_checked": 8,
+    "files_aligned": 8,
+    "files_drifted": [],
+    "score": 1.0
+  },
+  "scores": {
+    "version_consistency": 0.9273,
+    "file_completeness": 1.0,
+    "docker_alignment": 1.0,
+    "composite_alignment": 0.9709,
+    "stale_references": 0,
+    "grade": "A+"
+  }
+}

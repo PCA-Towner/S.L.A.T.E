@@ -1,10 +1,19 @@
 # Changelog
-<!-- Modified: 2026-02-09T16:01:00-05:00 | Author: Gemini (Antigravity) | Change: Add v3.0.0-stable entry -->
+<!-- Modified: 2026-02-09T18:00:00-05:00 | Author: Gemini (Antigravity) | Change: Add Spec 026 analytics/alignment entries -->
 *Auto-generated: 2026-02-09*
 
 ## [3.0.0-stable] — 2026-02-09
 
 ### Added
+- **Spec 026**: Analytics, Alignment Metrics & Cost Transparency
+  - `slate/slate_analytics.py` — Token usage tracking, cost estimation, provider billing
+  - `slate/slate_alignment.py` — Objective alignment metrics (codebase ↔ Docker ↔ GitHub)
+  - Development Reference System — Full hardware specs documented as canonical reference
+  - Cost Transparency Model — Claude Opus 4.6, Ollama, Copilot pricing published
+  - Morph Distance system — User-controlled drift tolerance (locked/conservative/moderate/experimental)
+  - 5 new API endpoints: `/api/analytics`, `/api/analytics/tokens`, `/api/analytics/costs`, `/api/analytics/record`, `/api/system/specs`
+  - Status page updated with dev system specs, cost transparency, alignment metrics
+  - **Recommended primary agent: Claude Opus 4.6** for professional systems development
 - **Spec 025**: User Permissions & Onboarding system
   - `slate/benchmark_suite.py` — 9 hardware benchmarks (GPU VRAM, inference tok/s, thermal, CPU, memory, storage, network)
   - `slate/permission_gate.py` — Role-based permission system (OBSERVER → ARCHITECT)
@@ -15,19 +24,26 @@
   - Thermal Policy System (aggressive / balanced / quiet / endurance)
 - **AI Agent Integrations** — 3 active platforms: Claude Code, GitHub Copilot, Antigravity (Gemini)
 - **Docker stable image** — `ghcr.io/synchronizedlivingarchitecture/slate:stable`
-- AI Agent Integrations section on GitHub Pages with premium card showcase
+- **Discord Bot service** — Added to `docker-compose.yml`
+- AI Agent Integrations section on GitHub Pages
 - `design-tokens.json` — Unified design token system
 
 ### Changed
-- Docker image version bump to v3.0.0
-- README updated with all 3 AI agents, Docker GHCR instructions, Spec 025 summary
-- Hardware specs updated (64 GB DDR5 RAM, benchmark score 86.1/100)
-- Docker workflow now tags GPU image as `:stable` alongside `:latest-gpu`
+- All page versions aligned to v3.0.0-stable across entire codebase
+- Docker container synced to match local source (100% alignment, 8/8 files)
+- README/AGENTS.md updated with dev system hardware, analytics, alignment, cost data
+- Alignment scanner improved: excludes dependency versions, K8s container support
+- Footer across all pages now recommends Claude Opus 4.6
+- Docker workflow tags GPU image as `:stable` alongside `:latest-gpu`
 
 ### Infrastructure
+- **Alignment Grade: A+ (97.1%)** — codebase ↔ Docker ↔ GitHub fully aligned
 - Benchmark score: 86.1/100 — Workstation Tier
-- RTX 5070 Ti: 32,606 MB VRAM detected
-- 24-core CPU, 63.3 GB RAM, NVMe SSD
+- RTX 5070 Ti × 2: 32 GB GDDR7 VRAM (Blackwell architecture)
+- Intel Core Ultra 9 285K: 24C/24T Arrow Lake @ 3.7 GHz
+- 64 GB DDR5-6000 (Team Group UD5-6000 @ 6333 MT/s)
+- ASUS ProArt Z890-CREATOR WIFI (Z890)
+- WD_BLACK SN850X 1 TB NVMe + Samsung T7 Shield 2 TB
 
  ## [Unreleased]
 

@@ -2616,7 +2616,7 @@ def build_template() -> str:
                     <div class="topbar-actions">
                         <div class="topbar-status">
                             <span class="pulse-dot" id="topbar-dot"></span>
-                            <span id="topbar-status-text">v2.4.0</span>
+                            <span id="topbar-status-text">v3.0.0-stable</span>
                         </div>
                         <button class="btn btn-outline" onclick="refreshAll()">Refresh</button>
                     </div>

@@ -1491,7 +1491,8 @@ Execution &rarr; Verification &rarr; Results &rarr; Workflow Update
                     <td>ActionGuard</td>
                     <td>Command validation</td>
                     <td><code>rm -rf</code>, <code>format</code>, <code>del /s</code>, <code>0.0.0.0</code>,
-                        <code>eval()</code>, <code>exec()</code></td>
+                        <code>eval()</code>, <code>exec()</code>
+                    </td>
                 </tr>
                 <tr>
                     <td>SDK Source Guard</td>
@@ -1523,7 +1524,8 @@ Execution &rarr; Verification &rarr; Results &rarr; Workflow Update
             <h3>Security Principles</h3>
             <ul>
                 <li><strong>Local-Only</strong>: All bindings to <code>127.0.0.1</code> &mdash; never
-                    <code>0.0.0.0</code></li>
+                    <code>0.0.0.0</code>
+                </li>
                 <li><strong>No External Telemetry</strong>: ChromaDB telemetry disabled</li>
                 <li><strong>Protected Files</strong>: Fork security gate blocks workflow / CODEOWNERS modifications</li>
                 <li><strong>Credential Isolation</strong>: Git credential manager, no stored tokens</li>
@@ -1570,7 +1572,8 @@ Execution &rarr; Verification &rarr; Results &rarr; Workflow Update
 
             <h3>Schematic SDK</h3>
             <p>Circuit-based visualization system for system topology, data flow, and agent routing. Located in
-                <code>slate/schematic_sdk/</code>.</p>
+                <code>slate/schematic_sdk/</code>.
+            </p>
         </section>
 
         <!-- ==================== RESEARCH ==================== -->
@@ -1664,11 +1667,154 @@ Execution &rarr; Verification &rarr; Results &rarr; Workflow Update
             </table>
         </section>
 
+        <!-- ==================== COST & ANALYTICS (Spec 026) ==================== -->
+        <!-- Modified: 2026-02-09T18:00:00-05:00 | Author: Gemini (Antigravity) | Change: Add cost transparency -->
+        <section>
+            <h2>💰 Cost &amp; Analytics Transparency</h2>
+            <table>
+                <tr>
+                    <th>Provider</th>
+                    <th>Model</th>
+                    <th>Rate</th>
+                </tr>
+                <tr>
+                    <td><strong>Anthropic</strong></td>
+                    <td>Claude Opus 4.6 (Recommended)</td>
+                    <td>$15/MTok in · $75/MTok out</td>
+                </tr>
+                <tr>
+                    <td><strong>Ollama</strong></td>
+                    <td>11 local models (slate-fast, slate-coder, etc.)</td>
+                    <td class="status-ok">$0.00 (local inference)</td>
+                </tr>
+                <tr>
+                    <td><strong>GitHub Copilot</strong></td>
+                    <td>VS Code Extension</td>
+                    <td>$10-39/mo subscription</td>
+                </tr>
+                <tr>
+                    <td><strong>Infrastructure</strong></td>
+                    <td>Dual-GPU workstation amortized</td>
+                    <td>~$0.22/hr compute</td>
+                </tr>
+            </table>
+
+            <h3>Development Reference System</h3>
+            <table>
+                <tr>
+                    <th>Component</th>
+                    <th>Specification</th>
+                </tr>
+                <tr>
+                    <td>CPU</td>
+                    <td>Intel Core Ultra 9 285K — 24C/24T, 3.7 GHz, Arrow Lake</td>
+                </tr>
+                <tr>
+                    <td>GPU × 2</td>
+                    <td>NVIDIA GeForce RTX 5070 Ti — 16 GB GDDR7, PCIe Gen5 x8, Blackwell</td>
+                </tr>
+                <tr>
+                    <td>Total VRAM</td>
+                    <td>32 GB GDDR7</td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td>64 GB DDR5-6000 — 4× 16 GB Team Group UD5-6000 @ 6333 MT/s</td>
+                </tr>
+                <tr>
+                    <td>Motherboard</td>
+                    <td>ASUS ProArt Z890-CREATOR WIFI</td>
+                </tr>
+                <tr>
+                    <td>Storage</td>
+                    <td>WD_BLACK SN850X 1 TB NVMe + Samsung T7 Shield 2 TB</td>
+                </tr>
+                <tr>
+                    <td>OS</td>
+                    <td>Windows 11 Build 26200 — WSL2 for Docker/K8s</td>
+                </tr>
+            </table>
+
+            <h3>Alignment Metrics</h3>
+            <table>
+                <tr>
+                    <th>Metric</th>
+                    <th>Score</th>
+                    <th>Weight</th>
+                </tr>
+                <tr>
+                    <td>Composite Alignment</td>
+                    <td class="status-ok"><strong>A+ (97.1%)</strong></td>
+                    <td>—</td>
+                </tr>
+                <tr>
+                    <td>Version Consistency</td>
+                    <td class="status-ok">92.7%</td>
+                    <td>40%</td>
+                </tr>
+                <tr>
+                    <td>File Completeness</td>
+                    <td class="status-ok">100.0%</td>
+                    <td>20%</td>
+                </tr>
+                <tr>
+                    <td>Docker Alignment</td>
+                    <td class="status-ok">100.0%</td>
+                    <td>40%</td>
+                </tr>
+            </table>
+
+            <h3>Analytics API</h3>
+            <table>
+                <tr>
+                    <th>Endpoint</th>
+                    <th>Method</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td><code>/api/analytics</code></td>
+                    <td>GET</td>
+                    <td>Full analytics data</td>
+                </tr>
+                <tr>
+                    <td><code>/api/analytics/tokens</code></td>
+                    <td>GET</td>
+                    <td>Token usage breakdown</td>
+                </tr>
+                <tr>
+                    <td><code>/api/analytics/costs</code></td>
+                    <td>GET</td>
+                    <td>Cost analysis by provider</td>
+                </tr>
+                <tr>
+                    <td><code>/api/analytics/record</code></td>
+                    <td>POST</td>
+                    <td>Pipe auth billing data</td>
+                </tr>
+                <tr>
+                    <td><code>/api/system/specs</code></td>
+                    <td>GET</td>
+                    <td>Development system specs</td>
+                </tr>
+                <tr>
+                    <td><code>/api/alignment</code></td>
+                    <td>GET</td>
+                    <td>Alignment metrics report</td>
+                </tr>
+                <tr>
+                    <td><code>/api/alignment/morph</code></td>
+                    <td>POST</td>
+                    <td>Set morph distance level</td>
+                </tr>
+            </table>
+        </section>
+
         <!-- ==================== FOOTER ==================== -->
         <footer>
             <p><strong>S.L.A.T.E. Project Report v3.0.0-stable</strong> &mdash; Enhanced with Live System Telemetry</p>
             <p>Generated: <span class="gen-date">2026-02-09</span> | Version: 3.0.0-stable | Integrations: 11/11 | K8s:
                 9/9 | GPUs: 2&times; RTX 5070 Ti</p>
+            <p>Recommended: Claude Opus 4.6 for professional systems development</p>
             <p>Repository: SynchronizedLivingArchitecture/S.L.A.T.E</p>
         </footer>
 
