@@ -456,9 +456,10 @@ class MessageIntentClassifier:
     """
 
     GREETING_PATTERNS = [
-        "hello", "hi", "hey", "yo", "sup", "what's up", "howdy",
+        "hello", "hi", "hey", "yo", "sup", "what's up", "whats up", "howdy",
         "good morning", "good evening", "good afternoon", "greetings",
-        "how are you", "how you doing", "what's good",
+        "how are you", "how you doing", "what's good", "whats good",
+        "wassup", "wazzup", "hiya", "heya",
     ]
 
     CASUAL_PATTERNS = [
@@ -548,15 +549,26 @@ class MessageIntentClassifier:
 
         # Check for evangelism opportunities — but NOT if the message
         # also contains specific technical keywords (those should be tech_question)
+        # or negative/critical language (those should be help_request or tech_question)
         tech_specifics = [
             "gpu", "docker", "kubernetes", "dashboard", "ollama", "deploy",
             "workflow", "inference", "spec", "fork", "install", "config",
             "error", "fix", "setup", "port", "api", "endpoint", "model",
             "multi gpu", "multi-gpu", "compatibility", "requirements",
         ]
+        negative_indicators = [
+            "fault", "faults", "problem", "problems", "issue", "issues",
+            "weakness", "weaknesses", "limitation", "limitations", "downside",
+            "downsides", "drawback", "drawbacks", "can't", "cannot", "won't",
+            "doesn't", "broken", "wrong", "bad", "worse", "worst",
+            "concern", "concerns", "risk", "risks", "critique", "criticism",
+            "negative", "negatives", "complaint", "complaints", "missing",
+            "lack", "lacking", "no ", "not ",
+        ]
         has_tech_specifics = any(kw in text for kw in tech_specifics)
+        has_negative = any(kw in text for kw in negative_indicators)
         for pattern in cls.EVANGELISM_TRIGGERS:
-            if pattern in text and not has_tech_specifics:
+            if pattern in text and not has_tech_specifics and not has_negative:
                 return {
                     "intent": "evangelism_opportunity",
                     "confidence": 0.8,

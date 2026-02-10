@@ -701,6 +701,27 @@ class SlateBot:
                 r"(?i)\b(hey\s+|yo\s+|hi\s+)?slate[\s.]?bot[,:]?\s*", "", question,
             ).strip()
 
+            # ── Guard against multi-line pasted content ──────
+            # If the message is very long or has many lines, it's likely pasted
+            # content (e.g. Ollama output, code, task breakdowns) — not a question
+            line_count = question.count("\n") + 1
+            if len(question) > 500 or line_count > 8:
+                embed = discord.Embed(
+                    description=(
+                        "That looks like pasted content rather than a question. "
+                        "Could you ask me a specific question instead?\n\n"
+                        "Try something like:\n"
+                        "• *\"How do I set up Docker in SLATE?\"*\n"
+                        "• *\"What specs are currently in progress?\"*\n"
+                        "• `/slate-support` for detailed help"
+                    ),
+                    color=SLATE_INFO,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                embed.set_footer(text="slate.bot • 💡 Tip")
+                await message.reply(embed=embed)
+                return
+
             # ── Classify intent for smart response routing ──────
             intent = classify_intent(question) if question else {"intent": "greeting", "confidence": 0.9, "show_tech_buttons": False, "show_prompt_button": False, "conversation_mode": "casual"}
 
