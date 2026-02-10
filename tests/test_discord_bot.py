@@ -148,11 +148,14 @@ class TestBotInit:
 
     @pytest.mark.skipif(not DISCORD_AVAILABLE, reason="discord.py not installed")
     def test_bot_intents_minimal(self):
+        # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Update intents test for message_content + members (needed for @mention conversations and onboarding)
         slate_bot = SlateBot()
         bot = slate_bot.create_bot()
-        assert not bot.intents.message_content
+        # message_content = True — needed for @mention conversation tracking
+        assert bot.intents.message_content
         assert not bot.intents.presences
-        assert not bot.intents.members
+        # members = True — needed for onboarding system (Server Members Intent ON in Developer Portal)
+        assert bot.intents.members
 
     @pytest.mark.skipif(not DISCORD_AVAILABLE, reason="discord.py not installed")
     def test_bot_has_slash_commands(self):

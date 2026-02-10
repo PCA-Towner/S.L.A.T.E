@@ -105,13 +105,18 @@ class TestK8sManifestValidity:
             for i, line in enumerate(lines):
                 stripped = line.strip()
                 if "0.0.0.0" in stripped:
+                    # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Allow any CIDR notation containing 0.0.0.0 substring (e.g. 10.0.0.0/8)
                     # Allow in: env var values, container commands/args, comments, CIDR blocks
+                    import re
                     if any(kw in stripped for kw in [
                         "value:", "OLLAMA_HOST", "CHROMA_SERVER",
                         "HOST", "LISTEN", "#", "HTTPServer", "command:",
                         "args:", "http.server", "serve_forever", "lambda",
                         "cidr:", "0.0.0.0/0",  # CIDR for ingress rules is allowed
                     ]):
+                        continue
+                    # Allow any CIDR block (e.g., 10.0.0.0/8, 172.16.0.0/12)
+                    if re.search(r'\d+\.\d+\.\d+\.\d+/\d+', stripped):
                         continue
                     assert False, f"{f.name}:{i+1} contains 0.0.0.0 binding: {stripped}"
 
