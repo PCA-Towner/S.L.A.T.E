@@ -185,6 +185,7 @@ test_results.txt
 test_results_full.txt
 test_out.txt
 test_run_output.txt
+full_suite_temp.txt
 
 tools/helm.exe
 dashboard_err.txt
