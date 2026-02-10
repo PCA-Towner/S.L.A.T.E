@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-08T18:00:00Z | Author: COPILOT | Change: Initial SLATE design token system
+# Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Unify tokens with design-tokens.json source of truth
 """
 SLATE Design Tokens
 ===================
@@ -18,6 +18,22 @@ from typing import Dict, List, Optional
 from pathlib import Path
 import json
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# BRAND vs ENGINEERING COLOR CONSTANTS
+# Source of truth: .slate_identity/design-tokens.json
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Brand primary — warm rust, used across dashboard, web, CSS, Discord embeds
+BRAND_PRIMARY = "#B85A3C"
+BRAND_PRIMARY_LIGHT = "#D4785A"
+BRAND_PRIMARY_DARK = "#8B4530"
+
+# Engineering Drawing copper — intentionally different from brand primary per Spec 013/014
+# Used ONLY in engineering schematics, blueprint backgrounds, and technical diagrams
+ENGINEERING_COPPER = "#B87333"
+ENGINEERING_COPPER_LIGHT = "#D4956B"
+ENGINEERING_COPPER_DARK = "#8B5E2B"
+
 
 @dataclass
 class ColorTokens:
@@ -33,48 +49,48 @@ class ColorTokens:
     """
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # PRIMARY PALETTE — Copper/Bronze (Watchmaker Precision)
+    # PRIMARY PALETTE — Warm Rust (Brand Identity per design-tokens.json)
     # ═══════════════════════════════════════════════════════════════════════════
-    primary: str = "#B87333"              # Copper — signature accent
-    primary_light: str = "#D4956B"        # Light copper — hover states
-    primary_dark: str = "#8B5E2B"         # Dark copper — pressed states
-    primary_container: str = "rgba(184,115,51,0.12)"
-    on_primary: str = "#000000"
-    on_primary_container: str = "#F5DCC8"
+    primary: str = "#B85A3C"              # Warm rust — brand signature accent
+    primary_light: str = "#D4785A"        # Light rust — hover states
+    primary_dark: str = "#8B4530"         # Dark rust — pressed states
+    primary_container: str = "rgba(184,90,60,0.12)"
+    on_primary: str = "#FFFFFF"
+    on_primary_container: str = "#3D1E10"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # SECONDARY PALETTE — Electric Blue (Tech/Data)
+    # SECONDARY PALETTE — Gray-Purple (Subtle Depth per design-tokens.json)
     # ═══════════════════════════════════════════════════════════════════════════
-    secondary: str = "#3B82F6"            # Electric blue — data viz, links
-    secondary_light: str = "#60A5FA"      # Light blue — hover
-    secondary_dark: str = "#2563EB"       # Dark blue — active
-    secondary_container: str = "rgba(59,130,246,0.12)"
+    secondary: str = "#5D5D74"            # Gray-purple — subtle accents
+    secondary_light: str = "#7A7A94"      # Light gray-purple — hover
+    secondary_dark: str = "#424258"       # Dark gray-purple — active
+    secondary_container: str = "rgba(93,93,116,0.12)"
     on_secondary: str = "#FFFFFF"
-    on_secondary_container: str = "#DBEAFE"
+    on_secondary_container: str = "#1A1A24"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # TERTIARY PALETTE — Neon Violet (Premium Accent)
+    # TERTIARY PALETTE — Olive Green (Organic/Natural per design-tokens.json)
     # ═══════════════════════════════════════════════════════════════════════════
-    tertiary: str = "#8B5CF6"             # Violet — premium highlights
-    tertiary_light: str = "#A78BFA"       # Light violet
-    tertiary_dark: str = "#7C3AED"        # Dark violet
-    tertiary_container: str = "rgba(139,92,246,0.12)"
+    tertiary: str = "#6B8E23"             # Olive — organic, growth indicators
+    tertiary_light: str = "#8FBC3F"       # Light olive
+    tertiary_dark: str = "#4A6418"        # Dark olive
+    tertiary_container: str = "rgba(107,142,35,0.12)"
     on_tertiary: str = "#FFFFFF"
-    on_tertiary_container: str = "#EDE9FE"
+    on_tertiary_container: str = "#1E2A0D"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # DARK MODE SURFACES — Pure Black Foundation (QT Capital Style)
+    # DARK MODE SURFACES — Warm Dark Foundation (per design-tokens.json)
     # ═══════════════════════════════════════════════════════════════════════════
-    surface_dark: str = "#000000"         # Pure black — root background
-    surface_dim_dark: str = "#030303"     # Near black — subtle depth
-    surface_bright_dark: str = "#0A0A0A"  # Elevated black
-    surface_container_lowest_dark: str = "#000000"
-    surface_container_low_dark: str = "#0A0A0A"
-    surface_container_dark: str = "#111111"
-    surface_container_high_dark: str = "#1A1A1A"
-    surface_container_highest_dark: str = "#222222"
-    on_surface_dark: str = "#FAFAFA"      # Pure white text
-    on_surface_variant_dark: str = "#A1A1AA"
+    surface_dark: str = "#1A1816"         # Warm near-black — root background
+    surface_dim_dark: str = "#141210"     # Deeper warm dark — subtle depth
+    surface_bright_dark: str = "#3A3634"  # Elevated warm dark
+    surface_container_lowest_dark: str = "#0F0D0C"
+    surface_container_low_dark: str = "#221F1D"
+    surface_container_dark: str = "#2A2624"
+    surface_container_high_dark: str = "#34302E"
+    surface_container_highest_dark: str = "#3F3B38"
+    on_surface_dark: str = "#E8E2DE"      # Warm white text
+    on_surface_variant_dark: str = "#CAC4BF"
 
     # ═══════════════════════════════════════════════════════════════════════════
     # LIGHT MODE SURFACES — Warm White (Contrast Mode)
@@ -124,8 +140,8 @@ class ColorTokens:
     # ═══════════════════════════════════════════════════════════════════════════
     # GLASSMORPHISM — 2026 Dark Glass Aesthetic
     # ═══════════════════════════════════════════════════════════════════════════
-    glass_bg: str = "rgba(0,0,0,0.6)"     # Dark glass background
-    glass_bg_elevated: str = "rgba(10,10,10,0.8)"
+    glass_bg: str = "rgba(26,24,22,0.6)"   # Warm dark glass background
+    glass_bg_elevated: str = "rgba(20,18,16,0.8)"
     glass_border: str = "rgba(255,255,255,0.06)"
     glass_border_hover: str = "rgba(255,255,255,0.12)"
     glass_shine: str = "linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%)"
@@ -133,27 +149,29 @@ class ColorTokens:
     glass_saturate: str = "1.2"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # AMBIENT GRADIENTS — Floating Light Orbs
+    # AMBIENT GRADIENTS — Floating Light Orbs (brand colors)
     # ═══════════════════════════════════════════════════════════════════════════
-    ambient_copper: str = "radial-gradient(ellipse 50% 50% at 50% 0%, rgba(184,115,51,0.15), transparent 70%)"
-    ambient_blue: str = "radial-gradient(ellipse 40% 40% at 80% 80%, rgba(59,130,246,0.1), transparent 60%)"
-    ambient_violet: str = "radial-gradient(ellipse 30% 30% at 20% 70%, rgba(139,92,246,0.08), transparent 50%)"
+    ambient_copper: str = "radial-gradient(ellipse 50% 50% at 50% 0%, rgba(184,90,60,0.15), transparent 70%)"
+    ambient_blue: str = "radial-gradient(ellipse 40% 40% at 80% 80%, rgba(93,93,116,0.1), transparent 60%)"
+    ambient_violet: str = "radial-gradient(ellipse 30% 30% at 20% 70%, rgba(107,142,35,0.08), transparent 50%)"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # HOLOGRAPHIC — Premium Gradient Effects
+    # HOLOGRAPHIC — Premium Gradient Effects (brand palette)
     # ═══════════════════════════════════════════════════════════════════════════
-    holo_gradient: str = "linear-gradient(135deg, #B87333, #3B82F6, #8B5CF6)"
-    holo_text: str = "linear-gradient(90deg, #B87333 0%, #D4956B 25%, #3B82F6 50%, #8B5CF6 75%, #B87333 100%)"
+    holo_gradient: str = "linear-gradient(135deg, #B85A3C, #5D5D74, #6B8E23)"
+    holo_text: str = "linear-gradient(90deg, #B85A3C 0%, #D4785A 25%, #5D5D74 50%, #6B8E23 75%, #B85A3C 100%)"
 
     # ═══════════════════════════════════════════════════════════════════════════
     # ENGINEERING BLUEPRINT THEME
+    # NOTE: These intentionally use ENGINEERING_COPPER (#B87333) per Spec 013/014
+    # — NOT the brand primary (#B85A3C). This is the schematic/technical context.
     # ═══════════════════════════════════════════════════════════════════════════
-    blueprint_bg: str = "#000000"         # Pure black (updated)
-    blueprint_grid: str = "#1A1A1A"       # Subtle grid
+    blueprint_bg: str = "#0D1B2A"         # Deep blueprint blue (design-tokens.json)
+    blueprint_grid: str = "#1B3A4B"       # Blueprint grid (design-tokens.json)
     blueprint_line: str = "#27272A"       # Connection lines
-    blueprint_accent: str = "#B87333"     # Copper highlights
+    blueprint_accent: str = "#B87333"     # Engineering copper highlights (Spec 013)
     blueprint_node: str = "#111111"       # Node backgrounds
-    blueprint_text: str = "#FAFAFA"       # Text on blueprint
+    blueprint_text: str = "#E8E2DE"       # Warm text on blueprint
 
     blueprint_bg_light: str = "#FAFAF9"
     blueprint_grid_light: str = "#E7E5E4"
@@ -171,9 +189,9 @@ class ColorTokens:
     connection_inactive: str = "#52525B"
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # WIZARD/STEPPER — Installation Flow
+    # WIZARD/STEPPER — Installation Flow (uses brand primary)
     # ═══════════════════════════════════════════════════════════════════════════
-    step_active: str = "#B87333"          # Copper — current step
+    step_active: str = "#B85A3C"          # Brand warm rust — current step
     step_complete: str = "#22C55E"        # Green — completed
     step_pending: str = "#52525B"         # Gray — future
     step_error: str = "#EF4444"           # Red — error

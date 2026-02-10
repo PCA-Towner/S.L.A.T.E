@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-07T10:00:00Z | Author: COPILOT | Change: SLATE generative UI design system
+# Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Unify colors with .slate_identity/design-tokens.json
 # Purpose: M3 Material + Awwwards-inspired design token generator for SLATE dashboards
 """
 SLATE Generative UI Design System
@@ -89,22 +89,22 @@ class SlateDesignTokens:
     - Semantic: Muted professional traffic-light system
     """
 
-    # Modified: 2026-02-08T08:30:00Z | Author: Claude Opus 4.5 | Change: QT Capital fintech + 2026 glassmorphism
-    # SLATE Brand Colors — Premium Fintech (QT Capital + Dark Glassmorphism 2026)
+    # Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Align with .slate_identity/design-tokens.json
+    # SLATE Brand Colors — Unified with design-tokens.json source of truth
     BRAND = {
-        "primary": "#000000",       # Pure black — premium fintech substrate
-        "accent": "#B87333",        # Copper — Watchmaker signature
-        "accent_light": "#D4956B",  # Light copper — hover states
-        "accent_dark": "#8B5E2B",   # Dark copper — pressed states
-        "secondary": "#3B82F6",     # Electric blue — tech/data
-        "tertiary": "#8B5CF6",      # Neon violet — premium highlights
-        "surface": "#0A0A0A",       # Near-black — card surfaces
-        "surface_elevated": "#111111",
-        "surface_highest": "#1A1A1A",
-        "neutral": "#222222",       # Charcoal — subtle elevation
-        "white": "#FAFAFA",         # Pure white — primary text
-        "white_dim": "#A1A1AA",     # Cool gray — secondary text
-        "white_muted": "#52525B",   # Dark gray — tertiary text
+        "primary": "#1A1816",       # Warm near-black — premium substrate (design-tokens.json)
+        "accent": "#B85A3C",        # Warm rust — brand signature (design-tokens.json)
+        "accent_light": "#D4785A",  # Light rust — hover states
+        "accent_dark": "#8B4530",   # Dark rust — pressed states
+        "secondary": "#5D5D74",     # Gray-purple — subtle depth (design-tokens.json)
+        "tertiary": "#6B8E23",      # Olive — organic growth (design-tokens.json)
+        "surface": "#221F1D",       # Warm dark — card surfaces
+        "surface_elevated": "#2A2624",
+        "surface_highest": "#34302E",
+        "neutral": "#3F3B38",       # Warm charcoal — subtle elevation
+        "white": "#E8E2DE",         # Warm white — primary text
+        "white_dim": "#CAC4BF",     # Warm gray — secondary text
+        "white_muted": "#4D4845",   # Muted warm — tertiary text
     }
 
     # Semantic Colors — Vibrant fintech status (high contrast on black)
@@ -143,16 +143,16 @@ class SlateDesignTokens:
         if theme == "dark":
             return {
                 # ═══════════════════════════════════════════════════════════════
-                # SURFACES — Pure Black Foundation (QT Capital Fintech)
+                # SURFACES — Warm Dark Foundation (design-tokens.json)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-bg-root": "#000000",
-                "--sl-bg-surface": "#0A0A0A",
-                "--sl-bg-surface-dim": "#030303",
-                "--sl-bg-surface-bright": "#111111",
-                "--sl-bg-container": "#0A0A0A",
-                "--sl-bg-container-high": "#111111",
-                "--sl-bg-container-highest": "#1A1A1A",
-                "--sl-bg-inverse": "#FAFAFA",
+                "--sl-bg-root": "#1A1816",
+                "--sl-bg-surface": "#221F1D",
+                "--sl-bg-surface-dim": "#141210",
+                "--sl-bg-surface-bright": "#3A3634",
+                "--sl-bg-container": "#221F1D",
+                "--sl-bg-container-high": "#2A2624",
+                "--sl-bg-container-highest": "#34302E",
+                "--sl-bg-inverse": "#E8E2DE",
 
                 # ═══════════════════════════════════════════════════════════════
                 # ELEVATION — Dark Glass Shadows with Ambient Glow
@@ -165,48 +165,48 @@ class SlateDesignTokens:
                 "--sl-glass-elevation": "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # TEXT — High Contrast White Hierarchy
+                # TEXT — Warm White Hierarchy (design-tokens.json)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-text-primary": "#FAFAFA",
-                "--sl-text-secondary": "#A1A1AA",
-                "--sl-text-tertiary": "#71717A",
-                "--sl-text-disabled": "#3F3F46",
-                "--sl-text-on-primary": "#000000",
-                "--sl-text-on-accent": "#000000",
+                "--sl-text-primary": "#E8E2DE",
+                "--sl-text-secondary": "#CAC4BF",
+                "--sl-text-tertiary": "#4D4845",
+                "--sl-text-disabled": "#3F3B38",
+                "--sl-text-on-primary": "#FFFFFF",
+                "--sl-text-on-accent": "#FFFFFF",
 
                 # ═══════════════════════════════════════════════════════════════
-                # PRIMARY ACCENT — Copper (Watchmaker Heritage)
+                # PRIMARY ACCENT — Warm Rust (design-tokens.json)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-accent": "#B87333",
-                "--sl-accent-light": "#D4956B",
-                "--sl-accent-dark": "#8B5E2B",
-                "--sl-accent-container": "rgba(184,115,51,0.12)",
-                "--sl-accent-on-container": "#F5DCC8",
-                "--sl-accent-glow": "0 0 40px rgba(184,115,51,0.2)",
+                "--sl-accent": "#B85A3C",
+                "--sl-accent-light": "#D4785A",
+                "--sl-accent-dark": "#8B4530",
+                "--sl-accent-container": "rgba(184,90,60,0.12)",
+                "--sl-accent-on-container": "#3D1E10",
+                "--sl-accent-glow": "0 0 40px rgba(184,90,60,0.2)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # SECONDARY — Electric Blue (Tech/Data)
+                # SECONDARY — Gray-Purple (design-tokens.json)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-secondary": "#3B82F6",
-                "--sl-secondary-light": "#60A5FA",
-                "--sl-secondary-dark": "#2563EB",
-                "--sl-secondary-container": "rgba(59,130,246,0.12)",
-                "--sl-secondary-glow": "0 0 30px rgba(59,130,246,0.25)",
+                "--sl-secondary": "#5D5D74",
+                "--sl-secondary-light": "#7A7A94",
+                "--sl-secondary-dark": "#424258",
+                "--sl-secondary-container": "rgba(93,93,116,0.12)",
+                "--sl-secondary-glow": "0 0 30px rgba(93,93,116,0.25)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # TERTIARY — Neon Violet (Premium)
+                # TERTIARY — Olive Green (design-tokens.json)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-tertiary": "#8B5CF6",
-                "--sl-tertiary-light": "#A78BFA",
-                "--sl-tertiary-dark": "#7C3AED",
-                "--sl-tertiary-container": "rgba(139,92,246,0.12)",
+                "--sl-tertiary": "#6B8E23",
+                "--sl-tertiary-light": "#8FBC3F",
+                "--sl-tertiary-dark": "#4A6418",
+                "--sl-tertiary-container": "rgba(107,142,35,0.12)",
 
                 # ═══════════════════════════════════════════════════════════════
                 # BORDERS — Subtle Glass Edges
                 # ═══════════════════════════════════════════════════════════════
                 "--sl-border": "rgba(255,255,255,0.06)",
                 "--sl-border-variant": "rgba(255,255,255,0.12)",
-                "--sl-border-focus": "#B87333",
+                "--sl-border-focus": "#B85A3C",
                 "--sl-outline": "rgba(255,255,255,0.04)",
 
                 # ═══════════════════════════════════════════════════════════════
@@ -225,10 +225,10 @@ class SlateDesignTokens:
                 "--sl-error-glow": "0 0 30px rgba(239,68,68,0.3)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # GLASSMORPHISM — 2026 Dark Glass Aesthetic
+                # GLASSMORPHISM — Warm Dark Glass Aesthetic
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-glass-bg": cls.GLASS["bg"],
-                "--sl-glass-bg-elevated": cls.GLASS["bg_elevated"],
+                "--sl-glass-bg": "rgba(26,24,22,0.6)",
+                "--sl-glass-bg-elevated": "rgba(20,18,16,0.8)",
                 "--sl-glass-border": cls.GLASS["border"],
                 "--sl-glass-border-hover": cls.GLASS["border_hover"],
                 "--sl-glass-blur": cls.GLASS["blur"],
@@ -236,17 +236,17 @@ class SlateDesignTokens:
                 "--sl-glass-shine": cls.GLASS["shine"],
 
                 # ═══════════════════════════════════════════════════════════════
-                # AMBIENT GRADIENTS — Floating Light Orbs
+                # AMBIENT GRADIENTS — Floating Light Orbs (brand colors)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-ambient-copper": cls.AMBIENT["copper"],
-                "--sl-ambient-blue": cls.AMBIENT["blue"],
-                "--sl-ambient-violet": cls.AMBIENT["violet"],
+                "--sl-ambient-copper": "radial-gradient(ellipse 50% 50% at 50% 0%, rgba(184,90,60,0.15), transparent 70%)",
+                "--sl-ambient-blue": "radial-gradient(ellipse 40% 40% at 80% 80%, rgba(93,93,116,0.1), transparent 60%)",
+                "--sl-ambient-violet": "radial-gradient(ellipse 30% 30% at 20% 70%, rgba(107,142,35,0.08), transparent 50%)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # HOLOGRAPHIC — Premium Gradient Effects
+                # HOLOGRAPHIC — Premium Gradient Effects (brand palette)
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-holo-gradient": "linear-gradient(135deg, #B87333, #3B82F6, #8B5CF6)",
-                "--sl-holo-text": "linear-gradient(90deg, #B87333 0%, #D4956B 25%, #3B82F6 50%, #8B5CF6 75%, #B87333 100%)",
+                "--sl-holo-gradient": "linear-gradient(135deg, #B85A3C, #5D5D74, #6B8E23)",
+                "--sl-holo-text": "linear-gradient(90deg, #B85A3C 0%, #D4785A 25%, #5D5D74 50%, #6B8E23 75%, #B85A3C 100%)",
 
                 # ═══════════════════════════════════════════════════════════════
                 # TYPOGRAPHY — Premium Fonts
