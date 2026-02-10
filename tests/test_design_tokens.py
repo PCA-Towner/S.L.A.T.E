@@ -18,24 +18,29 @@ class TestColorTokens:
     """Test ColorTokens dataclass."""
 
     def test_default_primary(self):
+        # Modified: 2026-02-10T13:00:00Z | Author: COPILOT | Change: Update to match design-tokens.json source of truth (warm rust)
         tokens = ColorTokens()
-        assert tokens.primary == "#B87333"
+        assert tokens.primary == "#B85A3C"
 
     def test_default_secondary(self):
+        # Modified: 2026-02-10T13:00:00Z | Author: COPILOT | Change: Update to match design-tokens.json source of truth (gray-purple)
         tokens = ColorTokens()
-        assert tokens.secondary == "#3B82F6"
+        assert tokens.secondary == "#5D5D74"
 
     def test_default_tertiary(self):
+        # Modified: 2026-02-10T13:00:00Z | Author: COPILOT | Change: Update to match design-tokens.json source of truth (olive green)
         tokens = ColorTokens()
-        assert tokens.tertiary == "#8B5CF6"
+        assert tokens.tertiary == "#6B8E23"
 
     def test_dark_surface(self):
+        # Modified: 2026-02-10T13:00:00Z | Author: COPILOT | Change: Update to match design-tokens.json source of truth (warm near-black)
         tokens = ColorTokens()
-        assert tokens.surface_dark == "#000000"
+        assert tokens.surface_dark == "#1A1816"
 
     def test_on_primary_color(self):
+        # Modified: 2026-02-10T13:00:00Z | Author: COPILOT | Change: Update to match design-tokens.json source of truth (white on rust)
         tokens = ColorTokens()
-        assert tokens.on_primary == "#000000"
+        assert tokens.on_primary == "#FFFFFF"
 
     def test_custom_primary(self):
         tokens = ColorTokens(primary="#FF0000")
