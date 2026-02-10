@@ -1,5 +1,6 @@
 # S.L.A.T.E. Agent Instructions
 # Modified: 2026-02-09T18:00:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, Spec 026 analytics/alignment/cost system
+# Modified: 2026-02-10T04:05:00-05:00 | Author: Gemini (Antigravity) | Change: Add Deep Magic Integrator (DMI) documentation
 
 ## Overview
 SLATE (Synchronized Living Architecture for Transformation and Evolution) is a local-first
@@ -65,6 +66,32 @@ Autonomous Loop ──▶ copilot_agent_bridge.py ──▶ .slate_copilot_bridg
 - **slate-benchmark**: Performance benchmarks (`python slate/slate_benchmark.py`)
 - **slate-chromadb**: Vector store operations (`python slate/slate_chromadb.py --status`)
 - **slate-ci**: CI/CD workflow dispatch and monitoring via GitHub API
+- **slate-dmi**: Deep Magic Integrator — classify/protect arcane code (`python slate/deep_magic_integrator.py --classify`)
+
+### Deep Magic Integrator (DMI)
+The DMI is SLATE's autonomous handler of arcane code. It detects, classifies, and safely
+manages the three magic tiers defined in The Jargon File (catb.org):
+
+| Tier | Description | Strategy | Risk |
+|------|-------------|----------|------|
+| **Deep Magic** | Esoteric theoretical code (FFT, crypto, number theory) | PRESERVE invariants, verify with sympy | High |
+| **Black Magic** | Empirical hacks (Quake 0x5f3759df, bit tricks) | ISOLATE with facades, add warnings | Critical |
+| **Heavy Wizardry** | Platform-specific (ctypes, SSE, inline asm, Win32) | GUARD with shims + fallbacks | High |
+| **Mundane** | Normal code | Standard merge | Low |
+
+#### Core Files
+- `slate/deep_magic_integrator.py` — Main integrator (~1834 lines), all 8 capabilities + CLI
+- `slate/dmi_config.py` — Configuration dataclass (thresholds, feature flags, known classics)
+- `slate/dmi_patterns.py` — Regex libraries, AST patterns, known signatures
+- `tests/test_deep_magic_integrator.py` — 51 tests across all tiers
+
+#### MCP Tool: `slate_dmi`
+Actions: `classify`, `analyze`, `merge`, `validate`, `assess-risk`, `integrate`, `status`
+
+#### Agent Integration
+- Agents encountering arcane code should route through DMI before modifying it
+- Planner can request `classify_magic` as a pre-analysis step
+- Post-Coder pipeline: Coder → Tester → DMI → Reviewer
 
 ### ClaudeCode Agent (CLAUDECODE)
 The `CLAUDECODE` agent (Opus 4.6) is the inference and collaboration provider for SLATE.
@@ -214,6 +241,8 @@ slate/              # Core SDK modules (30+ Python files)
   token_counter.py          # Spec 025: LLM token metering with cost tracking
   energy_scheduler.py       # Spec 025: Energy-aware task scheduling
   token_propagator.py       # Spec 025: Design token distribution
+  # Modified: 2026-02-10T12:55:00Z | Author: COPILOT | Change: Add one-shot detector to AGENTS.md project structure
+  one_shot_detector.py      # One-shot task detection (P011-ONESHOT)
 
 agents/             # API servers & agent modules
   runner_api.py             # RunnerAPI class for CI integration

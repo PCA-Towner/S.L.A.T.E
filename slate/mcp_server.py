@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Modified: 2026-02-07T10:45:00Z | Author: COPILOT | Change: Add Claude Code validation tool
 # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Integrate token validation into MCP request flow
+# Modified: 2026-02-10T03:58:00-05:00 | Author: Gemini (Antigravity) | Change: Add Deep Magic Integrator (DMI) MCP tool
 # AI Note: When modifying this file, add a dated comment with your agent name.
 """
 SLATE MCP Server - Model Context Protocol server for Claude Code / Copilot integration.
@@ -443,6 +444,33 @@ async def list_tools() -> list[Tool]:
                 }
             }
         ),
+        Tool(
+            name="slate_dmi",
+            description="Deep Magic Integrator — classify, analyze, and safely handle arcane code (Deep Magic, Black Magic, Heavy Wizardry)",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["classify", "analyze", "merge", "validate", "assess-risk", "integrate", "status"],
+                        "description": "classify: classify code magic type, analyze: scan codebase for magic hotspots, merge: semantic merge with magic awareness, validate: check architecture invariants, assess-risk: risk assessment, integrate: full pipeline, status: show magic inventory",
+                        "default": "status"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Code snippet to classify/analyze (for classify, merge, validate, assess-risk)"
+                    },
+                    "file_path": {
+                        "type": "string",
+                        "description": "File path for context (optional)"
+                    },
+                    "original_code": {
+                        "type": "string",
+                        "description": "Original code for merge/validate actions"
+                    }
+                }
+            }
+        ),
     ]
 
 
@@ -596,6 +624,22 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
             result = run_slate_command("schematic_sdk/cli.py", "from-tech-tree", "--output", output, "--theme", theme)
         else:
             result = run_slate_command("schematic_sdk/cli.py", "from-system", "--output", output, "--theme", theme)
+
+    # Modified: 2026-02-10T03:58:00-05:00 | Author: Gemini (Antigravity) | Change: DMI MCP handler
+    elif name == "slate_dmi":
+        action = arguments.get("action", "status")
+        try:
+            from slate.deep_magic_integrator import DeepMagicIntegrator
+            dmi = DeepMagicIntegrator()
+            dmi_result = dmi.handle_tool_call(action, arguments)
+            result = {
+                "success": True,
+                "stdout": json.dumps(dmi_result, indent=2, default=str),
+                "stderr": "",
+                "returncode": 0,
+            }
+        except Exception as e:
+            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
 
     else:
         result = {
