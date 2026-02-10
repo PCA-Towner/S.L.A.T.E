@@ -95,9 +95,12 @@ COPY slate/pii_scanner.py slate/
 # ActionGuard (validates all actions, blocks dangerous patterns)
 COPY slate/action_guard.py slate/
 
-# ── Claude Code Plugin (embedded in container) ───────────────────────
-COPY .claude-plugin/ .claude-plugin/
-COPY .claude/commands/ .claude/commands/
+# ── Claude Code Plugin (not needed in bot container — excluded by .dockerignore) ──
+# Modified: 2026-02-11T02:30:00Z | Author: COPILOT | Change: Remove .claude-plugin and .claude/commands COPY — excluded by root .dockerignore and not needed by bot
+# .claude-plugin/ and .claude/commands/ are development-only Claude Code artifacts.
+# The Discord bot operates independently via discord.py + Ollama.
+
+# ── SLATE Skills (read-only, used for /slate-help and /slate-docs) ──
 COPY skills/ skills/
 
 # ── Data Files (read-only defaults) ─────────────────────────────────

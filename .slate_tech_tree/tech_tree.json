@@ -1,6 +1,6 @@
 {
-  "version": "3.1.0",
-  "last_updated": "2026-02-10T12:00:00Z",
+  "version": "3.2.0",
+  "last_updated": "2026-02-10T18:00:00Z",
   "metadata": {
     "project": "S.L.A.T.E.",
     "description": "Synchronized Living Architecture for Transformation and Evolution",
@@ -613,6 +613,30 @@
         "docs/pages/forge.html",
         "slate/forge_ai_engine.py"
       ]
+    },
+    {
+      "id": "deep-magic-integrator",
+      "name": "Deep Magic Integrator",
+      "status": "complete",
+      "phase": 3,
+      "description": "Code intelligence system for arcane code: classifies Deep Magic (theoretical/math), Black Magic (empirical), Heavy Wizardry (platform/hardware). Pre-write gate in autonomous loop blocks risky modifications. MCP tool, risk assessment, merge strategies, test synthesis",
+      "paths": [
+        "slate/deep_magic_integrator.py",
+        "slate/dmi_config.py",
+        "slate/dmi_patterns.py",
+        "tests/test_deep_magic_integrator.py"
+      ]
+    },
+    {
+      "id": "one-shot-detector",
+      "name": "One-Shot Task Detector",
+      "status": "complete",
+      "phase": 3,
+      "description": "Task complexity classifier (P011-ONESHOT): ONE_SHOT/FEW_SHOT/MULTI_STEP tiers. Pattern matching, agent heuristics, structural analysis. Skips DIAGNOSE/VERIFY for simple tasks, saving time and tokens",
+      "paths": [
+        "slate/one_shot_detector.py",
+        "tests/test_one_shot_detector.py"
+      ]
     }
   ],
   "edges": [
@@ -837,6 +861,11 @@
     {"from": "ui-dev", "to": "forge-game"},
     {"from": "unified-ai-backend", "to": "forge-game"},
     {"from": "spec-system", "to": "forge-game"},
-    {"from": "brand-identity", "to": "forge-game"}
+    {"from": "brand-identity", "to": "forge-game"},
+    {"from": "agent-system", "to": "deep-magic-integrator"},
+    {"from": "autonomous-loop", "to": "deep-magic-integrator"},
+    {"from": "mcp-server", "to": "deep-magic-integrator"},
+    {"from": "autonomous-loop", "to": "one-shot-detector"},
+    {"from": "agent-system", "to": "one-shot-detector"}
   ]
 }

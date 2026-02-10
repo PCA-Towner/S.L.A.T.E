@@ -1,13 +1,13 @@
 {
   "mcpServers": {
     "slate": {
-      "command": "E:/11132025/.venv_slate_ag/Scripts/python.exe",
+      "command": "E:\\11132025\\.venv_slate_ag\\Scripts\\python.exe",
       "args": [
         "slate/mcp_server.py"
       ],
-      "cwd": "E:/11132025",
+      "cwd": "E:\\11132025",
       "env": {
-        "PYTHONPATH": "E:/11132025",
+        "PYTHONPATH": "E:\\11132025",
         "SLATE_BEHAVIOR": "operator",
         "SLATE_ACTIONGUARD": "enabled"
       },

@@ -59,6 +59,7 @@ Despite bypass mode, security is maintained through:
 | **P008-GIT** | Git ops | Git operations with safety rules |
 | **P009-K8S** | K8s ops | Kubernetes deployment |
 | **P010-AUTONOMOUS** | Background | Autonomous task processing |
+| **P011-ONESHOT** | Task pre-check | One-shot detection — skip DIAGNOSE/VERIFY for simple tasks |
 
 ### MCP Tools (Bypass Enabled)
 
@@ -77,7 +78,8 @@ Despite bypass mode, security is maintained through:
       "mcp__slate__slate_gpu(*)",
       "mcp__slate__slate_claude_code(*)",
       "mcp__slate__slate_spec_kit(*)",
-      "mcp__slate__slate_schematic(*)"
+      "mcp__slate__slate_schematic(*)",
+      "mcp__slate__slate_dmi(*)"
     ]
   }
 }
@@ -278,6 +280,11 @@ slate/              # Core SDK modules (30 Python files)
   runner_fallback.py        # Runner fallback logic
   slate_terminal_monitor.py # Terminal activity tracking
   slate_discussion_manager.py # Discussion automation
+  # Modified: 2026-02-10T12:55:00Z | Author: COPILOT | Change: Add one-shot detector to project structure
+  one_shot_detector.py      # One-shot task detection (P011-ONESHOT)
+  deep_magic_integrator.py  # DMI: arcane code classifier + pre-write gate
+  dmi_config.py             # DMI configuration and known patterns
+  dmi_patterns.py           # DMI regex/heuristic pattern libraries
 
 agents/             # API servers & agent modules
   runner_api.py             # RunnerAPI class (GitHub API integration)
