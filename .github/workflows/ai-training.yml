@@ -20,25 +20,25 @@ name: AI Training
 on:
   schedule:
     # Weekly Sunday 5am UTC (after maintenance completes)
-    - cron: '0 5 * * 0'
+    - cron: "0 5 * * 0"
   workflow_dispatch:
     inputs:
       force_train:
-        description: 'Force training even with insufficient data'
+        description: "Force training even with insufficient data"
         required: false
         default: false
         type: boolean
       base_model:
-        description: 'Base model for training'
+        description: "Base model for training"
         required: false
-        default: 'mistral-nemo'
+        default: "mistral-nemo"
         type: choice
         options:
           - mistral-nemo
           - llama3.2
           - codellama:13b
       skip_validation:
-        description: 'Skip security validation (NOT recommended)'
+        description: "Skip security validation (NOT recommended)"
         required: false
         default: false
         type: boolean
@@ -59,7 +59,7 @@ jobs:
     runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 45
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     outputs:
       samples_collected: ${{ steps.collect.outputs.samples_collected }}
       secrets_blocked: ${{ steps.collect.outputs.secrets_blocked }}
@@ -70,10 +70,10 @@ jobs:
       - name: Checkout (Full History)
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0  # FULL git history for comprehensive training
+          fetch-depth: 0 # FULL git history for comprehensive training
 
+      # Modified: 2026-02-10T05:30:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python
-        shell: pwsh
 
       - name: Verify Ollama (Local AI)
         id: ollama
@@ -194,7 +194,7 @@ jobs:
       (needs.collect-training-data.outputs.validation_passed != 'False' || inputs.skip_validation == true)
     timeout-minutes: 120
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     outputs:
       completed: ${{ steps.train.outputs.completed }}
       model_name: ${{ steps.train.outputs.model_name }}
@@ -203,8 +203,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # Modified: 2026-02-10T05:30:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python
-        shell: pwsh
 
       - name: Download Training Data
         uses: actions/download-artifact@v7
@@ -382,8 +382,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # Modified: 2026-02-10T05:30:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python
-        shell: pwsh
 
       - name: Queue Follow-up AI Tasks
         run: |
