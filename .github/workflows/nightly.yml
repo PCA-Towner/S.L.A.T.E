@@ -25,7 +25,7 @@ defaults:
 jobs:
   full-test-suite:
     name: Tests (${{ matrix.suite }})
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -58,7 +58,7 @@ jobs:
 
   slate-health:
     name: SLATE Health
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -89,7 +89,7 @@ jobs:
 
   sdk-import-audit:
     name: SDK Import Audit
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -117,7 +117,7 @@ jobs:
 
   dependency-check:
     name: Dependency Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -141,7 +141,7 @@ jobs:
 
   ai-codebase-analysis:
     name: AI Codebase Analysis
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 60
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -196,7 +196,7 @@ jobs:
   # ------------ Semantic Kernel Nightly Validation ------------
   semantic-kernel-nightly:
     name: SK Nightly Validation
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -303,7 +303,7 @@ jobs:
   # ------------ Nightly Transformer Analysis (Matrix) ------------
   transformer-nightly:
     name: Transformer (${{ matrix.task }})
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -352,7 +352,7 @@ jobs:
 
   summary:
     name: Nightly Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: [full-test-suite, slate-health, sdk-import-audit, dependency-check, ai-codebase-analysis, transformer-nightly, semantic-kernel-nightly]
     if: always()
     steps:
@@ -373,7 +373,7 @@ jobs:
   # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Add release health check to nightly
   release-health:
     name: Release Health Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: [full-test-suite, slate-health]
     if: always()
     timeout-minutes: 10

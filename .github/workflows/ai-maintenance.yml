@@ -63,10 +63,13 @@ permissions:
 jobs:
   ai-maintenance:
     name: AI-Powered Maintenance
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 120  # 2 hours max for training
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
+    # Modified: 2026-02-11T03:00:00Z | Author: COPILOT | Change: Add missing outputs for fork-ai-analysis job dependency
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
 
     steps:
       - name: Checkout
@@ -319,6 +322,85 @@ jobs:
           }
         shell: powershell
 
+      # Phase 4: Autonomous Spec & Doc Maintenance
+      - name: Maintain spec statuses
+        if: contains(fromJSON('["quick", "full", "all"]'), steps.mode.outputs.mode)
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host "  Autonomous Spec Status Maintenance"
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host ""
+
+          python slate/slate_spec_validator.py --update-statuses --json > spec_maintenance.json
+
+          $results = Get-Content spec_maintenance.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+          if ($results) {
+            Write-Host "Specs updated: $($results.updated), Skipped: $($results.skipped)"
+          }
+        shell: powershell
+
+      - name: Generate tests for untested changes
+        if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host "  AI-Powered Test Generation"
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host ""
+
+          python slate/slate_auto_test_generator.py --detect --json > untested.json
+          python slate/slate_ai_orchestrator.py --generate-tests --json > test_gen.json
+
+          $results = Get-Content test_gen.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+          if ($results) {
+            Write-Host "Untested files: $($results.untested_files), Tests generated: $($results.tests_generated)"
+          }
+        shell: powershell
+
+      - name: Run auto-generated tests
+        if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode)
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host "  Running Auto-Generated Tests"
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host ""
+
+          python slate/slate_auto_test_generator.py --run --json > test_results.json
+
+          $results = Get-Content test_results.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+          if ($results) {
+            Write-Host "Total: $($results.total), Passed: $($results.passed), Failed: $($results.failed)"
+          }
+        shell: powershell
+
+      - name: Maintain documentation
+        if: contains(fromJSON('["quick", "docs", "full", "all"]'), steps.mode.outputs.mode)
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host "  Autonomous Documentation Maintenance"
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host ""
+
+          python slate/slate_doc_maintainer.py --detect-stale --json > stale_docs.json
+          python slate/slate_doc_maintainer.py --update-readme --json > readme_update.json
+
+          $stale = Get-Content stale_docs.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+          $readme = Get-Content readme_update.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+          if ($stale) {
+            Write-Host "Stale docs: $($stale.Count)"
+          }
+          if ($readme) {
+            Write-Host "README updated: $($readme.updated)"
+          }
+        shell: powershell
+
       - name: Commit Spec Wiki Updates
         if: steps.speckit.outputs.wiki_pages > 0
         run: |
@@ -437,7 +519,7 @@ jobs:
   # Parallel job for fork analysis
   fork-ai-analysis:
     name: AI Fork Analysis
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     needs: ai-maintenance
     if: contains(fromJSON('["full", "all"]'), needs.ai-maintenance.outputs.mode)
     timeout-minutes: 30

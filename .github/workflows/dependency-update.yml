@@ -49,7 +49,7 @@ concurrency:
 jobs:
   update-deps:
     name: Update Dependencies
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     defaults:
       run:
         shell: powershell

@@ -25,7 +25,7 @@ permissions:
 jobs:
   sync-labels:
     name: Sync Labels
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6

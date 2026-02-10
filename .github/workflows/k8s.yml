@@ -56,7 +56,7 @@ jobs:
   # ---- Pre-flight: Verify cluster connectivity and prerequisites ----
   preflight:
     name: K8s Pre-flight
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     if: ${{ github.event.inputs.action != 'teardown' || github.event_name == 'workflow_run' }}
     outputs:
@@ -97,7 +97,7 @@ jobs:
   # ---- Deploy: Apply manifests to cluster ----
   deploy:
     name: Deploy to K8s (${{ github.event.inputs.environment || 'local' }})
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: preflight
     if: ${{ (github.event.inputs.action == 'deploy' || github.event_name == 'workflow_run') && needs.preflight.outputs.cluster_ready == 'true' }}
     timeout-minutes: 15
@@ -149,7 +149,7 @@ jobs:
   # ---- Status: Report cluster state ----
   status:
     name: K8s Status
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     if: ${{ github.event.inputs.action == 'status' }}
     timeout-minutes: 5
     steps:
@@ -164,7 +164,7 @@ jobs:
   # ---- Health: Deep health check ----
   health:
     name: K8s Health Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     if: ${{ github.event.inputs.action == 'health' }}
     timeout-minutes: 5
     steps:
@@ -179,7 +179,7 @@ jobs:
   # ---- Teardown: Remove SLATE from cluster ----
   teardown:
     name: Teardown K8s
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     if: ${{ github.event.inputs.action == 'teardown' }}
     timeout-minutes: 10
     steps:
@@ -194,7 +194,7 @@ jobs:
   # ---- Summary ----
   summary:
     name: K8s Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: [preflight, deploy, status, health, teardown]
     if: always()
     timeout-minutes: 5

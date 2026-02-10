@@ -21,7 +21,7 @@ defaults:
 jobs:
   quality:
     name: Code Quality
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -36,7 +36,7 @@ jobs:
 
   tests:
     name: Tests
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -52,7 +52,7 @@ jobs:
 
   sdk-check:
     name: SDK Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -79,7 +79,7 @@ jobs:
 
   security:
     name: Security
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -94,7 +94,7 @@ jobs:
 
   summary:
     name: PR Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: [quality, tests, sdk-check, security, ai-pr-review]
     if: always()
     steps:
@@ -112,7 +112,7 @@ jobs:
   # ------------ AI-Powered PR Review (GPU Inference) ------------
   ai-pr-review:
     name: AI PR Review (GPU)
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'

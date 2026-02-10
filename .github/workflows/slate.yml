@@ -20,7 +20,7 @@ defaults:
 jobs:
   slate-status:
     name: SLATE Status Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -32,7 +32,7 @@ jobs:
 
   sdk-validation:
     name: SDK Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -60,7 +60,7 @@ jobs:
 
   tech-tree:
     name: Tech Tree Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -84,7 +84,7 @@ jobs:
 
   dashboard:
     name: Dashboard Smoke Test
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -98,7 +98,7 @@ jobs:
 
   agents:
     name: Agent Module Test
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -114,7 +114,7 @@ jobs:
 
   slate-agent:
     name: SLATE Agent Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -170,7 +170,7 @@ jobs:
 
   extension-build:
     name: Extension Build Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -202,7 +202,7 @@ jobs:
 
   task-queue:
     name: Task Queue Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -231,7 +231,7 @@ jobs:
 
   summary:
     name: SLATE Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     needs: [slate-status, sdk-validation, tech-tree, dashboard, agents, slate-agent, extension-build, task-queue, ai-inference-validation, semantic-kernel-integration]
     if: always()
     steps:
@@ -255,7 +255,7 @@ jobs:
   # ------------ Semantic Kernel Integration ------------
   semantic-kernel-integration:
     name: Semantic Kernel Integration
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -363,7 +363,7 @@ jobs:
   # ------------ AI Inference Validation (GPU) ------------
   ai-inference-validation:
     name: AI Inference Validation
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'

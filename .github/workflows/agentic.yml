@@ -52,7 +52,7 @@ jobs:
   # ------------ GPU Inference Health ------------
   inference-health:
     name: Inference Health
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 5
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -117,7 +117,7 @@ jobs:
     name: Autonomous Agent
     needs: inference-health
     if: github.event.inputs.mode == 'autonomous' || github.event_name == 'schedule' || github.event_name == 'push'
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 60
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -139,11 +139,28 @@ jobs:
         continue-on-error: true
       - name: Discover tasks
         run: python slate/slate_unified_autonomous.py --discover
+      # Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Add spec/test/doc maintenance to autonomous loop
+      - name: Maintain spec statuses
+        run: python slate/slate_spec_validator.py --update-statuses --json
+        continue-on-error: true
+      - name: Auto-generate tests for recent changes
+        run: |
+          python slate/slate_auto_test_generator.py --detect --json
+          python slate/slate_auto_test_generator.py --generate --json
+        continue-on-error: true
       - name: Run autonomous loop
         run: |
           $max = '${{ github.event.inputs.max_tasks }}'
           if (-not $max) { $max = '10' }
           python slate/slate_unified_autonomous.py --run --max $max --stop-on-empty
+      - name: Run auto-generated tests
+        run: python slate/slate_auto_test_generator.py --run --json
+        continue-on-error: true
+      - name: Update documentation
+        run: |
+          python slate/slate_doc_maintainer.py --update-readme --json
+          python slate/slate_doc_maintainer.py --update-wiki --json
+        continue-on-error: true
       - name: Push results to KANBAN
         run: python slate/slate_project_board.py --push
         continue-on-error: true
@@ -156,7 +173,7 @@ jobs:
     name: Single Task
     needs: inference-health
     if: github.event.inputs.mode == 'single-task'
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -181,7 +198,7 @@ jobs:
     name: Inference Benchmarks
     needs: inference-health
     if: github.event.inputs.mode == 'inference-bench'
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -234,7 +251,7 @@ jobs:
     name: Task Discovery
     needs: inference-health
     if: github.event.inputs.mode == 'discover'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -256,7 +273,7 @@ jobs:
     name: Full Health Check
     needs: inference-health
     if: github.event.inputs.mode == 'health-check'
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -289,7 +306,7 @@ jobs:
     name: Build ${{ matrix.model }}
     needs: inference-health
     if: github.event.inputs.mode == 'build-models'
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -377,7 +394,7 @@ jobs:
     name: SK Benchmark
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -455,7 +472,7 @@ jobs:
     name: Transformer ${{ matrix.task }}
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -506,7 +523,7 @@ jobs:
     name: Copilot SDK Integration
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu, gpu-2]
+    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: '0,1'

@@ -43,7 +43,7 @@ defaults:
 jobs:
   track-pr-achievements:
     name: Track PR Achievements
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.merged == true
@@ -86,7 +86,7 @@ jobs:
 
   weekly-refresh:
     name: Weekly Achievement Refresh
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     if: >-
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.refresh_all == 'true')

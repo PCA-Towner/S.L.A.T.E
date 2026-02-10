@@ -53,7 +53,7 @@ concurrency:
 jobs:
   fork-sync:
     name: Dependency Fork Sync
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, slate, Windows]
     defaults:
       run:
         shell: powershell
