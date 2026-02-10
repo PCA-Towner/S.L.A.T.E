@@ -58,7 +58,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         run: |
@@ -123,7 +123,7 @@ jobs:
       SLATE_RUNNER: "true"
       SLATE_AGENT_MODE: "autonomous"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Build SLATE models (if needed)
         run: python slate/ml_orchestrator.py --train-now
@@ -176,7 +176,7 @@ jobs:
       CUDA_VISIBLE_DEVICES: "0,1"
       SLATE_RUNNER: "true"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Queue task from dispatch
         if: github.event.inputs.task_description != ''
@@ -198,7 +198,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Run ML benchmarks
         run: python slate/ml_orchestrator.py --benchmarks
@@ -247,7 +247,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Sync from KANBAN
         run: python slate/slate_project_board.py --sync
@@ -269,7 +269,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: SLATE system status
         run: python slate/slate_status.py --quick
@@ -320,7 +320,7 @@ jobs:
             gpu: "0"
             description: "7B planning/analysis (mistral base)"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: GPU status before build
         run: nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv,noheader
@@ -386,7 +386,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: SK Status Check
         run: python slate/slate_semantic_kernel.py --status --json
@@ -495,7 +495,7 @@ jobs:
               print(json.dumps({'shape': list(r['embedding'].shape) if hasattr(r.get('embedding'), 'shape') else 'scalar', 'model': r.get('model','?')}, indent=2))
               "
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Run ${{ matrix.task }}
         run: ${{ matrix.script }}
@@ -511,7 +511,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Validate Copilot Agent Bridge
         run: |

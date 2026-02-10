@@ -43,7 +43,7 @@ jobs:
       matrix:
         language: ["python"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - uses: github/codeql-action/init@v4
         with:

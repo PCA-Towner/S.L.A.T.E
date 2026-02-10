@@ -68,7 +68,7 @@ jobs:
 
     steps:
       - name: Checkout (Full History)
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0 # FULL git history for comprehensive training
 
@@ -201,7 +201,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # Modified: 2026-02-10T05:30:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python
@@ -318,7 +318,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Update Registry
         run: |
@@ -380,7 +380,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # Modified: 2026-02-10T05:30:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python

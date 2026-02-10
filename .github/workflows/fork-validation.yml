@@ -75,7 +75,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Check requirements.txt for untrusted packages
@@ -97,7 +97,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - uses: ./.github/actions/setup-slate-python
@@ -164,7 +164,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Check for ActionGuard Bypass Attempts
@@ -213,7 +213,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Scan for Obfuscated Code

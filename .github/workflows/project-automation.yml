@@ -54,7 +54,7 @@ jobs:
       blocked: ${{ steps.scan.outputs.blocked }}
       has_pii: ${{ steps.scan.outputs.has_pii }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup-slate-python
       - name: Scan for PII
@@ -157,7 +157,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup-slate-python
       - name: Board Status
@@ -259,7 +259,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'schedule'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup-slate-python
       - name: Process KANBAN Board

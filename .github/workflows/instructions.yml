@@ -66,10 +66,14 @@ jobs:
       health: ${{ steps.evaluate.outputs.health }}
       agent_availability: ${{ steps.evaluate.outputs.agent_availability }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - name: Setup Python
-        run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
+        run: |
+          # Use SLATE workspace venv (set by pre-job hook), fallback to checkout dir
+          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
+          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
+          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
 
       - name: Evaluate instruction state
         id: evaluate
@@ -102,10 +106,13 @@ jobs:
     needs: evaluate
     if: github.event.inputs.mode != 'evaluate-only'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - name: Setup Python
-        run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
+        run: |
+          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
+          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
+          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
 
       - name: Sync adaptive instructions
         run: |
@@ -128,10 +135,13 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     needs: sync
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - name: Setup Python
-        run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
+        run: |
+          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
+          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
+          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
 
       - name: Validate instruction module
         run: |
@@ -188,10 +198,13 @@ jobs:
     needs: [evaluate, validate]
     if: always()
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
       - name: Setup Python
-        run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
+        run: |
+          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
+          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
+          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
 
       - name: Instruction sync report
         run: |

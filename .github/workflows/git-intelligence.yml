@@ -53,7 +53,7 @@ jobs:
       ollama_ok: ${{ steps.check.outputs.ollama_ok }}
       model_available: ${{ steps.check.outputs.model_available }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Verify Ollama and models
         id: check
@@ -100,7 +100,7 @@ jobs:
       OLLAMA_HOST: '127.0.0.1:11434'
       SLATE_RUNNER: 'true'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Full git history
       - uses: ./.github/actions/setup-slate-python
@@ -299,7 +299,7 @@ jobs:
       CUDA_VISIBLE_DEVICES: '0,1'
       OLLAMA_HOST: '127.0.0.1:11434'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Analyze workflow failures
         run: |
@@ -425,7 +425,7 @@ jobs:
       CUDA_VISIBLE_DEVICES: '0,1'
       OLLAMA_HOST: '127.0.0.1:11434'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: AI security analysis
         run: |
@@ -534,7 +534,7 @@ jobs:
       CUDA_VISIBLE_DEVICES: '0,1'
       OLLAMA_HOST: '127.0.0.1:11434'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Index codebase with ChromaDB
         run: python slate/slate_chromadb.py --index
@@ -707,7 +707,7 @@ jobs:
               print(json.dumps({'modules': len(results), 'results': results}, indent=2))
               "
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-slate-python

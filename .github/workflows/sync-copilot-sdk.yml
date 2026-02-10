@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
     steps:
       - name: Checkout S.L.A.T.E.
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           submodules: true
           fetch-depth: 0

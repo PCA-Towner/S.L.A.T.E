@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python
@@ -112,7 +112,7 @@ jobs:
       cpu-digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -195,7 +195,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
       - uses: ./.github/actions/setup-slate-python

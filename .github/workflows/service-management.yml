@@ -46,14 +46,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # Modified: 2026-02-07T07:30:00Z | Author: COPILOT | Change: Add venv to GITHUB_PATH per SLATE conventions
       - name: Setup Python
         run: |
-          "${{ github.workspace }}\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-          $env:PYTHONPATH = "${{ github.workspace }}"
-          $env:SLATE_WORKSPACE = "${{ github.workspace }}"
+          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
+          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
+          else { "${{ github.workspace }}\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+          $env:PYTHONPATH = "E:\11132025"
+          $env:SLATE_WORKSPACE = "E:\11132025"
         shell: pwsh
 
       - name: Execute Service Action

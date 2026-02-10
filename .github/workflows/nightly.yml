@@ -45,7 +45,7 @@ jobs:
           - suite: ml
             pattern: 'test_ml_orchestrator or test_slate_model_trainer or test_slate_gpu_manager or test_slate_warmup or test_slate_unified_autonomous or test_integrated_autonomous_loop or test_slate_hardware_optimizer'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Install test deps
         run: pip install pytest pytest-cov pytest-asyncio --quiet 2>$null
@@ -59,7 +59,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: SLATE status
         run: python slate/slate_status.py --quick
@@ -88,7 +88,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Audit all modules
         run: |
@@ -114,7 +114,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Check outdated packages
         run: pip list --outdated 2>$null | Select-Object -First 20
@@ -138,7 +138,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         id: ollama
@@ -191,7 +191,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: SK Version & Dependency Check
         run: |
@@ -330,7 +330,7 @@ jobs:
               print(json.dumps(r, indent=2))
               "
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Run ${{ matrix.task }}
         run: ${{ matrix.script }}
@@ -364,7 +364,7 @@ jobs:
     if: always()
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
       - uses: ./.github/actions/setup-slate-python

@@ -24,7 +24,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Ruff lint
         run: |
@@ -37,7 +37,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Install test deps
         run: pip install pytest pytest-cov pytest-asyncio --quiet 2>$null
@@ -51,7 +51,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Validate SDK
         run: |
@@ -76,7 +76,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - name: Security scan
         run: |
@@ -109,7 +109,7 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-slate-python
