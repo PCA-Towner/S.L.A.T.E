@@ -201,3 +201,7 @@ temp_spec.json
 
 # Restored file backups
 *.restored
+
+# Discord bot secrets
+.env
+
