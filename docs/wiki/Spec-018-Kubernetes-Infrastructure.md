@@ -1,6 +1,6 @@
 # Specification: Kubernetes Infrastructure
 <!-- Auto-generated from specs/018-kubernetes-infrastructure/spec.md -->
-<!-- Generated: 2026-02-09T09:07:03.007079+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.631047+00:00 -->
 
 | Property | Value |
 |----------|-------|

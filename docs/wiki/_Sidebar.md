@@ -57,10 +57,12 @@
 - [o] [Dual-GPU Manager](Spec-019-Dual-Gpu-Manager)
 - [o] [Custom SLATE Models](Spec-020-Custom-Slate-Models)
 - [o] [Autonomous Task Loop](Spec-021-Autonomous-Task-Loop)
-- [ ] [SLATE Brand Identity System](Spec-022-Slate-Brand-Identity)
-- [ ] [SLATE Avatar System](Spec-023-Slate-Avatar-System)
-- [ ] [TRELLIS.2 3D Generation Integration](Spec-024-Trellis-3d-Integration)
-
+- [o] [Spec 022: SLATE Brand Identity System](Spec-022-Slate-Brand-Identity)
+- [o] [Spec 023: SLATE Avatar System](Spec-023-Slate-Avatar-System)
+- [o] [Spec 024: TRELLIS.2 3D Generation Integration](Spec-024-Trellis-3d-Integration)
+- [o] [Spec 025: SLATE User Permissions, Interactive Onboarding & Morph System](Spec-025-Slate-User-Permissions-Onboarding)
+- [o] [Spec 026: SLATE Ethics and Security Framework](Spec-026-Slate-Ethics-Security)
+- [o] [Spec 027: Discord Community Bot Integration](Spec-027-Discord-Community-Bot)
 ## Advanced
 - [Development](Development)
 - [Extending SLATE](Development#extending-slate)

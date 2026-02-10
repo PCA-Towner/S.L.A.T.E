@@ -24,7 +24,7 @@ permissions:
 jobs:
   stale:
     name: Manage Stale Items
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/stale@v10

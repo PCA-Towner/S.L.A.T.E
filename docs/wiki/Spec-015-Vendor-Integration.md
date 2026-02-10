@@ -1,6 +1,6 @@
 # Specification: Vendor SDK Integration
 <!-- Auto-generated from specs/015-vendor-integration/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.947061+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.592659+00:00 -->
 
 | Property | Value |
 |----------|-------|

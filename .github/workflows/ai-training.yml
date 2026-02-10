@@ -56,7 +56,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   collect-training-data:
     name: Secure Data Collection
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 45
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -187,7 +187,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   train-model:
     name: Train Custom Model (Local)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     needs: collect-training-data
     if: |
       (needs.collect-training-data.outputs.training_ready == 'True' || inputs.force_train == true) &&
@@ -311,7 +311,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   update-model-registry:
     name: Update Model Registry
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: train-model
     if: needs.train-model.outputs.completed == 'True'
     timeout-minutes: 10
@@ -373,7 +373,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   schedule-ai-tasks:
     name: Schedule AI Tasks
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [collect-training-data, train-model]
     if: always() && needs.collect-training-data.result == 'success'
     timeout-minutes: 15

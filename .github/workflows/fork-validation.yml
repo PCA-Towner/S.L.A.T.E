@@ -24,7 +24,7 @@ defaults:
 jobs:
   security-gate:
     name: Security Gate
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     outputs:
       is_fork: ${{ steps.check.outputs.is_fork }}
@@ -72,7 +72,7 @@ jobs:
     name: SDK Source Guard
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -94,7 +94,7 @@ jobs:
     name: SLATE Prerequisites
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -161,7 +161,7 @@ jobs:
     name: ActionGuard Audit
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -210,7 +210,7 @@ jobs:
     name: Malicious Code Scan
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -246,7 +246,7 @@ jobs:
   validation-summary:
     name: Fork Validation Summary
     needs: [security-gate, sdk-source-guard, slate-prerequisites, action-guard-audit, malicious-code-scan]
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: always()
     timeout-minutes: 5
     steps:

@@ -51,7 +51,7 @@ jobs:
   # ── Build & Push Docker Images ────────────────────────────────────────────
   build:
     name: Build Docker Images
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
     steps:
@@ -98,7 +98,7 @@ jobs:
   # ── Security Scan ─────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: build
     steps:
       - name: Checkout
@@ -123,7 +123,7 @@ jobs:
   # ── Deploy via Kustomize ──────────────────────────────────────────────────
   deploy-kustomize:
     name: Deploy (Kustomize)
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'kustomize' || inputs.deploy_method == '' }}
     environment:
@@ -181,7 +181,7 @@ jobs:
   # ── Deploy via Helm ───────────────────────────────────────────────────────
   deploy-helm:
     name: Deploy (Helm)
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'helm' }}
     environment:
@@ -221,7 +221,7 @@ jobs:
   # ── Post-Deploy Validation ───────────────────────────────────────────────
   validate:
     name: Post-Deploy Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [deploy-kustomize, deploy-helm]
     if: always() && !inputs.dry_run && (needs.deploy-kustomize.result == 'success' || needs.deploy-helm.result == 'success')
     steps:

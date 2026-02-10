@@ -85,7 +85,7 @@ env:
 jobs:
   gate-validate:
     name: '🔒 Gate: Release Validation'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 20
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -161,7 +161,7 @@ jobs:
   ai-inference-check:
     name: '🧠 AI: Local Inference Validation'
     needs: gate-validate
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     if: >
       needs.gate-validate.outputs.validation_passed == 'true' &&
       github.event.inputs.skip_ai_check != 'true'
@@ -237,7 +237,7 @@ jobs:
       needs.gate-validate.outputs.is_release == 'true' &&
       needs.gate-validate.outputs.validation_passed == 'true' &&
       (needs.ai-inference-check.result == 'success' || needs.ai-inference-check.result == 'skipped')
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -330,7 +330,7 @@ jobs:
       needs.gate-validate.outputs.is_release == 'true' &&
       github.event.inputs.action != 'validate' &&
       needs.build-artifacts.result == 'success'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
@@ -439,7 +439,7 @@ jobs:
     if: >
       needs.deploy-stable.result == 'success' &&
       github.event.inputs.action == 'promote'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -506,7 +506,7 @@ jobs:
     name: '📋 Summary'
     needs: [gate-validate, ai-inference-check, build-artifacts, deploy-stable, lock-stable]
     if: always()
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - name: Pipeline Summary

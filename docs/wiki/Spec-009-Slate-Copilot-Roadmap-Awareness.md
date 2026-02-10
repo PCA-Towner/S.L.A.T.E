@@ -1,6 +1,6 @@
 # Specification: @slate Copilot Participant Roadmap Awareness
 <!-- Auto-generated from specs/009-slate-copilot-roadmap-awareness/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.819883+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.498255+00:00 -->
 
 | Property | Value |
 |----------|-------|

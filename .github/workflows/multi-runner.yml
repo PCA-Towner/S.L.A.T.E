@@ -29,7 +29,7 @@ jobs:
   # ------------ JOB 1: slate-runner (primary, has cuda label) ------------
   job-runner-1:
     name: 'Runner 1: SDK Validation'
-    runs-on: [self-hosted, slate, cuda]
+    runs-on: [self-hosted, Windows, slate, cuda]
     defaults:
       run:
         shell: pwsh
@@ -60,7 +60,7 @@ jobs:
   # ------------ JOB 2: slate-runner-2 (GPU 0 label) ------------
   job-runner-2:
     name: 'Runner 2: Tests GPU 0'
-    runs-on: [self-hosted, slate, gpu-0]
+    runs-on: [self-hosted, Windows, slate, gpu-0]
     defaults:
       run:
         shell: pwsh
@@ -90,7 +90,7 @@ jobs:
   # ------------ JOB 3: slate-runner-3 (GPU 1 label) ------------
   job-runner-3:
     name: 'Runner 3: Tests GPU 1'
-    runs-on: [self-hosted, slate, gpu-1]
+    runs-on: [self-hosted, Windows, slate, gpu-1]
     defaults:
       run:
         shell: pwsh
@@ -123,7 +123,7 @@ jobs:
   # ------------ JOB 4: slate-runner-4 (CPU only label) ------------
   job-runner-4:
     name: 'Runner 4: Lint & Security'
-    runs-on: [self-hosted, slate, cpu-only]
+    runs-on: [self-hosted, Windows, slate, cpu-only]
     defaults:
       run:
         shell: pwsh
@@ -151,7 +151,7 @@ jobs:
   # ------------ SUMMARY: Proves all 4 ran on different runners ------------
   summary:
     name: 'Parallel Proof Summary'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [job-runner-1, job-runner-2, job-runner-3, job-runner-4]
     if: always()
     defaults:

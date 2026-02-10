@@ -35,7 +35,7 @@ defaults:
 jobs:
   validate:
     name: Validate Release
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -57,7 +57,7 @@ jobs:
   create-release:
     name: Create Release
     needs: validate
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6

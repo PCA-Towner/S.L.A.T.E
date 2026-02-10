@@ -1,14 +1,6 @@
-# Specification: SLATE Brand Identity System
+# Spec 022: SLATE Brand Identity System
 <!-- Auto-generated from specs/022-slate-brand-identity/spec.md -->
-<!-- Generated: 2026-02-09T16:00:00+00:00 -->
-
-| Property | Value |
-|----------|-------|
-| **Spec Id** | 022-slate-brand-identity |
-| **Status** | specified |
-| **Created** | 2026-02-09 |
-| **Author** | ClaudeCode (Opus 4.6) |
-| **Tech Tree Id** | brand-identity |
+<!-- Generated: 2026-02-10T05:31:19.684121+00:00 -->
 
 ## Contents
 
@@ -17,13 +9,10 @@
   - [Brand Essence](#brand-essence)
   - [Visual Identity](#visual-identity)
   - [Brand Touchpoints](#brand-touchpoints)
-- [Color System](#color-system)
-- [Typography](#typography)
-- [Iconography](#iconography)
-- [Token System Integration](#token-system-integration)
-- [Design Token Distribution](#design-token-distribution)
+  - [Token System Integration](#token-system-integration)
+  - [Design Token Distribution](#design-token-distribution)
 - [Implementation Requirements](#implementation-requirements)
-- [Related Specifications](#related-specifications)
+- [Success Criteria](#success-criteria)
 
 ---
 
@@ -48,15 +37,12 @@ SLATE = Synchronized Living Architecture for Transformation and Evolution
 
 ### Visual Identity
 
-#### Logo System
-
-| Variant | Usage | Format |
-|---------|-------|--------|
-| **Primary** | GitHub, dashboard header | SVG (starburst) |
-| **Compact** | Favicons, small spaces | SVG (hexagon) |
-| **Wordmark** | Documentation, wiki | SVG (logo + "S.L.A.T.E.") |
-| **3D Avatar** | Interactive, social, onboarding | GLB (TRELLIS.2 generated) |
-| **Animated** | Loading states, transitions | CSS/SVG animation |
+| Icon Type | Style | Usage |
+|-----------|-------|-------|
+| **Gear** | Rotating when active | Processing indicators |
+| **Jewel** | Color-coded gem | Status indicators |
+| **Circuit** | Blueprint line art | System connections |
+| **Flow** | Animated dash-array | Data paths |
 
 ### Brand Touchpoints
 
@@ -72,59 +58,16 @@ SLATE = Synchronized Living Architecture for Transformation and Evolution
 | **CLI Output** | Branded ASCII art + color codes |
 | **3D Avatar** | TRELLIS.2 generated interactive representation |
 
-## Color System
-
-The SLATE color system is **locked** and distributed via design tokens:
-
-```css
-/* Primary Palette — Anthropic-inspired warm rust */
---brand-primary: #B85A3C;
---brand-primary-light: #D4785A;
---brand-primary-dark: #8B4530;
-
-/* Blueprint Palette — Technical precision */
---brand-blueprint-bg: #0D1B2A;
---brand-blueprint-grid: #1B3A4B;
---brand-blueprint-accent: #4FC3F7;
-
-/* Status Jewels — Watchmaker complications */
---brand-jewel-active: #4CAF50;
---brand-jewel-pending: #FF9800;
---brand-jewel-error: #F44336;
---brand-jewel-info: #2196F3;
-
-/* Surface System */
---brand-surface-light: #FBF8F6;
---brand-surface-dark: #1A1816;
-```
-
-## Typography
-
-| Use | Font Stack | Weight |
-|-----|-----------|--------|
-| Display | Styrene A, Inter Tight, system-ui | 700 |
-| Body | Tiempos Text, Georgia, serif | 400 |
-| Monospace | Cascadia Code, JetBrains Mono, Consolas | 400 |
-
-## Iconography
-
-| Icon Type | Style | Usage |
-|-----------|-------|-------|
-| **Gear** | Rotating when active | Processing indicators |
-| **Jewel** | Color-coded gem | Status indicators |
-| **Circuit** | Blueprint line art | System connections |
-| **Flow** | Animated dash-array | Data paths |
-
-## Token System Integration
+### Token System Integration
 
 The brand identity connects to the SLATE Token System for:
 - Service identity verification (branded token prefixes: `slsvc_`, `slagt_`, etc.)
 - Plugin authentication with brand-consistent naming
 - API access with rate-limited brand endpoints
 
-## Design Token Distribution
+### Design Token Distribution
 
-Design tokens are distributed to all surfaces from a single source of truth:
+Design tokens are distributed to all surfaces:
 
 ```
 design-tokens.json (source of truth)
@@ -147,14 +90,14 @@ design-tokens.json (source of truth)
 5. **CLI Branding** — ANSI-colored output matching brand palette
 6. **3D Avatar Pipeline** — TRELLIS.2 integration for 3D brand representation
 
-## Related Specifications
+## Success Criteria
 
-- **007-slate-design-system**: Unified design system with M3 + Anthropic art
-- **012-watchmaker-3d-dashboard**: 3D dashboard with watchmaker aesthetic
-- **013-engineering-drawing-theme**: ISO 128/IEC 60617 technical drawing system
-- **014-watchmaker-golden-ratio-ui**: Fibonacci-based layout system
-- **023-slate-avatar-system**: Avatar as brand embodiment
-- **024-trellis-3d-integration**: 3D generation pipeline for brand assets
+- All GitHub surfaces use consistent branding
+- Design tokens propagate to all surfaces automatically
+- Wiki pages follow brand template
+- VS Code theme matches dashboard theme
+- 3D avatar renders correctly in web viewers
+- Brand guidelines document complete and versioned
 
 ---
 *Source: [specs/022-slate-brand-identity/spec.md](../../../specs/022-slate-brand-identity/spec.md)*

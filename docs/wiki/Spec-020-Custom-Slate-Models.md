@@ -1,6 +1,6 @@
 # Specification: Custom SLATE Models
 <!-- Auto-generated from specs/020-custom-slate-models/spec.md -->
-<!-- Generated: 2026-02-09T09:07:03.092324+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.658415+00:00 -->
 
 | Property | Value |
 |----------|-------|

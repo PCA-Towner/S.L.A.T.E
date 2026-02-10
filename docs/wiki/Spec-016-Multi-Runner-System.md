@@ -1,6 +1,6 @@
 # Specification: Multi-Runner System
 <!-- Auto-generated from specs/016-multi-runner-system/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.967758+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.605680+00:00 -->
 
 | Property | Value |
 |----------|-------|

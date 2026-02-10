@@ -41,7 +41,7 @@ concurrency:
 jobs:
   service-action:
     name: ${{ github.event.inputs.action || 'health-check' }}
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
 
     steps:

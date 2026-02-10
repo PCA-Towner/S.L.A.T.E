@@ -48,7 +48,7 @@ defaults:
 jobs:
   pii-scan:
     name: PII Security Scan
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'issues' || github.event_name == 'pull_request'
     outputs:
       blocked: ${{ steps.scan.outputs.blocked }}
@@ -107,7 +107,7 @@ jobs:
 
   auto-add-to-project:
     name: Auto-add to Project
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: pii-scan
     if: |
       always() &&
@@ -154,7 +154,7 @@ jobs:
 
   manual-actions:
     name: Manual Project Actions
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v6
@@ -256,7 +256,7 @@ jobs:
   # Scheduled KANBAN processing - runs every 30 minutes
   scheduled-kanban:
     name: Scheduled KANBAN Processing
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'schedule'
     steps:
       - uses: actions/checkout@v6

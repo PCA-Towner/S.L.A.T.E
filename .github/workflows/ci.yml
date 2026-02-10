@@ -10,7 +10,7 @@
 #   CI runs on EVERY push/PR. Stable release runs on validated code only.
 #
 # Local Runner Requirement:
-#   All jobs run on self-hosted [self-hosted, slate] runners with:
+#   All jobs run on self-hosted [self-hosted, Windows, slate] runners with:
 #   - 2x NVIDIA RTX 5070 Ti (16GB each)
 #   - Local Ollama for AI-powered code review
 #   - SLATE SDK validation
@@ -39,7 +39,7 @@ defaults:
 jobs:
   lint:
     name: Lint & Format
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -55,7 +55,7 @@ jobs:
 
   unit-tests:
     name: Tests (${{ matrix.suite }})
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -88,7 +88,7 @@ jobs:
 
   sdk-validation:
     name: SDK Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -113,7 +113,7 @@ jobs:
 
   security:
     name: Security Scan
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -126,7 +126,7 @@ jobs:
 
   slate-checks:
     name: SLATE Quick Checks
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -167,7 +167,7 @@ jobs:
 
   gpu-validation:
     name: GPU Compute Validation
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -184,7 +184,7 @@ jobs:
   # Modified: 2026-02-09T04:30:00Z | Author: COPILOT | Change: Add K8s manifest validation job
   k8s-validation:
     name: K8s Manifest Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -225,7 +225,7 @@ jobs:
 
   ai-code-review:
     name: AI Code Review
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: github.event_name == 'pull_request'
     timeout-minutes: 15
     steps:
@@ -273,7 +273,7 @@ jobs:
   # ------------ AI Inference on Code Changes (GPU) ------------
   ai-inference:
     name: AI Code Inference
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -337,7 +337,7 @@ jobs:
   # ------------ Semantic Kernel Validation ------------
   semantic-kernel:
     name: Semantic Kernel Validation
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -392,7 +392,7 @@ jobs:
   # ------------ Copilot SDK Validation ------------
   copilot-sdk:
     name: Copilot SDK Integration
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -486,7 +486,7 @@ jobs:
   # ------------ Transformer Pipeline Validation (Matrix across analysis types) ------------
   transformer-analysis:
     name: Transformer (${{ matrix.analysis }})
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -529,7 +529,7 @@ jobs:
 
   summary:
     name: CI Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [lint, unit-tests, sdk-validation, security, slate-checks, gpu-validation, ai-code-review, ai-inference, copilot-sdk, semantic-kernel, transformer-analysis]
     if: always()
     steps:

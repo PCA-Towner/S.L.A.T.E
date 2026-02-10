@@ -87,7 +87,7 @@ jobs:
   # ═══════════════ PHASE 0: Verify Infrastructure ═══════════════
   verify-infra:
     name: Verify Infrastructure
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 5
     outputs:
       ollama_ok: ${{ steps.check.outputs.ollama_ok }}
@@ -180,7 +180,7 @@ jobs:
     if: |
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","docs-generate","docs-update"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 45
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -262,7 +262,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","pages-update"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -317,7 +317,7 @@ jobs:
     if: |
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","research"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 30
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -370,7 +370,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","plan","roadmap","changelog"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -430,7 +430,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","wiki-sync"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 30
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -469,7 +469,7 @@ jobs:
   # ═══════════════ Summary Report ═══════════════
   summary:
     name: Hub Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs:
       [
         verify-infra,

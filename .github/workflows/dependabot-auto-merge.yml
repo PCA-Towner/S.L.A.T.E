@@ -22,7 +22,7 @@ permissions:
 jobs:
   auto-merge:
     name: Auto-Merge Dependabot
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     if: github.actor == 'dependabot[bot]'
     steps:
       - name: Dependabot metadata

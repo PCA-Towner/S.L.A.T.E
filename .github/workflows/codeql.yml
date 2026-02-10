@@ -36,7 +36,7 @@ defaults:
 jobs:
   analyze:
     name: CodeQL Analysis
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 30
     strategy:
       fail-fast: false

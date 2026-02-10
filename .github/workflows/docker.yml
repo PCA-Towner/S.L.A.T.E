@@ -51,7 +51,7 @@ jobs:
   # Validate Docker environment before building
   validate:
     name: Validate Docker Environment
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -74,7 +74,7 @@ jobs:
   # ------------ Build images using matrix strategy (GPU + CPU + Dev) ------------
   build:
     name: Build ${{ matrix.variant }} Image
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [validate]
     timeout-minutes: ${{ matrix.timeout }}
     strategy:
@@ -167,7 +167,7 @@ jobs:
   # Tag latest after both builds succeed
   tag-latest:
     name: Tag Latest
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     steps:
@@ -189,7 +189,7 @@ jobs:
   # Validate compose files after build
   compose-validate:
     name: Validate Compose Files
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [build]
     if: always()
     timeout-minutes: 5
@@ -217,7 +217,7 @@ jobs:
   # Summary
   summary:
     name: Build Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [build, tag-latest, compose-validate]
     if: always()
     steps:

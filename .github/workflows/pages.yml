@@ -78,7 +78,7 @@ jobs:
   # Notify SLATE system
   notify:
     name: Notify SLATE
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: deploy
     if: success()
     continue-on-error: true

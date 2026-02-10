@@ -1,6 +1,6 @@
 # Specification: Autonomous Task Loop
 <!-- Auto-generated from specs/021-autonomous-task-loop/spec.md -->
-<!-- Generated: 2026-02-09T09:07:03.163689+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.669746+00:00 -->
 
 | Property | Value |
 |----------|-------|

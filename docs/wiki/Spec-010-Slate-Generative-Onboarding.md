@@ -1,6 +1,6 @@
 # Specification: SLATE Generative Onboarding UI
 <!-- Auto-generated from specs/010-slate-generative-onboarding/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.838842+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.513361+00:00 -->
 
 | Property | Value |
 |----------|-------|

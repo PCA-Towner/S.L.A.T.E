@@ -1,6 +1,6 @@
 # SLATE Schematic-Integrated GUI Layout Specification
 <!-- Auto-generated from specs/012-schematic-gui-layout/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.873193+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.538497+00:00 -->
 
 | Property | Value |
 |----------|-------|

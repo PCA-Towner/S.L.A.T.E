@@ -22,7 +22,7 @@ permissions:
 jobs:
   sync-fork:
     name: Sync Fork from Upstream
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     defaults:
       run:
         shell: pwsh

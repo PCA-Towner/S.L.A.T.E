@@ -1,6 +1,6 @@
 # Spec 014: Watchmaker Golden Ratio UI — Guided Operations Overhaul
 <!-- Auto-generated from specs/014-watchmaker-golden-ratio-ui/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.926432+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.580790+00:00 -->
 
 | Property | Value |
 |----------|-------|

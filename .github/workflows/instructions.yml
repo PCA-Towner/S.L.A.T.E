@@ -60,7 +60,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   evaluate:
     name: Evaluate System State
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     outputs:
       mode: ${{ steps.evaluate.outputs.mode }}
       health: ${{ steps.evaluate.outputs.health }}
@@ -98,7 +98,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   sync:
     name: Sync to K8s ConfigMap
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: evaluate
     if: github.event.inputs.mode != 'evaluate-only'
     steps:
@@ -125,7 +125,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   validate:
     name: Validate Instruction Integrity
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: sync
     steps:
       - uses: actions/checkout@v6
@@ -184,7 +184,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   report:
     name: Report Instruction State
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [evaluate, validate]
     if: always()
     steps:

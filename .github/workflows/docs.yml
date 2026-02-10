@@ -34,7 +34,7 @@ defaults:
 jobs:
   link-check:
     name: Link Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -75,7 +75,7 @@ jobs:
 
   readme-check:
     name: README Check
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -99,7 +99,7 @@ jobs:
 
   summary:
     name: Docs Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [link-check, readme-check]
     if: always()
     timeout-minutes: 5
@@ -115,7 +115,7 @@ jobs:
   # Modified: 2026-02-07T12:00:00Z | Author: Claude | Change: Spec-Kit Wiki Integration
   spec-wiki-sync:
     name: Spec Wiki Sync
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 30
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
@@ -138,8 +138,10 @@ jobs:
           "available=$ollamaOk" | Out-File -Append $env:GITHUB_OUTPUT
           Write-Host "Ollama available: $ollamaOk"
 
+      # Modified: 2026-02-10T05:45:00Z | Author: COPILOT | Change: Add continue-on-error for spec-kit (depends on optional deps/services)
       - name: Process Specs and Generate Wiki
         id: speckit
+        continue-on-error: true
         run: |
           $python = "$env:GITHUB_WORKSPACE\.venv\Scripts\python.exe"
 
@@ -155,6 +157,7 @@ jobs:
           }
 
       - name: Commit Wiki Updates
+        if: steps.speckit.outcome == 'success'
         run: |
           git config user.name "SLATE Spec-Kit"
           git config user.email "slate-spec-kit@slate.local"

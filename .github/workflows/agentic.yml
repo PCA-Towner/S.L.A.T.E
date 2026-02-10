@@ -53,7 +53,7 @@ jobs:
   # ------------ GPU Inference Health ------------
   inference-health:
     name: Inference Health
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 5
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -116,7 +116,7 @@ jobs:
     name: Autonomous Agent
     needs: inference-health
     if: github.event.inputs.mode == 'autonomous' || github.event_name == 'schedule' || github.event_name == 'push'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 60
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -170,7 +170,7 @@ jobs:
     name: Single Task
     needs: inference-health
     if: github.event.inputs.mode == 'single-task'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -193,7 +193,7 @@ jobs:
     name: Inference Benchmarks
     needs: inference-health
     if: github.event.inputs.mode == 'inference-bench'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -244,7 +244,7 @@ jobs:
     name: Task Discovery
     needs: inference-health
     if: github.event.inputs.mode == 'discover'
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -264,7 +264,7 @@ jobs:
     name: Full Health Check
     needs: inference-health
     if: github.event.inputs.mode == 'health-check'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -295,7 +295,7 @@ jobs:
     name: Build ${{ matrix.model }}
     needs: inference-health
     if: github.event.inputs.mode == 'build-models'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -381,7 +381,7 @@ jobs:
     name: SK Benchmark
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -457,7 +457,7 @@ jobs:
     name: Transformer ${{ matrix.task }}
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -506,7 +506,7 @@ jobs:
     name: Copilot SDK Integration
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: "0,1"

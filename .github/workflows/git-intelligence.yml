@@ -45,7 +45,7 @@ jobs:
   # ---- Verify AI Services ----
   verify-ai:
     name: Verify AI Services
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 5
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -93,7 +93,7 @@ jobs:
     name: Git History Analysis
     needs: verify-ai
     if: needs.verify-ai.outputs.ollama_ok == 'true'
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 30
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -293,7 +293,7 @@ jobs:
     if: |
       needs.verify-ai.outputs.ollama_ok == 'true' && 
       (github.event.inputs.analysis_mode == 'failures' || github.event.inputs.analysis_mode == 'full')
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -419,7 +419,7 @@ jobs:
     if: |
       needs.verify-ai.outputs.ollama_ok == 'true' && 
       (github.event.inputs.analysis_mode == 'security' || github.event.inputs.analysis_mode == 'full')
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -528,7 +528,7 @@ jobs:
     if: |
       needs.verify-ai.outputs.ollama_ok == 'true' && 
       (github.event.inputs.analysis_mode == 'codebase' || github.event.inputs.analysis_mode == 'full')
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -646,7 +646,7 @@ jobs:
     name: Transformer (${{ matrix.analysis }})
     needs: verify-ai
     if: always()
-    runs-on: [self-hosted, slate, gpu]
+    runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -718,7 +718,7 @@ jobs:
   # ---- Summary ----
   summary:
     name: Intelligence Summary
-    runs-on: [self-hosted, slate]
+    runs-on: [self-hosted, Windows, slate]
     needs: [verify-ai, git-analysis, failure-analysis, security-scan, codebase-analysis, transformer-analysis]
     if: always()
     steps:

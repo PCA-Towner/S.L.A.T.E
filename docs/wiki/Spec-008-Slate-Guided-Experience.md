@@ -1,6 +1,6 @@
 # SLATE Guided Experience & Brochure UI Specification
 <!-- Auto-generated from specs/008-slate-guided-experience/spec.md -->
-<!-- Generated: 2026-02-09T09:07:02.799442+00:00 -->
+<!-- Generated: 2026-02-10T05:31:19.493873+00:00 -->
 
 | Property | Value |
 |----------|-------|
