@@ -2736,6 +2736,174 @@ async def discord_stats():
     return stats
 
 
+# ─── Discord Webhook & Live Dashboard Endpoints ──────────────────────────────
+# Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add spec-027 webhook notification & live dashboard endpoints
+
+@app.get("/api/discord/webhooks/status")
+async def discord_webhook_status():
+    """Get Discord webhook engine status (spec-027 §1)."""
+    try:
+        from slate.discord_webhooks import get_webhook_engine
+        engine = get_webhook_engine()
+        return {
+            "enabled": engine.enabled,
+            "channels": engine.configured_channels,
+            "stats": engine.get_stats(),
+        }
+    except Exception as e:
+        return {"error": str(e), "enabled": False}
+
+
+@app.post("/api/discord/webhooks/test")
+async def discord_webhook_test(request: Request):
+    """Send a test webhook to a channel (spec-027 §1)."""
+    try:
+        body = await request.json()
+        channel = body.get("channel", "status")
+        from slate.discord_webhooks import get_webhook_engine, DiscordEmbed, EMBED_COLORS
+        engine = get_webhook_engine()
+        embed = DiscordEmbed(
+            title="🧪 SLATE Webhook Test",
+            description=f"Test message sent to `{channel}` channel via dashboard API.",
+            color=EMBED_COLORS.get("info", 0x2196F3),
+        )
+        embed.footer = "SLATE v3.0.0 • Webhook Test"
+        result = engine.send(channel, embed)
+        return {
+            "success": result.success,
+            "channel": channel,
+            "message_id": result.message_id,
+            "error": result.error,
+        }
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/discord/dashboard/status")
+async def discord_live_dashboard_status():
+    """Get live dashboard status (spec-027 §2)."""
+    try:
+        from slate.discord_live_dashboard import get_live_dashboard
+        dashboard = get_live_dashboard()
+        return dashboard.get_status()
+    except Exception as e:
+        return {"error": str(e), "running": False}
+
+
+@app.post("/api/discord/dashboard/update")
+async def discord_live_dashboard_update():
+    """Trigger a live dashboard update (spec-027 §2)."""
+    try:
+        from slate.discord_live_dashboard import get_live_dashboard
+        dashboard = get_live_dashboard()
+        result = dashboard.create_or_update()
+        return {
+            "success": result.success,
+            "message_id": dashboard.message_id,
+            "update_count": dashboard.update_count,
+            "error": result.error,
+        }
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/api/discord/dashboard/preview")
+async def discord_live_dashboard_preview():
+    """Preview the live dashboard embed as JSON (spec-027 §2)."""
+    try:
+        import time as _time
+        from slate.discord_live_dashboard import build_status_embed
+        embed = build_status_embed(_time.time() - 3600)
+        return embed.to_dict()
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.post("/api/discord/webhooks/notify")
+async def discord_webhook_notify(request: Request):
+    """Send an event notification via webhook (spec-027 §3).
+
+    Body: {"event": "task|gpu|git|docker|workflow|pr", ...event_data}
+    """
+    try:
+        body = await request.json()
+        event_type = body.get("event", "")
+        from slate.discord_webhooks import get_webhook_engine
+        engine = get_webhook_engine()
+
+        handlers = {
+            "task": lambda: engine.notify_task_event(
+                body.get("task_id", ""), body.get("task_title", ""),
+                body.get("status", ""), body.get("agent", "")),
+            "gpu": lambda: engine.notify_gpu_alert(
+                body.get("gpu_index", 0), body.get("alert_type", ""),
+                body.get("value", 0), body.get("threshold", 0)),
+            "git": lambda: engine.notify_git_push(
+                body.get("branch", "main"), body.get("commits", []),
+                body.get("author", "")),
+            "docker": lambda: engine.notify_docker_event(
+                body.get("container", ""), body.get("action", ""),
+                body.get("details", "")),
+            "workflow": lambda: engine.notify_workflow_run(
+                body.get("workflow", ""), body.get("status", ""),
+                body.get("run_number", 0), body.get("url", "")),
+            "pr": lambda: engine.notify_pr_event(
+                body.get("pr_number", 0), body.get("title", ""),
+                body.get("action", ""), body.get("author", "")),
+        }
+
+        handler = handlers.get(event_type)
+        if not handler:
+            return JSONResponse(
+                {"error": f"Unknown event type: {event_type}",
+                 "valid_events": list(handlers.keys())},
+                status_code=400,
+            )
+
+        result = handler()
+        return {"success": result.success, "event": event_type, "error": result.error}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.post("/api/github/webhook-forward")
+async def github_webhook_forward(request: Request):
+    """Receive GitHub webhook events and forward to Discord (spec-027 §4).
+
+    This endpoint can be set as a GitHub webhook URL to forward
+    push, PR, workflow_run, and issue events to Discord channels.
+    """
+    try:
+        event_type = request.headers.get("X-GitHub-Event", "unknown")
+        body = await request.json()
+        from slate.discord_webhooks import get_webhook_engine
+        engine = get_webhook_engine()
+
+        if event_type == "push":
+            commits = [c.get("message", "")[:60] for c in body.get("commits", [])[:5]]
+            branch = body.get("ref", "").replace("refs/heads/", "")
+            author = body.get("pusher", {}).get("name", "unknown")
+            result = engine.notify_git_push(branch, commits, author)
+        elif event_type == "pull_request":
+            pr = body.get("pull_request", {})
+            result = engine.notify_pr_event(
+                pr.get("number", 0), pr.get("title", ""),
+                body.get("action", ""), pr.get("user", {}).get("login", ""),
+            )
+        elif event_type == "workflow_run":
+            wr = body.get("workflow_run", {})
+            result = engine.notify_workflow_run(
+                wr.get("name", ""), wr.get("conclusion", wr.get("status", "")),
+                wr.get("run_number", 0), wr.get("html_url", ""),
+            )
+        else:
+            return {"forwarded": False, "reason": f"Unhandled event: {event_type}"}
+
+        return {"forwarded": result.success, "event": event_type, "error": result.error}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
 # ─── WebSocket ────────────────────────────────────────────────────────────────
 
 # Modified: 2026-02-07T07:30:00Z | Author: COPILOT | Change: Run blocking status() in thread executor to prevent event loop blocking
