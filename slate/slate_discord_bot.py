@@ -28,7 +28,7 @@ Security Architecture:
 ALL responses pass through discord_security.py before reaching Discord.
 NO system internals (IPs, ports, paths, tokens) are ever exposed.
 
-Slash Commands (17):
+Slash Commands (22):
   /slate-status      — Sanitized system health
   /slate-feedback    — Submit community feedback
   /slate-tree        — Tech tree progress
@@ -46,6 +46,11 @@ Slash Commands (17):
   /slate-health      — Detailed service health report
   /slate-version     — Bot version and system info
   /slate-catchphrase — Random SLATE inspiration
+  /slate-learn       — Interactive tutorials (8 topics, 20+ lessons)
+  /slate-explore     — Browse wiki/specs/knowledge base
+  /slate-feedback-form — Multi-field feedback modal
+  /slate-bots        — Verified bot list and AI disclosure policy
+  /slate-deploy      — Admin deployment status
 
 Dependencies:
   discord.py >= 2.3.0 (MIT license)
@@ -92,7 +97,19 @@ from slate.discord_autoresponder import AutoResponder, QuestionDetector
 from slate.discord_workflows import WorkflowEngine
 from slate.discord_showcase import ShowcaseScheduler
 from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer
-from slate.discord_interactive import SupportResponseView
+from slate.discord_interactive import (
+    SupportResponseView, TutorialSelectView, FeedbackModal,
+    ExploreSelectView, AnimatedEmbed, get_ml_logger,
+    SLATE_COLOR as _INTERACTIVE_COLOR,
+    SLATE_ACCENT, SLATE_SUCCESS, SLATE_WARNING, SLATE_ERROR,
+    SLATE_INFO, SLATE_BLUEPRINT, SLATE_SURFACE,
+)
+from slate.discord_bot_security import (
+    classify_intent, get_bot_registry, get_behavior_detector,
+    EVANGELISM_RESPONSES, AI_DISCLOSURE_POLICY,
+)
+from slate.discord_agents import get_agent_bridge, AgentBridge
+from slate.discord_ai_router import get_ai_router, DiscordAIRouter
 
 # ── Constants ─────────────────────────────────────────────────────────
 
@@ -111,7 +128,7 @@ PAGES_URL = "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/"
 
 # SLATE invite link (with permissions integer)
 INVITE_URL = "https://discord.gg/2A4tUnzg2B"
-BOT_VERSION = "4.0.0"
+BOT_VERSION = "5.0.0"
 
 # Owner identification for admin functions
 OWNER_ID = os.environ.get("DISCORD_OWNER_ID", "")
@@ -198,7 +215,7 @@ def _get_busy_fallback_embed(command_name: str) -> "discord.Embed":
     embed = discord.Embed(
         title="⏳ System Busy",
         description=description,
-        color=0xFFA500,  # Amber/warning color
+        color=SLATE_WARNING,
         timestamp=datetime.now(timezone.utc),
     )
     embed.set_footer(text="slate.ai — It's always better with a blank SLATE")
@@ -668,7 +685,6 @@ class SlateBot:
 
             # Owner lockdown check
             if _is_locked():
-                # Only allow owner during lockdown
                 if message.guild and message.guild.owner_id != message.author.id:
                     await message.reply(
                         "🔒 **slate.bot is currently in owner-only mode.** "
@@ -680,55 +696,81 @@ class SlateBot:
             question = message.content
             for mention in message.mentions:
                 question = question.replace(f"<@{mention.id}>", "").replace(f"<@!{mention.id}>", "")
-            # Also strip text mentions of the bot name
             import re as _re
             question = _re.sub(
-                r"(?i)\b(hey\s+)?slate[\s.]?bot[,:]?\s*", "", question,
+                r"(?i)\b(hey\s+|yo\s+|hi\s+)?slate[\s.]?bot[,:]?\s*", "", question,
             ).strip()
 
-            if not question:
-                # Empty mention — give an animated, helpful response with context
-                # about what the bot can do and recent activity
+            # ── Classify intent for smart response routing ──────
+            intent = classify_intent(question) if question else {"intent": "greeting", "confidence": 0.9, "show_tech_buttons": False, "show_prompt_button": False, "conversation_mode": "casual"}
+
+            # ML logging
+            ml = get_ml_logger()
+            ml.log_interaction(
+                "mention",
+                message.author.id,
+                channel_name=message.channel.name if hasattr(message.channel, "name") else "",
+                input_text=question,
+                metadata={"intent": intent["intent"], "confidence": intent["confidence"]},
+            )
+
+            if not question or intent["intent"] == "greeting":
+                # Greeting or empty — warm, conversational response
+                greetings = [
+                    "Hey there! What's on your mind? I'm here to help with anything SLATE.",
+                    "What's up! Feel free to ask me about the project — I know all 27+ specs inside and out.",
+                    "Hey! Ready to help. Ask me anything about SLATE, or try `/slate-learn` for tutorials.",
+                ]
+                import random as _random
+                greeting_text = _random.choice(greetings)
                 embed = discord.Embed(
-                    title="⚡ slate.bot — Ready to Help",
-                    description=(
-                        "I'm the **SLATE AI assistant** — powered by local Ollama inference "
-                        "with knowledge of all 24+ specs, the tech tree, and the full SLATE architecture.\n\n"
-                        "**What can I help with?**"
-                    ),
-                    color=SLATE_COLOR,
+                    description=greeting_text,
+                    color=SLATE_INFO,
                     timestamp=datetime.now(timezone.utc),
                 )
-                embed.add_field(
-                    name="💬 Ask Me Anything",
-                    value=(
-                        "Just type your question! Examples:\n"
-                        "• `@slate.bot my dashboard won't load`\n"
-                        "• `@slate.bot how do I set up GPUs?`\n"
-                        "• `@slate.bot explain the tech tree`"
-                    ),
-                    inline=False,
+                embed.set_footer(text=f"slate.bot • 🤖 AI • Conversation")
+                await message.reply(embed=embed)
+                return
+
+            # ── Evangelism opportunity ──────
+            if intent["intent"] == "evangelism_opportunity":
+                import random as _random
+                evang_text = _random.choice(EVANGELISM_RESPONSES)
+                safe = self.security.sanitize_output(evang_text)
+                if safe.allowed:
+                    evang_text = safe.filtered_content
+                embed = discord.Embed(
+                    description=evang_text,
+                    color=SLATE_SUCCESS,
+                    timestamp=datetime.now(timezone.utc),
                 )
-                embed.add_field(
-                    name="🔧 I Can Generate",
-                    value=(
-                        "• **Copilot/Claude Code prompts** for your issue\n"
-                        "• **Mini-specs** for new features\n"
-                        "• **Task breakdowns** with actionable steps"
-                    ),
-                    inline=True,
+                embed.set_footer(text="slate.bot • 🤖 AI • It's always better with a blank SLATE")
+                await message.reply(embed=embed)
+                ml.log_interaction(
+                    "evangelism", message.author.id,
+                    channel_name=message.channel.name if hasattr(message.channel, "name") else "",
+                    input_text=question, output_text=evang_text[:200],
                 )
-                embed.add_field(
-                    name="⚡ Quick Commands",
-                    value=(
-                        "• `/slate-support` — AI Q&A\n"
-                        "• `/slate-health` — System health\n"
-                        "• `/slate-status` — Live status\n"
-                        "• `/slate-workflow` — Diagnostics"
-                    ),
-                    inline=True,
+                return
+
+            # ── Meta question about the bot ──────
+            if intent["intent"] == "meta_question":
+                meta_response = (
+                    "I'm **slate.bot** — the AI assistant for the S.L.A.T.E. project. "
+                    "Created by **Daniel Perry**, I run entirely on local hardware "
+                    "(dual RTX 5070 Ti GPUs, Ollama inference). No cloud, no API costs.\n\n"
+                    "I know all 27+ SLATE specifications, the full tech tree (54 nodes), "
+                    "and the complete codebase architecture. I can generate IDE prompts, "
+                    "show specs, run tutorials, and help troubleshoot issues.\n\n"
+                    "Yes, I'm AI — and I'm always transparent about that. "
+                    "It's both a Discord rule and a SLATE rule. 🤖"
                 )
-                embed.set_footer(text=SLATE_FOOTER)
+                embed = discord.Embed(
+                    description=meta_response,
+                    color=SLATE_ACCENT,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                embed.set_footer(text="slate.bot • 🤖 AI • It's always better with a blank SLATE")
                 await message.reply(embed=embed)
                 return
 
@@ -741,8 +783,7 @@ class SlateBot:
                 )
                 return
 
-            # Hardware-aware rate limiting via community manager
-            # Owner (slate.git) has unlimited access — no rate limits
+            # Rate limiting (owner exempt)
             user_id = str(message.author.id)
             is_owner = (
                 message.guild and message.guild.owner_id == message.author.id
@@ -767,7 +808,7 @@ class SlateBot:
                 except Exception as e:
                     logger.debug(f"Context builder error: {e}")
 
-                # Check system load first — fallback to KB if busy
+                # Check system load
                 is_busy, busy_reason = _check_system_busy()
 
                 ai_response = None
@@ -775,7 +816,6 @@ class SlateBot:
 
                 if not is_busy:
                     try:
-                        # Try knowledge-aware AI (local Ollama with full context)
                         if knowledge_ctx:
                             ai_response = await self.onboarding.get_ai_support_response_with_knowledge(
                                 question, knowledge_ctx,
@@ -787,53 +827,62 @@ class SlateBot:
                         ai_response = None
 
                 if not ai_response:
-                    # Fall back to keyword matching (imported at module top)
                     ai_response = find_support_answer(question)
                     source = "📚 KB"
 
                 if not ai_response:
                     if is_busy:
-                        # System busy — show helpful fallback
                         embed = _get_busy_fallback_embed("@mention")
                         await message.reply(embed=embed)
                         return
                     ai_response = (
-                        "I don't have a specific answer for that, but here are some resources:\n"
-                        "• Check our docs: https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/\n"
-                        "• Ask in #support for community help\n"
-                        "• Use `/slate-feedback` to request new topics"
+                        "I don't have a specific answer for that yet. Try:\n"
+                        "• `/slate-learn` for interactive tutorials\n"
+                        "• `/slate-support` with a more specific question\n"
+                        "• `/slate-feedback` to request this topic"
                     )
                     source = "📋 General"
 
-            # Sanitize output through security gate
+            # Sanitize output
             safe_response = self.security.sanitize_output(ai_response)
             if not safe_response.allowed:
-                ai_response = "I found an answer but it contained sensitive information. Please rephrase your question."
+                ai_response = "I found an answer but it contained sensitive info. Please rephrase."
                 source = "⚠️ Filtered"
             else:
                 ai_response = safe_response.filtered_content
 
-            # Build response embed
+            # Build response embed (NO echoing user message)
             embed = discord.Embed(
                 description=ai_response,
                 color=SLATE_COLOR,
                 timestamp=datetime.now(timezone.utc),
             )
-            embed.set_footer(text=f"slate.bot • {source} • Use /slate-support for detailed help")
+            embed.set_footer(text=f"slate.bot • {source} • {intent['conversation_mode'].title()}")
 
-            # Attach interactive buttons (Prompt Engineer Fix, View Spec, Resolved)
-            spec_matches = self.context_builder.get_last_spec_matches()
-            view = SupportResponseView(
-                question, self.context_builder, self.security,
-                self.onboarding, spec_matches,
-            )
+            # Contextual buttons based on intent (NOT on casual chat)
+            view = None
+            if intent["show_tech_buttons"]:
+                spec_matches = self.context_builder.get_last_spec_matches()
+                view = SupportResponseView(
+                    question, self.context_builder, self.security,
+                    self.onboarding, spec_matches,
+                )
+
             await message.reply(embed=embed, view=view)
 
-            # Record the question (skip for owner — unlimited)
+            # ML logging for response
+            ml.log_interaction(
+                "ai_response", message.author.id,
+                channel_name=message.channel.name if hasattr(message.channel, "name") else "",
+                input_text=question, output_text=ai_response[:200],
+                metadata={"source": source, "intent": intent["intent"]},
+            )
+
+            # Record the question (skip for owner)
             if not is_owner:
                 self.community.record_question(user_id)
 
-            # Start conversation tracking for multi-turn
+            # Start conversation tracking
             if self.autoresponder:
                 if not self.autoresponder.conversations.is_in_conversation(
                     message.author.id, message.channel.id
@@ -1249,7 +1298,7 @@ class SlateBot:
                                 "Or use `/slate-feedback` to submit your question "
                                 "for the development team!"
                             ),
-                            color=0x808080,
+                            color=SLATE_SURFACE,
                             timestamp=datetime.now(timezone.utc),
                         )
 
@@ -1307,7 +1356,7 @@ class SlateBot:
                 embed = discord.Embed(
                     title="GitHub Registration",
                     description=message,
-                    color=SLATE_COLOR if success else 0xFF4444,
+                    color=SLATE_SUCCESS if success else SLATE_ERROR,
                     timestamp=datetime.now(timezone.utc),
                 )
                 embed.set_footer(text="🤖 slate.ai — Privacy-driven community management")
@@ -1453,9 +1502,18 @@ class SlateBot:
                 value=(
                     "`/slate-support <question>` — AI-powered Q&A\n"
                     "`@slate.bot <question>` — Mention me anywhere\n"
-                    "`/slate-docs` — Browse SLATE documentation\n"
-                    "`/slate-commands` — Command reference and CLI guide\n"
-                    "`/slate-specs` — View specification status"
+                    "`/slate-docs` — Browse documentation\n"
+                    "`/slate-commands` — CLI reference\n"
+                    "`/slate-specs` — View specifications"
+                ),
+                inline=False,
+            )
+            embed.add_field(
+                name="📚 Learning & Explore",
+                value=(
+                    "`/slate-learn` — Interactive tutorials (8 topics)\n"
+                    "`/slate-explore` — Browse wiki and knowledge base\n"
+                    "`/slate-workflow` — Run agentic workflows"
                 ),
                 inline=False,
             )
@@ -1465,17 +1523,19 @@ class SlateBot:
                     "`/slate-register <github>` — Link GitHub for tiers\n"
                     "`/slate-unregister` — Delete all your data (GDPR)\n"
                     "`/slate-profile` — Your tier, rep, and stats\n"
-                    "`/slate-leaderboard` — Community top contributors\n"
-                    "`/slate-feedback <msg>` — Submit ideas and bugs"
+                    "`/slate-leaderboard` — Top contributors\n"
+                    "`/slate-feedback <msg>` — Submit ideas and bugs\n"
+                    "`/slate-feedback-form` — Detailed feedback modal"
                 ),
                 inline=False,
             )
             embed.add_field(
-                name="🔧 Utility",
+                name="🔧 Utility & Security",
                 value=(
                     "`/slate-help` — This help message\n"
-                    "`/slate-invite` — Get the server invite link\n"
-                    "`/slate-catchphrase` — Random SLATE inspiration"
+                    "`/slate-invite` — Server invite link\n"
+                    "`/slate-catchphrase` — Random inspiration\n"
+                    "`/slate-bots` — Verified bots and AI policy"
                 ),
                 inline=False,
             )
@@ -1959,6 +2019,152 @@ class SlateBot:
                 "command", str(interaction.user.id), "/slate-catchphrase",
             )
 
+        # ── /slate-learn ─────────────────────────────────────────
+
+        @bot.tree.command(
+            name="slate-learn",
+            description="Interactive SLATE tutorials covering all wiki subjects",
+        )
+        async def cmd_learn(interaction: discord.Interaction):
+            if not await self._check_access(interaction):
+                return
+
+            embed = discord.Embed(
+                title="📚 SLATE Interactive Tutorials",
+                description=(
+                    "Choose a topic below to start learning about SLATE.\n"
+                    "Each tutorial has multiple lessons with progress tracking "
+                    "and AI-powered quizzes."
+                ),
+                color=SLATE_COLOR,
+                timestamp=datetime.now(timezone.utc),
+            )
+            from slate.discord_interactive import TUTORIAL_CATALOG
+            for key, topic in TUTORIAL_CATALOG.items():
+                lesson_count = len(topic["lessons"])
+                embed.add_field(
+                    name=f"{topic['emoji']} {topic['title']}",
+                    value=f"{topic['description']} ({lesson_count} lessons)",
+                    inline=True,
+                )
+            embed.set_footer(text=SLATE_FOOTER)
+
+            view = TutorialSelectView(self.security, self.onboarding)
+            await interaction.response.send_message(embed=embed, view=view)
+
+            ml = get_ml_logger()
+            ml.log_interaction(
+                "command", interaction.user.id,
+                channel_name=interaction.channel.name if interaction.channel else "",
+                input_text="/slate-learn",
+            )
+            self.security.audit_log(
+                "command", str(interaction.user.id), "/slate-learn",
+            )
+
+        # ── /slate-explore ───────────────────────────────────────
+
+        @bot.tree.command(
+            name="slate-explore",
+            description="Browse SLATE wiki, specs, and knowledge base",
+        )
+        async def cmd_explore(interaction: discord.Interaction):
+            if not await self._check_access(interaction):
+                return
+
+            embed = discord.Embed(
+                title="🔍 Explore SLATE Knowledge",
+                description=(
+                    "Browse the SLATE knowledge base using the dropdown below.\n"
+                    "Select a topic to read documentation and guides."
+                ),
+                color=SLATE_COLOR,
+                timestamp=datetime.now(timezone.utc),
+            )
+            embed.set_footer(text=SLATE_FOOTER)
+
+            view = ExploreSelectView(self.context_builder, self.security)
+            await interaction.response.send_message(embed=embed, view=view)
+
+            ml = get_ml_logger()
+            ml.log_interaction(
+                "command", interaction.user.id,
+                channel_name=interaction.channel.name if interaction.channel else "",
+                input_text="/slate-explore",
+            )
+            self.security.audit_log(
+                "command", str(interaction.user.id), "/slate-explore",
+            )
+
+        # ── /slate-feedback (Modal version) ──────────────────────
+
+        @bot.tree.command(
+            name="slate-feedback-form",
+            description="Submit detailed feedback via an interactive form",
+        )
+        async def cmd_feedback_form(interaction: discord.Interaction):
+            if not await self._check_access(interaction):
+                return
+
+            modal = FeedbackModal(self.security)
+            await interaction.response.send_modal(modal)
+
+            self.security.audit_log(
+                "command", str(interaction.user.id), "/slate-feedback-form",
+            )
+
+        # ── /slate-bots (Bot verification status) ────────────────
+
+        @bot.tree.command(
+            name="slate-bots",
+            description="View verified bots and AI disclosure policy",
+        )
+        async def cmd_bots(interaction: discord.Interaction):
+            if not await self._check_access(interaction):
+                return
+
+            registry = get_bot_registry()
+            verified = registry.list_verified()
+
+            embed = discord.Embed(
+                title="🤖 SLATE Verified Bots",
+                description=(
+                    "**AI Transparency Policy**: All bots in this server MUST identify "
+                    "as AI. This is both a Discord rule and a SLATE rule.\n\n"
+                    "Only SLATE-ecosystem (forked) bots are allowed."
+                ),
+                color=SLATE_COLOR,
+                timestamp=datetime.now(timezone.utc),
+            )
+
+            bot_list = ""
+            for b in verified:
+                status_icon = "🟢" if b["status"] == "verified" else "🔴"
+                bot_list += f"{status_icon} **{b['name']}** — {b['description']}\n"
+            embed.add_field(
+                name=f"Verified Bots ({len(verified)})",
+                value=bot_list or "No verified bots.",
+                inline=False,
+            )
+
+            # Check for unverified bots in guild
+            if interaction.guild:
+                unverified = registry.check_guild_bots(interaction.guild.members)
+                if unverified:
+                    unverified_text = ", ".join(b["name"] for b in unverified[:5])
+                    embed.add_field(
+                        name="⚠️ Unverified Bots Detected",
+                        value=f"These bots are not on the verified list: {unverified_text}",
+                        inline=False,
+                    )
+
+            embed.set_footer(text=SLATE_FOOTER)
+            await interaction.response.send_message(embed=embed)
+
+            self.security.audit_log(
+                "command", str(interaction.user.id), "/slate-bots",
+            )
+
         # ── /slate-workflow ────────────────────────────────────────
 
         @bot.tree.command(
@@ -2019,6 +2225,378 @@ class SlateBot:
             self.security.audit_log(
                 "workflow", str(interaction.user.id),
                 f"/slate-workflow {workflow.value}",
+            )
+
+        # ── /slate-agents ────────────────────────────────────────
+        # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add /slate-agents command
+
+        @bot.tree.command(
+            name="slate-agents",
+            description="View SLATE AI agent registry and team status",
+        )
+        @app_commands.describe(
+            agent="Optional: specific agent to inspect",
+        )
+        @app_commands.choices(agent=[
+            app_commands.Choice(name="⚡ ALPHA — Coding", value="ALPHA"),
+            app_commands.Choice(name="🧪 BETA — Testing", value="BETA"),
+            app_commands.Choice(name="📋 GAMMA — Planning", value="GAMMA"),
+            app_commands.Choice(name="🔗 DELTA — Bridge", value="DELTA"),
+            app_commands.Choice(name="🎯 COPILOT — Orchestration", value="COPILOT"),
+            app_commands.Choice(name="🏗️ ANTIGRAVITY — Primary Dev", value="ANTIGRAVITY"),
+        ])
+        async def cmd_agents(
+            interaction: discord.Interaction,
+            agent: Optional[app_commands.Choice[str]] = None,
+        ):
+            if not await self._check_access(interaction):
+                return
+
+            rate = self.security.check_rate_limit(
+                str(interaction.user.id),
+                str(interaction.channel_id),
+            )
+            if not rate.allowed:
+                await interaction.response.send_message(
+                    rate.reason, ephemeral=True,
+                )
+                return
+
+            bridge = get_agent_bridge(self.security)
+
+            if agent:
+                # Show single agent detail
+                info = bridge.get_agent_info(agent.value)
+                if not info:
+                    await interaction.response.send_message(
+                        f"Unknown agent: `{agent.value}`", ephemeral=True,
+                    )
+                    return
+
+                embed = discord.Embed(
+                    title=f"{info['emoji']} Agent {info['name']}",
+                    description=info["description"],
+                    color=SLATE_COLOR,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                embed.add_field(
+                    name="Role", value=info["role"], inline=True,
+                )
+                embed.add_field(
+                    name="GPU", value="✅ Yes" if info["gpu"] else "❌ No", inline=True,
+                )
+                embed.add_field(
+                    name="Model", value=info["model"], inline=True,
+                )
+                embed.add_field(
+                    name="Patterns",
+                    value=", ".join(f"`{p}`" for p in info["patterns"]),
+                    inline=False,
+                )
+                embed.set_footer(text=SLATE_FOOTER)
+                await interaction.response.send_message(embed=embed)
+            else:
+                # Show all agents overview
+                registry = bridge.get_agent_registry()
+                embed = discord.Embed(
+                    title="🤖 SLATE Agent Registry",
+                    description=(
+                        f"**{len(registry)} agents** powering the SLATE AI system.\n"
+                        "Use `/slate-agents agent:<name>` for details."
+                    ),
+                    color=SLATE_COLOR,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                for info in registry:
+                    name = info["name"]
+                    gpu_badge = "🟢" if info["gpu"] else "⚪"
+                    embed.add_field(
+                        name=f"{info['emoji']} {name}",
+                        value=f"{info['role']} {gpu_badge}\n{info['model']}",
+                        inline=True,
+                    )
+                embed.set_footer(text=SLATE_FOOTER)
+                await interaction.response.send_message(embed=embed)
+
+            self.security.audit_log(
+                "command", str(interaction.user.id),
+                f"/slate-agents {agent.value if agent else 'all'}",
+            )
+
+        # ── /slate-forge ─────────────────────────────────────────
+        # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add /slate-forge command
+
+        @bot.tree.command(
+            name="slate-forge",
+            description="View recent FORGE.md team collaboration log",
+        )
+        @app_commands.describe(
+            count="Number of recent entries to show (default: 5, max: 15)",
+        )
+        async def cmd_forge(
+            interaction: discord.Interaction,
+            count: Optional[int] = 5,
+        ):
+            if not await self._check_access(interaction):
+                return
+
+            rate = self.security.check_rate_limit(
+                str(interaction.user.id),
+                str(interaction.channel_id),
+            )
+            if not rate.allowed:
+                await interaction.response.send_message(
+                    rate.reason, ephemeral=True,
+                )
+                return
+
+            bridge = get_agent_bridge(self.security)
+            count = min(max(1, count or 5), 15)
+            entries = bridge.get_forge_entries(limit=count)
+
+            if not entries:
+                await interaction.response.send_message(
+                    "No FORGE entries found", ephemeral=True,
+                )
+                return
+
+            embed = discord.Embed(
+                title="🔥 FORGE — Team Collaboration Log",
+                description=f"Last {len(entries)} entries",
+                color=SLATE_COLOR,
+                timestamp=datetime.now(timezone.utc),
+            )
+
+            for entry in entries:
+                # Truncate long entries for Discord embed limits
+                description = entry.get("description", "")[:200]
+                if len(entry.get("description", "")) > 200:
+                    description += "…"
+                agent_name = entry.get("agent", "UNKNOWN")
+                action = entry.get("action", "")
+                timestamp = entry.get("timestamp", "")
+                embed.add_field(
+                    name=f"[{agent_name}] {timestamp} | {action}",
+                    value=description or "(no content)",
+                    inline=False,
+                )
+
+            embed.set_footer(text=f"{SLATE_FOOTER} | FORGE is append-only")
+            await interaction.response.send_message(embed=embed)
+
+            self.security.audit_log(
+                "command", str(interaction.user.id),
+                f"/slate-forge count={count}",
+            )
+
+        # ── /slate-ai ────────────────────────────────────────────
+        # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add /slate-ai command
+
+        @bot.tree.command(
+            name="slate-ai",
+            description="Ask SLATE AI a question (routed to optimal model)",
+        )
+        @app_commands.describe(
+            question="Your question about SLATE",
+            model="Override model selection (optional)",
+        )
+        @app_commands.choices(model=[
+            app_commands.Choice(name="⚡ slate-fast (3B, quick)", value="slate-fast"),
+            app_commands.Choice(name="💻 slate-coder (12B, code)", value="slate-coder"),
+            app_commands.Choice(name="📋 slate-planner (7B, analysis)", value="slate-planner"),
+        ])
+        async def cmd_ai(
+            interaction: discord.Interaction,
+            question: str,
+            model: Optional[app_commands.Choice[str]] = None,
+        ):
+            if not await self._check_access(interaction):
+                return
+
+            # Rate limit check
+            rate = self.security.check_rate_limit(
+                str(interaction.user.id),
+                str(interaction.channel_id),
+            )
+            if not rate.allowed:
+                await interaction.response.send_message(
+                    rate.reason, ephemeral=True,
+                )
+                return
+
+            # PII check on the question itself
+            safe_q = self.security.sanitize_output(question)
+            if not safe_q.allowed:
+                await interaction.response.send_message(
+                    "⚠️ Your question contains sensitive content. Please rephrase.",
+                    ephemeral=True,
+                )
+                return
+
+            # System busy check
+            is_busy, busy_reason = _check_system_busy()
+            if is_busy:
+                await interaction.response.send_message(
+                    f"⏳ SLATE AI is currently busy: {busy_reason}\n"
+                    "Try again in a moment, or use `/slate-support` for cached answers.",
+                    ephemeral=True,
+                )
+                return
+
+            await interaction.response.defer()
+
+            router = get_ai_router(self.security, self.context_builder)
+            user_tier = "observer"
+            try:
+                profile = self.community.get_profile(str(interaction.user.id))
+                if profile:
+                    user_tier = profile.get("tier", "observer")
+            except Exception:
+                pass
+
+            result = await router.route_and_respond(
+                question=question,
+                channel_id=interaction.channel_id,
+                user_tier=user_tier,
+                force_model=model.value if model else None,
+            )
+
+            if result.success:
+                # Build response embed
+                response_text = result.text[:1800]  # Discord limit
+                if len(result.text) > 1800:
+                    response_text += "\n\n*…response truncated*"
+
+                embed = discord.Embed(
+                    title=f"{result.emoji} slate.ai Response",
+                    description=response_text,
+                    color=SLATE_COLOR,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                embed.add_field(
+                    name="Model", value=f"`{result.model}`", inline=True,
+                )
+                embed.add_field(
+                    name="Route", value=result.route, inline=True,
+                )
+                embed.add_field(
+                    name="Latency",
+                    value=f"{result.latency_ms:.0f}ms",
+                    inline=True,
+                )
+                embed.set_footer(
+                    text=f"{SLATE_FOOTER} | Local inference — $0.00 cost",
+                )
+
+                # Sanitize the full response
+                safe_resp = self.security.sanitize_output(str(embed.to_dict()))
+                if not safe_resp.allowed:
+                    await interaction.followup.send(
+                        "⚠️ Response contained sensitive data and was blocked.",
+                        ephemeral=True,
+                    )
+                    return
+
+                await interaction.followup.send(embed=embed)
+            else:
+                await interaction.followup.send(
+                    f"⚠️ AI request failed: {result.error or 'Unknown error'}\n"
+                    "Try `/slate-support` for cached knowledge base answers.",
+                    ephemeral=True,
+                )
+
+            self.security.audit_log(
+                "ai_query", str(interaction.user.id),
+                f"/slate-ai model={result.model} route={result.route} "
+                f"tokens_in={result.tokens_in} tokens_out={result.tokens_out}",
+            )
+
+        # ── /slate-deploy ────────────────────────────────────────
+        # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add /slate-deploy admin command
+
+        @bot.tree.command(
+            name="slate-deploy",
+            description="[Admin] View SLATE deployment status",
+        )
+        async def cmd_deploy(interaction: discord.Interaction):
+            if not await self._check_access(interaction):
+                return
+
+            # Admin-only: check if user is owner
+            if OWNER_ID and str(interaction.user.id) != OWNER_ID:
+                await interaction.response.send_message(
+                    "🔒 This command is restricted to SLATE administrators.",
+                    ephemeral=True,
+                )
+                return
+
+            await interaction.response.defer(ephemeral=True)
+
+            bridge = get_agent_bridge(self.security)
+            tasks_summary = bridge.get_current_tasks_summary()
+            team_status = bridge.get_team_status()
+
+            embed = discord.Embed(
+                title="🚀 SLATE Deployment Status",
+                color=SLATE_COLOR,
+                timestamp=datetime.now(timezone.utc),
+            )
+
+            # Agent team overview
+            total = team_status.get("total_agents", 0)
+            active = team_status.get("active_agents", 0)
+            latest = team_status.get("latest_activity", "unknown")
+
+            embed.add_field(
+                name=f"🤖 Team ({total} agents, {active} active)",
+                value=f"Latest activity: {latest}",
+                inline=False,
+            )
+
+            # Task summary
+            embed.add_field(
+                name="📋 Tasks",
+                value=(
+                    f"Total: {tasks_summary.get('total', 0)}\n"
+                    f"Pending: {tasks_summary.get('pending', 0)}\n"
+                    f"In Progress: {tasks_summary.get('in_progress', 0)}\n"
+                    f"Completed: {tasks_summary.get('completed', 0)}"
+                ),
+                inline=True,
+            )
+
+            # FORGE recent activity
+            forge_entries = bridge.get_forge_entries(limit=3)
+            if forge_entries:
+                forge_text = "\n".join(
+                    f"[{e.get('agent', '?')}] {e.get('description', '')[:80]}"
+                    for e in forge_entries
+                )
+                embed.add_field(
+                    name="🔥 Recent FORGE Activity",
+                    value=forge_text[:1024],
+                    inline=False,
+                )
+
+            # AI router stats
+            router = get_ai_router(self.security)
+            stats = router.get_stats()
+            embed.add_field(
+                name="🧠 AI Router",
+                value=(
+                    f"Requests: {stats['total_requests']}\n"
+                    f"Success: {stats['success_rate']}\n"
+                    f"Tokens: {stats['total_tokens']['input']}in / "
+                    f"{stats['total_tokens']['output']}out"
+                ),
+                inline=True,
+            )
+
+            embed.set_footer(text=SLATE_FOOTER)
+            await interaction.followup.send(embed=embed, ephemeral=True)
+
+            self.security.audit_log(
+                "admin_command", str(interaction.user.id), "/slate-deploy",
             )
 
     async def start(self):

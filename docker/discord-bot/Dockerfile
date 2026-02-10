@@ -1,5 +1,5 @@
 # SLATE Discord Bot — Secure Container Image
-# Modified: 2026-02-09T22:00:00Z | Author: Claude Opus 4.6 | Change: Add all bot modules, plugin, data dirs, tini init
+# Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add discord_agents.py and discord_ai_router.py modules
 #
 # Security:
 #   - Multi-stage build (no build deps in runtime)
@@ -28,7 +28,7 @@ FROM python:3.11-slim
 LABEL org.opencontainers.image.source="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E"
 LABEL org.opencontainers.image.description="SLATE Discord Bot — Secure community integration"
 LABEL org.opencontainers.image.licenses="EOSL-1.0"
-LABEL org.opencontainers.image.version="3.0.0"
+LABEL org.opencontainers.image.version="5.0.0"
 LABEL slate.image.type="discord-bot"
 
 # Install tini for proper signal handling
@@ -77,6 +77,15 @@ COPY slate/discord_context.py slate/
 # Interactive views (buttons: Prompt Engineer Fix, View Spec, Resolved)
 COPY slate/discord_interactive.py slate/
 
+# Agent registry bridge (agent status, FORGE.md viewer, task classifier)
+COPY slate/discord_agents.py slate/
+
+# AI router (unified model selection: slate-coder, slate-fast, slate-planner)
+COPY slate/discord_ai_router.py slate/
+
+# Bot security (bot detection, verification, AI disclosure, intent classification)
+COPY slate/discord_bot_security.py slate/
+
 # Discord webhook config (embeds, colors)
 COPY slate/slate_discord.py slate/
 
@@ -105,7 +114,7 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV SLATE_MODE=prod
 ENV SLATE_DOCKER=1
-ENV SLATE_VERSION=3.0.0
+ENV SLATE_VERSION=5.0.0
 
 USER slate
 

@@ -553,7 +553,8 @@ class AutoResponder:
     ):
         """Generate an AI/KB response and send it to the channel."""
         import discord
-        from slate.discord_interactive import SupportResponseView
+        from slate.discord_interactive import SupportResponseView, get_ml_logger
+        from slate.discord_bot_security import classify_intent
 
         question = message.content
         user_id = str(message.author.id)
@@ -642,6 +643,9 @@ class AutoResponder:
         else:
             ai_response = safe_response.filtered_content
 
+        # Classify intent for smart button display
+        intent = classify_intent(question)
+
         # Build embed
         auto_label = "Auto-detected" if is_auto else "Conversation"
         embed = discord.Embed(
@@ -653,15 +657,28 @@ class AutoResponder:
             text=f"slate.bot • {source} • {auto_label} • Reply to continue the conversation"
         )
 
-        # Attach interactive buttons (Prompt Engineer Fix, View Spec, Resolved)
-        spec_matches = self.context_builder.get_last_spec_matches() if self.context_builder else []
-        view = SupportResponseView(
-            question, self.context_builder, self.security,
-            self.onboarding, spec_matches,
-        )
+        # Contextual buttons — only for tech/help questions, not casual
+        view = None
+        if intent["show_tech_buttons"]:
+            spec_matches = self.context_builder.get_last_spec_matches() if self.context_builder else []
+            view = SupportResponseView(
+                question, self.context_builder, self.security,
+                self.onboarding, spec_matches,
+            )
 
-        # Send response with interactive view
+        # Send response
         bot_reply = await message.reply(embed=embed, view=view)
+
+        # ML logging
+        ml = get_ml_logger()
+        ml.log_interaction(
+            "auto_response" if is_auto else "conversation_response",
+            message.author.id,
+            channel_name=message.channel.name if hasattr(message.channel, "name") else "",
+            input_text=question[:300],
+            output_text=ai_response[:200],
+            metadata={"source": source, "intent": intent["intent"], "confidence": confidence},
+        )
 
         # Update channel cooldown
         self._recent_channel_responses[message.channel.id] = time.time()

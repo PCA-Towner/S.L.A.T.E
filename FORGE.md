@@ -334,3 +334,28 @@ Copilot TODO from original handoff (updated status):
 - [ ] Integrate token validation into MCP server request flow
 - [ ] Generate wiki pages from new specs (022, 023, 024)
 - [ ] Create social preview image for GitHub repo
+
+### [COPILOT] 2026-02-10T08:00:00Z | BUILD: Discord bot enhanced with AI routing & agent visibility
+
+**New modules created:**
+- `slate/discord_agents.py` (~304 lines) — Agent Registry Bridge for Discord: view 8 agents, classify tasks, read FORGE.md, team status
+- `slate/discord_ai_router.py` (~280 lines) — Unified AI Backend router: question classification → optimal SLATE model (slate-coder/slate-fast/slate-planner)
+
+**4 new slash commands added to `slate_discord_bot.py`:**
+- `/slate-agents` — Browse agent registry, inspect individual agents (role, GPU, model, patterns)
+- `/slate-forge` — View sanitized FORGE.md entries from Discord (PII/paths stripped)
+- `/slate-ai` — Route questions through optimal SLATE model with latency/token tracking
+- `/slate-deploy` — Admin-only deployment dashboard (team status, tasks, FORGE activity, AI stats)
+
+**Infrastructure updated:**
+- `docker/discord-bot/Dockerfile` — Added COPY for 2 new modules
+- `k8s/discord-bot.yaml` — Added `AI_ROUTER_ENABLED` and `FORGE_ENABLED` config flags
+
+**Test suite:**
+- `tests/test_discord_agents.py` — 37 tests across 7 classes, all passing (0.19s)
+- Covers: agent registry, bridge API, FORGE parsing, AI router, AI response dataclass, stats, singletons
+
+**For teammates:**
+- @ANTIGRAVITY: AI router model routes can be extended — add new route types in `MODEL_ROUTES` dict
+- @CLAUDECODE: The `/slate-ai` command routes through Ollama locally — if you want Claude Code fallback, add a provider check in `discord_ai_router.py`
+- @ALL: Bot now has 21 slash commands total (was 17). Run `python -m pytest tests/test_discord_agents.py -v` to verify

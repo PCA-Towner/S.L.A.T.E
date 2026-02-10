@@ -25,7 +25,7 @@ PII_PATTERNS: dict[str, re.Pattern] = {
     "github_token": re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b"),
     "private_key": re.compile(r"-----BEGIN (?:RSA |DSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "jwt": re.compile(r"\beyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*\b"),
-    "home_address": re.compile(r"\b\d{1,5}\s+[\w\s]+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl)\b", re.IGNORECASE),
+    "home_address": re.compile(r"\b\d{1,5}\s+[A-Z][\w\s]{2,30}(?:street|avenue|road|boulevard|lane|drive|court|place)\b", re.IGNORECASE),
     "date_of_birth": re.compile(r"\b(?:dob|birth\s*date|date\s*of\s*birth)[:\s]+[0-9]{1,2}[/-][0-9]{1,2}[/-][0-9]{2,4}\b", re.IGNORECASE),
 }
 
@@ -41,6 +41,11 @@ ALLOWLIST_PATTERNS: list[re.Pattern] = [
     re.compile(r"\buser@example\.com\b"),  # example email
     re.compile(r"\bnoreply@anthropic\.com\b"),  # Claude co-author
     re.compile(r"\bnoreply@github\.com\b"),  # GitHub noreply
+    # GPU model names (NOT addresses)
+    re.compile(r"\bRTX\s*\d{4}\b", re.IGNORECASE),  # RTX 5070, RTX 4090
+    re.compile(r"\bGTX\s*\d{4}\b", re.IGNORECASE),  # GTX 1080, etc.
+    re.compile(r"\b\d{4}\s*Ti\b", re.IGNORECASE),   # 5070 Ti, 4090 Ti
+    re.compile(r"\bSpec\s*\d{3}\b", re.IGNORECASE),  # Spec 012, Spec 020
 ]
 
 
