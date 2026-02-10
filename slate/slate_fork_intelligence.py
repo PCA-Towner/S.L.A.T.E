@@ -150,14 +150,26 @@ class ForkIntelligence:
         return ForkIntelligenceState()
 
     def _save_state(self):
-        """Save state to file."""
+        """Save state to file, preserving enriched fork intelligence data."""
         self.state.last_run = datetime.now(timezone.utc).isoformat()
-        STATE_FILE.write_text(json.dumps({
+        # Load existing state to preserve enriched data (fork_summary, best_practices)
+        existing = {}
+        if STATE_FILE.exists():
+            try:
+                existing = json.loads(STATE_FILE.read_text())
+            except Exception:
+                pass
+        # Merge: update runtime fields, preserve structural data
+        existing.update({
             "last_run": self.state.last_run,
-            "upstream_commits": self.state.upstream_commits,
             "downstream_forks": self.state.downstream_forks,
             "pending_actions": self.state.pending_actions,
-        }, indent=2))
+        })
+        # Update upstream_commits entries with sync status
+        if "upstream_commits" in existing:
+            for key in existing["upstream_commits"]:
+                existing["upstream_commits"][key]["last_sync"] = self.state.last_run
+        STATE_FILE.write_text(json.dumps(existing, indent=2))
 
     def get_upstream_forks(self) -> List[str]:
         """Get list of repos SLATE has forked (upstream dependencies)."""
@@ -186,9 +198,15 @@ class ForkIntelligence:
         repo_name = upstream.split("/")[1]
         our_fork = f"SynchronizedLivingArchitecture/{repo_name}"
 
+        # Detect default branch (not all forks use 'main')
+        branch_result = self._run_gh([
+            "api", f"repos/{our_fork}", "--jq", ".default_branch"
+        ], timeout=15)
+        default_branch = branch_result.stdout.strip() if branch_result.returncode == 0 else "main"
+
         # Compare upstream to our fork
         result = self._run_gh([
-            "api", f"repos/{our_fork}/compare/main...{upstream.replace('/', ':')}:main",
+            "api", f"repos/{our_fork}/compare/{default_branch}...{upstream.replace('/', ':')}:{default_branch}",
             "--jq", '{ahead: .ahead_by, commits: [.commits[].sha], files: [.files[].filename]}'
         ], timeout=60)
 
@@ -357,13 +375,19 @@ Recent commit messages:
         repo_name = repo.split("/")[1]
         our_fork = f"SynchronizedLivingArchitecture/{repo_name}"
 
-        print(f"  Syncing {our_fork} from {repo}...")
+        # Detect default branch (not all forks use 'main')
+        branch_result = self._run_gh([
+            "api", f"repos/{our_fork}", "--jq", ".default_branch"
+        ], timeout=15)
+        default_branch = branch_result.stdout.strip() if branch_result.returncode == 0 else "main"
+
+        print(f"  Syncing {our_fork} from {repo} (branch: {default_branch})...")
 
         result = self._run_gh([
             "api", "--method", "POST",
             "-H", "Accept: application/vnd.github+json",
             f"/repos/{our_fork}/merge-upstream",
-            "-f", "branch=main"
+            "-f", f"branch={default_branch}"
         ], timeout=60)
 
         success = result.returncode == 0 or "already" in result.stderr.lower()

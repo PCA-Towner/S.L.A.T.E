@@ -1,21 +1,30 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-09T04:00:00Z | Author: Claude Opus 4.5 | Change: Fork sync and analysis system
+# Modified: 2026-02-10T22:40:00Z | Author: Claude Opus 4.6 | Change: Complete 35-fork registry, fix upstream refs
 """
 SLATE Fork Sync System
 =======================
 
-Manages forked dependencies, syncs with upstream, and analyzes
-changes that could benefit SLATE integrations.
+Manages 35 forked dependencies across 15 upstream organizations,
+syncs with upstream, and analyzes changes that benefit SLATE integrations.
 
-Forked Repositories:
-- openai/openai-agents-python  -> Multi-agent workflows
-- microsoft/semantic-kernel    -> LLM orchestration
-- microsoft/autogen           -> Agentic AI framework
-- microsoft/onnxruntime       -> ML inference
-- nvidia/TensorRT-LLM         -> LLM optimization
-- nvidia/NeMo-Agent-Toolkit   -> Agent framework
-- nvidia/Megatron-LM          -> Large model training
-- nvidia/nvidia-container-toolkit -> GPU containers
+Upstream Organizations (35 forks):
+- microsoft (12): agent-framework, autogen, graphrag, LLMLingua, markitdown,
+                   Olive, onnxruntime, playwright-mcp, presidio, semantic-kernel,
+                   TRELLIS.2, vscode
+- NVIDIA (4):     TensorRT-LLM, NeMo-Agent-Toolkit, Megatron-LM, nvidia-container-toolkit
+- huggingface (3): transformers, accelerate, peft
+- actions (3):    checkout, runner, upload-artifact
+- anthropics (2): anthropic-sdk-python, claude-code
+- github (2):     spec-kit, copilot-sdk
+- openai (1):     openai-agents-python
+- discord (1):    embedded-app-sdk
+- pytorch (1):    pytorch
+- chroma-core (1): chroma
+- ollama (1):     ollama
+- fastapi (1):    fastapi
+- cli (1):        cli
+- open-telemetry (1): opentelemetry-python
+- Kludex (1):     uvicorn
 
 Usage:
     python slate/slate_fork_sync.py --status      # Check fork status
@@ -96,28 +105,28 @@ FORK_REGISTRY: List[ForkInfo] = [
     ),
     ForkInfo(
         name="TensorRT-LLM",
-        upstream="nvidia/TensorRT-LLM",
+        upstream="NVIDIA/TensorRT-LLM",
         fork="SynchronizedLivingArchitecture/TensorRT-LLM",
         purpose="High-performance LLM inference on NVIDIA GPUs",
         integration_files=["slate/slate_gpu_manager.py"]
     ),
     ForkInfo(
         name="NeMo-Agent-Toolkit",
-        upstream="nvidia/NeMo-Agent-Toolkit",
+        upstream="NVIDIA/NeMo-Agent-Toolkit",
         fork="SynchronizedLivingArchitecture/NeMo-Agent-Toolkit",
         purpose="Agent team optimization and orchestration",
         integration_files=["slate/slate_unified_autonomous.py"]
     ),
     ForkInfo(
         name="Megatron-LM",
-        upstream="nvidia/Megatron-LM",
+        upstream="NVIDIA/Megatron-LM",
         fork="SynchronizedLivingArchitecture/Megatron-LM",
         purpose="Large model training at scale",
         integration_files=["slate/slate_model_trainer.py"]
     ),
     ForkInfo(
         name="nvidia-container-toolkit",
-        upstream="nvidia/nvidia-container-toolkit",
+        upstream="NVIDIA/nvidia-container-toolkit",
         fork="SynchronizedLivingArchitecture/nvidia-container-toolkit",
         purpose="GPU container runtime for K8s/Docker",
         integration_files=["k8s/", "Dockerfile"]
@@ -160,21 +169,21 @@ FORK_REGISTRY: List[ForkInfo] = [
     ),
     ForkInfo(
         name="anthropic-sdk-python",
-        upstream="anthropic/anthropic-sdk-python",
+        upstream="anthropics/anthropic-sdk-python",
         fork="SynchronizedLivingArchitecture/anthropic-sdk-python",
         purpose="Claude API integration",
         integration_files=["slate/claude_agent_sdk_integration.py"]
     ),
     ForkInfo(
         name="claude-code",
-        upstream="anthropic/claude-code",
+        upstream="anthropics/claude-code",
         fork="SynchronizedLivingArchitecture/claude-code",
         purpose="Claude Code CLI reference",
         integration_files=["slate/claude_code_manager.py", ".claude/"]
     ),
     ForkInfo(
         name="spec-kit",
-        upstream="speckit/spec-kit",
+        upstream="github/spec-kit",
         fork="SynchronizedLivingArchitecture/spec-kit",
         purpose="Specification-driven development",
         submodule_path="vendor/spec-kit",
@@ -244,6 +253,81 @@ FORK_REGISTRY: List[ForkInfo] = [
         fork="SynchronizedLivingArchitecture/embedded-app-sdk",
         purpose="Discord Embedded App SDK for rich activity integrations and notifications",
         integration_files=["slate/slate_discord.py"]
+    ),
+    # === GitHub Actions Infrastructure ===
+    ForkInfo(
+        name="checkout",
+        upstream="actions/checkout",
+        fork="SynchronizedLivingArchitecture/checkout",
+        purpose="GitHub Actions checkout action for CI/CD workflows",
+        integration_files=[".github/workflows/"]
+    ),
+    ForkInfo(
+        name="runner",
+        upstream="actions/runner",
+        fork="SynchronizedLivingArchitecture/runner",
+        purpose="GitHub Actions self-hosted runner reference",
+        integration_files=["slate/slate_runner_manager.py"]
+    ),
+    ForkInfo(
+        name="upload-artifact",
+        upstream="actions/upload-artifact",
+        fork="SynchronizedLivingArchitecture/upload-artifact",
+        purpose="GitHub Actions artifact upload for CI/CD pipelines",
+        integration_files=[".github/workflows/"]
+    ),
+    # === HuggingFace ML Ecosystem ===
+    ForkInfo(
+        name="accelerate",
+        upstream="huggingface/accelerate",
+        fork="SynchronizedLivingArchitecture/accelerate",
+        purpose="Distributed training and mixed precision for PyTorch",
+        integration_files=["slate/slate_model_trainer.py"]
+    ),
+    ForkInfo(
+        name="peft",
+        upstream="huggingface/peft",
+        fork="SynchronizedLivingArchitecture/peft",
+        purpose="Parameter-efficient fine-tuning (LoRA, QLoRA) for local model training",
+        integration_files=["slate/slate_model_trainer.py", "slate/slate_training_pipeline.py"]
+    ),
+    # === Web Framework / Infrastructure ===
+    ForkInfo(
+        name="fastapi",
+        upstream="fastapi/fastapi",
+        fork="SynchronizedLivingArchitecture/fastapi",
+        purpose="ASGI web framework for dashboard and API server",
+        integration_files=["agents/slate_dashboard_server.py", "slate/mcp_server.py"]
+    ),
+    ForkInfo(
+        name="uvicorn",
+        upstream="Kludex/uvicorn",
+        fork="SynchronizedLivingArchitecture/uvicorn",
+        purpose="ASGI server for FastAPI dashboard and services",
+        integration_files=["agents/slate_dashboard_server.py"]
+    ),
+    ForkInfo(
+        name="cli",
+        upstream="cli/cli",
+        fork="SynchronizedLivingArchitecture/cli",
+        purpose="GitHub CLI (gh) reference for SLATE GitHub integration layer",
+        integration_files=["slate/slate_fork_sync.py", "slate/slate_project_board.py"]
+    ),
+    # === Observability ===
+    ForkInfo(
+        name="opentelemetry-python",
+        upstream="open-telemetry/opentelemetry-python",
+        fork="SynchronizedLivingArchitecture/opentelemetry-python",
+        purpose="Distributed tracing and metrics for SLATE services",
+        integration_files=["slate/slate_orchestrator.py"]
+    ),
+    # === Microsoft VS Code ===
+    ForkInfo(
+        name="vscode",
+        upstream="microsoft/vscode",
+        fork="SynchronizedLivingArchitecture/vscode",
+        purpose="VS Code reference for SLATE extension and theme development",
+        integration_files=["vscode-extension/"]
     ),
 ]
 
