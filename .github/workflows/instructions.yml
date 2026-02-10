@@ -18,19 +18,19 @@ on:
   push:
     branches: [main]
     paths:
-      - 'slate/**'
-      - 'k8s/**'
-      - '.github/copilot-instructions.md'
-      - 'AGENTS.md'
-      - '.github/agents/slate.agent.md'
-      - '.github/workflows/instructions.yml'
+      - "slate/**"
+      - "k8s/**"
+      - ".github/copilot-instructions.md"
+      - "AGENTS.md"
+      - ".github/agents/slate.agent.md"
+      - ".github/workflows/instructions.yml"
 
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Sync mode'
+        description: "Sync mode"
         required: false
-        default: 'sync'
+        default: "sync"
         type: choice
         options:
           - sync
@@ -39,14 +39,20 @@ on:
           - validate
 
   schedule:
-    - cron: '0 3 * * *'  # Nightly at 03:00 UTC
+    - cron: "0 3 * * *" # Nightly at 03:00 UTC
+
+# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Add concurrency group to prevent runner queue buildup
+# AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
+concurrency:
+  group: instruction-sync-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: read
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────
@@ -54,7 +60,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   evaluate:
     name: Evaluate System State
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     outputs:
       mode: ${{ steps.evaluate.outputs.mode }}
       health: ${{ steps.evaluate.outputs.health }}
@@ -92,7 +98,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   sync:
     name: Sync to K8s ConfigMap
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: evaluate
     if: github.event.inputs.mode != 'evaluate-only'
     steps:
@@ -119,7 +125,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   validate:
     name: Validate Instruction Integrity
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: sync
     steps:
       - uses: actions/checkout@v6
@@ -178,7 +184,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   report:
     name: Report Instruction State
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [evaluate, validate]
     if: always()
     steps:

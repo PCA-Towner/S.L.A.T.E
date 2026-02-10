@@ -5,62 +5,61 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Agent execution mode'
+        description: "Agent execution mode"
         required: true
-        default: 'autonomous'
+        default: "autonomous"
         type: choice
         options:
-          - autonomous       # Run autonomous loop (discover + execute tasks)
-          - single-task      # Execute one task and exit
-          - inference-bench  # Run GPU inference benchmarks
-          - discover         # Discover tasks only (no execution)
-          - health-check     # Full system health + ML status
-          - build-models     # Build/rebuild SLATE custom models
+          - autonomous # Run autonomous loop (discover + execute tasks)
+          - single-task # Execute one task and exit
+          - inference-bench # Run GPU inference benchmarks
+          - discover # Discover tasks only (no execution)
+          - health-check # Full system health + ML status
+          - build-models # Build/rebuild SLATE custom models
       max_tasks:
-        description: 'Max tasks to execute (autonomous mode)'
+        description: "Max tasks to execute (autonomous mode)"
         required: false
-        default: '10'
+        default: "10"
         type: string
       task_description:
-        description: 'Task description (single-task mode)'
+        description: "Task description (single-task mode)"
         required: false
-        default: ''
+        default: ""
         type: string
   schedule:
     # Run autonomous agent every 4 hours (was 6)
-    - cron: '0 */4 * * *'
+    - cron: "0 */4 * * *"
   push:
     branches: [main]
     paths:
-      - 'slate/**/*.py'
-      - 'slate_core/**/*.py'
-      - 'agents/**/*.py'
+      - "slate/**/*.py"
+      - "slate_core/**/*.py"
+      - "agents/**/*.py"
 
-# Modified: 2026-02-07T08:30:00Z | Author: COPILOT | Change: Scheduled workflows should not cancel in-progress runs
+# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for push events — prevents GPU runner starvation
+# AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
   group: agentic-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: write
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   # ------------ GPU Inference Health ------------
   inference-health:
     name: Inference Health
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 5
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         run: |
           python -c @"
@@ -117,17 +116,15 @@ jobs:
     name: Autonomous Agent
     needs: inference-health
     if: github.event.inputs.mode == 'autonomous' || github.event_name == 'schedule' || github.event_name == 'push'
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 60
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
-      SLATE_RUNNER: 'true'
-      SLATE_AGENT_MODE: 'autonomous'
+      CUDA_VISIBLE_DEVICES: "0,1"
+      SLATE_RUNNER: "true"
+      SLATE_AGENT_MODE: "autonomous"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Build SLATE models (if needed)
         run: python slate/ml_orchestrator.py --train-now
       - name: Warmup - preload models to GPUs
@@ -173,16 +170,14 @@ jobs:
     name: Single Task
     needs: inference-health
     if: github.event.inputs.mode == 'single-task'
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
-      SLATE_RUNNER: 'true'
+      CUDA_VISIBLE_DEVICES: "0,1"
+      SLATE_RUNNER: "true"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Queue task from dispatch
         if: github.event.inputs.task_description != ''
         run: |
@@ -198,15 +193,13 @@ jobs:
     name: Inference Benchmarks
     needs: inference-health
     if: github.event.inputs.mode == 'inference-bench'
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 20
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Run ML benchmarks
         run: python slate/ml_orchestrator.py --benchmarks
       - name: Run SLATE benchmarks
@@ -251,13 +244,11 @@ jobs:
     name: Task Discovery
     needs: inference-health
     if: github.event.inputs.mode == 'discover'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Sync from KANBAN
         run: python slate/slate_project_board.py --sync
         continue-on-error: true
@@ -273,15 +264,13 @@ jobs:
     name: Full Health Check
     needs: inference-health
     if: github.event.inputs.mode == 'health-check'
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 10
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: SLATE system status
         run: python slate/slate_status.py --quick
       - name: Runtime integrations
@@ -306,10 +295,10 @@ jobs:
     name: Build ${{ matrix.model }}
     needs: inference-health
     if: github.event.inputs.mode == 'build-models'
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     strategy:
       fail-fast: false
       matrix:
@@ -319,22 +308,20 @@ jobs:
           - slate-planner
         include:
           - model: slate-coder
-            modelfile: 'models/Modelfile.slate-coder'
-            gpu: '0'
-            description: '12B code generation (mistral-nemo base)'
+            modelfile: "models/Modelfile.slate-coder"
+            gpu: "0"
+            description: "12B code generation (mistral-nemo base)"
           - model: slate-fast
-            modelfile: 'models/Modelfile.slate-fast'
-            gpu: '1'
-            description: '3B classification/summary (llama3.2 base)'
+            modelfile: "models/Modelfile.slate-fast"
+            gpu: "1"
+            description: "3B classification/summary (llama3.2 base)"
           - model: slate-planner
-            modelfile: 'models/Modelfile.slate-planner'
-            gpu: '0'
-            description: '7B planning/analysis (mistral base)'
+            modelfile: "models/Modelfile.slate-planner"
+            gpu: "0"
+            description: "7B planning/analysis (mistral base)"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: GPU status before build
         run: nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv,noheader
       - name: Build ${{ matrix.model }} (${{ matrix.description }})
@@ -394,15 +381,13 @@ jobs:
     name: SK Benchmark
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: SK Status Check
         run: python slate/slate_semantic_kernel.py --status --json
       - name: SK Plugin Listing
@@ -472,10 +457,10 @@ jobs:
     name: Transformer ${{ matrix.task }}
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     strategy:
       fail-fast: false
       matrix:
@@ -485,7 +470,7 @@ jobs:
           - embeddings
         include:
           - task: status
-            script: 'python slate/slate_transformers.py --status --json'
+            script: "python slate/slate_transformers.py --status --json"
           - task: security-scan
             script: >-
               python -c "
@@ -511,9 +496,7 @@ jobs:
               "
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Run ${{ matrix.task }}
         run: ${{ matrix.script }}
         continue-on-error: true
@@ -523,15 +506,13 @@ jobs:
     name: Copilot SDK Integration
     needs: inference-health
     if: always()
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 10
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate Copilot Agent Bridge
         run: |
           python -c @"

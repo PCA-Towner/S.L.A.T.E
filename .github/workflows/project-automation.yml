@@ -10,12 +10,14 @@ on:
   pull_request:
     types: [opened, edited, labeled, closed, reopened, ready_for_review]
   schedule:
-    # Process KANBAN board every 30 minutes
-    - cron: '*/30 * * * *'
+    # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Reduce from 30min to 2hrs to prevent runner queue exhaustion
+    # AI agents: When modifying schedules, add a comment with current date, time, and your marker.
+    # Process KANBAN board every 2 hours (was 30 minutes — caused 48 daily runs)
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       action:
-        description: 'Action to perform'
+        description: "Action to perform"
         type: choice
         options:
           - board-status
@@ -28,9 +30,9 @@ on:
           - scan-pii
         default: board-status
       project_number:
-        description: 'Project number (5=KANBAN, 7=bugs, 8=iterative, 10=roadmap)'
+        description: "Project number (5=KANBAN, 7=bugs, 8=iterative, 10=roadmap)"
         type: string
-        default: '5'
+        default: "5"
 
 concurrency:
   group: project-automation-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
@@ -41,12 +43,12 @@ env:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   pii-scan:
     name: PII Security Scan
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: github.event_name == 'issues' || github.event_name == 'pull_request'
     outputs:
       blocked: ${{ steps.scan.outputs.blocked }}
@@ -54,10 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Scan for PII
         id: scan
         run: |
@@ -108,7 +107,7 @@ jobs:
 
   auto-add-to-project:
     name: Auto-add to Project
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: pii-scan
     if: |
       always() &&
@@ -155,15 +154,12 @@ jobs:
 
   manual-actions:
     name: Manual Project Actions
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Board Status
         if: inputs.action == 'board-status'
         env:
@@ -260,15 +256,12 @@ jobs:
   # Scheduled KANBAN processing - runs every 30 minutes
   scheduled-kanban:
     name: Scheduled KANBAN Processing
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: github.event_name == 'schedule'
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Process KANBAN Board
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}

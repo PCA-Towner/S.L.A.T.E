@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'Action to perform'
+        description: "Action to perform"
         required: true
         type: choice
         options:
@@ -22,14 +22,16 @@ on:
           - stop-all
           - restart-all
       force:
-        description: 'Force action (skip checks)'
+        description: "Force action (skip checks)"
         required: false
         type: boolean
         default: false
 
-  # Scheduled health check every 15 minutes
+  # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Reduce frequency from 15min to 2hrs to prevent runner queue exhaustion
+  # AI agents: When modifying schedules, add a comment with current date, time, and your marker.
+  # Scheduled health check every 2 hours (was 15 minutes — caused 96 daily runs competing for runners)
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: "0 */2 * * *"
 
 # Modified: 2026-02-07T08:30:00Z | Author: COPILOT | Change: Scheduled workflows should not cancel in-progress runs
 concurrency:
@@ -39,7 +41,7 @@ concurrency:
 jobs:
   service-action:
     name: ${{ github.event.inputs.action || 'health-check' }}
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
 
     steps:
@@ -52,7 +54,7 @@ jobs:
           "${{ github.workspace }}\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
           $env:PYTHONPATH = "${{ github.workspace }}"
           $env:SLATE_WORKSPACE = "${{ github.workspace }}"
-        shell: powershell
+        shell: pwsh
 
       - name: Execute Service Action
         id: service
@@ -144,7 +146,7 @@ jobs:
               exit 1
             }
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Health Check
         if: github.event_name == 'schedule'
@@ -191,7 +193,7 @@ jobs:
           } else {
             Write-Host "Runner: Process not found (may be running as service)" -ForegroundColor Yellow
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Cleanup Stale Tasks
         if: github.event_name == 'schedule'
@@ -207,7 +209,7 @@ jobs:
           Write-Host ""
           Write-Host "Task queue status:"
           & $python slate/slate_workflow_manager.py --status
-        shell: powershell
+        shell: pwsh
       - name: Report Status
         if: always()
         run: |
@@ -237,4 +239,4 @@ jobs:
           } else {
             Write-Host "Orchestrator: Stopped" -ForegroundColor Yellow
           }
-        shell: powershell
+        shell: pwsh

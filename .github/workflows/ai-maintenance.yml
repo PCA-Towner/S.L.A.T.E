@@ -18,42 +18,43 @@ name: AI Maintenance
 on:
   schedule:
     # Quick maintenance every 4 hours
-    - cron: '0 */4 * * *'
+    - cron: "0 */4 * * *"
     # Full daily maintenance at 2am UTC
-    - cron: '0 2 * * *'
+    - cron: "0 2 * * *"
     # Weekly training session Sunday 3am UTC
-    - cron: '0 3 * * 0'
+    - cron: "0 3 * * 0"
   workflow_dispatch:
     inputs:
       mode:
-        description: 'AI maintenance mode'
+        description: "AI maintenance mode"
         required: true
-        default: 'quick'
+        default: "quick"
         type: choice
         options:
-          - quick          # Quick analysis + doc check
-          - full           # Full codebase analysis
-          - train          # Training data collection
-          - docs           # Documentation update only
-          - monitor        # GitHub integration check
-          - all            # Everything
+          - quick # Quick analysis + doc check
+          - full # Full codebase analysis
+          - train # Training data collection
+          - docs # Documentation update only
+          - monitor # GitHub integration check
+          - all # Everything
       force_training:
-        description: 'Force model training even if not scheduled'
+        description: "Force model training even if not scheduled"
         required: false
         default: false
         type: boolean
   push:
     paths:
-      - 'slate/**/*.py'
-      - 'slate_core/**/*.py'
-      - 'tests/**/*.py'
+      - "slate/**/*.py"
+      - "slate_core/**/*.py"
+      - "tests/**/*.py"
     branches:
       - main
 
-# Modified: 2026-02-07T08:30:00Z | Author: COPILOT | Change: Scheduled workflows should not cancel in-progress runs
+# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for rapid push events — frees GPU runner
+# AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
   group: ai-maintenance-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: write
@@ -63,10 +64,10 @@ permissions:
 jobs:
   ai-maintenance:
     name: AI-Powered Maintenance
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
-    timeout-minutes: 120  # 2 hours max for training
+    runs-on: [self-hosted, slate, gpu]
+    timeout-minutes: 120 # 2 hours max for training
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     # Modified: 2026-02-11T03:00:00Z | Author: COPILOT | Change: Add missing outputs for fork-ai-analysis job dependency
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
@@ -75,12 +76,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0  # Full history for analysis
+          fetch-depth: 0 # Full history for analysis
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Determine maintenance mode
         id: mode
         run: |
@@ -105,7 +103,7 @@ jobs:
           # Check if training should run
           $shouldTrain = ($mode -eq 'train') -or ($mode -eq 'all') -or ('${{ inputs.force_training }}' -eq 'true')
           "should_train=$shouldTrain" | Out-File -Append $env:GITHUB_OUTPUT
-        shell: powershell
+        shell: pwsh
 
       - name: Verify Ollama
         id: ollama
@@ -137,7 +135,7 @@ jobs:
 
           "available=$ollamaOk" | Out-File -Append $env:GITHUB_OUTPUT
           "models=$models" | Out-File -Append $env:GITHUB_OUTPUT
-        shell: powershell
+        shell: pwsh
 
       - name: Warm up AI models
         if: steps.ollama.outputs.available == 'True'
@@ -149,7 +147,7 @@ jobs:
           Write-Host ""
 
           python slate/slate_ai_orchestrator.py --warmup
-        shell: powershell
+        shell: pwsh
 
       - name: Quick Analysis
         if: contains(fromJSON('["quick", "full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
@@ -169,7 +167,7 @@ jobs:
             "files_analyzed=$($analysis.files_analyzed)" | Out-File -Append $env:GITHUB_OUTPUT
             "issues_found=$($analysis.issues_found)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Full Codebase Analysis
         if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
@@ -189,7 +187,7 @@ jobs:
             "code_quality=$($analysis.code_quality)" | Out-File -Append $env:GITHUB_OUTPUT
             "recommendations=$($analysis.recommendations_count)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Documentation Update
         if: contains(fromJSON('["quick", "docs", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
@@ -218,7 +216,7 @@ jobs:
           } else {
             "has_changes=false" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: GitHub Integration Monitor
         if: contains(fromJSON('["monitor", "full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
@@ -238,7 +236,7 @@ jobs:
             "issues_open=$($monitor.issues_open)" | Out-File -Append $env:GITHUB_OUTPUT
             "prs_open=$($monitor.prs_open)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Training Data Collection
         if: steps.mode.outputs.should_train == 'True' && steps.ollama.outputs.available == 'True'
@@ -258,7 +256,7 @@ jobs:
             "samples_collected=$($training.samples_collected)" | Out-File -Append $env:GITHUB_OUTPUT
             "training_ready=$($training.training_ready)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Model Training Session
         if: steps.mode.outputs.should_train == 'True' && steps.training.outputs.training_ready == 'True' && steps.ollama.outputs.available == 'True'
@@ -278,7 +276,7 @@ jobs:
             "training_completed=$($result.completed)" | Out-File -Append $env:GITHUB_OUTPUT
             "model_name=$($result.model_name)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Commit Documentation Updates
         if: steps.docs.outputs.has_changes == 'true'
@@ -297,7 +295,7 @@ jobs:
           Co-Authored-By: SLATE AI <slate-ai@slate.local>"
 
           git push
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -320,7 +318,7 @@ jobs:
             "wiki_pages=$($results.wiki_pages_generated)" | Out-File -Append $env:GITHUB_OUTPUT
             "sections_analyzed=$($results.sections_analyzed)" | Out-File -Append $env:GITHUB_OUTPUT
           }
-        shell: powershell
+        shell: pwsh
 
       # Phase 4: Autonomous Spec & Doc Maintenance
       - name: Maintain spec statuses
@@ -339,7 +337,7 @@ jobs:
           if ($results) {
             Write-Host "Specs updated: $($results.updated), Skipped: $($results.skipped)"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Generate tests for untested changes
         if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
@@ -358,7 +356,7 @@ jobs:
           if ($results) {
             Write-Host "Untested files: $($results.untested_files), Tests generated: $($results.tests_generated)"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Run auto-generated tests
         if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode)
@@ -376,7 +374,7 @@ jobs:
           if ($results) {
             Write-Host "Total: $($results.total), Passed: $($results.passed), Failed: $($results.failed)"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Maintain documentation
         if: contains(fromJSON('["quick", "docs", "full", "all"]'), steps.mode.outputs.mode)
@@ -399,7 +397,7 @@ jobs:
           if ($readme) {
             Write-Host "README updated: $($readme.updated)"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Commit Spec Wiki Updates
         if: steps.speckit.outputs.wiki_pages > 0
@@ -414,7 +412,7 @@ jobs:
             git commit -m $msg
             git push
           }
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -449,7 +447,7 @@ jobs:
               gh issue create --title "$title" --body "$body" --label "ai-analysis,automated"
             }
           }
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -499,7 +497,7 @@ jobs:
           "@
 
           $summary | Out-File -Append $env:GITHUB_STEP_SUMMARY
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Analysis Artifacts
         if: always()
@@ -519,21 +517,18 @@ jobs:
   # Parallel job for fork analysis
   fork-ai-analysis:
     name: AI Fork Analysis
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     needs: ai-maintenance
     if: contains(fromJSON('["full", "all"]'), needs.ai-maintenance.outputs.mode)
     timeout-minutes: 30
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Run Fork Intelligence with AI
         run: |
           Write-Host ""
@@ -543,7 +538,7 @@ jobs:
           Write-Host ""
 
           python slate/slate_fork_intelligence.py --analyze --json > fork_ai_analysis.json
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Fork Analysis
         uses: actions/upload-artifact@v6

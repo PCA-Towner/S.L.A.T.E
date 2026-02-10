@@ -68,9 +68,11 @@ on:
       - "specs/**"
       - ".specify/**"
 
+# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for push events — prevents GPU runner starvation
+# AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
   group: workflow-hub-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: write
@@ -79,13 +81,13 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   # ═══════════════ PHASE 0: Verify Infrastructure ═══════════════
   verify-infra:
     name: Verify Infrastructure
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 5
     outputs:
       ollama_ok: ${{ steps.check.outputs.ollama_ok }}
@@ -95,10 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Determine mode
         id: mode
         run: |
@@ -181,7 +180,7 @@ jobs:
     if: |
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","docs-generate","docs-update"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 45
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -194,10 +193,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Run Documentation Automation
         id: docs
         run: |
@@ -266,7 +262,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","pages-update"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -275,10 +271,7 @@ jobs:
         with:
           ref: main
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Update Pages Content
         run: |
           Write-Output ""
@@ -324,7 +317,7 @@ jobs:
     if: |
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","research"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 30
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -333,10 +326,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Architecture Research
         run: |
           Write-Output ""
@@ -380,7 +370,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","plan","roadmap","changelog"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -390,10 +380,7 @@ jobs:
           fetch-depth: 0
           ref: main
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Generate Planning Artifacts
         run: |
           Write-Output ""
@@ -443,7 +430,7 @@ jobs:
       always() &&
       needs.verify-infra.outputs.ollama_ok == 'true' &&
       contains(fromJSON('["full-automation","wiki-sync"]'), needs.verify-infra.outputs.mode)
-    runs-on: [self-hosted, slate, Windows, gpu]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 30
     env:
       CUDA_VISIBLE_DEVICES: "0,1"
@@ -452,10 +439,7 @@ jobs:
         with:
           ref: main
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Spec-Kit Wiki Sync
         run: |
           Write-Output ""
@@ -485,7 +469,7 @@ jobs:
   # ═══════════════ Summary Report ═══════════════
   summary:
     name: Hub Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs:
       [
         verify-infra,

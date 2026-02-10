@@ -51,32 +51,30 @@ jobs:
   # Validate Docker environment before building
   validate:
     name: Validate Docker Environment
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-        shell: powershell
+      # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Docker Daemon Status
         run: |
           python slate/slate_docker_daemon.py --status --json
-        shell: powershell
+        shell: pwsh
 
       - name: GPU Passthrough Check
         run: |
           python slate/slate_docker_daemon.py --gpu-check
-        shell: powershell
+        shell: pwsh
         continue-on-error: true
 
   # ------------ Build images using matrix strategy (GPU + CPU + Dev) ------------
   build:
     name: Build ${{ matrix.variant }} Image
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [validate]
     timeout-minutes: ${{ matrix.timeout }}
     strategy:
@@ -164,12 +162,12 @@ jobs:
             docker run --rm --gpus all $image nvidia-smi
           }
           docker run --rm $image python -c "import slate; print(f'SLATE v{slate.__version__}')"
-        shell: powershell
+        shell: pwsh
 
   # Tag latest after both builds succeed
   tag-latest:
     name: Tag Latest
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     steps:
@@ -186,12 +184,12 @@ jobs:
           docker buildx imagetools create `
             --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest `
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-gpu
-        shell: powershell
+        shell: pwsh
 
   # Validate compose files after build
   compose-validate:
     name: Validate Compose Files
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [build]
     if: always()
     timeout-minutes: 5
@@ -199,10 +197,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-        shell: powershell
+      # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Remove invalid shell directive from uses step
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Validate compose configs
         run: |
@@ -210,18 +206,18 @@ jobs:
           docker compose -f docker-compose.dev.yml config --quiet
           docker compose -f docker-compose.prod.yml config --quiet
           Write-Output "All compose files valid"
-        shell: powershell
+        shell: pwsh
 
       - name: Docker health report
         run: |
           python slate/slate_docker_daemon.py --images
           python slate/slate_docker_daemon.py --volumes
-        shell: powershell
+        shell: pwsh
 
   # Summary
   summary:
     name: Build Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [build, tag-latest, compose-validate]
     if: always()
     steps:
@@ -245,7 +241,7 @@ jobs:
           docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           ``````
           "@ | Out-File -Append $env:GITHUB_STEP_SUMMARY -Encoding utf8
-        shell: powershell
+        shell: pwsh
         env:
           REGISTRY: ghcr.io
           IMAGE_NAME: ${{ github.repository }}
