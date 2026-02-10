@@ -82,7 +82,7 @@ SLATE = Synchronized Living Architecture for Transformation and Evolution
 | Surface | Brand Expression |
 |---------|-----------------|
 | **GitHub Profile** | Logo, description, topics, social preview |
-| **GitHub Pages** | Full brand with glassmorphism theme |
+| **GitHub Pages** | AI agent integration messaging, unified design system |
 | **GitHub Wiki** | Branded sidebar, headers, navigation |
 | **GitHub Projects** | Branded column headers, labels |
 | **Dashboard** | Full watchmaker theme + schematic background |
@@ -90,6 +90,32 @@ SLATE = Synchronized Living Architecture for Transformation and Evolution
 | **Documentation** | Wordmark header + design tokens |
 | **CLI Output** | Branded ASCII art + color codes |
 | **3D Avatar** | TRELLIS.2 generated interactive representation |
+
+### GitHub Pages Structure (v6.0)
+
+The pages are organized to communicate SLATE's core value: AI agent orchestration.
+
+| Page | Purpose | Key Messaging |
+|------|---------|---------------|
+| **index.html** | Landing page | AI agent integration (Claude Code, Copilot, Antigravity) |
+| **how-it-works.html** | Deep dive | Architecture, agent roles, local AI infrastructure |
+| **status.html** | System status | Live metrics, GPU, services |
+| **brand.html** | Design system | Tokens, colors, typography |
+| **tech-tree.html** | Progress | Feature completion, roadmap |
+| **avatar.html** | 3D avatar | TRELLIS.2 integration |
+| **components.html** | UI library | Reusable components |
+
+### AI Agent Colors
+
+Each integrated AI agent has a designated brand color:
+
+```css
+--agent-claude: #D4A27A;      /* Claude Code (Anthropic) */
+--agent-copilot: #6CC644;     /* GitHub Copilot */
+--agent-antigravity: #4285F4; /* Antigravity (Google/Gemini) */
+--agent-ollama: #1E88E5;      /* Ollama (local) */
+--agent-foundry: #7B1FA2;     /* Foundry Local */
+```
 
 ### Token System Integration
 
