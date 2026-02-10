@@ -181,12 +181,14 @@ PROTECTED_DIRS: list[str] = [
 ]
 
 # Directories where AI IS allowed to write
+# Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Add docs/pages/ for game/feature development
 AI_WRITABLE_DIRS: list[str] = [
     "tests/",
     "slate_logs/",
     "slate_memory/",
     "logs/",
     "data/",
+    "docs/pages/",     # Game pages (Project Dragon) and doc pages — AI feature development
 ]
 
 ALLOWED_HOSTS = [
@@ -408,24 +410,27 @@ class ActionGuard:
                 self._audit(result)
                 return result
 
-        # Check against protected directory patterns
-        for pdir in PROTECTED_DIRS:
-            if norm.startswith(pdir) or ("/" + pdir) in norm:
-                result = ActionResult(
-                    allowed=False,
-                    action="file_write",
-                    reason=f"PROTECTED directory: {pdir}",
-                )
-                self._audit(result)
-                return result
-
-        # Explicitly allow writable directories
+        # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Check writable dirs BEFORE protected dirs
+        # AI Note: When modifying this file, add a dated comment with your agent name.
+        # Check AI_WRITABLE_DIRS FIRST — specific allowlist entries (e.g. docs/pages/)
+        # must take precedence over broader protected dirs (e.g. docs/)
         for wdir in AI_WRITABLE_DIRS:
             if norm.startswith(wdir):
                 result = ActionResult(
                     allowed=True,
                     action="file_write",
                     reason=f"AI-writable directory: {wdir}",
+                )
+                self._audit(result)
+                return result
+
+        # Check against protected directory patterns (AFTER writable check)
+        for pdir in PROTECTED_DIRS:
+            if norm.startswith(pdir) or ("/" + pdir) in norm:
+                result = ActionResult(
+                    allowed=False,
+                    action="file_write",
+                    reason=f"PROTECTED directory: {pdir}",
                 )
                 self._audit(result)
                 return result
@@ -616,6 +621,13 @@ def _run_self_test():
         # BLOCKED: arbitrary source files not in writable list
         ("slate/new_module.py", False),
         ("some_random_file.py", False),
+        # ALLOWED: game/doc pages (docs/pages/ is writable, but docs/ root is not)
+        # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Add game page write tests
+        ("docs/pages/dragon/js/combat.js", True),
+        ("docs/pages/dragon/index.html", True),
+        ("docs/pages/dragon/css/style.css", True),
+        # BLOCKED: docs root (outside pages/)
+        ("docs/index.html", False),
     ]
 
     print("=" * 50)

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "generated": "2026-02-09T07:48:18.599286Z",
-  "count": 10,
+  "count": 11,
   "prompts": [
     {
       "file": "claude-code-inference.prompt.md",
@@ -138,6 +138,20 @@
         "tasks"
       ],
       "model": "slate-fast"
+    },
+    {
+      "file": "game-feature.prompt.md",
+      "name": "game-feature",
+      "agent": "agent",
+      "description": "Autonomous game feature development for Canvas 2D game projects (Project Dragon, etc.)",
+      "tags": [
+        "game",
+        "javascript",
+        "canvas",
+        "feature",
+        "development"
+      ],
+      "model": "slate-coder"
     }
   ]
 }

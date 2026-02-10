@@ -918,6 +918,16 @@ class UnifiedAutonomousLoop:
                     "Output ONLY the test file code in a python code block. "
                     "Include the Modified comment at the top."
                 )
+            # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Add game/web-dev system prompt
+            elif any(fp.startswith("docs/pages/") for fp in str(file_paths).split(",")):
+                system_prompt = (
+                    "You are SLATE-CODER, an autonomous game/web developer. "
+                    "You are working on a Canvas 2D game with a blueprint/Da Vinci aesthetic. "
+                    "Write clean, modular JavaScript/HTML/CSS code. "
+                    "Output the COMPLETE file code in a code block with the appropriate language tag "
+                    "(```javascript, ```html, or ```css). "
+                    "Include a // Modified comment at the top with the current date and your agent name."
+                )
             else:
                 system_prompt = (
                     "You are SLATE-CODER, an autonomous coding agent for the S.L.A.T.E. framework. "
@@ -1256,17 +1266,22 @@ class UnifiedAutonomousLoop:
 
     # Modified: 2026-02-07T08:00:00Z | Author: COPILOT | Change: code change application
     # Modified: 2026-02-09T11:35:00Z | Author: COPILOT | Change: Allow creating new test files and add safety for source files
+    # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Multi-language support (JS/HTML/CSS) for game/web feature development
+    # AI Note: When modifying this file, add a dated comment with your agent name.
+    WRITABLE_EXTENSIONS = {".py", ".js", ".html", ".css"}
+
     def _apply_code_changes(self, response: str, target_files: list[str]) -> list[str]:
         """Extract and apply code changes from inference response to files.
 
         Safety rules:
         - ActionGuard.validate_file_write() MUST approve every file before writing
         - For test files (tests/test_*.py): creates the file if it doesn't exist
+        - For game/doc files (docs/pages/*): creates or updates JS/HTML/CSS files
         - For source files: only writes to files that already exist
-        - Only writes Python files (.py)
+        - Writes Python (.py), JavaScript (.js), HTML (.html), CSS (.css)
         - Skips if response doesn't contain code blocks
         - Creates backup before overwriting existing files
-        - Validates basic syntax before writing
+        - Validates Python syntax before writing (skipped for other langs)
         - BLOCKS writes to production files (slate/, agents/, configs, workflows, K8s)
         """
         # Modified: 2026-02-09T12:00:00Z | Author: COPILOT | Change: Add ActionGuard.validate_file_write gate to prevent AI overwriting production
@@ -1274,19 +1289,24 @@ class UnifiedAutonomousLoop:
         guard = get_guard()
         applied = []
 
-        # Extract code blocks from markdown-formatted response
-        code_blocks = re.findall(r'```(?:python)?\s*\n(.*?)```', response, re.DOTALL)
+        # Extract code blocks from markdown-formatted response (all supported languages)
+        code_blocks = re.findall(
+            r'```(?:python|javascript|html|css|js)?\s*\n(.*?)```',
+            response, re.DOTALL
+        )
         if not code_blocks:
             return []
 
         for i, fp in enumerate(target_files):
-            if not fp.endswith(".py"):
+            ext = Path(fp).suffix.lower()
+            if ext not in self.WRITABLE_EXTENSIONS:
                 continue
             full_path = self.workspace / fp
             is_test_file = fp.startswith("tests/") and Path(fp).name.startswith("test_")
+            is_game_file = fp.startswith("docs/pages/")
 
-            # For non-test files, only write to existing files
-            if not is_test_file and not full_path.exists():
+            # For non-test, non-game files: only write to existing files
+            if not is_test_file and not is_game_file and not full_path.exists():
                 continue
             if i >= len(code_blocks):
                 break
@@ -1295,12 +1315,13 @@ class UnifiedAutonomousLoop:
             if len(code) < 20:  # Too short to be meaningful
                 continue
 
-            # Basic syntax check
-            try:
-                compile(code, fp, "exec")
-            except SyntaxError:
-                self._log(f"  Skipping {fp}: syntax error in generated code", "WARN")
-                continue
+            # Python-specific syntax check (skip for other languages)
+            if ext == ".py":
+                try:
+                    compile(code, fp, "exec")
+                except SyntaxError:
+                    self._log(f"  Skipping {fp}: syntax error in generated code", "WARN")
+                    continue
 
             # Safety: don't write if it contains blocked patterns
             blocked = ["eval(", "exec(os", "rm -rf /", "base64.b64decode", "0.0.0.0"]
@@ -1319,19 +1340,19 @@ class UnifiedAutonomousLoop:
                 backup_dir = self.workspace / "slate_logs" / "backups"
                 backup_dir.mkdir(parents=True, exist_ok=True)
                 ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-                backup_path = backup_dir / f"{Path(fp).stem}_{ts}.py.bak"
+                backup_path = backup_dir / f"{Path(fp).stem}_{ts}{ext}.bak"
                 try:
                     backup_path.write_text(full_path.read_text(encoding="utf-8"), encoding="utf-8")
                 except Exception:
                     pass
 
-            # Ensure parent directory exists for new test files
+            # Ensure parent directory exists for new files
             full_path.parent.mkdir(parents=True, exist_ok=True)
 
             # Write the code
             try:
                 full_path.write_text(code, encoding="utf-8")
-                action = "Created" if is_test_file and not full_path.exists() else "Updated"
+                action = "Created" if not full_path.exists() else "Updated"
                 applied.append(f"{action} {fp} ({len(code)} chars)")
                 self._log(f"  Wrote {len(code)} chars to {fp}")
             except Exception as e:
