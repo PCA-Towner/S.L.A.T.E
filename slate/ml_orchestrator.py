@@ -38,7 +38,10 @@ from pathlib import Path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-OLLAMA_BASE = "http://127.0.0.1:11434"
+# Modified: 2026-02-11T00:00:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env to support port conflicts (Docker/K8s)
+OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+if not OLLAMA_BASE.startswith("http"):
+    OLLAMA_BASE = f"http://{OLLAMA_BASE}"
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio as fallback inference endpoint
 LMSTUDIO_BASE = os.environ.get("LMSTUDIO_HOST", "http://127.0.0.1:1234").rstrip("/")
 

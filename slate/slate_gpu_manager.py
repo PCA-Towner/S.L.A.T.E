@@ -37,7 +37,10 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-OLLAMA_BASE = "http://127.0.0.1:11434"
+# Modified: 2026-02-11T00:15:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env to support port conflicts (Docker/K8s)
+OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+if not OLLAMA_BASE.startswith("http"):
+    OLLAMA_BASE = f"http://{OLLAMA_BASE}"
 
 # GPU-to-model assignment
 GPU_MODEL_MAP = {
@@ -128,7 +131,7 @@ class GPUManager:
             "# SLATE Ollama Dual-GPU Configuration\n"
             f"# Modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | Author: COPILOT\n"
             "CUDA_VISIBLE_DEVICES=0,1\n"
-            "OLLAMA_HOST=127.0.0.1:11434\n"
+            f"OLLAMA_HOST={os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')}\n"
             "OLLAMA_NUM_PARALLEL=4\n"
             "OLLAMA_MAX_LOADED_MODELS=4\n"
             "OLLAMA_FLASH_ATTENTION=1\n"

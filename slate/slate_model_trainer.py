@@ -39,7 +39,10 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-OLLAMA_BASE = "http://127.0.0.1:11434"
+# Modified: 2026-02-11T00:15:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env to support port conflicts (Docker/K8s)
+OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+if not OLLAMA_BASE.startswith("http"):
+    OLLAMA_BASE = f"http://{OLLAMA_BASE}"
 MODELS_DIR = WORKSPACE_ROOT / "models"
 STATE_FILE = WORKSPACE_ROOT / ".slate_model_state.json"
 LOG_DIR = WORKSPACE_ROOT / "slate_logs" / "models"
