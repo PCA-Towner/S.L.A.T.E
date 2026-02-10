@@ -29,18 +29,16 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   link-check:
     name: Link Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Check internal links
         run: |
           python -c @"
@@ -77,13 +75,11 @@ jobs:
 
   readme-check:
     name: README Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate README
         run: |
           python -c @"
@@ -103,7 +99,7 @@ jobs:
 
   summary:
     name: Docs Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [link-check, readme-check]
     if: always()
     timeout-minutes: 5
@@ -119,7 +115,7 @@ jobs:
   # Modified: 2026-02-07T12:00:00Z | Author: Claude | Change: Spec-Kit Wiki Integration
   spec-wiki-sync:
     name: Spec Wiki Sync
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 30
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
@@ -130,10 +126,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         id: ollama
         run: |

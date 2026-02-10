@@ -30,7 +30,7 @@ concurrency:
 jobs:
   fork-intelligence:
     name: Fork Analysis
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 30
 
     steps:
@@ -51,7 +51,7 @@ jobs:
             Write-Host "Ollama not available - AI analysis will be limited"
           }
           "ollama_available=$ollamaRunning" | Out-File -Append $env:GITHUB_OUTPUT
-        shell: powershell
+        shell: pwsh
 
       - name: Run Fork Intelligence
         id: analyze
@@ -88,7 +88,7 @@ jobs:
               & $python slate/slate_fork_intelligence.py --downstream
             }
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Sync Forks (if scheduled)
         if: github.event_name == 'schedule'
@@ -98,7 +98,7 @@ jobs:
           Write-Host ""
           Write-Host "Scheduled sync of upstream forks..."
           & $python slate/slate_fork_intelligence.py --sync
-        shell: powershell
+        shell: pwsh
 
       - name: Check for Breaking Changes
         if: steps.analyze.outputs.breaking_changes > 0
@@ -130,7 +130,7 @@ jobs:
           } else {
             Write-Host "Issue already exists: #$($existingIssue[0].number)"
           }
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -142,7 +142,7 @@ jobs:
           Write-Host "${{ steps.analyze.outputs.downstream_changes }} fork(s) have contributions"
 
           # Could auto-create PRs or issues for valuable contributions
-        shell: powershell
+        shell: pwsh
 
       - name: Generate Summary
         if: always()
@@ -163,7 +163,7 @@ jobs:
           "@
 
           $summary | Out-File -Append $env:GITHUB_STEP_SUMMARY
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Analysis Artifact
         if: always()

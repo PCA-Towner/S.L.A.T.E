@@ -78,7 +78,7 @@ jobs:
   # Notify SLATE system
   notify:
     name: Notify SLATE
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: deploy
     if: success()
     continue-on-error: true
@@ -102,4 +102,4 @@ jobs:
           $status | Out-File -FilePath $statusFile -Encoding utf8
 
           Write-Host "Pages deployed at: $timestamp"
-        shell: powershell
+        shell: pwsh

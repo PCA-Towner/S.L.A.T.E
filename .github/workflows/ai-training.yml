@@ -56,7 +56,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   collect-training-data:
     name: Secure Data Collection
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 45
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -72,10 +72,8 @@ jobs:
         with:
           fetch-depth: 0  # FULL git history for comprehensive training
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-        shell: powershell
+      - uses: ./.github/actions/setup-slate-python
+        shell: pwsh
 
       - name: Verify Ollama (Local AI)
         id: ollama
@@ -92,7 +90,7 @@ jobs:
             Write-Host "Ollama not available - will use fallback training"
           }
           "available=$available" | Out-File -Append $env:GITHUB_OUTPUT
-        shell: powershell
+        shell: pwsh
 
       - name: Collect Training Data (Secure Pipeline)
         id: collect
@@ -122,7 +120,7 @@ jobs:
           Write-Host "  Samples collected: $($data.samples_collected)"
           Write-Host "  Secrets blocked: $($data.secrets_blocked)"
           Write-Host "  Training ready: $($data.training_ready)"
-        shell: powershell
+        shell: pwsh
 
       - name: Validate Training Data (Security Check)
         id: validate
@@ -148,7 +146,7 @@ jobs:
           }
 
           Write-Host "[OK] Security validation passed - training data is secret-free"
-        shell: powershell
+        shell: pwsh
 
       - name: Generate Collection Summary
         run: |
@@ -173,7 +171,7 @@ jobs:
           **Note**: Training data stays LOCAL only - never distributed.
           "@
           $summary | Out-File -Append $env:GITHUB_STEP_SUMMARY
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Training Data
         uses: actions/upload-artifact@v6
@@ -189,7 +187,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   train-model:
     name: Train Custom Model (Local)
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     needs: collect-training-data
     if: |
       (needs.collect-training-data.outputs.training_ready == 'True' || inputs.force_train == true) &&
@@ -205,10 +203,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-        shell: powershell
+      - uses: ./.github/actions/setup-slate-python
+        shell: pwsh
 
       - name: Download Training Data
         uses: actions/download-artifact@v7
@@ -218,7 +214,7 @@ jobs:
       - name: GPU Status
         run: |
           nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader
-        shell: powershell
+        shell: pwsh
 
       - name: Train Custom Model (Secure Pipeline)
         id: train
@@ -254,7 +250,7 @@ jobs:
           } else {
             Write-Host "Training failed: $($result.error)"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Validate Trained Model
         if: steps.train.outputs.completed == 'True'
@@ -274,7 +270,7 @@ jobs:
           } else {
             Write-Host "::warning::Model validation failed"
           }
-        shell: powershell
+        shell: pwsh
 
       - name: Generate Training Summary
         if: always()
@@ -296,7 +292,7 @@ jobs:
           - Model will NOT be distributed externally
           "@
           $summary | Out-File -Append $env:GITHUB_STEP_SUMMARY
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Training Results
         if: always()
@@ -315,7 +311,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   update-model-registry:
     name: Update Model Registry
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: train-model
     if: needs.train-model.outputs.completed == 'True'
     timeout-minutes: 10
@@ -350,7 +346,7 @@ jobs:
           $registry | ConvertTo-Json -Depth 10 | Out-File $registryFile
 
           Write-Host "Updated model registry"
-        shell: powershell
+        shell: pwsh
 
       - name: Commit Registry Update
         run: |
@@ -368,7 +364,7 @@ jobs:
           Co-Authored-By: SLATE AI <slate-ai@slate.local>"
 
           git push
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -377,7 +373,7 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════
   schedule-ai-tasks:
     name: Schedule AI Tasks
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [collect-training-data, train-model]
     if: always() && needs.collect-training-data.result == 'success'
     timeout-minutes: 15
@@ -386,10 +382,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-        shell: powershell
+      - uses: ./.github/actions/setup-slate-python
+        shell: pwsh
 
       - name: Queue Follow-up AI Tasks
         run: |
@@ -414,7 +408,7 @@ jobs:
           Write-Host ""
           Write-Host "Scheduled tasks:"
           Get-Content ai_schedule.json
-        shell: powershell
+        shell: pwsh
 
       - name: Upload Schedule
         uses: actions/upload-artifact@v6

@@ -22,10 +22,10 @@ permissions:
 jobs:
   sync-fork:
     name: Sync Fork from Upstream
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - name: Checkout S.L.A.T.E.
         uses: actions/checkout@v6
@@ -34,10 +34,7 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Sync Fork from Upstream
         run: |
           # Navigate to submodule

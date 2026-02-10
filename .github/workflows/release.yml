@@ -30,12 +30,12 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   validate:
     name: Validate Release
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -57,7 +57,7 @@ jobs:
   create-release:
     name: Create Release
     needs: validate
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6

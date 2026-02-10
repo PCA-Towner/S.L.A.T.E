@@ -34,18 +34,16 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   lint:
     name: Lint & Format
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Ruff lint
         run: |
           pip install ruff --quiet 2>$null
@@ -57,7 +55,7 @@ jobs:
 
   unit-tests:
     name: Tests (${{ matrix.suite }})
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -80,9 +78,7 @@ jobs:
             pattern: 'test_slate_semantic_kernel'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Install test deps
         run: pip install pytest pytest-cov pytest-asyncio --quiet 2>$null
         continue-on-error: true
@@ -92,13 +88,11 @@ jobs:
 
   sdk-validation:
     name: SDK Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Verify SDK imports
         run: |
           python -c "import slate; print(f'SDK v{slate.__version__}')"
@@ -119,13 +113,11 @@ jobs:
 
   security:
     name: Security Scan
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Bandit scan
         run: |
           pip install bandit --quiet 2>$null
@@ -134,13 +126,11 @@ jobs:
 
   slate-checks:
     name: SLATE Quick Checks
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate Tech Tree
         run: |
           python -c @"
@@ -177,15 +167,13 @@ jobs:
 
   gpu-validation:
     name: GPU Compute Validation
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 10
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: CUDA Environment Check
         run: |
           nvidia-smi --query-gpu=index,name,driver_version,memory.total --format=csv
@@ -196,13 +184,11 @@ jobs:
   # Modified: 2026-02-09T04:30:00Z | Author: COPILOT | Change: Add K8s manifest validation job
   k8s-validation:
     name: K8s Manifest Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate YAML manifests
         run: |
           python -c @"
@@ -239,16 +225,14 @@ jobs:
 
   ai-code-review:
     name: AI Code Review
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: github.event_name == 'pull_request'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         id: ollama
         run: |
@@ -289,7 +273,7 @@ jobs:
   # ------------ AI Inference on Code Changes (GPU) ------------
   ai-inference:
     name: AI Code Inference
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -297,9 +281,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Verify Ollama + GPU
         id: ollama
         run: |
@@ -355,13 +337,11 @@ jobs:
   # ------------ Semantic Kernel Validation ------------
   semantic-kernel:
     name: Semantic Kernel Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Verify SK Import
         run: |
           python -c @"
@@ -412,13 +392,11 @@ jobs:
   # ------------ Copilot SDK Validation ------------
   copilot-sdk:
     name: Copilot SDK Integration
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate Copilot Instructions
         run: |
           python -c @"
@@ -508,7 +486,7 @@ jobs:
   # ------------ Transformer Pipeline Validation (Matrix across analysis types) ------------
   transformer-analysis:
     name: Transformer (${{ matrix.analysis }})
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -544,16 +522,14 @@ jobs:
               "
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Run ${{ matrix.analysis }}
         run: ${{ matrix.script }}
         continue-on-error: true
 
   summary:
     name: CI Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [lint, unit-tests, sdk-validation, security, slate-checks, gpu-validation, ai-code-review, ai-inference, copilot-sdk, semantic-kernel, transformer-analysis]
     if: always()
     steps:

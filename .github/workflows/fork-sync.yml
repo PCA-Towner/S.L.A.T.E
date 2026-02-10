@@ -53,19 +53,16 @@ concurrency:
 jobs:
   fork-sync:
     name: Dependency Fork Sync
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python PATH
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Check fork drift
         id: check
         run: |

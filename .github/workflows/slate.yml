@@ -15,30 +15,26 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   slate-status:
     name: SLATE Status Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: SLATE Status
         run: python slate/slate_status.py --quick
 
   sdk-validation:
     name: SDK Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Import all modules
         run: |
           python -c @"
@@ -60,13 +56,11 @@ jobs:
 
   tech-tree:
     name: Tech Tree Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate tech tree
         run: |
           python -c @"
@@ -84,13 +78,11 @@ jobs:
 
   dashboard:
     name: Dashboard Smoke Test
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Test dashboard import
         run: |
           python -c "from agents.slate_dashboard_server import create_app; print('Dashboard import OK')"
@@ -98,13 +90,11 @@ jobs:
 
   agents:
     name: Agent Module Test
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Test agent imports
         run: |
           python -c "import agents; print('agents package OK')"
@@ -114,13 +104,11 @@ jobs:
 
   slate-agent:
     name: SLATE Agent Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate agent definition
         run: |
           python -c @"
@@ -170,7 +158,7 @@ jobs:
 
   extension-build:
     name: Extension Build Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -202,13 +190,11 @@ jobs:
 
   task-queue:
     name: Task Queue Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate task queue
         run: |
           python -c @"
@@ -231,7 +217,7 @@ jobs:
 
   summary:
     name: SLATE Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [slate-status, sdk-validation, tech-tree, dashboard, agents, slate-agent, extension-build, task-queue, ai-inference-validation, semantic-kernel-integration]
     if: always()
     steps:
@@ -255,15 +241,13 @@ jobs:
   # ------------ Semantic Kernel Integration ------------
   semantic-kernel-integration:
     name: Semantic Kernel Integration
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Verify SK Installation
         run: |
           python -c @"
@@ -363,15 +347,13 @@ jobs:
   # ------------ AI Inference Validation (GPU) ------------
   ai-inference-validation:
     name: AI Inference Validation
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 15
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Verify GPU + Ollama
         run: |
           nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader

@@ -49,10 +49,10 @@ concurrency:
 jobs:
   update-deps:
     name: Update Dependencies
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
 
     steps:
       - name: Checkout
@@ -61,10 +61,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Setup Python PATH
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Check outdated packages
         id: outdated
         run: |

@@ -20,12 +20,12 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   full-test-suite:
     name: Tests (${{ matrix.suite }})
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -46,9 +46,7 @@ jobs:
             pattern: 'test_ml_orchestrator or test_slate_model_trainer or test_slate_gpu_manager or test_slate_warmup or test_slate_unified_autonomous or test_integrated_autonomous_loop or test_slate_hardware_optimizer'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Install test deps
         run: pip install pytest pytest-cov pytest-asyncio --quiet 2>$null
         continue-on-error: true
@@ -58,13 +56,11 @@ jobs:
 
   slate-health:
     name: SLATE Health
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: SLATE status
         run: python slate/slate_status.py --quick
       - name: K8s health check
@@ -89,13 +85,11 @@ jobs:
 
   sdk-import-audit:
     name: SDK Import Audit
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Audit all modules
         run: |
           python -c @"
@@ -117,13 +111,11 @@ jobs:
 
   dependency-check:
     name: Dependency Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Check outdated packages
         run: pip list --outdated 2>$null | Select-Object -First 20
         continue-on-error: true
@@ -141,15 +133,13 @@ jobs:
 
   ai-codebase-analysis:
     name: AI Codebase Analysis
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 60
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Check Ollama
         id: ollama
         run: |
@@ -196,15 +186,13 @@ jobs:
   # ------------ Semantic Kernel Nightly Validation ------------
   semantic-kernel-nightly:
     name: SK Nightly Validation
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: SK Version & Dependency Check
         run: |
           python -c @"
@@ -303,7 +291,7 @@ jobs:
   # ------------ Nightly Transformer Analysis (Matrix) ------------
   transformer-nightly:
     name: Transformer (${{ matrix.task }})
-    runs-on: [self-hosted, slate, Windows, gpu, gpu-2]
+    runs-on: [self-hosted, slate, gpu]
     timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: '0,1'
@@ -343,16 +331,14 @@ jobs:
               "
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Run ${{ matrix.task }}
         run: ${{ matrix.script }}
         continue-on-error: true
 
   summary:
     name: Nightly Summary
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [full-test-suite, slate-health, sdk-import-audit, dependency-check, ai-codebase-analysis, transformer-nightly, semantic-kernel-nightly]
     if: always()
     steps:
@@ -373,7 +359,7 @@ jobs:
   # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Add release health check to nightly
   release-health:
     name: Release Health Check
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [full-test-suite, slate-health]
     if: always()
     timeout-minutes: 10
@@ -381,9 +367,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Validate Stable Release
         run: |
           python slate/slate_release_manager.py --validate

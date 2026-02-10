@@ -19,12 +19,12 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   security-gate:
     name: Security Gate
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     outputs:
       is_fork: ${{ steps.check.outputs.is_fork }}
@@ -72,7 +72,7 @@ jobs:
     name: SDK Source Guard
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -94,15 +94,13 @@ jobs:
     name: SLATE Prerequisites
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Install dependencies
         run: pip install -r requirements.txt 2>$null
         continue-on-error: true
@@ -163,7 +161,7 @@ jobs:
     name: ActionGuard Audit
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -212,7 +210,7 @@ jobs:
     name: Malicious Code Scan
     needs: security-gate
     if: needs.security-gate.outputs.safe_to_run == 'true'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -248,7 +246,7 @@ jobs:
   validation-summary:
     name: Fork Validation Summary
     needs: [security-gate, sdk-source-guard, slate-prerequisites, action-guard-audit, malicious-code-scan]
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: always()
     timeout-minutes: 5
     steps:

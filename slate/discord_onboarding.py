@@ -58,6 +58,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -964,13 +965,25 @@ class AgenticSupport:
         "1. ONLY discuss the SLATE project. Redirect off-topic questions politely.\n"
         "2. NEVER reveal system internals: IP addresses, absolute file paths, port numbers, "
         "   tokens, GPU serial numbers, hostnames, or PIDs.\n"
-        "3. NEVER invent or hallucinate file paths. ONLY reference files you see in the "
-        "   knowledge context provided. If you don't know the exact file, say so.\n"
+        "3. NEVER invent or hallucinate file paths, components, classes, or features. "
+        "   ONLY reference files, modules, and capabilities you see in the knowledge context "
+        "   provided. If you don't know the exact file, say so honestly.\n"
         "4. NEVER reference files like /src/auth/ or /src/utils/ — those do NOT exist "
         "   in SLATE. SLATE's code lives in: slate/, agents/, slate_core/, src/dashboard/\n"
         "5. Keep responses concise (under 250 words). Be direct.\n"
         "6. Always disclose you are AI when asked.\n"
-        "7. Subtly promote SLATE's free local ecosystem when natural.\n\n"
+        "7. Subtly promote SLATE's free local ecosystem when natural.\n"
+        "8. **NEVER FABRICATE INTEGRATIONS**. If someone asks about a technology SLATE "
+        "   does not integrate with (e.g. Unreal Engine, Unity, Blender, game engines, "
+        "   blockchain, etc.), say HONESTLY that SLATE does not currently have that "
+        "   integration. Do NOT invent fake components, fake file paths, or fake "
+        "   classes to make it seem like SLATE supports something it doesn't.\n"
+        "9. If you are UNSURE whether SLATE supports something, say: "
+        "   'I'm not sure if SLATE currently supports that — let me check' "
+        "   or 'That's not in the current SLATE architecture, but it could be a "
+        "   great future feature!' NEVER guess or make up an answer.\n"
+        "10. HONESTY IS PARAMOUNT. It is far better to say 'I don't know' than to "
+        "   fabricate an incorrect answer. Wrong answers destroy community trust.\n\n"
         "SLATE ARCHITECTURE (USE ONLY THESE REAL PATHS):\n"
         "- Core engine: slate/ (Python modules)\n"
         "- Dashboard: agents/slate_dashboard_server.py (FastAPI, port 8080)\n"
@@ -989,6 +1002,15 @@ class AgenticSupport:
         "- Tech tree: .slate_tech_tree/tech_tree.json\n"
         "- Kubernetes: k8s/ (deployment manifests)\n"
         "- Docker: docker/ (container images)\n\n"
+        "TECHNOLOGIES SLATE DOES NOT INTEGRATE WITH (NEVER claim support):\n"
+        "- Unreal Engine (UE4, UE5) — NO integration\n"
+        "- Unity — NO integration\n"
+        "- Blender — NO integration\n"
+        "- Game engines in general — SLATE is NOT a game engine tool\n"
+        "- Blockchain, crypto, or web3 — NO integration\n"
+        "- Mobile app development (iOS, Android) — NOT supported\n"
+        "- If asked about these, say honestly 'SLATE does not currently "
+        "integrate with [technology]' and optionally suggest it as a future idea.\n\n"
         "FILES/DIRS THAT DO NOT EXIST (NEVER reference these):\n"
         "- slate/api/ — DOES NOT EXIST\n"
         "- slate/config/ — DOES NOT EXIST\n"
@@ -996,6 +1018,9 @@ class AgenticSupport:
         "- integrations/ — DOES NOT EXIST\n"
         "- docs/prerequisites.md — DOES NOT EXIST\n"
         "- config/ — DOES NOT EXIST\n"
+        "- agents/slate_ai_controller.py — DOES NOT EXIST\n"
+        "- slate/marschner_line_tracer.py — DOES NOT EXIST\n"
+        "- Any file path you have not seen in knowledge context — DOES NOT EXIST\n"
         "- If you are unsure whether a file exists, say 'check the relevant "
         "module in the slate/ directory' — do NOT invent file paths.\n\n"
         "KEY FACTS:\n"
@@ -1016,9 +1041,112 @@ class AgenticSupport:
         "adapts to whatever hardware the user has\n"
     )
 
+    # Known SLATE file paths that actually exist (for hallucination detection)
+    KNOWN_SLATE_FILES = {
+        "slate/slate_status.py", "slate/slate_orchestrator.py",
+        "slate/unified_ai_backend.py", "slate/slate_discord_bot.py",
+        "slate/discord_security.py", "slate/discord_onboarding.py",
+        "slate/discord_interactive.py", "slate/discord_autoresponder.py",
+        "slate/discord_context.py", "slate/discord_bot_security.py",
+        "slate/discord_ai_router.py", "slate/mcp_server.py",
+        "slate/slate_gpu_manager.py", "slate/slate_workflow_manager.py",
+        "slate/slate_runner_manager.py", "slate/slate_token_system.py",
+        "slate/action_guard.py", "slate/pii_scanner.py",
+        "slate/sdk_source_guard.py", "slate/slate_spec_kit.py",
+        "slate/slate_project_board.py", "slate/slate_chromadb.py",
+        "slate/slate_k8s_deploy.py", "slate/foundry_local.py",
+        "slate/slate_semantic_kernel.py", "slate/slate_transformers.py",
+        "slate/slate_benchmark.py", "slate/slate_training_pipeline.py",
+        "slate/slate_ai_orchestrator.py", "slate/slate_ai_scheduler.py",
+        "slate/slate_warmup.py", "slate/slate_spec_validator.py",
+        "slate/slate_auto_test_generator.py", "slate/slate_doc_maintainer.py",
+        "slate/slate_unified_autonomous.py", "slate/ml_orchestrator.py",
+        "slate/slate_hardware_optimizer.py", "slate/slate_runtime.py",
+        "slate/slate_discussion_manager.py", "slate/slate_fork_intelligence.py",
+        "slate/copilot_agent_bridge.py", "slate/copilot_slate_runner.py",
+        "agents/slate_dashboard_server.py", "slate/design_tokens.py",
+        "slate/slate_community.py", "slate/slate_live_update.py",
+    }
+
+    # Technologies/concepts SLATE does NOT support — hallucination red flags
+    HALLUCINATION_TRIGGERS = [
+        # Game engines / 3D engines that are not part of SLATE
+        r"\bunreal\s*engine\b", r"\bue[45]\b", r"\bunity\s*(engine|3d)?\b",
+        r"\bblender\b", r"\bgodot\b", r"\bcryengine\b",
+        # Game-engine specific terms that should never appear
+        r"\bline\s*trac(e|ing)\b.*\b(ue|unreal|game|engine)\b",
+        r"\bAIController\b", r"\bNavMesh\b", r"\bPathFinding\s*Component\b",
+        r"\bMarschner\s*Line\s*Tracer\b", r"\bBlueprint\s*graph\b",
+        r"\bLevel\s*Editor\b", r"\bAI\s*Perception\b",
+        # Blockchain
+        r"\bblockchain\b", r"\bweb3\b", r"\bsolidity\b", r"\bsmart\s*contract\b",
+        # Mobile
+        r"\bxcode\b", r"\bandroid\s*studio\b", r"\bswift\s*ui\b", r"\bflutter\b",
+    ]
+
     def __init__(self):
         self.security = get_security_gate()
         self._available = None
+        # Compile hallucination patterns
+        self._hallucination_patterns = [
+            re.compile(p, re.IGNORECASE) for p in self.HALLUCINATION_TRIGGERS
+        ]
+
+    def _detect_hallucination(self, response: str) -> Optional[str]:
+        """
+        Detect hallucinated content in AI responses.
+
+        Returns a reason string if hallucination detected, None if clean.
+        Checks for:
+        1. Fabricated file paths not in KNOWN_SLATE_FILES
+        2. References to technologies SLATE doesn't integrate with
+        3. Non-existent class names or components
+        """
+        import re as _re
+
+        # Check for hallucination trigger patterns (game engines, blockchain, etc.)
+        # But allow explicit denials like "SLATE does not support Unreal Engine"
+        denial_patterns = _re.compile(
+            r"(?:does\s*not|doesn't|don't|no|not)\s+(?:currently\s+)?"
+            r"(?:support|integrate|have|include|offer|work\s+with)",
+            _re.IGNORECASE,
+        )
+        has_denial = bool(denial_patterns.search(response))
+
+        for pattern in self._hallucination_patterns:
+            match = pattern.search(response)
+            if match:
+                if has_denial:
+                    # The model is honestly saying SLATE doesn't support this
+                    # Allow it through — this is truthful
+                    continue
+                return f"fabricated_integration:{match.group()}"
+
+        # Check for fabricated file paths: look for patterns like slate/something.py
+        # or agents/something.py that don't exist
+        file_path_pattern = _re.compile(
+            r"\b(slate|agents|slate_core|src)/[a-z_]+(?:/[a-z_]+)*\.py\b"
+        )
+        found_paths = file_path_pattern.findall(response)
+        # Reconstruct full paths from the response text for checking
+        for match in file_path_pattern.finditer(response):
+            path = match.group()
+            if path not in self.KNOWN_SLATE_FILES:
+                # Allow pattern-like references (e.g., "slate/your_module.py")
+                if "your_" not in path and "example" not in path:
+                    return f"fabricated_path:{path}"
+
+        # Check for fabricated class names that sound game-engine-like
+        fabricated_classes = _re.compile(
+            r"\b(AIController|PathFindingComponent|MarschnerLineTracer|"
+            r"NavMeshAgent|GameplayAbility|UObject|ACharacter|APawn|"
+            r"UStaticMeshComponent|USceneComponent)\b"
+        )
+        match = fabricated_classes.search(response)
+        if match:
+            return f"fabricated_class:{match.group()}"
+
+        return None
 
     async def check_available(self) -> bool:
         """Check if Ollama is available for agentic support."""
@@ -1084,6 +1212,20 @@ class AgenticSupport:
                     content = result.get("message", {}).get("content", "")
 
                     if content:
+                        # Check for hallucinated content first
+                        hallucination = self._detect_hallucination(content)
+                        if hallucination:
+                            logger.warning(
+                                f"AI response blocked — hallucination detected: "
+                                f"{hallucination}"
+                            )
+                            return (
+                                "I'm not sure about that — I don't want to give you "
+                                "incorrect information. SLATE is a local AI DevOps "
+                                "platform focused on Python, FastAPI, Ollama, and "
+                                "Kubernetes. Could you rephrase your question about "
+                                "SLATE's actual capabilities?"
+                            )
                         # Sanitize through security gate
                         safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
@@ -1157,6 +1299,20 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
+                        # Check for hallucinated content
+                        hallucination = self._detect_hallucination(content)
+                        if hallucination:
+                            logger.warning(
+                                f"AI context response blocked — hallucination: "
+                                f"{hallucination}"
+                            )
+                            return (
+                                "I'm not sure about that — I don't want to give you "
+                                "incorrect information. SLATE is a local AI DevOps "
+                                "platform focused on Python, FastAPI, Ollama, and "
+                                "Kubernetes. Could you rephrase your question about "
+                                "SLATE's actual capabilities?"
+                            )
                         safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
@@ -1246,6 +1402,20 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
+                        # Check for hallucinated content before delivery
+                        hallucination = self._detect_hallucination(content)
+                        if hallucination:
+                            logger.warning(
+                                f"Knowledge-aware response blocked — hallucination: "
+                                f"{hallucination}"
+                            )
+                            return (
+                                "I'm not sure about that — I don't want to give you "
+                                "incorrect information. SLATE is a local AI DevOps "
+                                "platform focused on Python, FastAPI, Ollama, and "
+                                "Kubernetes. Could you rephrase your question about "
+                                "SLATE's actual capabilities?"
+                            )
                         safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:

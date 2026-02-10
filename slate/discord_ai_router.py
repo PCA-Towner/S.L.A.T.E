@@ -215,6 +215,25 @@ class DiscordAIRouter:
             tokens_in = len(prompt) // 4
             tokens_out = len(response_text) // 4
 
+            # Check for hallucinated content (fabricated features, fake paths)
+            try:
+                from slate.discord_onboarding import AgenticSupport
+                _hallu_check = AgenticSupport()
+                hallucination = _hallu_check._detect_hallucination(response_text)
+                if hallucination:
+                    logger.warning(
+                        f"AI Router response blocked — hallucination: {hallucination}"
+                    )
+                    response_text = (
+                        "I'm not sure about that — I don't want to give you "
+                        "incorrect information. SLATE is a local AI DevOps "
+                        "platform focused on Python, FastAPI, Ollama, and "
+                        "Kubernetes. Could you rephrase your question about "
+                        "SLATE's actual capabilities?"
+                    )
+            except Exception as e:
+                logger.debug(f"Hallucination check unavailable: {e}")
+
             # Sanitize output
             if self.security:
                 safe = self.security.sanitize_output(response_text)
@@ -273,6 +292,13 @@ class DiscordAIRouter:
             "- Never reveal system internals (IPs, ports, tokens, file paths)\n"
             "- If unsure, suggest using /slate-docs or /slate-support\n"
             "- Keep responses under 1800 characters (Discord embed limit)\n"
+            "- **NEVER fabricate features, integrations, file paths, or classes "
+            "that don't exist in SLATE**. If you don't know, say so honestly.\n"
+            "- SLATE does NOT integrate with: Unreal Engine, Unity, Blender, "
+            "game engines, blockchain, or mobile development.\n"
+            "- SLATE IS: Python + FastAPI + Ollama + Kubernetes AI DevOps platform.\n"
+            "- If asked about something SLATE doesn't support, say so honestly "
+            "rather than inventing a fake answer.\n"
         )
 
         if route == "code":

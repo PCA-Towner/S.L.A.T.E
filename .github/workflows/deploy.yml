@@ -51,7 +51,7 @@ jobs:
   # ── Build & Push Docker Images ────────────────────────────────────────────
   build:
     name: Build Docker Images
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
     steps:
@@ -59,31 +59,31 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup Python PATH
-        shell: powershell
+        shell: pwsh
         run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
 
       - name: Docker metadata
         id: meta
-        shell: powershell
+        shell: pwsh
         run: |
           $tag = "v$env:SLATE_VERSION-$(Get-Date -Format 'yyyyMMdd')-$($env:GITHUB_SHA.Substring(0,7))"
           echo "version=$tag" >> $env:GITHUB_OUTPUT
           echo "Image tag: $tag"
 
       - name: Build GPU image
-        shell: powershell
+        shell: pwsh
         run: |
           docker build -t "$env:IMAGE_REGISTRY/slate:${{ steps.meta.outputs.version }}-gpu" -f Dockerfile .
           docker tag "$env:IMAGE_REGISTRY/slate:${{ steps.meta.outputs.version }}-gpu" "$env:IMAGE_REGISTRY/slate:latest-gpu"
 
       - name: Build CPU image
-        shell: powershell
+        shell: pwsh
         run: |
           docker build -t "$env:IMAGE_REGISTRY/slate:${{ steps.meta.outputs.version }}-cpu" -f Dockerfile.cpu .
           docker tag "$env:IMAGE_REGISTRY/slate:${{ steps.meta.outputs.version }}-cpu" "$env:IMAGE_REGISTRY/slate:latest-cpu"
 
       - name: Push images
-        shell: powershell
+        shell: pwsh
         if: ${{ !inputs.dry_run }}
         run: |
           docker push "$env:IMAGE_REGISTRY/slate:${{ steps.meta.outputs.version }}-gpu"
@@ -92,38 +92,38 @@ jobs:
           docker push "$env:IMAGE_REGISTRY/slate:latest-cpu"
 
       - name: Run SLATE health check
-        shell: powershell
+        shell: pwsh
         run: python slate/slate_status.py --quick
 
   # ── Security Scan ─────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: build
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup Python PATH
-        shell: powershell
+        shell: pwsh
         run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
 
       - name: ActionGuard scan
-        shell: powershell
+        shell: pwsh
         run: python slate/action_guard.py --scan
 
       - name: PII scan
-        shell: powershell
+        shell: pwsh
         run: python slate/pii_scanner.py --scan
 
       - name: SDK Source Guard
-        shell: powershell
+        shell: pwsh
         run: python slate/sdk_source_guard.py --verify
 
   # ── Deploy via Kustomize ──────────────────────────────────────────────────
   deploy-kustomize:
     name: Deploy (Kustomize)
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'kustomize' || inputs.deploy_method == '' }}
     environment:
@@ -133,17 +133,17 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup Python PATH
-        shell: powershell
+        shell: pwsh
         run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
 
       - name: Validate manifests
-        shell: powershell
+        shell: pwsh
         run: |
           kubectl apply -k k8s/ --dry-run=client -o yaml | Out-Null
           echo "Manifests validated successfully"
 
       - name: Deploy to K8s
-        shell: powershell
+        shell: pwsh
         if: ${{ !inputs.dry_run }}
         run: |
           $overlay = if ("${{ inputs.environment }}" -eq "local") { "k8s/overlays/local/" } else { "k8s/" }
@@ -151,14 +151,14 @@ jobs:
           echo "Deployed using Kustomize overlay: $overlay"
 
       - name: Wait for rollout
-        shell: powershell
+        shell: pwsh
         if: ${{ !inputs.dry_run }}
         run: |
           kubectl rollout status deployment/slate-core -n slate --timeout=300s
           kubectl rollout status deployment/ollama -n slate --timeout=300s
 
       - name: Post-deploy health check
-        shell: powershell
+        shell: pwsh
         if: ${{ !inputs.dry_run }}
         run: |
           Start-Sleep -Seconds 15
@@ -171,7 +171,7 @@ jobs:
           }
 
       - name: Rollback on failure
-        shell: powershell
+        shell: pwsh
         if: failure()
         run: |
           echo "Deployment failed — rolling back"
@@ -181,7 +181,7 @@ jobs:
   # ── Deploy via Helm ───────────────────────────────────────────────────────
   deploy-helm:
     name: Deploy (Helm)
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'helm' }}
     environment:
@@ -191,11 +191,11 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Helm lint
-        shell: powershell
+        shell: pwsh
         run: helm lint ./helm
 
       - name: Helm deploy
-        shell: powershell
+        shell: pwsh
         if: ${{ !inputs.dry_run }}
         run: |
           $values = if ("${{ inputs.environment }}" -eq "local") { "--set gpu.enabled=false --set core.replicas=1" } else { "" }
@@ -206,7 +206,7 @@ jobs:
             --wait --timeout 5m
 
       - name: Helm dry-run
-        shell: powershell
+        shell: pwsh
         if: ${{ inputs.dry_run }}
         run: |
           helm upgrade --install slate ./helm `
@@ -214,14 +214,14 @@ jobs:
             --dry-run --debug
 
       - name: Rollback on failure
-        shell: powershell
+        shell: pwsh
         if: failure()
         run: helm rollback slate -n slate
 
   # ── Post-Deploy Validation ───────────────────────────────────────────────
   validate:
     name: Post-Deploy Validation
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [deploy-kustomize, deploy-helm]
     if: always() && !inputs.dry_run && (needs.deploy-kustomize.result == 'success' || needs.deploy-helm.result == 'success')
     steps:
@@ -229,23 +229,23 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup Python PATH
-        shell: powershell
+        shell: pwsh
         run: '"$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH'
 
       - name: Verify pods
-        shell: powershell
+        shell: pwsh
         run: kubectl get pods -n slate -o wide
 
       - name: Verify services
-        shell: powershell
+        shell: pwsh
         run: kubectl get svc -n slate
 
       - name: SLATE stability check
-        shell: powershell
+        shell: pwsh
         run: python slate/stability.py --status
 
       - name: Metrics endpoint check
-        shell: powershell
+        shell: pwsh
         run: |
           # Port-forward metrics and check
           Start-Job -ScriptBlock { kubectl port-forward svc/slate-metrics-svc 9190:9090 -n slate }

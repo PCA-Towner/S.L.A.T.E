@@ -21,12 +21,12 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   detect-contributor:
     name: Detect Contributor Type
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     outputs:
       is_fork: ${{ steps.check.outputs.is_fork }}
       is_trusted: ${{ steps.check.outputs.is_trusted }}
@@ -50,7 +50,7 @@ jobs:
     name: Welcome Contributor
     needs: detect-contributor
     if: needs.detect-contributor.outputs.is_fork == 'true'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     steps:
       - name: Check if first contribution
         id: first_time
@@ -86,14 +86,12 @@ jobs:
   validate-contribution:
     name: Validate Contribution
     needs: detect-contributor
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Install dependencies
         run: pip install -r requirements.txt 2>$null
         continue-on-error: true
@@ -149,7 +147,7 @@ jobs:
   label-pr:
     name: Label PR
     needs: [detect-contributor, validate-contribution]
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: always()
     steps:
       - name: Apply labels
@@ -173,7 +171,7 @@ jobs:
   validation-summary:
     name: Validation Summary
     needs: [detect-contributor, validate-contribution]
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: always()
     steps:
       - name: Post validation results

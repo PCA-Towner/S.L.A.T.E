@@ -38,12 +38,12 @@ permissions:
 
 defaults:
   run:
-    shell: powershell
+    shell: pwsh
 
 jobs:
   track-pr-achievements:
     name: Track PR Achievements
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.merged == true
@@ -51,10 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Track Merged PR
         run: |
           Write-Host "=== PR Merged: #${{ github.event.pull_request.number }} ==="
@@ -86,7 +83,7 @@ jobs:
 
   weekly-refresh:
     name: Weekly Achievement Refresh
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     if: >-
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.refresh_all == 'true')
@@ -94,10 +91,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
-
+      - uses: ./.github/actions/setup-slate-python
       - name: Comprehensive Achievement Refresh
         run: |
           Write-Host "=============================================="

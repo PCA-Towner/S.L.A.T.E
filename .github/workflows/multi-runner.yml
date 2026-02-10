@@ -29,15 +29,13 @@ jobs:
   # ------------ JOB 1: slate-runner (primary, has cuda label) ------------
   job-runner-1:
     name: 'Runner 1: SDK Validation'
-    runs-on: [self-hosted, slate, Windows, cuda]
+    runs-on: [self-hosted, slate, cuda]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Record start
         run: |
           Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
@@ -62,15 +60,13 @@ jobs:
   # ------------ JOB 2: slate-runner-2 (GPU 0 label) ------------
   job-runner-2:
     name: 'Runner 2: Tests GPU 0'
-    runs-on: [self-hosted, slate, Windows, gpu-0]
+    runs-on: [self-hosted, slate, gpu-0]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Record start
         run: |
           Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
@@ -94,15 +90,13 @@ jobs:
   # ------------ JOB 3: slate-runner-3 (GPU 1 label) ------------
   job-runner-3:
     name: 'Runner 3: Tests GPU 1'
-    runs-on: [self-hosted, slate, Windows, gpu-1]
+    runs-on: [self-hosted, slate, gpu-1]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Record start
         run: |
           Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
@@ -129,15 +123,13 @@ jobs:
   # ------------ JOB 4: slate-runner-4 (CPU only label) ------------
   job-runner-4:
     name: 'Runner 4: Lint & Security'
-    runs-on: [self-hosted, slate, Windows, cpu-only]
+    runs-on: [self-hosted, slate, cpu-only]
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Record start
         run: |
           Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
@@ -159,17 +151,15 @@ jobs:
   # ------------ SUMMARY: Proves all 4 ran on different runners ------------
   summary:
     name: 'Parallel Proof Summary'
-    runs-on: [self-hosted, slate, Windows]
+    runs-on: [self-hosted, slate]
     needs: [job-runner-1, job-runner-2, job-runner-3, job-runner-4]
     if: always()
     defaults:
       run:
-        shell: powershell
+        shell: pwsh
     steps:
       - uses: actions/checkout@v6
-      - name: Setup Python
-        run: |
-          "$env:GITHUB_WORKSPACE\\.venv\\Scripts" | Out-File -Append $env:GITHUB_PATH
+      - uses: ./.github/actions/setup-slate-python
       - name: Multi-Runner Status
         run: |
           python slate/slate_real_multi_runner.py --status
