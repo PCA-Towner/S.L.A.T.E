@@ -1,14 +1,30 @@
+# Modified: 2026-02-11T03:30:00Z | Author: COPILOT | Change: Add Ollama availability skip markers for CI stability
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Fix model assertion to handle fallback when preferred model not available
 # tests/test_slate_workflow_hub.py
 
 import pytest
 from slate.slate_workflow_hub import OllamaClient, MODEL_MAP
 
+def _ollama_available():
+    """Check if Ollama is reachable for integration tests."""
+    try:
+        client = OllamaClient()
+        return client.available
+    except Exception:
+        return False
+
+_skip_no_ollama = pytest.mark.skipif(
+    not _ollama_available(),
+    reason="Ollama not available — skip live integration test"
+)
+
+@_skip_no_ollama
 def test_ollama_client_available():
     client = OllamaClient()
     assert client.available is True
     assert client.models != []
 
+@_skip_no_ollama
 def test_ollama_client_resolve_model():
     client = OllamaClient()
     task_type = "docs"
@@ -30,6 +46,7 @@ def test_ollama_client_resolve_model():
     else:
         assert model is not None
 
+@_skip_no_ollama
 def test_ollama_client_warmup():
     client = OllamaClient()
     result = client.warmup("fast")

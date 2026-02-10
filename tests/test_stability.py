@@ -291,9 +291,10 @@ class TestResourceGuard:
         with pytest.raises(ResourcesExhausted):
             guard.require()
 
+    # Modified: 2026-02-11T03:30:00Z | Author: COPILOT | Change: Fix cache TTL test timing flakiness — use large TTL and tolerance
     def test_cache_ttl(self):
         guard = ResourceGuard()
-        guard._cache_ttl = 5.0  # Long TTL to ensure cache hit
+        guard._cache_ttl = 300.0  # Very long TTL to ensure cache hit regardless of check_all() duration
 
         # First check
         guard.can_proceed()
@@ -304,8 +305,8 @@ class TestResourceGuard:
         guard.can_proceed()
         assert guard._last_check_time == first_check_time
 
-        # Force cache expiry by backdating timestamp
-        guard._last_check_time = time.time() - 10.0
+        # Force cache expiry by backdating timestamp well past TTL
+        guard._last_check_time = time.time() - 600.0
         old_time = guard._last_check_time
         guard.can_proceed()
         assert guard._last_check_time > old_time
