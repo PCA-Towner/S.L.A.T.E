@@ -1,4 +1,4 @@
-# Modified: 2026-02-07T02:05:00Z | Author: COPILOT | Change: GPU compute validation test for CI
+# Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add torch skip marker for CPU-only venv
 """
 SLATE GPU Compute Validation Test
 Validates CUDA availability, runs matmul benchmarks on all GPUs,
@@ -7,6 +7,9 @@ and tests multi-GPU parallel compute.
 
 import sys
 import time
+import pytest
+
+torch = pytest.importorskip("torch", reason="PyTorch not installed (CPU-only venv)")
 
 
 def test_cuda_available():

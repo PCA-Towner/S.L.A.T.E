@@ -122,6 +122,8 @@ interface IAdaptiveInstructionsParams { action?: string }
 // Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add FORGE.md and Prompt Index tool interfaces
 interface IForgeParams { action: string; entry?: string; section?: string; filter?: string }
 interface IPromptIndexParams { action: string; name?: string; prompt?: string; model?: string }
+// Modified: 2026-02-11T02:10:00Z | Author: COPILOT | Change: Add Deep Magic Integrator tool interface
+interface IDmiParams { action: string; code?: string; file_path?: string; task_id?: string; is_modification?: boolean; context?: string }
 interface IAdaptiveInstructionsParams { action?: string }
 
 class SystemStatusTool implements vscode.LanguageModelTool<IStatusParams> {
@@ -1250,6 +1252,47 @@ class AdaptiveInstructionsTool implements vscode.LanguageModelTool<IAdaptiveInst
 	}
 }
 
+// ─── Deep Magic Integrator (DMI) ────────────────────────────────────────
+// Modified: 2026-02-11T02:10:00Z | Author: COPILOT | Change: Add DMI LM tool for arcane code classification and protection
+
+class DmiTool implements vscode.LanguageModelTool<IDmiParams> {
+	async invoke(options: vscode.LanguageModelToolInvocationOptions<IDmiParams>, token: vscode.CancellationToken) {
+		const action = options.input.action ?? 'status';
+		const args: string[] = [];
+
+		if (action === 'classify' || action === 'risk') {
+			// These need code as input — pass via JSON stdin-style arg
+			const code = options.input.code ?? '';
+			const filePath = options.input.file_path ?? '';
+			const isMod = options.input.is_modification !== false;
+			const jsonArg = JSON.stringify({ action, code, file_path: filePath, is_modification: isMod });
+			args.push('--json-input', jsonArg);
+		} else if (action === 'integrate') {
+			const taskId = options.input.task_id ?? `dmi_${Date.now()}`;
+			const code = options.input.code ?? '';
+			const filePath = options.input.file_path ?? '';
+			const context = options.input.context ?? '';
+			const jsonArg = JSON.stringify({ action, task_id: taskId, new_code: code, file_path: filePath, context });
+			args.push('--json-input', jsonArg);
+		} else if (action === 'analyze') {
+			args.push('--analyze');
+		} else if (action === 'status') {
+			args.push('--status');
+		} else {
+			args.push(`--${action}`);
+		}
+
+		const cmd = `slate/deep_magic_integrator.py ${args.join(' ')}`;
+		const output = await execSlateCommandLong(cmd, token);
+		return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(output)]);
+	}
+
+	async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<IDmiParams>, _token: vscode.CancellationToken) {
+		const action = options.input.action ?? 'status';
+		return { invocationMessage: `Deep Magic Integrator: ${action}...` };
+	}
+}
+
 // Modified: 2026-02-09T04:00:00Z | Author: COPILOT | Change: Add Kubernetes deployment management tool
 class KubernetesTool implements vscode.LanguageModelTool<IKubernetesParams> {
 	async invoke(options: vscode.LanguageModelToolInvocationOptions<IKubernetesParams>, token: vscode.CancellationToken) {
@@ -1389,4 +1432,7 @@ export function registerSlateTools(context: vscode.ExtensionContext) {
 	// Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Register FORGE.md and Prompt Index tools
 	context.subscriptions.push(vscode.lm.registerTool('slate_forge', new ForgeTool()));
 	context.subscriptions.push(vscode.lm.registerTool('slate_promptIndex', new PromptIndexTool()));
+	// Deep Magic Integrator — arcane code classification and protection
+	// Modified: 2026-02-11T02:10:00Z | Author: COPILOT | Change: Register DMI tool
+	context.subscriptions.push(vscode.lm.registerTool('slate_dmi', new DmiTool()));
 }

@@ -270,6 +270,83 @@ User: "Force push to main"
 → Execute with warning logged
 ```
 
+## P011-ONESHOT — One-Shot Detection
+# Modified: 2026-02-10T12:50:00Z | Author: COPILOT | Change: Add P011-ONESHOT protocol for task execution optimization
+
+### Trigger
+Any task entering the execution pipeline (via P002-EXECUTE or P010-AUTONOMOUS).
+
+### Purpose
+Classify tasks by execution complexity BEFORE routing. One-shot tasks
+(status checks, info queries, single commands) skip the full
+DIAGNOSE → ACT → VERIFY cycle and execute directly. This saves
+time and tokens for simple operations.
+
+### Classification Tiers
+
+| Type | Description | DIAGNOSE | VERIFY | Timeout |
+|------|-------------|----------|--------|---------|
+| `ONE_SHOT` | Single command, read-only, instant result | Skip | Skip (≥90% conf) | 30s |
+| `FEW_SHOT` | Simple mutation + verify, 1-2 checkpoints | Run (lite) | Run | 120s |
+| `MULTI_STEP` | Full loop — multi-file, multi-stage pipeline | Full | Full | 300s |
+
+### Detection Signals
+
+1. **Pattern matching** — Keywords map to complexity:
+   - `status|health|check|info|show|list|get` → ONE_SHOT
+   - `implement|refactor|deploy|migrate|train` → MULTI_STEP
+2. **Compound task detection** — Conjunctions ("and", "then") + multiple verbs → MULTI_STEP
+3. **Agent heuristics** — GAMMA (analysis) → ONE_SHOT, COPILOT (orchestration) → MULTI_STEP
+4. **Source heuristics** — `status_check`, `health_check` → ONE_SHOT
+5. **File count** — >3 files → push toward MULTI_STEP
+6. **Title length** — ≤4 words with action verb → ONE_SHOT
+
+### Execution Flow
+
+```
+Task → P011-ONESHOT.classify()
+  ├─ ONE_SHOT (conf ≥ 80%)
+  │    → Skip DIAGNOSE
+  │    → Execute directly (30s timeout)
+  │    → Skip VERIFY if conf ≥ 90%
+  │    → Report result
+  │
+  ├─ FEW_SHOT (ambiguous)
+  │    → Lite DIAGNOSE (context check only)
+  │    → Execute (120s timeout)
+  │    → Run VERIFY
+  │    → Report result
+  │
+  └─ MULTI_STEP (conf ≥ 80%)
+       → Full P002-EXECUTE (DIAGNOSE → ACT → VERIFY)
+       → Standard timeout (300s)
+       → Full pipeline
+```
+
+### Protocol Chaining
+
+P011-ONESHOT chains with:
+- **P002-EXECUTE** — One-shot tasks shortcut the DIAGNOSE phase
+- **P005-SECURITY** — ActionGuard still validates ALL tasks regardless of shot type
+- **P010-AUTONOMOUS** — Autonomous loop uses one-shot to prioritize quick wins
+
+### CLI Interface
+
+```bash
+python slate/one_shot_detector.py --status           # Detector status + demo
+python slate/one_shot_detector.py --classify "task"   # Classify a specific task
+python slate/one_shot_detector.py --json              # JSON output
+```
+
+### Integration Points
+
+| Component | Integration |
+|-----------|-------------|
+| `slate_unified_autonomous.py` | `execute_task()` pre-check via `optimize_execution()` |
+| `copilot-instructions.md` | Agent session behavior rules |
+| `@slate` participant tools | `slate_executeWork` one-shot mode |
+| Task history | `shot_type` and `one_shot` fields in history records |
+
 ## Metrics
 
 Track protocol execution for optimization:
@@ -281,5 +358,17 @@ Track protocol execution for optimization:
   "duration_ms": 1250,
   "tools_used": ["slate_status", "slate_kubernetes"],
   "recovery_needed": false
+}
+```
+
+```json
+{
+  "protocol": "P011-ONESHOT",
+  "shot_type": "one_shot",
+  "confidence": 0.95,
+  "skip_diagnose": true,
+  "skip_verify": true,
+  "duration_ms": 250,
+  "saved_ms": 1000
 }
 ```

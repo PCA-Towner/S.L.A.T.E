@@ -47,9 +47,11 @@ STATE_FILE = WORKSPACE_ROOT / ".slate_autonomous_state.json"
 LOG_DIR = WORKSPACE_ROOT / "slate_logs" / "autonomous"
 
 # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Add COPILOT_CHAT agent routing for @slate participant bridge
+# Modified: 2026-02-10T18:40:00Z | Author: COPILOT | Change: Add DMI magic keywords to ALPHA routing for Deep Magic Integrator
 # Agent routing patterns
 AGENT_PATTERNS = {
-    "ALPHA": ["implement", "code", "build", "fix", "create", "add", "refactor", "write"],
+    "ALPHA": ["implement", "code", "build", "fix", "create", "add", "refactor", "write",
+              "magic", "deep magic", "black magic", "heavy wizardry", "fft", "galois", "intrinsic"],
     "BETA": ["test", "validate", "verify", "coverage", "check", "lint", "format"],
     "GAMMA": ["analyze", "plan", "research", "document", "review", "design"],
     "DELTA": ["claude", "mcp", "sdk", "integration", "api", "plugin"],
@@ -765,22 +767,44 @@ class UnifiedAutonomousLoop:
     # ------------------------------------------------------------------
 
     def execute_task(self, task: dict) -> dict:
-        """Execute a single task through the appropriate agent."""
+        """Execute a single task through the appropriate agent.
+        
+        # Modified: 2026-02-10T12:45:00Z | Author: COPILOT | Change: Integrate one-shot detector for execution optimization
+        Uses OneShotDetector to classify task complexity before routing.
+        One-shot tasks skip the DIAGNOSE phase and execute directly.
+        """
         task_id = task.get("id", "unknown")
         title = task.get("title", "untitled")
         self._log(f"Executing: {title} [{task_id}]")
 
-        # Spec-aware routing: check if task needs a spec before implementation
+        # ── One-shot detection (P011-ONESHOT) ─────────────────────────────
+        execution_hints = {}
         try:
-            from slate.slate_spec_validator import SpecValidator
-            validator = SpecValidator()
-            if validator.detect_needs_spec(task):
-                self._log(f"  Task needs spec — routing to spec creation instead of direct execution")
-                task["original_agent"] = task.get("assigned_to", "")
-                task["assigned_to"] = "EPSILON"
-                task["action"] = "create_spec_draft"
+            from slate.one_shot_detector import OneShotDetector
+            detector = OneShotDetector()
+            execution_hints = detector.optimize_execution(task)
+            shot_type = execution_hints.get("shot_type", "multi_step")
+            confidence = execution_hints.get("confidence", 0.0)
+            if execution_hints.get("one_shot"):
+                self._log(f"  ⚡ One-shot detected ({confidence:.0%}) — skipping DIAGNOSE phase")
+            else:
+                self._log(f"  Shot type: {shot_type} ({confidence:.0%})")
         except Exception:
-            pass  # Continue without spec check if module unavailable
+            pass  # Continue without one-shot optimization if module unavailable
+
+        # Spec-aware routing: check if task needs a spec before implementation
+        # Skip spec check for one-shot tasks (they don't need specs)
+        if not execution_hints.get("skip_diagnose", False):
+            try:
+                from slate.slate_spec_validator import SpecValidator
+                validator = SpecValidator()
+                if validator.detect_needs_spec(task):
+                    self._log(f"  Task needs spec — routing to spec creation instead of direct execution")
+                    task["original_agent"] = task.get("assigned_to", "")
+                    task["assigned_to"] = "EPSILON"
+                    task["action"] = "create_spec_draft"
+            except Exception:
+                pass  # Continue without spec check if module unavailable
 
         # Classify
         routing = self.classify_task(task)
@@ -829,6 +853,9 @@ class UnifiedAutonomousLoop:
                 "success": result.get("success", False),
                 "time": datetime.now(timezone.utc).isoformat(),
                 "duration_s": result.get("duration_s", 0),
+                # Modified: 2026-02-10T12:45:00Z | Author: COPILOT | Change: Track one-shot execution in history
+                "shot_type": execution_hints.get("shot_type", "unknown"),
+                "one_shot": execution_hints.get("one_shot", False),
             })
             # Keep history trimmed
             if len(self.state["history"]) > 100:
@@ -915,12 +942,39 @@ class UnifiedAutonomousLoop:
             self._log(f"  Inference complete: {tokens} tokens @ {tok_per_sec:.0f} tok/s")
 
             # Modified: 2026-02-07T08:00:00Z | Author: COPILOT | Change: apply code changes from inference
+            # Modified: 2026-02-10T18:40:00Z | Author: COPILOT | Change: Add DMI pre-write gate for magic code protection
             # Attempt to apply code changes if the response contains code blocks
             applied_changes = []
             if target_files and agent == "ALPHA":
-                applied_changes = self._apply_code_changes(response, target_files)
-                if applied_changes:
-                    self._log(f"  Applied {len(applied_changes)} code changes")
+                # ── DMI Gate: check for magic code before writing ──────────
+                dmi_blocked = False
+                try:
+                    from slate.deep_magic_integrator import DeepMagicIntegrator
+                    from slate.dmi_config import DMIConfig
+                    _dmi = DeepMagicIntegrator(DMIConfig(dry_run=True))
+                    for _cb in re.findall(r'```(?:python)?\s*\n(.*?)```', response, re.DOTALL):
+                        _risk = _dmi.assess_risk(_cb.strip(), is_modification=bool(file_paths))
+                        if _risk.blocked:
+                            self._log(
+                                f"  DMI BLOCKED: {_risk.magic_type} code (risk={_risk.overall_score:.0f}, "
+                                f"tier={_risk.tier}) — {_risk.rationale}", "WARN"
+                            )
+                            dmi_blocked = True
+                            break
+                        elif _risk.tier in ("high", "critical"):
+                            self._log(
+                                f"  DMI WARNING: {_risk.magic_type} code detected "
+                                f"(risk={_risk.overall_score:.0f}, tier={_risk.tier})", "WARN"
+                            )
+                except Exception as _dmi_err:
+                    self._log(f"  DMI gate skipped: {_dmi_err}", "WARN")
+
+                if not dmi_blocked:
+                    applied_changes = self._apply_code_changes(response, target_files)
+                    if applied_changes:
+                        self._log(f"  Applied {len(applied_changes)} code changes")
+                else:
+                    self._log("  Code changes BLOCKED by Deep Magic Integrator", "WARN")
 
             # Log the response for audit
             log_file = LOG_DIR / f"task_{task.get('id', 'unknown')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
