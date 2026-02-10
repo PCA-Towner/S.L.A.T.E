@@ -271,9 +271,8 @@ def validate_index(index_url: str) -> SourceValidation:
 
 # ── CLI ─────────────────────────────────────────────────────────────────
 
-if __name__ == "__main__":
-    import sys
-
+def _run_self_test():
+    """Run SDK Source Guard self-test suite. Returns exit code."""
     guard = SDKSourceGuard()
 
     # Self-test
@@ -331,5 +330,68 @@ if __name__ == "__main__":
     print(f"\n  Total Results: {passed} passed, {failed} failed")
     print("=" * 50)
 
-    if failed > 0:
-        sys.exit(1)
+    return 1 if failed > 0 else 0
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description="SLATE SDK Source Guard")
+    parser.add_argument("--verify", action="store_true", help="Run full package verification self-test")
+    parser.add_argument("--validate", type=str, help="Validate a specific package name")
+    parser.add_argument("--check-requirements", action="store_true",
+                        help="Check all packages in requirements.txt")
+    parser.add_argument("--json", action="store_true", help="Output as JSON")
+    args = parser.parse_args()
+
+    if args.verify or (not args.validate and not args.check_requirements):
+        # Default behavior: run self-test (backward compatible)
+        sys.exit(_run_self_test())
+
+    elif args.validate:
+        import json as _json
+        guard = SDKSourceGuard()
+        result = guard.validate_package(args.validate)
+        if args.json:
+            print(_json.dumps({
+                "package": args.validate,
+                "valid": result.valid,
+                "reason": result.reason
+            }))
+        else:
+            status = "VALID" if result.valid else "BLOCKED"
+            print(f"{status}: {args.validate}")
+            if result.reason:
+                print(f"  Reason: {result.reason}")
+        sys.exit(0 if result.valid else 1)
+
+    elif args.check_requirements:
+        import json as _json
+        from pathlib import Path
+        guard = SDKSourceGuard()
+        req_file = Path(__file__).parent.parent / "requirements.txt"
+        if not req_file.exists():
+            print("requirements.txt not found")
+            sys.exit(1)
+        results = []
+        blocked = 0
+        for line in req_file.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("-"):
+                continue
+            pkg = line.split("==")[0].split(">=")[0].split("<=")[0].split("~=")[0].split("[")[0].strip()
+            if not pkg:
+                continue
+            result = guard.validate_package(pkg)
+            results.append({"package": pkg, "valid": result.valid, "reason": result.reason})
+            if not result.valid:
+                blocked += 1
+        if args.json:
+            print(_json.dumps({"packages": results, "total": len(results), "blocked": blocked}))
+        else:
+            print(f"Checked {len(results)} packages, {blocked} blocked")
+            for r in results:
+                if not r["valid"]:
+                    print(f"  BLOCKED: {r['package']} ({r['reason']})")
+        sys.exit(1 if blocked > 0 else 0)

@@ -705,6 +705,9 @@ def main():
     parser.add_argument("--train", action="store_true", help="Train custom model")
     parser.add_argument("--full", action="store_true", help="Run full analysis")
     parser.add_argument("--warmup", action="store_true", help="Warmup models")
+    parser.add_argument("--maintain-specs", action="store_true", help="Auto-update spec statuses")
+    parser.add_argument("--generate-tests", action="store_true", help="Generate tests for untested changes")
+    parser.add_argument("--maintain-docs", action="store_true", help="Run doc maintenance pipeline")
     parser.add_argument("--json", action="store_true", help="JSON output")
 
     args = parser.parse_args()
@@ -808,6 +811,62 @@ def main():
             print(json.dumps(results, indent=2, default=str))
         else:
             print("Training completed" if success else "Training failed")
+
+    elif args.maintain_specs:
+        from slate.slate_spec_validator import SpecValidator
+        validator = SpecValidator()
+        scan_results = validator.scan_all_specs()
+        update_results = validator.update_spec_statuses()
+        results = {
+            "specs_scanned": len(scan_results),
+            "statuses_updated": update_results["updated"],
+            "skipped": update_results["skipped"],
+            "errors": update_results["errors"],
+            "details": update_results["details"],
+        }
+        if args.json:
+            print(json.dumps(results, indent=2, default=str))
+        else:
+            print(f"Spec Maintenance: scanned {len(scan_results)}, updated {update_results['updated']}")
+            for d in update_results["details"]:
+                print(f"  {d}")
+
+    elif args.generate_tests:
+        from slate.slate_auto_test_generator import AutoTestGenerator
+        generator = AutoTestGenerator()
+        untested = generator.detect_untested_changes()
+        generated = []
+        for filepath in untested[:10]:
+            test_path = generator.generate_test_for_file(filepath)
+            if test_path:
+                generated.append({"source": filepath, "test": test_path})
+        results = {
+            "untested_files": len(untested),
+            "tests_generated": len(generated),
+            "generated": generated,
+        }
+        if args.json:
+            print(json.dumps(results, indent=2, default=str))
+        else:
+            print(f"Test Generation: {len(untested)} untested files, {len(generated)} tests generated")
+            for g in generated:
+                print(f"  {g['source']} -> {g['test']}")
+
+    elif args.maintain_docs:
+        from slate.slate_doc_maintainer import DocMaintainer
+        maintainer = DocMaintainer()
+        stale = maintainer.detect_stale_docs()
+        readme_results = maintainer.update_readme_sections()
+        results = {
+            "stale_docs": len(stale),
+            "readme_updated": readme_results["updated"],
+            "sections_updated": readme_results["sections_updated"],
+            "errors": readme_results.get("errors", []),
+        }
+        if args.json:
+            print(json.dumps(results, indent=2, default=str))
+        else:
+            print(f"Doc Maintenance: {len(stale)} stale docs, README {'updated' if readme_results['updated'] else 'unchanged'}")
 
     elif args.full:
         results = orchestrator.run_full_analysis()

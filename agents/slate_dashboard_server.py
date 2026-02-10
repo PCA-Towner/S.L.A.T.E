@@ -2736,6 +2736,77 @@ async def discord_stats():
     return stats
 
 
+@app.get("/api/discord/intents")
+async def discord_intents():
+    """Return intent distribution from ML log for the agentic heatmap widget."""
+    ml_path = WORKSPACE_ROOT / ".slate_discussions" / "discord_ml_log.json"
+    result = {"intents": {}, "total": 0, "by_hour": {}}
+    try:
+        if ml_path.exists():
+            ml = json.loads(ml_path.read_text(encoding="utf-8"))
+            if isinstance(ml, list):
+                result["total"] = len(ml)
+                for entry in ml:
+                    intent = entry.get("metadata", {}).get("intent", "unknown")
+                    result["intents"][intent] = result["intents"].get(intent, 0) + 1
+                    # Group by hour for heatmap
+                    ts = entry.get("timestamp", "")
+                    if ts and len(ts) >= 13:
+                        try:
+                            hour = ts[11:13]
+                            key = f"{intent}_{hour}"
+                            result["by_hour"][key] = result["by_hour"].get(key, 0) + 1
+                        except (IndexError, ValueError):
+                            pass
+    except Exception:
+        pass
+    return result
+
+
+@app.get("/api/discord/agentic")
+async def discord_agentic():
+    """Return agentic subsystem statuses (autoresponder, showcase, tracker)."""
+    import httpx
+    agentic = {
+        "autoresponder": {"active": False, "response_count": 0, "avg_confidence": 0},
+        "showcase": {"active": False, "last_post_time": "Unknown", "post_types": [], "next_scheduled": "---"},
+        "conversation_tracker": {"active_sessions": 0, "buffered_messages": 0, "channel_buffers": 0, "expiry_mins": 30},
+    }
+    try:
+        # Check bot health to infer autoresponder status
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            resp = await client.get("http://127.0.0.1:8086/health")
+            if resp.status_code == 200:
+                health = resp.json()
+                agentic["autoresponder"]["active"] = health.get("healthy", False)
+        # Count responses from ML log
+        ml_path = WORKSPACE_ROOT / ".slate_discussions" / "discord_ml_log.json"
+        if ml_path.exists():
+            ml = json.loads(ml_path.read_text(encoding="utf-8"))
+            if isinstance(ml, list):
+                agentic["autoresponder"]["response_count"] = len(ml)
+                confidences = [
+                    e.get("metadata", {}).get("confidence", 0)
+                    for e in ml if e.get("metadata", {}).get("confidence")
+                ]
+                if confidences:
+                    agentic["autoresponder"]["avg_confidence"] = sum(confidences) / len(confidences)
+        # Check showcase log
+        showcase_path = WORKSPACE_ROOT / "slate_logs" / "discord_showcase.json"
+        if showcase_path.exists():
+            showcase = json.loads(showcase_path.read_text(encoding="utf-8"))
+            if isinstance(showcase, list) and showcase:
+                last = showcase[-1]
+                agentic["showcase"]["active"] = True
+                agentic["showcase"]["last_post_time"] = last.get("timestamp", "Unknown")
+                agentic["showcase"]["post_types"] = list({
+                    e.get("type", "unknown") for e in showcase[-10:]
+                })
+    except Exception:
+        pass
+    return agentic
+
+
 # ─── Discord Webhook & Live Dashboard Endpoints ──────────────────────────────
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add spec-027 webhook notification & live dashboard endpoints
 

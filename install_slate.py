@@ -926,8 +926,8 @@ def step_vscode_extension(tracker, args):
 
     # Fallback: dev mode symlink
     tracker.update_progress("vscode_ext", 90, "Using development mode link")
-    # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Sync extension dev-link version to 2.6.1
-    extension_version = "2.6.1"
+    # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Sync extension dev-link version to 5.1.0 (container-first architecture)
+    extension_version = "5.1.0"
     if os.name == "nt":
         ext_target = Path(os.environ.get("USERPROFILE", "~")) / ".vscode" / "extensions" / f"slate.slate-copilot-{extension_version}"
     else:

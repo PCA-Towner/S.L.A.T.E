@@ -540,9 +540,8 @@ def is_safe(action_type: str, content: str) -> bool:
 
 # ── CLI ─────────────────────────────────────────────────────────────────
 
-if __name__ == "__main__":
-    import sys
-
+def _run_self_test():
+    """Run ActionGuard self-test suite. Returns exit code."""
     guard = ActionGuard()
 
     # Self-test
@@ -675,5 +674,36 @@ if __name__ == "__main__":
     print(f"\n  Total Results: {passed} passed, {failed} failed")
     print("=" * 50)
 
-    if failed > 0:
-        sys.exit(1)
+    return 1 if failed > 0 else 0
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description="SLATE ActionGuard Security Validator")
+    parser.add_argument("--scan", action="store_true", help="Run full security self-test scan")
+    parser.add_argument("--validate", type=str, help="Validate a specific command")
+    parser.add_argument("--json", action="store_true", help="Output as JSON")
+    args = parser.parse_args()
+
+    if args.scan or not args.validate:
+        # Default behavior: run self-test (backward compatible)
+        sys.exit(_run_self_test())
+
+    elif args.validate:
+        import json as _json
+        guard = ActionGuard()
+        result = guard.validate_action("command_exec", args.validate)
+        if args.json:
+            print(_json.dumps({
+                "command": args.validate,
+                "allowed": result.allowed,
+                "reason": result.reason
+            }))
+        else:
+            status = "ALLOWED" if result.allowed else "BLOCKED"
+            print(f"{status}: {args.validate}")
+            if result.reason:
+                print(f"  Reason: {result.reason}")
+        sys.exit(0 if result.allowed else 1)

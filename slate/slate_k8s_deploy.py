@@ -628,7 +628,8 @@ def main():
     parser = argparse.ArgumentParser(description='SLATE Kubernetes Deployment Manager')
     parser.add_argument('--status', action='store_true', help='Show deployment status')
     parser.add_argument('--deploy', action='store_true', help='Deploy full SLATE stack (auto-detect)')
-    parser.add_argument('--deploy-kustomize', action='store_true', help='Deploy via Kustomize')
+    parser.add_argument('--deploy-kustomize', nargs='?', const='__default__', default=None,
+                        help='Deploy via Kustomize (optional: overlay path)')
     parser.add_argument('--deploy-helm', action='store_true', help='Deploy via Helm')
     parser.add_argument('--teardown', action='store_true', help='Remove all SLATE K8s resources')
     parser.add_argument('--port-forward', action='store_true', help='Set up port forwarding')
@@ -644,7 +645,11 @@ def main():
         cmd_status()
     elif args.deploy:
         cmd_deploy()
-    elif args.deploy_kustomize:
+    elif args.deploy_kustomize is not None:
+        if args.deploy_kustomize != '__default__':
+            # Overlay path provided — set K8S_DIR overlay context
+            import os
+            os.environ['SLATE_K8S_OVERLAY'] = args.deploy_kustomize
         cmd_deploy_kustomize()
     elif args.deploy_helm:
         cmd_deploy_helm()

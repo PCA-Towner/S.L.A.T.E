@@ -1687,17 +1687,23 @@ class SlateInstaller:
         _print_step("ℹ", f"Optional: {optional_count}/4 (PyTorch, Ollama, Docker, Extension)")
         print()
 
-        # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Run setup validator during --check
+        # Modified: 2026-02-10T12:15:00Z | Author: COPILOT | Change: Fix validator result key mapping in --check (required/optional nested dicts)
         try:
             from slate.slate_setup_validator import SlateSetupValidator
             validator = SlateSetupValidator(workspace=self.workspace)
             vresult = validator.validate_all()
-            passed = vresult.get("passed", 0)
-            failed = vresult.get("failed", 0)
-            total = vresult.get("total", 0)
-            _print_step("✓" if failed == 0 else "⚠",
-                        f"Setup validation: {passed}/{total} checks passed"
-                        + (f", {failed} failed" if failed else ""))
+            req = vresult.get("required", {})
+            opt = vresult.get("optional", {})
+            req_passed = req.get("passed", 0)
+            req_total = req.get("total", 0)
+            opt_passed = opt.get("passed", 0)
+            opt_total = opt.get("total", 0)
+            total_passed = req_passed + opt_passed
+            total_all = req_total + opt_total
+            ready = vresult.get("ready", False)
+            _print_step("✓" if ready else "⚠",
+                        f"Setup validation: {total_passed}/{total_all} checks passed"
+                        + (f" (required {req_passed}/{req_total})" if not ready else ""))
         except ImportError:
             pass  # Validator not available yet
         print()

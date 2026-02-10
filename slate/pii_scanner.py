@@ -314,13 +314,14 @@ def main():
     parser.add_argument("--body", help="Issue/PR body")
     parser.add_argument("--k8s-dir", help="Scan K8s manifest directory")
     parser.add_argument("--k8s-file", help="Scan a single K8s manifest file")
+    parser.add_argument("--scan", action="store_true", help="Run full security scan (self-test + pattern validation)")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
     parser.add_argument("--test", action="store_true", help="Run self-test")
 
     args = parser.parse_args()
 
-    if args.test:
-        # Self-test with sample PII
+    if args.test or args.scan:
+        # Self-test with sample PII (--scan and --test are equivalent)
         test_cases = [
             ("Clean title", "This is a clean issue"),
             ("Email", "Contact me at user@example.com"),

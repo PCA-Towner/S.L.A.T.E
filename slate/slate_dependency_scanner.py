@@ -202,13 +202,21 @@ class DependencyScanner:
         self.report.drives_scanned = drives
         return drives
 
-    def _get_folder_size_mb(self, path: Path) -> float:
-        """Get folder size in MB."""
+    # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add file count cap to prevent hanging on large directories like .venv
+    def _get_folder_size_mb(self, path: Path, max_files: int = 5000) -> float:
+        """Get folder size in MB. Caps file enumeration at max_files to avoid hanging."""
         try:
             total = 0
+            count = 0
             for f in path.rglob("*"):
                 if f.is_file():
-                    total += f.stat().st_size
+                    try:
+                        total += f.stat().st_size
+                    except OSError:
+                        pass
+                count += 1
+                if count >= max_files:
+                    break
             return round(total / (1024 * 1024), 2)
         except Exception:
             return 0.0

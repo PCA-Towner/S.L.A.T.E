@@ -1,14 +1,16 @@
 # S.L.A.T.E. Requirements
-# Author: COPILOT | Modified: 2026-02-08T21:30:00Z
+# Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Mark optional deps clearly, base install no longer pulls security/observability/dev
 # Install: pip install -r requirements.txt
 # Lock:    See requirements.lock for exact pinned versions
 # Note:    PyTorch CUDA is installed separately in Dockerfile (not via requirements.txt)
+# Optional groups: pip install -r requirements.txt -r requirements-dev.txt (or use pyproject.toml extras)
 
 # ─── Core ────────────────────────────────────────────────────────────────────
 python-dotenv>=1.0.0,<2
 psutil>=5.9.0,<8
 rich>=13.0.0,<15
 typing-extensions>=4.0.0,<5
+pydantic>=2.0,<3
 
 # ─── Web/API (Dashboard Server) ──────────────────────────────────────────────
 fastapi>=0.109.0,<1
@@ -24,7 +26,7 @@ watchfiles>=1.0.0,<2
 chromadb>=0.4.22,<2
 
 # ─── AI Toolkit (REQUIRED for SLATE inference pipeline) ──────────────────────
-# Modified: 2026-02-08T21:30:00Z | Author: COPILOT | Change: Uncomment AI deps - required for Docker runtime
+# Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Keep AI deps required for runtime
 transformers>=4.40.0,<6
 accelerate>=0.30.0,<2
 # torch — installed separately with CUDA support (see Dockerfile)
@@ -35,23 +37,28 @@ accelerate>=0.30.0,<2
 semantic-kernel[ollama,hugging_face,chroma]>=1.39.0,<2
 sentence-transformers>=5.0.0,<6
 
-# ─── Microsoft Defender / Security Analysis ──────────────────────────────
-msticpy>=2.18.0,<3
-azure-mgmt-security>=7.0.0,<8
-
 # ─── Copilot SDK (GitHub Copilot CLI Integration) ───────────────────────────
 github-copilot-sdk>=0.1.0
 
-# ─── Tracing/Observability ───────────────────────────────────────────────────
-opentelemetry-api>=1.20.0,<2
-opentelemetry-sdk>=1.20.0,<2
-opentelemetry-exporter-otlp>=1.20.0,<2
+# ═══════════════════════════════════════════════════════════════════════════════
+# OPTIONAL — Comment out or install separately if not needed
+# Install: pip install slate[security,dev,observability]  (via pyproject.toml)
+# ═══════════════════════════════════════════════════════════════════════════════
 
-# ─── Testing ─────────────────────────────────────────────────────────────────
-pytest>=8.0.0,<10
-pytest-asyncio>=0.23.0,<2
-pytest-cov>=4.1.0,<8
+# ─── Microsoft Defender / Security Analysis (OPTIONAL) ───────────────────
+# msticpy>=2.18.0,<3
+# azure-mgmt-security>=7.0.0,<8
 
-# ─── Development ─────────────────────────────────────────────────────────────
-ruff>=0.2.0,<1
-mypy>=1.8.0,<2
+# ─── Tracing/Observability (OPTIONAL) ───────────────────────────────────────
+# opentelemetry-api>=1.20.0,<2
+# opentelemetry-sdk>=1.20.0,<2
+# opentelemetry-exporter-otlp>=1.20.0,<2
+
+# ─── Testing (OPTIONAL — install for development) ───────────────────────────
+# pytest>=8.0.0,<10
+# pytest-asyncio>=0.23.0,<2
+# pytest-cov>=4.1.0,<8
+
+# ─── Development (OPTIONAL — install for development) ───────────────────────
+# ruff>=0.2.0,<1
+# mypy>=1.8.0,<2

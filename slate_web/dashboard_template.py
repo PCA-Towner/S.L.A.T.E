@@ -2919,6 +2919,32 @@ def build_template() -> str:
                         </div>
                     </div>
 
+                    <!-- Agentic Behaviors Panel -->
+                    <div class="card col-6">
+                        <div class="card-header">
+                            <span class="card-title">Agentic Behaviors</span>
+                            <button class="card-action" onclick="refreshAgentic()">Refresh</button>
+                        </div>
+                        <div id="agentic-panel">
+                            <div class="svc-item">
+                                <div class="svc-name"><div class="svc-icon" style="color:var(--sl-accent);">&#8635;</div><span>Auto-Responder</span></div>
+                                <span class="badge pending" id="agentic-ar-badge">Checking</span>
+                            </div>
+                            <div class="svc-item">
+                                <div class="svc-name"><div class="svc-icon" style="color:var(--sl-tertiary,#6B8E23);">&#9734;</div><span>Showcase</span></div>
+                                <span class="badge pending" id="agentic-showcase-badge">Checking</span>
+                            </div>
+                            <div class="svc-item">
+                                <div class="svc-name"><div class="svc-icon" style="color:var(--sl-secondary,#5D5D74);">&#128172;</div><span>Conversation Tracker</span></div>
+                                <span class="badge" id="agentic-tracker-sessions">--</span>
+                            </div>
+                            <div id="agentic-intent-bars" style="margin-top:var(--sl-space-2);padding-top:var(--sl-space-2);border-top:1px solid var(--sl-border);">
+                                <div style="font-size:0.65rem;color:var(--sl-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Intent Distribution</div>
+                                <div id="intent-bars-container"><div class="empty" style="font-size:0.7rem;">Loading...</div></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Modified: 2026-02-09T05:30:00Z | Author: COPILOT | Change: Add K8s cluster card to dashboard -->
                     <div class="card col-6">
                         <div class="card-header">
@@ -4071,6 +4097,66 @@ def build_template_js() -> str:
             }
         }
 
+        async function refreshAgentic() {
+            try {
+                const [agenticRes, intentsRes] = await Promise.all([
+                    fetch('/api/discord/agentic'),
+                    fetch('/api/discord/intents')
+                ]);
+                const agentic = await agenticRes.json();
+                const intentsData = await intentsRes.json();
+
+                // Auto-Responder
+                const arBadge = document.getElementById('agentic-ar-badge');
+                if (arBadge) {
+                    const arActive = agentic.autoresponder && agentic.autoresponder.active;
+                    arBadge.className = 'badge ' + (arActive ? 'active' : 'pending');
+                    arBadge.textContent = arActive ? 'Active (' + (agentic.autoresponder.response_count || 0) + ')' : 'Inactive';
+                }
+
+                // Showcase
+                const shBadge = document.getElementById('agentic-showcase-badge');
+                if (shBadge) {
+                    const shActive = agentic.showcase && agentic.showcase.active;
+                    shBadge.className = 'badge ' + (shActive ? 'active' : 'pending');
+                    shBadge.textContent = shActive ? 'Active' : 'Idle';
+                }
+
+                // Conversation Tracker
+                const sessEl = document.getElementById('agentic-tracker-sessions');
+                if (sessEl && agentic.conversation_tracker) {
+                    const sessions = agentic.conversation_tracker.active_sessions || 0;
+                    sessEl.textContent = sessions + ' sessions';
+                }
+
+                // Intent distribution bars
+                const barsContainer = document.getElementById('intent-bars-container');
+                if (barsContainer && intentsData.intents) {
+                    const intents = intentsData.intents;
+                    const total = Object.values(intents).reduce((a, b) => a + b, 0) || 1;
+                    const sorted = Object.entries(intents).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                    const colors = {
+                        tech_question: '#B85A3C', greeting: '#6B8E23', evangelism: '#5D5D74',
+                        meta_question: '#D4785A', casual_chat: '#CAC4BF', command_help: '#8FBC3F',
+                        support: '#4CAF50', unknown: '#4D4845'
+                    };
+                    barsContainer.innerHTML = sorted.map(([name, count]) => {
+                        const pct = ((count / total) * 100).toFixed(0);
+                        const color = colors[name] || '#4D4845';
+                        const label = name.replace(/_/g, ' ');
+                        return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">' +
+                            '<span style="font-size:0.6rem;color:var(--sl-text-secondary);width:65px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + label + '</span>' +
+                            '<div style="flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;">' +
+                            '<div style="height:100%;width:' + pct + '%;background:' + color + ';border-radius:3px;transition:width 0.5s;"></div></div>' +
+                            '<span style="font-size:0.6rem;color:var(--sl-text-secondary);width:25px;text-align:right;">' + pct + '%</span></div>';
+                    }).join('');
+                }
+            } catch (e) {
+                const barsContainer = document.getElementById('intent-bars-container');
+                if (barsContainer) barsContainer.innerHTML = '<div class="empty" style="font-size:0.7rem;">Agentic API unavailable</div>';
+            }
+        }
+
         async function createTask() {
             const title = document.getElementById('new-task-title').value.trim();
             if (!title) return;
@@ -4121,6 +4207,7 @@ def build_template_js() -> str:
             refreshForks();
             refreshDocker();
             refreshDiscord();
+            refreshAgentic();
             refreshKubernetes();
         }
 
