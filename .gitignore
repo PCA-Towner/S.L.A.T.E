@@ -59,6 +59,8 @@ htmlcov/
 *.log
 
 # SLATE runtime data (not source)
+.dmi_traces/
+wisdom/
 .slate_pids_legacy/
 .slate_analytics/
 .slate_archive/
