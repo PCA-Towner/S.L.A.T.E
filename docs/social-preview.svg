@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <!-- Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Create SLATE social preview SVG -->
+  <!-- AI Note: When modifying this file, add a dated comment with your agent name. -->
+  <defs>
+    <!-- Blueprint grid pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1B3A4B" stroke-width="0.5" opacity="0.4"/>
+    </pattern>
+    <!-- Warm glow gradient for logo -->
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4785A" stop-opacity="0.6"/>
+      <stop offset="60%" stop-color="#B85A3C" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#B85A3C" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Hexagon clip -->
+    <clipPath id="hexClip">
+      <polygon points="640,240 680,260 680,300 640,320 600,300 600,260"/>
+    </clipPath>
+    <!-- Node glow -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Title glow -->
+    <filter id="textGlow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4FC3F7" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#4FC3F7" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#4FC3F7" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1B2A"/>
+      <stop offset="100%" stop-color="#0A1520"/>
+    </linearGradient>
+    <!-- Animated dash for connection lines -->
+    <style>
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+      @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+      .animate-dash { animation: dash 2s linear infinite; }
+      .animate-pulse { animation: pulse 3s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="640" fill="url(#bgGrad)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+
+  <!-- Subtle vignette -->
+  <rect width="1280" height="640" fill="url(#coreGlow)" transform="translate(0, -40)"/>
+
+  <!-- Decorative connection lines (orrery arms) -->
+  <g stroke="#4FC3F7" stroke-width="1" opacity="0.3">
+    <line x1="640" y1="290" x2="440" y2="310" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="840" y2="310" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="480" y2="200" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="800" y2="200" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="520" y2="380" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="760" y2="380" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="640" y2="180" stroke-dasharray="6 4" class="animate-dash"/>
+    <line x1="640" y1="290" x2="640" y2="400" stroke-dasharray="6 4" class="animate-dash"/>
+  </g>
+
+  <!-- Outer orbit ring -->
+  <circle cx="640" cy="290" r="130" fill="none" stroke="#1B3A4B" stroke-width="1" opacity="0.5"/>
+  <circle cx="640" cy="290" r="90" fill="none" stroke="#1B3A4B" stroke-width="0.5" opacity="0.3"/>
+
+  <!-- Core hexagon (logo) -->
+  <polygon points="640,240 680,260 680,300 640,320 600,300 600,260"
+           fill="#B85A3C" stroke="#D4785A" stroke-width="2" filter="url(#glow)"/>
+  <!-- Inner hexagon detail -->
+  <polygon points="640,255 665,268 665,292 640,305 615,292 615,268"
+           fill="none" stroke="#D4785A" stroke-width="1" opacity="0.6"/>
+  <!-- Core dot -->
+  <circle cx="640" cy="280" r="4" fill="#FBF8F6" opacity="0.9"/>
+
+  <!-- Service nodes (orrery planets) -->
+  <!-- Dashboard -->
+  <circle cx="640" cy="180" r="8" fill="#4CAF50" filter="url(#glow)" class="animate-pulse"/>
+  <text x="640" y="166" text-anchor="middle" fill="#8CBFA0" font-size="10" font-family="system-ui, sans-serif">Dashboard</text>
+
+  <!-- Ollama -->
+  <circle cx="480" cy="200" r="8" fill="#4FC3F7" filter="url(#glow)" class="animate-pulse"/>
+  <text x="465" y="190" text-anchor="middle" fill="#7ECDF7" font-size="10" font-family="system-ui, sans-serif">Ollama</text>
+
+  <!-- ChromaDB -->
+  <circle cx="800" cy="200" r="7" fill="#FF9800" filter="url(#glow)" class="animate-pulse"/>
+  <text x="818" y="190" text-anchor="middle" fill="#FFB74D" font-size="10" font-family="system-ui, sans-serif">ChromaDB</text>
+
+  <!-- Agent Router -->
+  <circle cx="440" cy="310" r="7" fill="#4FC3F7" filter="url(#glow)" class="animate-pulse"/>
+  <text x="410" y="300" text-anchor="middle" fill="#7ECDF7" font-size="10" font-family="system-ui, sans-serif">Agents</text>
+
+  <!-- K8s -->
+  <circle cx="840" cy="310" r="8" fill="#2196F3" filter="url(#glow)" class="animate-pulse"/>
+  <text x="870" y="300" text-anchor="middle" fill="#64B5F6" font-size="10" font-family="system-ui, sans-serif">K8s</text>
+
+  <!-- MCP -->
+  <circle cx="520" cy="380" r="6" fill="#4CAF50" filter="url(#glow)"/>
+  <text x="505" y="398" text-anchor="middle" fill="#8CBFA0" font-size="10" font-family="system-ui, sans-serif">MCP</text>
+
+  <!-- Runner -->
+  <circle cx="760" cy="380" r="6" fill="#FF9800" filter="url(#glow)"/>
+  <text x="778" y="398" text-anchor="middle" fill="#FFB74D" font-size="10" font-family="system-ui, sans-serif">Runner</text>
+
+  <!-- Autonomous Loop -->
+  <circle cx="640" cy="400" r="7" fill="#B85A3C" filter="url(#glow)" class="animate-pulse"/>
+  <text x="640" y="418" text-anchor="middle" fill="#D4785A" font-size="10" font-family="system-ui, sans-serif">Autonomous</text>
+
+  <!-- Title: S.L.A.T.E. -->
+  <text x="640" y="90" text-anchor="middle" fill="#FBF8F6" font-size="52" font-family="system-ui, -apple-system, sans-serif" font-weight="700" letter-spacing="8" filter="url(#textGlow)">
+    S.L.A.T.E.
+  </text>
+
+  <!-- Subtitle -->
+  <text x="640" y="125" text-anchor="middle" fill="#D4785A" font-size="16" font-family="system-ui, sans-serif" font-weight="400" letter-spacing="2">
+    Synchronized Living Architecture for Transformation &amp; Evolution
+  </text>
+
+  <!-- Decorative separator -->
+  <line x1="340" y1="140" x2="940" y2="140" stroke="url(#lineGrad)" stroke-width="1"/>
+
+  <!-- Bottom badges -->
+  <g transform="translate(640, 520)">
+    <!-- Badge background strip -->
+    <rect x="-380" y="-14" width="760" height="28" rx="14" fill="#1B3A4B" opacity="0.4"/>
+
+    <text x="-280" y="6" text-anchor="middle" fill="#4FC3F7" font-size="12" font-family="system-ui, sans-serif" font-weight="500">
+      AI Agent Orchestration
+    </text>
+    <circle cx="-170" cy="0" r="2" fill="#4FC3F7" opacity="0.5"/>
+    <text x="-90" y="6" text-anchor="middle" fill="#4FC3F7" font-size="12" font-family="system-ui, sans-serif" font-weight="500">
+      Local-First
+    </text>
+    <circle cx="-15" cy="0" r="2" fill="#4FC3F7" opacity="0.5"/>
+    <text x="80" y="6" text-anchor="middle" fill="#4FC3F7" font-size="12" font-family="system-ui, sans-serif" font-weight="500">
+      GPU Accelerated
+    </text>
+    <circle cx="170" cy="0" r="2" fill="#4FC3F7" opacity="0.5"/>
+    <text x="260" y="6" text-anchor="middle" fill="#4FC3F7" font-size="12" font-family="system-ui, sans-serif" font-weight="500">
+      Kubernetes
+    </text>
+  </g>
+
+  <!-- Version badge (bottom-right) -->
+  <g transform="translate(1200, 600)">
+    <rect x="-50" y="-12" width="100" height="24" rx="12" fill="#B85A3C" opacity="0.8"/>
+    <text x="0" y="5" text-anchor="middle" fill="#FBF8F6" font-size="11" font-family="system-ui, sans-serif" font-weight="600">v3.0.0</text>
+  </g>
+
+  <!-- GPU badge (bottom-left) -->
+  <g transform="translate(90, 600)">
+    <rect x="-65" y="-12" width="130" height="24" rx="12" fill="#1B3A4B" opacity="0.6"/>
+    <text x="0" y="5" text-anchor="middle" fill="#4FC3F7" font-size="10" font-family="system-ui, sans-serif">2× RTX 5070 Ti</text>
+  </g>
+</svg>

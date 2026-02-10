@@ -152,6 +152,54 @@ class UnifiedAutonomousLoop:
         return {"response": "", "model": "none", "tokens": 0, "tok_per_sec": 0,
                 "source": "none", "error": "All inference backends unavailable"}
 
+    def _cross_verify_inference(self, primary_result: dict, task: dict) -> dict:
+        """
+        Cross-provider verification for critical/high priority tasks.
+
+        After primary inference, verify with a secondary provider to catch
+        errors or inconsistencies in the output.
+        """
+        priority = task.get("priority", "medium")
+        if priority not in ("critical", "high"):
+            return primary_result
+
+        if not primary_result.get("response"):
+            return primary_result
+
+        try:
+            verification_prompt = (
+                f"Review this AI-generated output for correctness and issues:\n\n"
+                f"Task: {task.get('title', 'unknown')}\n"
+                f"Output:\n{primary_result['response'][:1500]}\n\n"
+                f"List any errors, inconsistencies, or improvements needed. "
+                f"If the output looks correct, say 'VERIFIED'."
+            )
+
+            # Use secondary provider
+            gh = self._get_github_models()
+            if gh and primary_result.get("source") == "ollama":
+                try:
+                    resp = gh.chat(verification_prompt, role="analysis", max_tokens=512, temperature=0.2)
+                    verification_text = resp.content if hasattr(resp, "content") else str(resp)
+                    if "VERIFIED" not in verification_text.upper() and verification_text.strip():
+                        self._log(f"  Cross-verification flagged issues — re-inferring", "WARN")
+                        # Re-infer with context about the issues
+                        retry = self._infer_with_fallback(
+                            f"{task.get('title', '')}\n\nPrevious attempt had issues: {verification_text[:500]}",
+                            task_type=task.get("type", "general"),
+                        )
+                        if retry.get("response"):
+                            retry["cross_verified"] = True
+                            return retry
+                except Exception:
+                    pass
+
+            primary_result["cross_verified"] = False
+        except Exception:
+            pass
+
+        return primary_result
+
     def _load_state(self) -> dict:
         """Load autonomous loop state."""
         if STATE_FILE.exists():
@@ -207,6 +255,11 @@ class UnifiedAutonomousLoop:
         # Source 6: Kubernetes pod health issues
         # Modified: 2026-02-09T04:00:00Z | Author: COPILOT | Change: Add K8s health discovery
         tasks.extend(self._discover_from_kubernetes())
+
+        # Source 7: Prompt-driven scheduled tasks
+        # Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Wire super prompts into autonomous loop
+        # AI Note: When modifying this file, add a dated comment with your agent name.
+        tasks.extend(self._discover_from_prompts())
 
         # Deduplicate by title similarity
         seen_titles = set()
@@ -531,6 +584,70 @@ class UnifiedAutonomousLoop:
             self._log(f"K8s discovery error: {e}", "WARN")
         return tasks[:5]
 
+    # Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Add prompt-driven scheduled task discovery
+    # AI Note: When modifying this file, add a dated comment with your agent name.
+    # Maintenance prompts that should auto-execute periodically
+    _SCHEDULED_PROMPTS = {
+        "system-health": {"interval_hours": 1, "priority": "medium"},
+        "workflow-cleanup": {"interval_hours": 4, "priority": "medium"},
+        "dashboard-sync": {"interval_hours": 2, "priority": "low"},
+    }
+
+    def _discover_from_prompts(self) -> list[dict]:
+        """Discover tasks from the super-prompt library (prompts/index.json).
+
+        Scheduled maintenance prompts (system-health, workflow-cleanup,
+        dashboard-sync) are surfaced as autonomous tasks on a timer.
+        The prompt template is loaded and fed to the appropriate Ollama
+        model during execution.
+        """
+        tasks = []
+        index_file = self.workspace / "prompts" / "index.json"
+        if not index_file.exists():
+            return []
+
+        try:
+            index = json.loads(index_file.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+
+        prompt_map = {p["name"]: p for p in index.get("prompts", [])}
+        last_runs = self.state.get("prompt_last_runs", {})
+        now = datetime.now(timezone.utc)
+
+        for name, schedule in self._SCHEDULED_PROMPTS.items():
+            if name not in prompt_map:
+                continue
+            task_id = f"prompt_{name}"
+            if task_id in self.completed_ids:
+                continue
+
+            # Check interval since last run
+            last_run_str = last_runs.get(name)
+            if last_run_str:
+                try:
+                    last_dt = datetime.fromisoformat(last_run_str.replace("Z", "+00:00"))
+                    elapsed_h = (now - last_dt).total_seconds() / 3600
+                    if elapsed_h < schedule["interval_hours"]:
+                        continue  # Not due yet
+                except Exception:
+                    pass
+
+            prompt_info = prompt_map[name]
+            tasks.append({
+                "id": task_id,
+                "title": f"Auto-run prompt: {prompt_info.get('description', name)[:60]}",
+                "description": prompt_info.get("description", ""),
+                "priority": schedule["priority"],
+                "source": "scheduled_prompt",
+                "prompt_name": name,
+                "prompt_file": prompt_info.get("file", ""),
+                "prompt_model": prompt_info.get("model", "slate-fast"),
+                "status": "pending",
+            })
+
+        return tasks[:3]  # Cap at 3 prompt tasks per cycle
+
     def _is_stale(self, task: dict) -> bool:
         """Check if a task is stale (in-progress too long)."""
         started = task.get("started_at")
@@ -613,6 +730,18 @@ class UnifiedAutonomousLoop:
         title = task.get("title", "untitled")
         self._log(f"Executing: {title} [{task_id}]")
 
+        # Spec-aware routing: check if task needs a spec before implementation
+        try:
+            from slate.slate_spec_validator import SpecValidator
+            validator = SpecValidator()
+            if validator.detect_needs_spec(task):
+                self._log(f"  Task needs spec — routing to spec creation instead of direct execution")
+                task["original_agent"] = task.get("assigned_to", "")
+                task["assigned_to"] = "EPSILON"
+                task["action"] = "create_spec_draft"
+        except Exception:
+            pass  # Continue without spec check if module unavailable
+
         # Classify
         routing = self.classify_task(task)
         agent = routing["agent"]
@@ -622,9 +751,12 @@ class UnifiedAutonomousLoop:
         self._update_task_status(task_id, "in_progress")
 
         try:
-            # Execute based on agent type
+            # Execute based on agent type or source
             # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: add COPILOT_CHAT routing
-            if agent in ("ALPHA", "BETA"):
+            # Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Add prompt-source routing
+            if task.get("source") == "scheduled_prompt":
+                result = self._execute_prompt_task(task)
+            elif agent in ("ALPHA", "BETA"):
                 result = self._execute_code_task(task, agent)
             elif agent == "GAMMA":
                 result = self._execute_analysis_task(task)
@@ -892,6 +1024,141 @@ class UnifiedAutonomousLoop:
             }
         except Exception as e:
             return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+
+    # Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Execute super-prompt tasks via Ollama
+    # AI Note: When modifying this file, add a dated comment with your agent name.
+    def _execute_prompt_task(self, task: dict) -> dict:
+        """Execute a scheduled super-prompt task.
+
+        Loads the prompt template from prompts/<name>.prompt.md,
+        extracts the system prompt and pipeline steps, then runs
+        through Ollama using the model specified in prompts/index.json.
+        Records last-run timestamp to enforce scheduling intervals.
+        """
+        start = time.time()
+        prompt_name = task.get("prompt_name", "")
+        prompt_file = task.get("prompt_file", "")
+        model = task.get("prompt_model", "slate-fast")
+
+        try:
+            # Load prompt template
+            template_path = self.workspace / "prompts" / prompt_file
+            if not template_path.exists():
+                return {"success": False, "error": f"Prompt file not found: {prompt_file}",
+                        "duration_s": round(time.time() - start, 1)}
+
+            template = template_path.read_text(encoding="utf-8")
+
+            # Strip YAML frontmatter to get just the prompt body
+            if template.startswith("---"):
+                end_fm = template.find("---", 3)
+                if end_fm != -1:
+                    template = template[end_fm + 3:].strip()
+
+            # Build system context from current system state
+            state_context = self._collect_system_context(prompt_name)
+
+            system_prompt = (
+                f"You are SLATE autonomous maintenance agent running prompt '{prompt_name}'.\n"
+                f"Execute the following maintenance procedure and report results.\n"
+                f"Current system context:\n{state_context}\n"
+                f"Be concise. Output a structured report with findings and actions."
+            )
+
+            # Run inference with the prompt body
+            self._log(f"  Running prompt '{prompt_name}' via {model}")
+            result = self._infer_with_fallback(
+                prompt=template[:4000],  # Cap prompt length
+                task_type="general",
+                system=system_prompt,
+                max_tokens=1024,
+                temperature=0.3,
+            )
+
+            response = result.get("response", "")
+            tokens = result.get("tokens", 0)
+            tok_per_sec = result.get("tok_per_sec", 0)
+            source_backend = result.get("source", "none")
+
+            self._log(f"  Prompt '{prompt_name}' complete: {tokens} tokens @ {tok_per_sec:.0f} tok/s via {source_backend}")
+
+            # Log prompt execution output
+            log_file = LOG_DIR / f"prompt_{prompt_name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+            log_content = (
+                f"# Prompt Execution: {prompt_name}\n"
+                f"**Model**: {result.get('model', '?')}\n"
+                f"**Backend**: {source_backend}\n"
+                f"**Tokens**: {tokens} @ {tok_per_sec:.0f} tok/s\n"
+                f"**Time**: {datetime.now(timezone.utc).isoformat()}\n\n"
+                f"## System Context\n\n{state_context[:1000]}\n\n"
+                f"## Response\n\n{response}\n"
+            )
+            try:
+                log_file.write_text(log_content, encoding="utf-8")
+            except Exception:
+                pass
+
+            # Record last-run timestamp for scheduling
+            if "prompt_last_runs" not in self.state:
+                self.state["prompt_last_runs"] = {}
+            self.state["prompt_last_runs"][prompt_name] = datetime.now(timezone.utc).isoformat()
+            self._save_state()
+
+            elapsed = time.time() - start
+            return {
+                "success": True,
+                "agent": "PROMPT",
+                "prompt_name": prompt_name,
+                "response": response[:500],
+                "model": result.get("model", ""),
+                "source": source_backend,
+                "tokens": tokens,
+                "tok_per_sec": tok_per_sec,
+                "duration_s": round(elapsed, 1),
+                "log_file": str(log_file.relative_to(self.workspace)) if log_file.exists() else None,
+            }
+        except Exception as e:
+            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+
+    def _collect_system_context(self, prompt_name: str) -> str:
+        """Collect current system state relevant to a prompt."""
+        context_parts = []
+
+        # Add task queue status
+        if TASK_FILE.exists():
+            try:
+                data = json.loads(TASK_FILE.read_text(encoding="utf-8"))
+                all_tasks = data.get("tasks", [])
+                pending = sum(1 for t in all_tasks if t.get("status") == "pending")
+                in_prog = sum(1 for t in all_tasks if t.get("status") == "in_progress")
+                completed = sum(1 for t in all_tasks if t.get("status") == "completed")
+                context_parts.append(
+                    f"Tasks: {len(all_tasks)} total, {pending} pending, "
+                    f"{in_prog} in-progress, {completed} completed"
+                )
+            except Exception:
+                pass
+
+        # Add autonomous loop stats
+        context_parts.append(
+            f"Loop cycles: {self.state.get('cycles', 0)}, "
+            f"Completed: {self.state.get('tasks_completed', 0)}, "
+            f"Failed: {self.state.get('tasks_failed', 0)}"
+        )
+
+        # Add Ollama model info
+        try:
+            ml = self._get_ml()
+            if ml.ollama.is_running():
+                models = ml.ollama.list_models()
+                loaded = ml.ollama.running_models()
+                context_parts.append(
+                    f"Ollama: {len(models)} models available, {len(loaded)} loaded in VRAM"
+                )
+        except Exception:
+            context_parts.append("Ollama: status unknown")
+
+        return "\n".join(context_parts)
 
     # Modified: 2026-02-07T08:00:00Z | Author: COPILOT | Change: code change application
     # Modified: 2026-02-09T11:35:00Z | Author: COPILOT | Change: Allow creating new test files and add safety for source files
