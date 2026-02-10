@@ -1,6 +1,6 @@
 # Spec 024: TRELLIS.2 3D Generation Integration
 <!-- Auto-generated from specs/024-trellis-3d-integration/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.700633+00:00 -->
+<!-- Generated: 2026-02-10T06:46:24.909630+00:00 -->
 
 ## Contents
 

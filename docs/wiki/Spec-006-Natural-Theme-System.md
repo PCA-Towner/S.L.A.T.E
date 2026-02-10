@@ -1,6 +1,6 @@
 # Specification: Natural Theme System with Procedural Gradient
 <!-- Auto-generated from specs/006-natural-theme-system/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.467915+00:00 -->
+<!-- Generated: 2026-02-10T06:39:25.095003+00:00 -->
 
 | Property | Value |
 |----------|-------|

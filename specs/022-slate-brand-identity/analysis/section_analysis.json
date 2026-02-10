@@ -1,0 +1,133 @@
+{
+  "spec_id": "022-slate-brand-identity",
+  "analyzed_at": "2026-02-10T07:40:08.053023+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 232,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Brand Architecture",
+      "anchor": "brand-architecture",
+      "content_length": 0,
+      "line_range": [
+        11,
+        12
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Brand Essence",
+          "anchor": "brand-essence",
+          "content_length": 413,
+          "line_range": [
+            13,
+            25
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Visual Identity",
+          "anchor": "visual-identity",
+          "content_length": 277,
+          "line_range": [
+            26,
+            78
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Brand Touchpoints",
+          "anchor": "brand-touchpoints",
+          "content_length": 601,
+          "line_range": [
+            79,
+            92
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Token System Integration",
+          "anchor": "token-system-integration",
+          "content_length": 241,
+          "line_range": [
+            93,
+            99
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Design Token Distribution",
+          "anchor": "design-token-distribution",
+          "content_length": 437,
+          "line_range": [
+            100,
+            115
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Requirements",
+      "anchor": "implementation-requirements",
+      "content_length": 429,
+      "line_range": [
+        116,
+        124
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 272,
+      "line_range": [
+        125,
+        133
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

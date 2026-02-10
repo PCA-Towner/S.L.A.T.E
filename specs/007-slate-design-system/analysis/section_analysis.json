@@ -1,0 +1,448 @@
+{
+  "spec_id": "007-slate-design-system",
+  "analyzed_at": "2026-02-10T07:39:59.485888+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 443,
+      "line_range": [
+        11,
+        19
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Philosophy",
+      "anchor": "design-philosophy",
+      "content_length": 0,
+      "line_range": [
+        20,
+        21
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Core Principles",
+          "anchor": "core-principles",
+          "content_length": 445,
+          "line_range": [
+            22,
+            29
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "SLATE Identity",
+          "anchor": "slate-identity",
+          "content_length": 439,
+          "line_range": [
+            30,
+            40
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Color System",
+      "anchor": "color-system",
+      "content_length": 0,
+      "line_range": [
+        41,
+        42
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Primary Palette (SLATE Warm)",
+          "anchor": "primary-palette-slate-warm",
+          "content_length": 379,
+          "line_range": [
+            43,
+            51
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Neutral Palette (Natural Earth)",
+          "anchor": "neutral-palette-natural-earth",
+          "content_length": 464,
+          "line_range": [
+            52,
+            62
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Semantic Colors",
+          "anchor": "semantic-colors",
+          "content_length": 291,
+          "line_range": [
+            63,
+            71
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Tonal Palette (M3-Style)",
+          "anchor": "tonal-palette-m3-style",
+          "content_length": 228,
+          "line_range": [
+            72,
+            80
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Typography System",
+      "anchor": "typography-system",
+      "content_length": 0,
+      "line_range": [
+        81,
+        82
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Font Stack",
+          "anchor": "font-stack",
+          "content_length": 213,
+          "line_range": [
+            83,
+            90
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Type Scale (M3-Aligned)",
+          "anchor": "type-scale-m3-aligned",
+          "content_length": 1014,
+          "line_range": [
+            91,
+            110
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Elevation System",
+      "anchor": "elevation-system",
+      "content_length": 0,
+      "line_range": [
+        111,
+        112
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Shadow Tokens",
+          "anchor": "shadow-tokens",
+          "content_length": 427,
+          "line_range": [
+            113,
+            123
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Elevation Usage",
+          "anchor": "elevation-usage",
+          "content_length": 236,
+          "line_range": [
+            124,
+            134
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "State Layers (M3)",
+      "anchor": "state-layers-m3",
+      "content_length": 263,
+      "line_range": [
+        135,
+        143
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Geometric Art Framework",
+      "anchor": "geometric-art-framework",
+      "content_length": 0,
+      "line_range": [
+        144,
+        145
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Starburst Logo System",
+          "anchor": "starburst-logo-system",
+          "content_length": 422,
+          "line_range": [
+            146,
+            167
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Logo Generation Parameters",
+          "anchor": "logo-generation-parameters",
+          "content_length": 414,
+          "line_range": [
+            168,
+            185
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Component Architecture",
+      "anchor": "component-architecture",
+      "content_length": 0,
+      "line_range": [
+        186,
+        187
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Card Component",
+          "anchor": "card-component",
+          "content_length": 364,
+          "line_range": [
+            188,
+            205
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Button Component",
+          "anchor": "button-component",
+          "content_length": 586,
+          "line_range": [
+            206,
+            237
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Navigation Rail",
+          "anchor": "navigation-rail",
+          "content_length": 643,
+          "line_range": [
+            238,
+            272
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Motion System",
+      "anchor": "motion-system",
+      "content_length": 0,
+      "line_range": [
+        273,
+        274
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Easing Curves",
+          "anchor": "easing-curves",
+          "content_length": 233,
+          "line_range": [
+            275,
+            283
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Duration Scale",
+          "anchor": "duration-scale",
+          "content_length": 393,
+          "line_range": [
+            284,
+            300
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Dashboard Layout",
+      "anchor": "dashboard-layout",
+      "content_length": 1442,
+      "line_range": [
+        301,
+        325
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 0,
+      "line_range": [
+        326,
+        327
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "New Files",
+          "anchor": "new-files",
+          "content_length": 303,
+          "line_range": [
+            328,
+            334
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Modified Files",
+          "anchor": "modified-files",
+          "content_length": 171,
+          "line_range": [
+            335,
+            339
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "API Endpoints",
+      "anchor": "api-endpoints",
+      "content_length": 291,
+      "line_range": [
+        340,
+        348
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

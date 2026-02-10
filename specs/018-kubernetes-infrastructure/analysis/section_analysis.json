@@ -1,0 +1,791 @@
+{
+  "spec_id": "018-kubernetes-infrastructure",
+  "analyzed_at": "2026-02-10T07:40:06.251225+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 846,
+      "line_range": [
+        8,
+        19
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Tech Tree Reference",
+      "anchor": "tech-tree-reference",
+      "content_length": 292,
+      "line_range": [
+        20,
+        33
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "System Architecture",
+      "anchor": "system-architecture",
+      "content_length": 0,
+      "line_range": [
+        34,
+        35
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "High-Level Overview",
+          "anchor": "high-level-overview",
+          "content_length": 3073,
+          "line_range": [
+            36,
+            84
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Deployment Summary",
+          "anchor": "deployment-summary",
+          "content_length": 579,
+          "line_range": [
+            85,
+            98
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Namespace and RBAC",
+      "anchor": "namespace-and-rbac",
+      "content_length": 0,
+      "line_range": [
+        99,
+        100
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Namespace Configuration",
+          "anchor": "namespace-configuration",
+          "content_length": 329,
+          "line_range": [
+            101,
+            116
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Service Accounts",
+          "anchor": "service-accounts",
+          "content_length": 1378,
+          "line_range": [
+            117,
+            142
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "RBAC Role Hierarchy",
+          "anchor": "rbac-role-hierarchy",
+          "content_length": 2262,
+          "line_range": [
+            143,
+            185
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Service Mesh and Networking",
+      "anchor": "service-mesh-and-networking",
+      "content_length": 0,
+      "line_range": [
+        186,
+        187
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Service Architecture",
+          "anchor": "service-architecture",
+          "content_length": 1515,
+          "line_range": [
+            188,
+            218
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Services Summary",
+          "anchor": "services-summary",
+          "content_length": 763,
+          "line_range": [
+            219,
+            231
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Network Policies",
+          "anchor": "network-policies",
+          "content_length": 2469,
+          "line_range": [
+            232,
+            278
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Ingress and Access",
+      "anchor": "ingress-and-access",
+      "content_length": 0,
+      "line_range": [
+        279,
+        280
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Ingress Configuration",
+          "anchor": "ingress-configuration",
+          "content_length": 1292,
+          "line_range": [
+            281,
+            311
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Port Forwarding Access",
+          "anchor": "port-forwarding-access",
+          "content_length": 397,
+          "line_range": [
+            312,
+            328
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "GPU Scheduling and Resources",
+      "anchor": "gpu-scheduling-and-resources",
+      "content_length": 0,
+      "line_range": [
+        329,
+        330
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "NVIDIA Device Plugin",
+          "anchor": "nvidia-device-plugin",
+          "content_length": 1757,
+          "line_range": [
+            331,
+            363
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Resource Quotas",
+          "anchor": "resource-quotas",
+          "content_length": 201,
+          "line_range": [
+            364,
+            376
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "LimitRange Defaults",
+          "anchor": "limitrange-defaults",
+          "content_length": 182,
+          "line_range": [
+            377,
+            394
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Priority Classes",
+          "anchor": "priority-classes",
+          "content_length": 240,
+          "line_range": [
+            395,
+            401
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Persistent Storage",
+      "anchor": "persistent-storage",
+      "content_length": 0,
+      "line_range": [
+        402,
+        403
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "PersistentVolumeClaims",
+          "anchor": "persistentvolumeclaims",
+          "content_length": 1790,
+          "line_range": [
+            404,
+            437
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Storage Summary",
+          "anchor": "storage-summary",
+          "content_length": 370,
+          "line_range": [
+            438,
+            447
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Auto-Scaling and High Availability",
+      "anchor": "auto-scaling-and-high-availability",
+      "content_length": 0,
+      "line_range": [
+        448,
+        449
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Horizontal Pod Autoscalers",
+          "anchor": "horizontal-pod-autoscalers",
+          "content_length": 2390,
+          "line_range": [
+            450,
+            490
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "PodDisruptionBudgets",
+          "anchor": "poddisruptionbudgets",
+          "content_length": 241,
+          "line_range": [
+            491,
+            506
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Topology Spread",
+          "anchor": "topology-spread",
+          "content_length": 293,
+          "line_range": [
+            507,
+            520
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "ML Pipeline and CronJobs",
+      "anchor": "ml-pipeline-and-cronjobs",
+      "content_length": 0,
+      "line_range": [
+        521,
+        522
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "CronJob Schedule",
+          "anchor": "cronjob-schedule",
+          "content_length": 1131,
+          "line_range": [
+            523,
+            554
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "CronJob Details",
+          "anchor": "cronjob-details",
+          "content_length": 439,
+          "line_range": [
+            555,
+            564
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Model Preload Job",
+          "anchor": "model-preload-job",
+          "content_length": 1061,
+          "line_range": [
+            565,
+            585
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Custom Model Definitions",
+          "anchor": "custom-model-definitions",
+          "content_length": 500,
+          "line_range": [
+            586,
+            610
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Helm Chart Integration",
+      "anchor": "helm-chart-integration",
+      "content_length": 0,
+      "line_range": [
+        611,
+        612
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Chart Structure",
+          "anchor": "chart-structure",
+          "content_length": 677,
+          "line_range": [
+            613,
+            632
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Deployment Methods",
+          "anchor": "deployment-methods",
+          "content_length": 641,
+          "line_range": [
+            633,
+            653
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Kustomization Base",
+          "anchor": "kustomization-base",
+          "content_length": 643,
+          "line_range": [
+            654,
+            686
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "K8s Entrypoints",
+      "anchor": "k8s-entrypoints",
+      "content_length": 0,
+      "line_range": [
+        687,
+        688
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Service Entrypoint Module",
+          "anchor": "service-entrypoint-module",
+          "content_length": 502,
+          "line_range": [
+            689,
+            704
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "K8s Integration Module",
+          "anchor": "k8s-integration-module",
+          "content_length": 772,
+          "line_range": [
+            705,
+            731
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Configuration Management",
+      "anchor": "configuration-management",
+      "content_length": 0,
+      "line_range": [
+        732,
+        733
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "ConfigMaps",
+          "anchor": "configmaps",
+          "content_length": 535,
+          "line_range": [
+            734,
+            744
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Secrets",
+          "anchor": "secrets",
+          "content_length": 178,
+          "line_range": [
+            745,
+            751
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Monitoring and Observability",
+      "anchor": "monitoring-and-observability",
+      "content_length": 0,
+      "line_range": [
+        752,
+        753
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Metrics Endpoints",
+          "anchor": "metrics-endpoints",
+          "content_length": 870,
+          "line_range": [
+            754,
+            775
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Health Probes",
+          "anchor": "health-probes",
+          "content_length": 533,
+          "line_range": [
+            776,
+            808
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Security Context",
+      "anchor": "security-context",
+      "content_length": 0,
+      "line_range": [
+        809,
+        810
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Pod Security Standards",
+          "anchor": "pod-security-standards",
+          "content_length": 519,
+          "line_range": [
+            811,
+            837
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "File Reference",
+      "anchor": "file-reference",
+      "content_length": 0,
+      "line_range": [
+        838,
+        839
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "K8s Manifests",
+          "anchor": "k8s-manifests",
+          "content_length": 924,
+          "line_range": [
+            840,
+            859
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Python Modules",
+          "anchor": "python-modules",
+          "content_length": 192,
+          "line_range": [
+            860,
+            866
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Quick Reference",
+      "anchor": "quick-reference",
+      "content_length": 0,
+      "line_range": [
+        867,
+        868
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Deployment Commands",
+          "anchor": "deployment-commands",
+          "content_length": 551,
+          "line_range": [
+            869,
+            896
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Troubleshooting",
+          "anchor": "troubleshooting",
+          "content_length": 341,
+          "line_range": [
+            897,
+            918
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 1859,
+      "line_range": [
+        919,
+        954
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

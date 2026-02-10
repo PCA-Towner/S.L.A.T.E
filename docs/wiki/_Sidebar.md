@@ -63,6 +63,7 @@
 - [o] [Spec 025: SLATE User Permissions, Interactive Onboarding & Morph System](Spec-025-Slate-User-Permissions-Onboarding)
 - [o] [Spec 026: SLATE Ethics and Security Framework](Spec-026-Slate-Ethics-Security)
 - [o] [Spec 027: Discord Community Bot Integration](Spec-027-Discord-Community-Bot)
+- [o] [Spec 028 — Project Dragon: Spec-Kit Adventure Game](Spec-028-Project-Dragon-Game)
 ## Advanced
 - [Development](Development)
 - [Extending SLATE](Development#extending-slate)

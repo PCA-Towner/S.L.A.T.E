@@ -1,0 +1,547 @@
+{
+  "spec_id": "017-claude-agent-sdk",
+  "analyzed_at": "2026-02-10T07:40:05.575288+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 612,
+      "line_range": [
+        8,
+        13
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 0,
+      "line_range": [
+        14,
+        15
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "High-Level System Architecture",
+          "anchor": "high-level-system-architecture",
+          "content_length": 1839,
+          "line_range": [
+            16,
+            43
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Component Relationships",
+          "anchor": "component-relationships",
+          "content_length": 1303,
+          "line_range": [
+            44,
+            73
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Core Components",
+      "anchor": "core-components",
+      "content_length": 0,
+      "line_range": [
+        74,
+        75
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. Tool Registration System",
+          "anchor": "1-tool-registration-system",
+          "content_length": 801,
+          "line_range": [
+            76,
+            101
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. Hook System (ActionGuard Integration)",
+          "anchor": "2-hook-system-actionguard-integration",
+          "content_length": 499,
+          "line_range": [
+            102,
+            203
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. Subagent System",
+          "anchor": "3-subagent-system",
+          "content_length": 466,
+          "line_range": [
+            204,
+            235
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4. Agent Options Builder",
+          "anchor": "4-agent-options-builder",
+          "content_length": 629,
+          "line_range": [
+            236,
+            284
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Session Management",
+      "anchor": "session-management",
+      "content_length": 0,
+      "line_range": [
+        285,
+        286
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Session Lifecycle",
+          "anchor": "session-lifecycle",
+          "content_length": 594,
+          "line_range": [
+            287,
+            303
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Programmatic Session Creation",
+          "anchor": "programmatic-session-creation",
+          "content_length": 366,
+          "line_range": [
+            304,
+            317
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Hook Registration",
+          "anchor": "hook-registration",
+          "content_length": 633,
+          "line_range": [
+            318,
+            341
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "MCP Server Integration",
+      "anchor": "mcp-server-integration",
+      "content_length": 0,
+      "line_range": [
+        342,
+        343
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Server Configuration",
+          "anchor": "server-configuration",
+          "content_length": 392,
+          "line_range": [
+            344,
+            364
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Tool Naming Convention",
+          "anchor": "tool-naming-convention",
+          "content_length": 362,
+          "line_range": [
+            365,
+            377
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Server Protocol Flow",
+          "anchor": "server-protocol-flow",
+          "content_length": 1238,
+          "line_range": [
+            378,
+            400
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Permission Bypass with Security",
+      "anchor": "permission-bypass-with-security",
+      "content_length": 0,
+      "line_range": [
+        401,
+        402
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Security Model",
+          "anchor": "security-model",
+          "content_length": 2690,
+          "line_range": [
+            403,
+            441
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "ActionGuard Rules",
+          "anchor": "actionguard-rules",
+          "content_length": 492,
+          "line_range": [
+            442,
+            451
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Settings Configuration",
+          "anchor": "settings-configuration",
+          "content_length": 486,
+          "line_range": [
+            452,
+            476
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor SDK Integration",
+      "anchor": "vendor-sdk-integration",
+      "content_length": 0,
+      "line_range": [
+        477,
+        478
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "OpenAI Agents SDK Integration",
+          "anchor": "openai-agents-sdk-integration",
+          "content_length": 538,
+          "line_range": [
+            479,
+            531
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AutoGen SDK Integration",
+          "anchor": "autogen-sdk-integration",
+          "content_length": 359,
+          "line_range": [
+            532,
+            546
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CLI Interface",
+      "anchor": "cli-interface",
+      "content_length": 0,
+      "line_range": [
+        547,
+        548
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Available Commands",
+          "anchor": "available-commands",
+          "content_length": 370,
+          "line_range": [
+            549,
+            564
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Example Output",
+          "anchor": "example-output",
+          "content_length": 558,
+          "line_range": [
+            565,
+            588
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 0,
+      "line_range": [
+        589,
+        590
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Core Files",
+          "anchor": "core-files",
+          "content_length": 394,
+          "line_range": [
+            591,
+            601
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Behavior Files",
+          "anchor": "behavior-files",
+          "content_length": 231,
+          "line_range": [
+            602,
+            609
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Audit Files",
+          "anchor": "audit-files",
+          "content_length": 164,
+          "line_range": [
+            610,
+            616
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Data Flow Diagram",
+      "anchor": "data-flow-diagram",
+      "content_length": 1864,
+      "line_range": [
+        617,
+        653
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 368,
+      "line_range": [
+        654,
+        663
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Security Considerations",
+      "anchor": "security-considerations",
+      "content_length": 0,
+      "line_range": [
+        664,
+        665
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Threat Model",
+          "anchor": "threat-model",
+          "content_length": 298,
+          "line_range": [
+            666,
+            675
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Audit Requirements",
+          "anchor": "audit-requirements",
+          "content_length": 252,
+          "line_range": [
+            676,
+            682
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Lock Declaration",
+      "anchor": "theme-lock-declaration",
+      "content_length": 1196,
+      "line_range": [
+        683,
+        705
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "References",
+      "anchor": "references",
+      "content_length": 341,
+      "line_range": [
+        706,
+        714
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

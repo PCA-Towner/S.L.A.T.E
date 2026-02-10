@@ -100,11 +100,16 @@ class SlateOrchestrator:
         self._restart_counts: Dict[str, int] = {}
         self._last_restart: Dict[str, float] = {}
 
+    # Modified: 2026-02-10T07:50:00Z | Author: COPILOT | Change: Fall back to sys.executable when venv not present (Docker/K8s containers)
     def _get_python(self) -> str:
-        """Get venv Python path."""
+        """Get Python path — venv if available, else sys.executable (for Docker/K8s)."""
         if os.name == "nt":
-            return str(self.workspace / ".venv" / "Scripts" / "python.exe")
-        return str(self.workspace / ".venv" / "bin" / "python")
+            venv_py = self.workspace / ".venv" / "Scripts" / "python.exe"
+        else:
+            venv_py = self.workspace / ".venv" / "bin" / "python"
+        if venv_py.exists():
+            return str(venv_py)
+        return sys.executable
 
     def _save_state(self, state: Dict[str, Any]):
         """Save orchestrator state to file."""
@@ -129,12 +134,18 @@ class SlateOrchestrator:
         if PID_FILE.exists():
             PID_FILE.unlink()
 
+    # Modified: 2026-02-10T07:55:00Z | Author: COPILOT | Change: Fix PID check for Docker containers where PID reuse is common (PID 7 under tini)
     def _check_existing(self) -> Optional[int]:
         """Check if orchestrator is already running."""
         if not PID_FILE.exists():
             return None
         try:
             pid = int(PID_FILE.read_text().strip())
+            # If the stored PID matches our own PID, it's a stale file from a previous
+            # container lifecycle (Docker reuses PIDs, e.g., always PID 7 under tini)
+            if pid == os.getpid():
+                self._clear_pid()
+                return None
             # Check if process exists
             if os.name == "nt":
                 result = subprocess.run(

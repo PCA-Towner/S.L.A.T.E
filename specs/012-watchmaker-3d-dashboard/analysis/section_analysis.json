@@ -1,0 +1,530 @@
+{
+  "spec_id": "012-watchmaker-3d-dashboard",
+  "analyzed_at": "2026-02-10T07:40:02.833404+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 617,
+      "line_range": [
+        8,
+        18
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Philosophy",
+      "anchor": "design-philosophy",
+      "content_length": 0,
+      "line_range": [
+        19,
+        20
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "The Watchmaker Principles",
+          "anchor": "the-watchmaker-principles",
+          "content_length": 910,
+          "line_range": [
+            21,
+            38
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "1. PRECISION - The Horologist's Eye",
+          "anchor": "1-precision---the-horologists-eye",
+          "content_length": 619,
+          "line_range": [
+            39,
+            55
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. MECHANISM - The Visible Engine",
+          "anchor": "2-mechanism---the-visible-engine",
+          "content_length": 876,
+          "line_range": [
+            56,
+            78
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. DEPTH - The Layered Watch Movement",
+          "anchor": "3-depth---the-layered-watch-movement",
+          "content_length": 1227,
+          "line_range": [
+            79,
+            122
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4. FUNCTION - Purpose-Driven Design",
+          "anchor": "4-function---purpose-driven-design",
+          "content_length": 501,
+          "line_range": [
+            123,
+            135
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5. CRAFT - Beauty in Precision",
+          "anchor": "5-craft---beauty-in-precision",
+          "content_length": 458,
+          "line_range": [
+            136,
+            151
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "3D Interactive Space Architecture",
+      "anchor": "3d-interactive-space-architecture",
+      "content_length": 0,
+      "line_range": [
+        152,
+        153
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Dashboard Structure",
+          "anchor": "dashboard-structure",
+          "content_length": 2648,
+          "line_range": [
+            154,
+            194
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Schematic-Based Organization",
+          "anchor": "schematic-based-organization",
+          "content_length": 1262,
+          "line_range": [
+            195,
+            220
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Information Architecture Tiers",
+          "anchor": "information-architecture-tiers",
+          "content_length": 1057,
+          "line_range": [
+            221,
+            269
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Visual Components",
+      "anchor": "visual-components",
+      "content_length": 0,
+      "line_range": [
+        270,
+        271
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Gear Component (Watchmaker Signature)",
+          "anchor": "gear-component-watchmaker-signature",
+          "content_length": 772,
+          "line_range": [
+            272,
+            297
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Pulse Line (Data Flow)",
+          "anchor": "pulse-line-data-flow",
+          "content_length": 213,
+          "line_range": [
+            298,
+            312
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Status Jewel (Health Indicator)",
+          "anchor": "status-jewel-health-indicator",
+          "content_length": 630,
+          "line_range": [
+            313,
+            344
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3D Card Component",
+          "anchor": "3d-card-component",
+          "content_length": 988,
+          "line_range": [
+            345,
+            394
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Dashboard Sections",
+      "anchor": "dashboard-sections",
+      "content_length": 0,
+      "line_range": [
+        395,
+        396
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. Command Center (Home)",
+          "anchor": "1-command-center-home",
+          "content_length": 1766,
+          "line_range": [
+            397,
+            425
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. Service Constellation",
+          "anchor": "2-service-constellation",
+          "content_length": 1761,
+          "line_range": [
+            426,
+            454
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. GPU Workbench",
+          "anchor": "3-gpu-workbench",
+          "content_length": 1522,
+          "line_range": [
+            455,
+            480
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CSS Variables (Watchmaker Extension)",
+      "anchor": "css-variables-watchmaker-extension",
+      "content_length": 1065,
+      "line_range": [
+        481,
+        532
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Requirements",
+      "anchor": "implementation-requirements",
+      "content_length": 0,
+      "line_range": [
+        533,
+        534
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Dashboard Updates",
+          "anchor": "dashboard-updates",
+          "content_length": 433,
+          "line_range": [
+            535,
+            544
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Required Files",
+          "anchor": "required-files",
+          "content_length": 429,
+          "line_range": [
+            545,
+            560
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Lock Declaration",
+      "anchor": "theme-lock-declaration",
+      "content_length": 1196,
+      "line_range": [
+        561,
+        583
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 401,
+      "line_range": [
+        584,
+        594
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "GitHub Pages Requirements (LOCKED)",
+      "anchor": "github-pages-requirements-locked",
+      "content_length": 0,
+      "line_range": [
+        595,
+        596
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Page Ethos",
+          "anchor": "page-ethos",
+          "content_length": 278,
+          "line_range": [
+            597,
+            604
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Content Security Rules",
+          "anchor": "content-security-rules",
+          "content_length": 1879,
+          "line_range": [
+            605,
+            634
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Project Health Metrics (Objective Data)",
+          "anchor": "project-health-metrics-objective-data",
+          "content_length": 455,
+          "line_range": [
+            635,
+            649
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Page Structure Requirements",
+          "anchor": "page-structure-requirements",
+          "content_length": 1279,
+          "line_range": [
+            650,
+            698
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Visual Design Lock",
+          "anchor": "visual-design-lock",
+          "content_length": 648,
+          "line_range": [
+            699,
+            723
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Accessibility Requirements",
+          "anchor": "accessibility-requirements",
+          "content_length": 474,
+          "line_range": [
+            724,
+            738
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Performance Audit (Static)",
+          "anchor": "performance-audit-static",
+          "content_length": 467,
+          "line_range": [
+            739,
+            756
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Page Ethos Declaration",
+          "anchor": "page-ethos-declaration",
+          "content_length": 2062,
+          "line_range": [
+            757,
+            788
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Documentation Update (Phase 7)",
+          "anchor": "documentation-update-phase-7",
+          "content_length": 723,
+          "line_range": [
+            789,
+            798
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Spec 022: SLATE Brand Identity System
 <!-- Auto-generated from specs/022-slate-brand-identity/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.684121+00:00 -->
+<!-- Generated: 2026-02-10T06:46:03.404970+00:00 -->
 
 ## Contents
 

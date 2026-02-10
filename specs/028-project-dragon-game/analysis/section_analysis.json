@@ -1,0 +1,333 @@
+{
+  "spec_id": "028-project-dragon-game",
+  "analyzed_at": "2026-02-10T07:40:10.979959+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "1. Overview",
+      "anchor": "1-overview",
+      "content_length": 877,
+      "line_range": [
+        11,
+        24
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "User Scenarios & Testing",
+      "anchor": "user-scenarios-testing",
+      "content_length": 0,
+      "line_range": [
+        25,
+        26
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "User Story 1 \u2014 Play the Game on GitHub Pages (Priority: P1)",
+          "anchor": "user-story-1-play-the-game-on-github-pages-priority-p1",
+          "content_length": 830,
+          "line_range": [
+            27,
+            41
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "User Story 2 \u2014 AI-Powered NPCs with Live Inference (Priority: P2)",
+          "anchor": "user-story-2-ai-powered-npcs-with-live-inference-priority-p2",
+          "content_length": 853,
+          "line_range": [
+            42,
+            56
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "User Story 3 \u2014 Skill Tree Progression (Priority: P2)",
+          "anchor": "user-story-3-skill-tree-progression-priority-p2",
+          "content_length": 769,
+          "line_range": [
+            57,
+            71
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "User Story 4 \u2014 Permadeath and Replayability (Priority: P3)",
+          "anchor": "user-story-4-permadeath-and-replayability-priority-p3",
+          "content_length": 663,
+          "line_range": [
+            72,
+            86
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Edge Cases",
+          "anchor": "edge-cases",
+          "content_length": 391,
+          "line_range": [
+            87,
+            95
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "2. Game Design",
+      "anchor": "2-game-design",
+      "content_length": 0,
+      "line_range": [
+        96,
+        97
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "2.1 Narrative Structure",
+          "anchor": "21-narrative-structure",
+          "content_length": 619,
+          "line_range": [
+            98,
+            109
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.2 Combat System",
+          "anchor": "22-combat-system",
+          "content_length": 270,
+          "line_range": [
+            110,
+            117
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.3 Skill Tree \u2014 Chemistry & Engineering Magic",
+          "anchor": "23-skill-tree-chemistry-engineering-magic",
+          "content_length": 775,
+          "line_range": [
+            118,
+            133
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.4 Art Style \u2014 8-bit Da Vinci / Turner",
+          "anchor": "24-art-style-8-bit-da-vinci-turner",
+          "content_length": 461,
+          "line_range": [
+            134,
+            142
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "3. Technical Architecture",
+      "anchor": "3-technical-architecture",
+      "content_length": 0,
+      "line_range": [
+        143,
+        144
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "3.1 Dual-Mode Operation",
+          "anchor": "31-dual-mode-operation",
+          "content_length": 427,
+          "line_range": [
+            145,
+            156
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.2 Tech Stack",
+          "anchor": "32-tech-stack",
+          "content_length": 513,
+          "line_range": [
+            157,
+            168
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.3 Permission-Gated AI",
+          "anchor": "33-permission-gated-ai",
+          "content_length": 469,
+          "line_range": [
+            169,
+            180
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.4 Design Token Theme Lock",
+          "anchor": "34-design-token-theme-lock",
+          "content_length": 595,
+          "line_range": [
+            181,
+            198
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Requirements",
+      "anchor": "requirements",
+      "content_length": 0,
+      "line_range": [
+        199,
+        200
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Functional Requirements",
+          "anchor": "functional-requirements",
+          "content_length": 845,
+          "line_range": [
+            201,
+            213
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Key Entities",
+          "anchor": "key-entities",
+          "content_length": 533,
+          "line_range": [
+            214,
+            224
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 0,
+      "line_range": [
+        225,
+        226
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Measurable Outcomes",
+          "anchor": "measurable-outcomes",
+          "content_length": 644,
+          "line_range": [
+            227,
+            239
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Verification Checklist",
+      "anchor": "verification-checklist",
+      "content_length": 727,
+      "line_range": [
+        240,
+        259
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

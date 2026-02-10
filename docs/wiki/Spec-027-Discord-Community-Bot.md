@@ -1,6 +1,6 @@
 # Spec 027: Discord Community Bot Integration
 <!-- Auto-generated from specs/027-discord-community-bot/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.739899+00:00 -->
+<!-- Generated: 2026-02-10T06:47:43.557451+00:00 -->
 
 ## Contents
 

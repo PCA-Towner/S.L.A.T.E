@@ -1,6 +1,6 @@
 # Specification: SLATE Unified Design System
 <!-- Auto-generated from specs/007-slate-design-system/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.480445+00:00 -->
+<!-- Generated: 2026-02-10T06:39:47.473268+00:00 -->
 
 | Property | Value |
 |----------|-------|

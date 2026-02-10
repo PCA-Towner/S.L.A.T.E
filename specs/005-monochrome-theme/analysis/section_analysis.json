@@ -1,6 +1,6 @@
 {
   "spec_id": "005-monochrome-theme",
-  "analyzed_at": "2026-02-09T09:24:59.767704+00:00",
+  "analyzed_at": "2026-02-10T07:39:58.048665+00:00",
   "sections": [
     {
       "level": 2,
@@ -13,19 +13,7 @@
       ],
       "subsections": [],
       "analysis": {
-        "requirements": [
-          "Implement monochrome theme with minimal color usage",
-          "Add 'Workflow Pipeline' section for visualizing task execution"
-        ],
-        "implementation_notes": "Use CSS to create black and white theme, apply minimal color selectively for critical status indicators.",
-        "risks": [
-          "Ensuring accessibility compliance in a monochrome design",
-          "Potential loss of visual distinction without color"
-        ],
-        "dependencies": [
-          "CSS"
-        ],
-        "summary": "Redesign SLATE dashboard with black and white theme, adding 'Workflow Pipeline' section."
+        "error": "HTTP Error 404: Not Found"
       }
     },
     {
@@ -39,23 +27,7 @@
       ],
       "subsections": [],
       "analysis": {
-        "requirements": [
-          "Use near-black background (#0a0a0a) with white/gray text hierarchy",
-          "Limit colors to red (#ef4444) for errors and green (#22c55e) for success",
-          "Maintain 80% opacity cards with backdrop blur",
-          "Show GitHub Actions workflow activity in real-time",
-          "Visualize Tasks -> Runner -> Workflows -> Results pipeline flow"
-        ],
-        "implementation_notes": "Consider using CSS variables for colors and opacities to ensure consistency. For real-time updates, use WebSocket or similar technologies.",
-        "risks": [
-          "Ensuring sufficient contrast between text and background",
-          "Maintaining performance with real-time updates",
-          "Potential visual clutter in pipeline flow visualization"
-        ],
-        "dependencies": [
-          "GitHub Actions API"
-        ],
-        "summary": "Implement a monochrome dashboard theme with real-time workflow visibility."
+        "error": "HTTP Error 404: Not Found"
       }
     },
     {
@@ -79,17 +51,7 @@
           ],
           "subsections": [],
           "analysis": {
-            "requirements": [
-              "Define `--bg-dark` variable for page background",
-              "Define `--bg-card` variable for card backgrounds",
-              "Define `--bg-card-hover` variable for card hover state"
-            ],
-            "implementation_notes": "Use CSS custom properties (variables) to define colors.",
-            "risks": [],
-            "dependencies": [
-              "Color Palette"
-            ],
-            "summary": "This section specifies the base colors for a monochrome theme."
+            "error": "HTTP Error 404: Not Found"
           }
         },
         {
@@ -103,16 +65,7 @@
           ],
           "subsections": [],
           "analysis": {
-            "requirements": [
-              "Define primary, secondary and muted text colors",
-              "Use `--text-primary`, `--text-secondary` and `--text-muted` variables"
-            ],
-            "implementation_notes": "Hexadecimal color codes should be used for consistency.",
-            "risks": [],
-            "dependencies": [
-              "Color Palette"
-            ],
-            "summary": "This section specifies the text hierarchy colors for the Dashboard Monochrome Theme."
+            "error": "HTTP Error 404: Not Found"
           }
         },
         {
@@ -126,19 +79,7 @@
           ],
           "subsections": [],
           "analysis": {
-            "requirements": [
-              "Define colors for status success, error, pending, and active",
-              "Use hexadecimal color codes"
-            ],
-            "implementation_notes": "These colors should be used consistently throughout the dashboard to indicate status.",
-            "risks": [
-              "Color blindness accessibility issues may arise if not properly addressed",
-              "Consistency in usage across different components might be challenging"
-            ],
-            "dependencies": [
-              "Dashboard Monochrome Theme"
-            ],
-            "summary": "This section defines a minimal set of colors for status indicators."
+            "error": "HTTP Error 404: Not Found"
           }
         },
         {
@@ -152,29 +93,12 @@
           ],
           "subsections": [],
           "analysis": {
-            "requirements": [
-              "Define color codes for pipeline stages",
-              "Use monochrome theme"
-            ],
-            "implementation_notes": "Assign unique colors to each pipeline stage.",
-            "risks": [],
-            "dependencies": [
-              "Color Palette"
-            ],
-            "summary": "Defines color codes for different pipeline stages using a monochrome theme."
+            "error": "HTTP Error 404: Not Found"
           }
         }
       ],
       "analysis": {
-        "requirements": [
-          "Define a monochrome color palette"
-        ],
-        "implementation_notes": "Use grayscale colors for consistency",
-        "risks": [],
-        "dependencies": [
-          "Dashboard Monochrome Theme"
-        ],
-        "summary": "Create a monochrome color palette for the dashboard theme."
+        "error": "HTTP Error 404: Not Found"
       }
     },
     {
@@ -198,37 +122,12 @@
           ],
           "subsections": [],
           "analysis": {
-            "requirements": [
-              "Display full-width card for workflow pipeline",
-              "Show four stages with animated connectors",
-              "Update counts in real-time"
-            ],
-            "implementation_notes": "Use SVG or canvas for animated connectors, WebSockets for real-time updates.",
-            "risks": [
-              "Complexity in animating connectors smoothly",
-              "Performance issues with real-time updates on large datasets"
-            ],
-            "dependencies": [
-              "UI Components"
-            ],
-            "summary": "Implement a full-width card displaying an animated workflow pipeline with four stages and real-time count updates."
+            "error": "HTTP Error 404: Not Found"
           }
         }
       ],
       "analysis": {
-        "requirements": [
-          "Implement UI components for the dashboard monochrome theme"
-        ],
-        "implementation_notes": "Use CSS to style components and ensure they align with the monochrome theme.",
-        "risks": [
-          "Compatibility issues across different browsers",
-          "Difficulty in maintaining consistency throughout the theme"
-        ],
-        "dependencies": [
-          "CSS",
-          "Dashboard Monochrome Theme Specification"
-        ],
-        "summary": "Develop UI components for the completed dashboard monochrome theme."
+        "error": "HTTP Error 404: Not Found"
       }
     },
     {
@@ -242,21 +141,7 @@
       ],
       "subsections": [],
       "analysis": {
-        "requirements": [
-          "Text contrast must be at least 16:1 (white on near-black)",
-          "Status indicators should use text labels, not just color",
-          "Animations must respect user's 'prefers-reduced-motion' preference"
-        ],
-        "implementation_notes": "Ensure WCAG compliance for color contrast and provide alternative text for colors.",
-        "risks": [
-          "Non-compliance may lead to accessibility issues and legal consequences",
-          "Inconsistent user settings for reduced motion may require graceful handling"
-        ],
-        "dependencies": [
-          "WCAG guidelines",
-          "User agent's 'prefers-reduced-motion' API"
-        ],
-        "summary": "Ensure dashboard monochrome theme adheres to accessibility standards."
+        "error": "HTTP Error 404: Not Found"
       }
     },
     {
@@ -270,19 +155,7 @@
       ],
       "subsections": [],
       "analysis": {
-        "requirements": [
-          "Update CSS and HTML files for monochrome theme",
-          "Target file: agents/slate_dashboard_server.py"
-        ],
-        "implementation_notes": "Changes should be made to the specified Python file for CSS and HTML updates.",
-        "risks": [
-          "Incompatibility with existing styles or layout",
-          "Potential breaking changes requiring additional testing"
-        ],
-        "dependencies": [
-          "agents/slate_dashboard_server.py"
-        ],
-        "summary": "Update agents/slate_dashboard_server.py to implement a monochrome theme."
+        "error": "HTTP Error 404: Not Found"
       }
     }
   ]

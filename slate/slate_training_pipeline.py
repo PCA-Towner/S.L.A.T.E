@@ -447,6 +447,7 @@ class TrainingPipeline:
 
     def _save_state(self):
         """Save pipeline state."""
+        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
         STATE_FILE.write_text(json.dumps(self.state, indent=2, default=str), encoding="utf-8")
 
     def collect_training_data(self) -> dict:
@@ -511,6 +512,7 @@ class TrainingPipeline:
             ],
         }
 
+        TRAINING_DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
         TRAINING_DATA_FILE.write_text(
             json.dumps(training_data, indent=2, ensure_ascii=False),
             encoding="utf-8"
@@ -590,12 +592,13 @@ class TrainingPipeline:
         training_data = json.loads(TRAINING_DATA_FILE.read_text(encoding="utf-8"))
         samples = training_data.get("samples", [])
 
-        # Extract key patterns for system prompt
+        # Extract key patterns for system prompt (exclude venv/node_modules)
         file_patterns = {}
+        skip_dirs = {".venv", ".venv_slate_ag", "node_modules", "__pycache__", ".git"}
         for sample in samples:
             if sample.get("file_path"):
                 parts = sample["file_path"].split("/")
-                if parts:
+                if parts and parts[0] not in skip_dirs:
                     module = parts[0]
                     file_patterns[module] = file_patterns.get(module, 0) + 1
 

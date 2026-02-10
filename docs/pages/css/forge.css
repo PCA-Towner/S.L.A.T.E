@@ -1,0 +1,278 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   THE FORGE OF SLATE — Game Styles
+   Theme-locked to SLATE Design System (Spec 013 Engineering Drawing)
+   Art: 8-bit Da Vinci / Turner
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── CSS Custom Properties (from SLATE design tokens) ─────────────────────── */
+:root {
+    --forge-primary: #B85A3C;
+    --forge-primary-light: #D4785A;
+    --forge-primary-dark: #8B4530;
+    --forge-bg: #0D1B2A;
+    --forge-grid: #1B3A4B;
+    --forge-accent: #98C1D9;
+    --forge-surface: #0A0A0A;
+    --forge-surface-elevated: #1A1A1A;
+    --forge-text: #E7E0D8;
+    --forge-text-dim: #78716C;
+    --forge-jewel-active: #22C55E;
+    --forge-jewel-pending: #D4A054;
+    --forge-jewel-error: #C47070;
+    --forge-jewel-inactive: #6B7280;
+    --forge-glass-bg: rgba(26, 26, 26, 0.75);
+    --forge-glass-border: rgba(184, 90, 60, 0.2);
+    --forge-glass-blur: 12px;
+    --forge-font-display: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    --forge-font-mono: 'Consolas', 'JetBrains Mono', monospace;
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+.forge-body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--forge-bg);
+    font-family: var(--forge-font-display);
+    color: var(--forge-text);
+    width: 100vw;
+    height: 100vh;
+    cursor: crosshair;
+}
+
+#forge-canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    outline: none;
+}
+
+/* ─── Loading Screen ───────────────────────────────────────────────────────── */
+.forge-loading {
+    position: fixed;
+    inset: 0;
+    background: var(--forge-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.8s ease;
+}
+
+.forge-loading.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.forge-loading-inner {
+    text-align: center;
+}
+
+.forge-title {
+    font-family: var(--forge-font-mono);
+    font-size: 2.5rem;
+    color: var(--forge-primary);
+    letter-spacing: 0.3em;
+    margin: 24px 0 8px;
+    text-shadow: 0 0 20px rgba(184, 90, 60, 0.4);
+}
+
+.forge-subtitle {
+    font-size: 0.875rem;
+    color: var(--forge-text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin: 0 0 32px;
+}
+
+.forge-loading-bar {
+    width: 300px;
+    height: 4px;
+    background: var(--forge-grid);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.forge-loading-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--forge-primary-dark), var(--forge-primary), var(--forge-primary-light));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+/* ─── Gear Spinner ─────────────────────────────────────────────────────────── */
+.forge-gear-spinner {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border: 3px solid var(--forge-grid);
+    border-top: 3px solid var(--forge-primary);
+    border-radius: 50%;
+    animation: forge-spin 1.5s linear infinite;
+}
+
+@keyframes forge-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ─── Touch Controls ───────────────────────────────────────────────────────── */
+.forge-touch-controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.touch-dpad,
+.touch-actions {
+    pointer-events: auto;
+}
+
+.touch-dpad {
+    display: grid;
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 56px 56px 56px;
+    gap: 4px;
+}
+
+.touch-up { grid-column: 2; grid-row: 1; }
+.touch-left { grid-column: 1; grid-row: 2; }
+.touch-right { grid-column: 3; grid-row: 2; }
+.touch-down { grid-column: 2; grid-row: 3; }
+
+.touch-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    border: 1px solid var(--forge-glass-border);
+    background: var(--forge-glass-bg);
+    backdrop-filter: blur(var(--forge-glass-blur));
+    color: var(--forge-text);
+    font-size: 1.25rem;
+    font-family: var(--forge-font-mono);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.touch-btn:active {
+    background: rgba(184, 90, 60, 0.3);
+    border-color: var(--forge-primary);
+}
+
+.touch-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.touch-action {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.touch-cancel {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.125rem;
+    align-self: flex-end;
+}
+
+/* ─── AI Connection Status ─────────────────────────────────────────────────── */
+.forge-ai-status {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--forge-glass-bg);
+    backdrop-filter: blur(var(--forge-glass-blur));
+    border: 1px solid var(--forge-glass-border);
+    border-radius: 20px;
+    z-index: 50;
+    font-size: 0.75rem;
+    font-family: var(--forge-font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.ai-jewel {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--forge-jewel-inactive);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ai-jewel.connected {
+    background: var(--forge-jewel-active);
+    box-shadow: 0 0 6px var(--forge-jewel-active);
+}
+
+.ai-jewel.offline {
+    background: var(--forge-jewel-inactive);
+}
+
+.ai-label {
+    color: var(--forge-text-dim);
+}
+
+/* ─── Back Link ────────────────────────────────────────────────────────────── */
+.forge-back-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    background: var(--forge-glass-bg);
+    backdrop-filter: blur(var(--forge-glass-blur));
+    border: 1px solid var(--forge-glass-border);
+    border-radius: 20px;
+    color: var(--forge-text-dim);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-family: var(--forge-font-mono);
+    letter-spacing: 0.05em;
+    z-index: 50;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.forge-back-link:hover {
+    color: var(--forge-primary);
+    border-color: var(--forge-primary);
+}
+
+/* ─── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .forge-title {
+        font-size: 1.5rem;
+        letter-spacing: 0.15em;
+    }
+
+    .forge-loading-bar {
+        width: 200px;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    /* Show touch controls on touch devices */
+    .forge-touch-controls {
+        display: flex !important;
+    }
+}

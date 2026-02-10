@@ -1,0 +1,373 @@
+{
+  "spec_id": "013-engineering-drawing-theme",
+  "analyzed_at": "2026-02-10T07:40:03.152557+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 285,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Core Ethos",
+      "anchor": "core-ethos",
+      "content_length": 216,
+      "line_range": [
+        11,
+        17
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Standards Foundation",
+      "anchor": "standards-foundation",
+      "content_length": 0,
+      "line_range": [
+        18,
+        19
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "ISO 128 - Technical Drawing Conventions",
+          "anchor": "iso-128---technical-drawing-conventions",
+          "content_length": 1079,
+          "line_range": [
+            20,
+            34
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "IEC 60617 - Electronic Schematic Symbols",
+          "anchor": "iec-60617---electronic-schematic-symbols",
+          "content_length": 822,
+          "line_range": [
+            35,
+            52
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "ASME Y14.44 - Reference Designators",
+          "anchor": "asme-y1444---reference-designators",
+          "content_length": 643,
+          "line_range": [
+            53,
+            69
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "PCB Silkscreen Conventions",
+          "anchor": "pcb-silkscreen-conventions",
+          "content_length": 824,
+          "line_range": [
+            70,
+            90
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Color Palette (Engineering Drawing)",
+      "anchor": "color-palette-engineering-drawing",
+      "content_length": 2695,
+      "line_range": [
+        91,
+        136
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Grid System",
+      "anchor": "grid-system",
+      "content_length": 1617,
+      "line_range": [
+        137,
+        166
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Component Shapes",
+      "anchor": "component-shapes",
+      "content_length": 62,
+      "line_range": [
+        167,
+        170
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Service Node (SVC)",
+          "anchor": "service-node-svc",
+          "content_length": 328,
+          "line_range": [
+            171,
+            181
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Database Node (DB)",
+          "anchor": "database-node-db",
+          "content_length": 456,
+          "line_range": [
+            182,
+            194
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "GPU Node (GPU)",
+          "anchor": "gpu-node-gpu",
+          "content_length": 476,
+          "line_range": [
+            195,
+            207
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AI/ML Node (AI)",
+          "anchor": "aiml-node-ai",
+          "content_length": 437,
+          "line_range": [
+            208,
+            219
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Terminal/Endpoint (T)",
+          "anchor": "terminalendpoint-t",
+          "content_length": 316,
+          "line_range": [
+            220,
+            230
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Connection Types",
+      "anchor": "connection-types",
+      "content_length": 0,
+      "line_range": [
+        231,
+        232
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Data Flow (continuous thin with arrow)",
+          "anchor": "data-flow-continuous-thin-with-arrow",
+          "content_length": 140,
+          "line_range": [
+            233,
+            239
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Power/Active Connection (continuous thick)",
+          "anchor": "poweractive-connection-continuous-thick",
+          "content_length": 88,
+          "line_range": [
+            240,
+            245
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Pending/Processing (dashed thin)",
+          "anchor": "pendingprocessing-dashed-thin",
+          "content_length": 111,
+          "line_range": [
+            246,
+            251
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Inactive/Disabled (dashed thick gray)",
+          "anchor": "inactivedisabled-dashed-thick-gray",
+          "content_length": 111,
+          "line_range": [
+            252,
+            257
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Bus Connection (thick with taps)",
+          "anchor": "bus-connection-thick-with-taps",
+          "content_length": 331,
+          "line_range": [
+            258,
+            267
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Title Block",
+      "anchor": "title-block",
+      "content_length": 1170,
+      "line_range": [
+        268,
+        290
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Animation Standards",
+      "anchor": "animation-standards",
+      "content_length": 509,
+      "line_range": [
+        291,
+        303
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Application Points",
+      "anchor": "application-points",
+      "content_length": 654,
+      "line_range": [
+        304,
+        317
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Validation Checklist",
+      "anchor": "validation-checklist",
+      "content_length": 418,
+      "line_range": [
+        318,
+        328
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "References",
+      "anchor": "references",
+      "content_length": 599,
+      "line_range": [
+        329,
+        340
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

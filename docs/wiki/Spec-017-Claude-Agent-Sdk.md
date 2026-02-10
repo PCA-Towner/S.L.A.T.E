@@ -1,6 +1,6 @@
 # Specification: Claude Agent SDK Integration
 <!-- Auto-generated from specs/017-claude-agent-sdk/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.618632+00:00 -->
+<!-- Generated: 2026-02-10T06:44:15.592735+00:00 -->
 
 | Property | Value |
 |----------|-------|

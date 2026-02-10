@@ -1,0 +1,832 @@
+{
+  "spec_id": "025-slate-user-permissions-onboarding",
+  "analyzed_at": "2026-02-10T07:40:09.487827+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "1. Overview",
+      "anchor": "1-overview",
+      "content_length": 805,
+      "line_range": [
+        11,
+        23
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Design Philosophy",
+          "anchor": "design-philosophy",
+          "content_length": 271,
+          "line_range": [
+            24,
+            31
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "2. User Permission System",
+      "anchor": "2-user-permission-system",
+      "content_length": 0,
+      "line_range": [
+        32,
+        33
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "2.1 Permission Architecture",
+          "anchor": "21-permission-architecture",
+          "content_length": 2340,
+          "line_range": [
+            34,
+            73
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.2 Permission Configuration",
+          "anchor": "22-permission-configuration",
+          "content_length": 1556,
+          "line_range": [
+            74,
+            155
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.3 Permission Enforcement",
+          "anchor": "23-permission-enforcement",
+          "content_length": 815,
+          "line_range": [
+            156,
+            183
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.4 Permission UI",
+          "anchor": "24-permission-ui",
+          "content_length": 239,
+          "line_range": [
+            184,
+            192
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "3. Interactive Onboarding System",
+      "anchor": "3-interactive-onboarding-system",
+      "content_length": 0,
+      "line_range": [
+        193,
+        194
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "3.1 Onboarding Philosophy",
+          "anchor": "31-onboarding-philosophy",
+          "content_length": 1488,
+          "line_range": [
+            195,
+            222
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.2 Onboarding Flow (12 Phases)",
+          "anchor": "32-onboarding-flow-12-phases",
+          "content_length": 6664,
+          "line_range": [
+            223,
+            325
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.3 Path: SLATE Developer",
+          "anchor": "33-path-slate-developer",
+          "content_length": 488,
+          "line_range": [
+            326,
+            346
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.4 Path: A New SLATE (Fork + Morph)",
+          "anchor": "34-path-a-new-slate-fork-morph",
+          "content_length": 1010,
+          "line_range": [
+            347,
+            387
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "4. System Benchmarking",
+      "anchor": "4-system-benchmarking",
+      "content_length": 0,
+      "line_range": [
+        388,
+        389
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "4.1 Benchmark Suite",
+          "anchor": "41-benchmark-suite",
+          "content_length": 1973,
+          "line_range": [
+            390,
+            446
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4.2 Performance Profile Generation",
+          "anchor": "42-performance-profile-generation",
+          "content_length": 1918,
+          "line_range": [
+            447,
+            481
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4.3 Thermal & Performance Policies",
+          "anchor": "43-thermal-performance-policies",
+          "content_length": 727,
+          "line_range": [
+            482,
+            517
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "4A. Token Counter & Throughput Monitor",
+      "anchor": "4a-token-counter-throughput-monitor",
+      "content_length": 0,
+      "line_range": [
+        518,
+        519
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "4A.1 Overview",
+          "anchor": "4a1-overview",
+          "content_length": 302,
+          "line_range": [
+            520,
+            523
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4A.2 What is Counted",
+          "anchor": "4a2-what-is-counted",
+          "content_length": 612,
+          "line_range": [
+            524,
+            536
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4A.3 Token Counter Architecture",
+          "anchor": "4a3-token-counter-architecture",
+          "content_length": 1989,
+          "line_range": [
+            537,
+            600
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4A.4 Token Counter Dashboard Widget",
+          "anchor": "4a4-token-counter-dashboard-widget",
+          "content_length": 2012,
+          "line_range": [
+            601,
+            636
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4A.5 Token Ledger Format",
+          "anchor": "4a5-token-ledger-format",
+          "content_length": 405,
+          "line_range": [
+            637,
+            645
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4A.6 Access Points",
+          "anchor": "4a6-access-points",
+          "content_length": 360,
+          "line_range": [
+            646,
+            657
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "4B. Energy-Aware Scheduling",
+      "anchor": "4b-energy-aware-scheduling",
+      "content_length": 0,
+      "line_range": [
+        658,
+        659
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "4B.1 Overview",
+          "anchor": "4b1-overview",
+          "content_length": 520,
+          "line_range": [
+            660,
+            669
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4B.2 Onboarding Energy Setup",
+          "anchor": "4b2-onboarding-energy-setup",
+          "content_length": 2934,
+          "line_range": [
+            670,
+            717
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4B.3 Energy Configuration",
+          "anchor": "4b3-energy-configuration",
+          "content_length": 1697,
+          "line_range": [
+            718,
+            780
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4B.4 Energy Scheduler Engine",
+          "anchor": "4b4-energy-scheduler-engine",
+          "content_length": 2813,
+          "line_range": [
+            781,
+            864
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4B.5 Energy Dashboard Widget",
+          "anchor": "4b5-energy-dashboard-widget",
+          "content_length": 1745,
+          "line_range": [
+            865,
+            896
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4B.6 Integration Points",
+          "anchor": "4b6-integration-points",
+          "content_length": 527,
+          "line_range": [
+            897,
+            910
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "5. SLATE Morphs & Plugin SDK",
+      "anchor": "5-slate-morphs-plugin-sdk",
+      "content_length": 0,
+      "line_range": [
+        911,
+        912
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "5.1 What is a Morph?",
+          "anchor": "51-what-is-a-morph",
+          "content_length": 712,
+          "line_range": [
+            913,
+            938
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5.2 Morph Configuration",
+          "anchor": "52-morph-configuration",
+          "content_length": 1203,
+          "line_range": [
+            939,
+            991
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5.3 SLATE Morph SDK",
+          "anchor": "53-slate-morph-sdk",
+          "content_length": 1052,
+          "line_range": [
+            992,
+            1035
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "6. Creative Commons & Financial Distribution",
+      "anchor": "6-creative-commons-financial-distribution",
+      "content_length": 0,
+      "line_range": [
+        1036,
+        1037
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "6.1 Forking Contract",
+          "anchor": "61-forking-contract",
+          "content_length": 2583,
+          "line_range": [
+            1038,
+            1082
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "6.2 Revenue Tracking",
+          "anchor": "62-revenue-tracking",
+          "content_length": 728,
+          "line_range": [
+            1083,
+            1112
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "7. Update & Conflict Resolution System",
+      "anchor": "7-update-conflict-resolution-system",
+      "content_length": 0,
+      "line_range": [
+        1113,
+        1114
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "7.1 SLATE Update Process",
+          "anchor": "71-slate-update-process",
+          "content_length": 2681,
+          "line_range": [
+            1115,
+            1160
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "7.2 Conflict Resolution AI",
+          "anchor": "72-conflict-resolution-ai",
+          "content_length": 1296,
+          "line_range": [
+            1161,
+            1204
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "8. Unified Theme & Token System",
+      "anchor": "8-unified-theme-token-system",
+      "content_length": 0,
+      "line_range": [
+        1205,
+        1206
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "8.1 Token Hierarchy",
+          "anchor": "81-token-hierarchy",
+          "content_length": 755,
+          "line_range": [
+            1207,
+            1233
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "8.2 Token Schema",
+          "anchor": "82-token-schema",
+          "content_length": 2062,
+          "line_range": [
+            1234,
+            1302
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "8.3 Token Propagation Pipeline",
+          "anchor": "83-token-propagation-pipeline",
+          "content_length": 989,
+          "line_range": [
+            1303,
+            1336
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "9. Onboarding Animation Specification",
+      "anchor": "9-onboarding-animation-specification",
+      "content_length": 0,
+      "line_range": [
+        1337,
+        1338
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "9.1 Phase 1: Awakening Animation Sequence",
+          "anchor": "91-phase-1-awakening-animation-sequence",
+          "content_length": 973,
+          "line_range": [
+            1339,
+            1362
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "9.2 Interactive Decision Points",
+          "anchor": "92-interactive-decision-points",
+          "content_length": 1748,
+          "line_range": [
+            1363,
+            1398
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "10. Education System (SLATE Academy)",
+      "anchor": "10-education-system-slate-academy",
+      "content_length": 0,
+      "line_range": [
+        1399,
+        1400
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "10.1 System Map",
+          "anchor": "101-system-map",
+          "content_length": 945,
+          "line_range": [
+            1401,
+            1426
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "10.2 Morph Education",
+          "anchor": "102-morph-education",
+          "content_length": 11,
+          "line_range": [
+            1427,
+            1429
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "What are SLATE Morphs?",
+      "anchor": "what-are-slate-morphs",
+      "content_length": 377,
+      "line_range": [
+        1430,
+        1441
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Building Your First Plugin",
+          "anchor": "building-your-first-plugin",
+          "content_length": 295,
+          "line_range": [
+            1442,
+            1459
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "11. Implementation Requirements",
+      "anchor": "11-implementation-requirements",
+      "content_length": 0,
+      "line_range": [
+        1460,
+        1461
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "11.1 New Files",
+          "anchor": "111-new-files",
+          "content_length": 1275,
+          "line_range": [
+            1462,
+            1484
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "11.2 Modified Files",
+          "anchor": "112-modified-files",
+          "content_length": 388,
+          "line_range": [
+            1485,
+            1494
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "11.3 Implementation Priority",
+          "anchor": "113-implementation-priority",
+          "content_length": 117,
+          "line_range": [
+            1495,
+            1539
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "12. Success Metrics",
+      "anchor": "12-success-metrics",
+      "content_length": 675,
+      "line_range": [
+        1540,
+        1558
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "13. References",
+      "anchor": "13-references",
+      "content_length": 380,
+      "line_range": [
+        1559,
+        1567
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

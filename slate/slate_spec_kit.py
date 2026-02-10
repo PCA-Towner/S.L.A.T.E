@@ -28,6 +28,10 @@ import re
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 from pathlib import Path
 from typing import Any, Optional
 

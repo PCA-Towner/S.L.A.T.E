@@ -1,0 +1,233 @@
+{
+  "spec_id": "023-slate-avatar-system",
+  "analyzed_at": "2026-02-10T07:40:08.288889+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 278,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Avatar Concept",
+      "anchor": "avatar-concept",
+      "content_length": 0,
+      "line_range": [
+        11,
+        12
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Design Philosophy",
+          "anchor": "design-philosophy",
+          "content_length": 491,
+          "line_range": [
+            13,
+            24
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Avatar Forms",
+          "anchor": "avatar-forms",
+          "content_length": 336,
+          "line_range": [
+            25,
+            65
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "State-Reactive Behavior",
+          "anchor": "state-reactive-behavior",
+          "content_length": 533,
+          "line_range": [
+            66,
+            80
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Evolution System",
+          "anchor": "evolution-system",
+          "content_length": 538,
+          "line_range": [
+            81,
+            94
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "TRELLIS.2 Integration",
+      "anchor": "trellis2-integration",
+      "content_length": 0,
+      "line_range": [
+        95,
+        96
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Pipeline",
+          "anchor": "pipeline",
+          "content_length": 298,
+          "line_range": [
+            97,
+            107
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "K8s Service",
+          "anchor": "k8s-service",
+          "content_length": 417,
+          "line_range": [
+            108,
+            130
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Hardware Constraints",
+          "anchor": "hardware-constraints",
+          "content_length": 158,
+          "line_range": [
+            131,
+            136
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation",
+      "anchor": "implementation",
+      "content_length": 0,
+      "line_range": [
+        137,
+        138
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Phase 1: 2D Avatar (D3.js)",
+          "anchor": "phase-1-2d-avatar-d3js",
+          "content_length": 175,
+          "line_range": [
+            139,
+            144
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 2: 3D Avatar (TRELLIS.2)",
+          "anchor": "phase-2-3d-avatar-trellis2",
+          "content_length": 176,
+          "line_range": [
+            145,
+            151
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 3: Living Avatar",
+          "anchor": "phase-3-living-avatar",
+          "content_length": 162,
+          "line_range": [
+            152,
+            157
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Files",
+      "anchor": "files",
+      "content_length": 331,
+      "line_range": [
+        158,
+        167
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 256,
+      "line_range": [
+        168,
+        175
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

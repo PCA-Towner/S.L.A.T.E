@@ -109,19 +109,32 @@ def get_system_info():
 
 
 def get_pytorch_info():
+    # Modified: 2026-02-10T12:05:00Z | Author: COPILOT | Change: Handle broken/namespace-only torch installs gracefully
     """Check PyTorch installation."""
     try:
         import torch
-        cuda_available = torch.cuda.is_available()
+        version = getattr(torch, '__version__', None)
+        if version is None:
+            return {"installed": False, "error": "torch namespace only (no __init__.py)"}
+        try:
+            cuda_available = torch.cuda.is_available()
+            cuda_version = torch.version.cuda if cuda_available else None
+            device_count = torch.cuda.device_count() if cuda_available else 0
+        except AttributeError:
+            cuda_available = False
+            cuda_version = None
+            device_count = 0
         return {
             "installed": True,
-            "version": torch.__version__,
+            "version": version,
             "cuda_available": cuda_available,
-            "cuda_version": torch.version.cuda if cuda_available else None,
-            "device_count": torch.cuda.device_count() if cuda_available else 0
+            "cuda_version": cuda_version,
+            "device_count": device_count
         }
     except ImportError:
         return {"installed": False}
+    except Exception as e:
+        return {"installed": False, "error": str(e)}
 
 
 def get_ollama_info():

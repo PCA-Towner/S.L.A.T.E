@@ -1,6 +1,6 @@
 # Specification: Dashboard Monochrome Theme
 <!-- Auto-generated from specs/005-monochrome-theme/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.455605+00:00 -->
+<!-- Generated: 2026-02-10T06:39:07.718931+00:00 -->
 
 | Property | Value |
 |----------|-------|

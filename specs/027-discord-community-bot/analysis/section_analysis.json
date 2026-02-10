@@ -1,0 +1,591 @@
+{
+  "spec_id": "027-discord-community-bot",
+  "analyzed_at": "2026-02-10T07:40:10.596885+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "1. Overview",
+      "anchor": "1-overview",
+      "content_length": 521,
+      "line_range": [
+        11,
+        16
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Design Philosophy",
+          "anchor": "design-philosophy",
+          "content_length": 289,
+          "line_range": [
+            17,
+            24
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "2. Bot Identity & Brand",
+      "anchor": "2-bot-identity-brand",
+      "content_length": 0,
+      "line_range": [
+        25,
+        26
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "2.1 Identity",
+          "anchor": "21-identity",
+          "content_length": 361,
+          "line_range": [
+            27,
+            38
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.2 Watchmaker Theme Integration",
+          "anchor": "22-watchmaker-theme-integration",
+          "content_length": 604,
+          "line_range": [
+            39,
+            57
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2.3 Discord Assets",
+          "anchor": "23-discord-assets",
+          "content_length": 349,
+          "line_range": [
+            58,
+            67
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "3. Server Structure",
+      "anchor": "3-server-structure",
+      "content_length": 0,
+      "line_range": [
+        68,
+        69
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "3.1 Categories & Channels",
+          "anchor": "31-categories-channels",
+          "content_length": 1250,
+          "line_range": [
+            70,
+            102
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3.2 Roles",
+          "anchor": "32-roles",
+          "content_length": 476,
+          "line_range": [
+            103,
+            115
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "4. Slash Commands",
+      "anchor": "4-slash-commands",
+      "content_length": 0,
+      "line_range": [
+        116,
+        117
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "4.1 Command Reference",
+          "anchor": "41-command-reference",
+          "content_length": 838,
+          "line_range": [
+            118,
+            131
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4.2 @Mention Support",
+          "anchor": "42-mention-support",
+          "content_length": 479,
+          "line_range": [
+            132,
+            150
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "5. AI Support System",
+      "anchor": "5-ai-support-system",
+      "content_length": 0,
+      "line_range": [
+        151,
+        152
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "5.1 Agentic Support (Primary)",
+          "anchor": "51-agentic-support-primary",
+          "content_length": 213,
+          "line_range": [
+            153,
+            160
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5.2 Knowledge Base (Fallback)",
+          "anchor": "52-knowledge-base-fallback",
+          "content_length": 1523,
+          "line_range": [
+            161,
+            189
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5.3 System Prompt",
+          "anchor": "53-system-prompt",
+          "content_length": 312,
+          "line_range": [
+            190,
+            201
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "6. Hardware-Aware Rate Limiting",
+      "anchor": "6-hardware-aware-rate-limiting",
+      "content_length": 0,
+      "line_range": [
+        202,
+        203
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "6.1 Concept",
+          "anchor": "61-concept",
+          "content_length": 420,
+          "line_range": [
+            204,
+            216
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "6.2 Effective Limits",
+          "anchor": "62-effective-limits",
+          "content_length": 352,
+          "line_range": [
+            217,
+            225
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "6.3 Implementation",
+          "anchor": "63-implementation",
+          "content_length": 339,
+          "line_range": [
+            226,
+            239
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "6.4 User Communication",
+          "anchor": "64-user-communication",
+          "content_length": 270,
+          "line_range": [
+            240,
+            248
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "7. Security Architecture",
+      "anchor": "7-security-architecture",
+      "content_length": 0,
+      "line_range": [
+        249,
+        250
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "7.1 Seven-Layer Defense",
+          "anchor": "71-seven-layer-defense",
+          "content_length": 728,
+          "line_range": [
+            251,
+            276
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "7.2 Guild Lock",
+          "anchor": "72-guild-lock",
+          "content_length": 223,
+          "line_range": [
+            277,
+            283
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "7.3 Owner Lockdown",
+          "anchor": "73-owner-lockdown",
+          "content_length": 268,
+          "line_range": [
+            284,
+            295
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "8. Community Feedback Pipeline",
+      "anchor": "8-community-feedback-pipeline",
+      "content_length": 0,
+      "line_range": [
+        296,
+        297
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "8.1 Flow",
+          "anchor": "81-flow",
+          "content_length": 345,
+          "line_range": [
+            298,
+            309
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "8.2 Storage",
+          "anchor": "82-storage",
+          "content_length": 290,
+          "line_range": [
+            310,
+            328
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "9. SLATE-to-SLATE Federation",
+      "anchor": "9-slate-to-slate-federation",
+      "content_length": 0,
+      "line_range": [
+        329,
+        330
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "9.1 Concept",
+          "anchor": "91-concept",
+          "content_length": 128,
+          "line_range": [
+            331,
+            334
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "9.2 Architecture",
+          "anchor": "92-architecture",
+          "content_length": 147,
+          "line_range": [
+            335,
+            342
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "9.3 Requirements",
+          "anchor": "93-requirements",
+          "content_length": 248,
+          "line_range": [
+            343,
+            351
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "10. Onboarding Flow",
+      "anchor": "10-onboarding-flow",
+      "content_length": 0,
+      "line_range": [
+        352,
+        353
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "10.1 New Member Join",
+          "anchor": "101-new-member-join",
+          "content_length": 201,
+          "line_range": [
+            354,
+            362
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "10.2 Welcome Sequence (#welcome)",
+          "anchor": "102-welcome-sequence-welcome",
+          "content_length": 280,
+          "line_range": [
+            363,
+            372
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "10.3 Rules Sequence (#rules)",
+          "anchor": "103-rules-sequence-rules",
+          "content_length": 190,
+          "line_range": [
+            373,
+            380
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "11. Configuration",
+      "anchor": "11-configuration",
+      "content_length": 0,
+      "line_range": [
+        381,
+        382
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "11.1 Primary Config",
+          "anchor": "111-primary-config",
+          "content_length": 473,
+          "line_range": [
+            383,
+            395
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "11.2 Environment Variables",
+          "anchor": "112-environment-variables",
+          "content_length": 220,
+          "line_range": [
+            396,
+            406
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "12. Files",
+      "anchor": "12-files",
+      "content_length": 1050,
+      "line_range": [
+        407,
+        428
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "13. Verification Checklist",
+      "anchor": "13-verification-checklist",
+      "content_length": 1081,
+      "line_range": [
+        429,
+        455
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

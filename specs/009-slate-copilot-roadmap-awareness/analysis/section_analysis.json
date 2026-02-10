@@ -1,0 +1,277 @@
+{
+  "spec_id": "009-slate-copilot-roadmap-awareness",
+  "analyzed_at": "2026-02-10T07:40:00.670940+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 199,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Goals",
+      "anchor": "goals",
+      "content_length": 372,
+      "line_range": [
+        11,
+        18
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 0,
+      "line_range": [
+        19,
+        20
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "New Tools Added (5)",
+          "anchor": "new-tools-added-5",
+          "content_length": 441,
+          "line_range": [
+            21,
+            30
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "New Commands Added (6)",
+          "anchor": "new-commands-added-6",
+          "content_length": 401,
+          "line_range": [
+            31,
+            41
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Development Cycle Integration",
+      "anchor": "development-cycle-integration",
+      "content_length": 707,
+      "line_range": [
+        42,
+        57
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Stage-Specific Guidance",
+          "anchor": "stage-specific-guidance",
+          "content_length": 381,
+          "line_range": [
+            58,
+            67
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Token Optimization",
+      "anchor": "token-optimization",
+      "content_length": 0,
+      "line_range": [
+        68,
+        69
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Plan Context Tool",
+          "anchor": "plan-context-tool",
+          "content_length": 378,
+          "line_range": [
+            70,
+            82
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Spec Alignment",
+      "anchor": "spec-alignment",
+      "content_length": 0,
+      "line_range": [
+        83,
+        84
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Connected Specifications",
+          "anchor": "connected-specifications",
+          "content_length": 270,
+          "line_range": [
+            85,
+            93
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Control Board Integration",
+          "anchor": "control-board-integration",
+          "content_length": 190,
+          "line_range": [
+            94,
+            101
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Files Modified",
+      "anchor": "files-modified",
+      "content_length": 0,
+      "line_range": [
+        102,
+        103
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "TypeScript (VSCode Extension)",
+          "anchor": "typescript-vscode-extension",
+          "content_length": 300,
+          "line_range": [
+            104,
+            111
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Python (Backend)",
+          "anchor": "python-backend",
+          "content_length": 221,
+          "line_range": [
+            112,
+            119
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "API Endpoints",
+      "anchor": "api-endpoints",
+      "content_length": 401,
+      "line_range": [
+        120,
+        131
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Follow-up Buttons",
+      "anchor": "follow-up-buttons",
+      "content_length": 354,
+      "line_range": [
+        132,
+        141
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 252,
+      "line_range": [
+        142,
+        149
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Testing",
+      "anchor": "testing",
+      "content_length": 328,
+      "line_range": [
+        150,
+        167
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

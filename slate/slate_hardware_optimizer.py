@@ -58,13 +58,25 @@ def detect_gpus():
     return gpus
 
 def get_pytorch_info():
+    # Modified: 2026-02-10T12:10:00Z | Author: COPILOT | Change: Handle broken/namespace-only torch installs
     try:
         import torch
-        return {"installed": True, "version": torch.__version__,
-                "cuda_available": torch.cuda.is_available(),
-                "cuda_version": torch.version.cuda}
+        version = getattr(torch, '__version__', None)
+        if version is None:
+            return {"installed": False, "error": "torch namespace only"}
+        try:
+            cuda_avail = torch.cuda.is_available()
+            cuda_ver = torch.version.cuda
+        except AttributeError:
+            cuda_avail = False
+            cuda_ver = None
+        return {"installed": True, "version": version,
+                "cuda_available": cuda_avail,
+                "cuda_version": cuda_ver}
     except ImportError:
         return {"installed": False}
+    except Exception as e:
+        return {"installed": False, "error": str(e)}
 
 def get_optimization_config(gpus):
     if not gpus:

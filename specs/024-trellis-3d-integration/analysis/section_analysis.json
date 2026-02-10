@@ -1,0 +1,218 @@
+{
+  "spec_id": "024-trellis-3d-integration",
+  "analyzed_at": "2026-02-10T07:40:08.480261+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 214,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "TRELLIS.2 Analysis",
+      "anchor": "trellis2-analysis",
+      "content_length": 0,
+      "line_range": [
+        11,
+        12
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Capabilities",
+          "anchor": "capabilities",
+          "content_length": 336,
+          "line_range": [
+            13,
+            21
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Repository",
+          "anchor": "repository",
+          "content_length": 254,
+          "line_range": [
+            22,
+            31
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Hardware Constraints for SLATE",
+          "anchor": "hardware-constraints-for-slate",
+          "content_length": 392,
+          "line_range": [
+            32,
+            40
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Dependencies to Add",
+          "anchor": "dependencies-to-add",
+          "content_length": 328,
+          "line_range": [
+            41,
+            51
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Architecture",
+      "anchor": "integration-architecture",
+      "content_length": 969,
+      "line_range": [
+        52,
+        73
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Phases",
+      "anchor": "implementation-phases",
+      "content_length": 0,
+      "line_range": [
+        74,
+        75
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Phase 1: Fork and Container",
+          "anchor": "phase-1-fork-and-container",
+          "content_length": 191,
+          "line_range": [
+            76,
+            81
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 2: API Service",
+          "anchor": "phase-2-api-service",
+          "content_length": 199,
+          "line_range": [
+            82,
+            87
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 3: Avatar Pipeline",
+          "anchor": "phase-3-avatar-pipeline",
+          "content_length": 189,
+          "line_range": [
+            88,
+            93
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "K8s Deployment",
+      "anchor": "k8s-deployment",
+      "content_length": 1325,
+      "line_range": [
+        94,
+        159
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "New Microsoft Dependencies (Research Results)",
+      "anchor": "new-microsoft-dependencies-research-results",
+      "content_length": 801,
+      "line_range": [
+        160,
+        175
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Files",
+      "anchor": "files",
+      "content_length": 275,
+      "line_range": [
+        176,
+        184
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 286,
+      "line_range": [
+        185,
+        193
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

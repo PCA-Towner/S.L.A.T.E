@@ -1,0 +1,477 @@
+{
+  "spec_id": "019-dual-gpu-manager",
+  "analyzed_at": "2026-02-10T07:40:06.857903+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 587,
+      "line_range": [
+        8,
+        18
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 2880,
+      "line_range": [
+        19,
+        65
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "GPU-to-Model Assignment",
+      "anchor": "gpu-to-model-assignment",
+      "content_length": 443,
+      "line_range": [
+        66,
+        74
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Model Placement Strategy",
+          "anchor": "model-placement-strategy",
+          "content_length": 1821,
+          "line_range": [
+            75,
+            117
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Load Balancing Algorithm",
+      "anchor": "load-balancing-algorithm",
+      "content_length": 0,
+      "line_range": [
+        118,
+        119
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Memory-Aware Scheduling",
+          "anchor": "memory-aware-scheduling",
+          "content_length": 709,
+          "line_range": [
+            120,
+            153
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "GPU Utilization Balancing",
+          "anchor": "gpu-utilization-balancing",
+          "content_length": 958,
+          "line_range": [
+            154,
+            178
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Warmup System",
+      "anchor": "warmup-system",
+      "content_length": 109,
+      "line_range": [
+        179,
+        182
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Warmup Sequence",
+          "anchor": "warmup-sequence",
+          "content_length": 5380,
+          "line_range": [
+            183,
+            276
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Keep-Alive Configuration",
+          "anchor": "keep-alive-configuration",
+          "content_length": 319,
+          "line_range": [
+            277,
+            285
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Warmup State Persistence",
+          "anchor": "warmup-state-persistence",
+          "content_length": 381,
+          "line_range": [
+            286,
+            307
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Memory Management",
+      "anchor": "memory-management",
+      "content_length": 0,
+      "line_range": [
+        308,
+        309
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "VRAM Allocation Strategy",
+          "anchor": "vram-allocation-strategy",
+          "content_length": 3457,
+          "line_range": [
+            310,
+            366
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Eviction Policy",
+          "anchor": "eviction-policy",
+          "content_length": 1097,
+          "line_range": [
+            367,
+            417
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CUDA Configuration",
+      "anchor": "cuda-configuration",
+      "content_length": 0,
+      "line_range": [
+        418,
+        419
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Environment Variables",
+          "anchor": "environment-variables",
+          "content_length": 386,
+          "line_range": [
+            420,
+            441
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Pre-Job Hook Integration",
+          "anchor": "pre-job-hook-integration",
+          "content_length": 306,
+          "line_range": [
+            442,
+            455
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Ollama Integration",
+      "anchor": "ollama-integration",
+      "content_length": 0,
+      "line_range": [
+        456,
+        457
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "API Endpoints Used",
+          "anchor": "api-endpoints-used",
+          "content_length": 332,
+          "line_range": [
+            458,
+            466
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Model Loading Flow",
+          "anchor": "model-loading-flow",
+          "content_length": 2442,
+          "line_range": [
+            467,
+            510
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CLI Commands",
+      "anchor": "cli-commands",
+      "content_length": 0,
+      "line_range": [
+        511,
+        512
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "GPU Manager",
+          "anchor": "gpu-manager",
+          "content_length": 344,
+          "line_range": [
+            513,
+            528
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Warmup System",
+          "anchor": "warmup-system",
+          "content_length": 455,
+          "line_range": [
+            529,
+            550
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Points",
+      "anchor": "integration-points",
+      "content_length": 0,
+      "line_range": [
+        551,
+        552
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Dashboard Integration",
+          "anchor": "dashboard-integration",
+          "content_length": 964,
+          "line_range": [
+            553,
+            573
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Kubernetes Integration",
+          "anchor": "kubernetes-integration",
+          "content_length": 686,
+          "line_range": [
+            574,
+            608
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "MCP Tool Integration",
+          "anchor": "mcp-tool-integration",
+          "content_length": 209,
+          "line_range": [
+            609,
+            620
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Monitoring & Metrics",
+      "anchor": "monitoring-metrics",
+      "content_length": 0,
+      "line_range": [
+        621,
+        622
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "nvidia-smi Query Fields",
+          "anchor": "nvidia-smi-query-fields",
+          "content_length": 431,
+          "line_range": [
+            623,
+            637
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Health Checks",
+          "anchor": "health-checks",
+          "content_length": 244,
+          "line_range": [
+            638,
+            646
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "File Paths",
+      "anchor": "file-paths",
+      "content_length": 343,
+      "line_range": [
+        647,
+        656
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 365,
+      "line_range": [
+        657,
+        667
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "References",
+      "anchor": "references",
+      "content_length": 197,
+      "line_range": [
+        668,
+        673
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

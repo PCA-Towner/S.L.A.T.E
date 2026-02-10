@@ -1,6 +1,6 @@
 # SLATE Schematic Diagram Generation SDK Specification
 <!-- Auto-generated from specs/011-schematic-diagram-sdk/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.526149+00:00 -->
+<!-- Generated: 2026-02-10T06:41:14.262376+00:00 -->
 
 | Property | Value |
 |----------|-------|

@@ -8891,7 +8891,8 @@ def main():
     parser.add_argument("--no-fallback", action="store_true", help="Don't try fallback ports")
     args = parser.parse_args()
 
-    host = "127.0.0.1"
+    # Modified: 2026-02-10T07:52:00Z | Author: COPILOT | Change: Bind to 0.0.0.0 inside Docker/K8s containers for port mapping; host port binding is still 127.0.0.1
+    host = os.environ.get("SLATE_BIND_HOST", "0.0.0.0" if os.path.exists("/.dockerenv") else "127.0.0.1")
     preferred_port = args.port
 
     if args.no_fallback:

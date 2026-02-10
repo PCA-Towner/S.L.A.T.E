@@ -1,0 +1,432 @@
+{
+  "spec_id": "008-slate-guided-experience",
+  "analyzed_at": "2026-02-10T07:40:00.276821+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 197,
+      "line_range": [
+        8,
+        11
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Philosophy",
+      "anchor": "design-philosophy",
+      "content_length": 0,
+      "line_range": [
+        12,
+        13
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Brochure Site Principles",
+          "anchor": "brochure-site-principles",
+          "content_length": 383,
+          "line_range": [
+            14,
+            20
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Guided Mode Principles",
+          "anchor": "guided-mode-principles",
+          "content_length": 344,
+          "line_range": [
+            21,
+            27
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Specification (LOCKED)",
+      "anchor": "theme-specification-locked",
+      "content_length": 0,
+      "line_range": [
+        28,
+        29
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Core Identity",
+          "anchor": "core-identity",
+          "content_length": 126,
+          "line_range": [
+            30,
+            36
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Color System (Immutable)",
+          "anchor": "color-system-immutable",
+          "content_length": 894,
+          "line_range": [
+            37,
+            61
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Typography (Immutable)",
+          "anchor": "typography-immutable",
+          "content_length": 195,
+          "line_range": [
+            62,
+            68
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Spacing Scale (Immutable)",
+          "anchor": "spacing-scale-immutable",
+          "content_length": 136,
+          "line_range": [
+            69,
+            79
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Brochure UI Sections",
+      "anchor": "brochure-ui-sections",
+      "content_length": 0,
+      "line_range": [
+        80,
+        81
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. Hero Section",
+          "anchor": "1-hero-section",
+          "content_length": 684,
+          "line_range": [
+            82,
+            95
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. Feature Showcase Cards",
+          "anchor": "2-feature-showcase-cards",
+          "content_length": 534,
+          "line_range": [
+            96,
+            107
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. System Architecture (Blueprint)",
+          "anchor": "3-system-architecture-blueprint",
+          "content_length": 1024,
+          "line_range": [
+            108,
+            126
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Guided Mode Specification",
+      "anchor": "guided-mode-specification",
+      "content_length": 0,
+      "line_range": [
+        127,
+        128
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Mode States",
+          "anchor": "mode-states",
+          "content_length": 370,
+          "line_range": [
+            129,
+            139
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Guided Flow Sequence",
+          "anchor": "guided-flow-sequence",
+          "content_length": 1324,
+          "line_range": [
+            140,
+            186
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AI Narration System",
+          "anchor": "ai-narration-system",
+          "content_length": 499,
+          "line_range": [
+            187,
+            204
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Auto-Execution Engine",
+          "anchor": "auto-execution-engine",
+          "content_length": 519,
+          "line_range": [
+            205,
+            221
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "API Endpoints for Guided Mode",
+      "anchor": "api-endpoints-for-guided-mode",
+      "content_length": 530,
+      "line_range": [
+        222,
+        234
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "UI Components",
+      "anchor": "ui-components",
+      "content_length": 0,
+      "line_range": [
+        235,
+        236
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "GuidedModeOverlay",
+          "anchor": "guidedmodeoverlay",
+          "content_length": 1363,
+          "line_range": [
+            237,
+            280
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "BrochureHero",
+          "anchor": "brochurehero",
+          "content_length": 1321,
+          "line_range": [
+            281,
+            323
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Priority",
+      "anchor": "implementation-priority",
+      "content_length": 0,
+      "line_range": [
+        324,
+        325
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Phase 1: Lock Theme Spec",
+          "anchor": "phase-1-lock-theme-spec",
+          "content_length": 161,
+          "line_range": [
+            326,
+            332
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 2: Brochure Elements",
+          "anchor": "phase-2-brochure-elements",
+          "content_length": 118,
+          "line_range": [
+            333,
+            338
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 3: Guided Mode Core",
+          "anchor": "phase-3-guided-mode-core",
+          "content_length": 115,
+          "line_range": [
+            339,
+            344
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 4: Guided Mode UI",
+          "anchor": "phase-4-guided-mode-ui",
+          "content_length": 106,
+          "line_range": [
+            345,
+            350
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 5: AI Integration",
+          "anchor": "phase-5-ai-integration",
+          "content_length": 101,
+          "line_range": [
+            351,
+            356
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 342,
+      "line_range": [
+        357,
+        364
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Lock Declaration",
+      "anchor": "theme-lock-declaration",
+      "content_length": 1196,
+      "line_range": [
+        365,
+        387
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

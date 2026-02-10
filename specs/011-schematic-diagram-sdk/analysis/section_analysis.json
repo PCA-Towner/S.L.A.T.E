@@ -1,0 +1,576 @@
+{
+  "spec_id": "011-schematic-diagram-sdk",
+  "analyzed_at": "2026-02-10T07:40:01.782690+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 334,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Philosophy",
+      "anchor": "design-philosophy",
+      "content_length": 0,
+      "line_range": [
+        11,
+        12
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Schematic Principles",
+          "anchor": "schematic-principles",
+          "content_length": 372,
+          "line_range": [
+            13,
+            19
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Principles",
+          "anchor": "integration-principles",
+          "content_length": 279,
+          "line_range": [
+            20,
+            25
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Specification (LOCKED)",
+      "anchor": "theme-specification-locked",
+      "content_length": 0,
+      "line_range": [
+        26,
+        27
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Core Identity",
+          "anchor": "core-identity",
+          "content_length": 154,
+          "line_range": [
+            28,
+            34
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Color System (from design_tokens.py)",
+          "anchor": "color-system-from-design_tokenspy",
+          "content_length": 836,
+          "line_range": [
+            35,
+            58
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Typography (Immutable)",
+          "anchor": "typography-immutable",
+          "content_length": 124,
+          "line_range": [
+            59,
+            64
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Component Library",
+      "anchor": "component-library",
+      "content_length": 0,
+      "line_range": [
+        65,
+        66
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Node Components",
+          "anchor": "node-components",
+          "content_length": 575,
+          "line_range": [
+            67,
+            78
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Connector Components",
+          "anchor": "connector-components",
+          "content_length": 323,
+          "line_range": [
+            79,
+            87
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Terminal Components",
+          "anchor": "terminal-components",
+          "content_length": 242,
+          "line_range": [
+            88,
+            95
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 0,
+      "line_range": [
+        96,
+        97
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Module Structure",
+          "anchor": "module-structure",
+          "content_length": 481,
+          "line_range": [
+            98,
+            112
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Core Classes",
+          "anchor": "core-classes",
+          "content_length": 1544,
+          "line_range": [
+            113,
+            169
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "SVG Generation Pipeline",
+      "anchor": "svg-generation-pipeline",
+      "content_length": 0,
+      "line_range": [
+        170,
+        171
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Pipeline Stages",
+          "anchor": "pipeline-stages",
+          "content_length": 738,
+          "line_range": [
+            172,
+            200
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "SVG Structure Template",
+          "anchor": "svg-structure-template",
+          "content_length": 1018,
+          "line_range": [
+            201,
+            247
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Layout Algorithms",
+      "anchor": "layout-algorithms",
+      "content_length": 0,
+      "line_range": [
+        248,
+        249
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "HierarchicalLayout",
+          "anchor": "hierarchicallayout",
+          "content_length": 735,
+          "line_range": [
+            250,
+            278
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "ForceDirectedLayout",
+          "anchor": "forcedirectedlayout",
+          "content_length": 332,
+          "line_range": [
+            279,
+            295
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "GridLayout",
+          "anchor": "gridlayout",
+          "content_length": 267,
+          "line_range": [
+            296,
+            312
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Python SDK API",
+      "anchor": "python-sdk-api",
+      "content_length": 0,
+      "line_range": [
+        313,
+        314
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Basic Usage",
+          "anchor": "basic-usage",
+          "content_length": 927,
+          "line_range": [
+            315,
+            366
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Quick Generation Functions",
+          "anchor": "quick-generation-functions",
+          "content_length": 399,
+          "line_range": [
+            367,
+            382
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CLI Tool",
+      "anchor": "cli-tool",
+      "content_length": 0,
+      "line_range": [
+        383,
+        384
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Commands",
+          "anchor": "commands",
+          "content_length": 496,
+          "line_range": [
+            385,
+            406
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "YAML Definition Format",
+          "anchor": "yaml-definition-format",
+          "content_length": 551,
+          "line_range": [
+            407,
+            442
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Points",
+      "anchor": "integration-points",
+      "content_length": 0,
+      "line_range": [
+        443,
+        444
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "MCP Tool Registration",
+          "anchor": "mcp-tool-registration",
+          "content_length": 589,
+          "line_range": [
+            445,
+            466
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Dashboard API Endpoints",
+          "anchor": "dashboard-api-endpoints",
+          "content_length": 584,
+          "line_range": [
+            467,
+            486
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Generative UI Integration",
+          "anchor": "generative-ui-integration",
+          "content_length": 420,
+          "line_range": [
+            487,
+            503
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Priority",
+      "anchor": "implementation-priority",
+      "content_length": 0,
+      "line_range": [
+        504,
+        505
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Phase 1: Core Engine",
+          "anchor": "phase-1-core-engine",
+          "content_length": 131,
+          "line_range": [
+            506,
+            512
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 2: SVG Renderer",
+          "anchor": "phase-2-svg-renderer",
+          "content_length": 138,
+          "line_range": [
+            513,
+            519
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 3: Layout Algorithms",
+          "anchor": "phase-3-layout-algorithms",
+          "content_length": 67,
+          "line_range": [
+            520,
+            524
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 4: Integration",
+          "anchor": "phase-4-integration",
+          "content_length": 133,
+          "line_range": [
+            525,
+            531
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 5: Testing",
+          "anchor": "phase-5-testing",
+          "content_length": 86,
+          "line_range": [
+            532,
+            537
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 340,
+      "line_range": [
+        538,
+        545
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Lock Declaration",
+      "anchor": "theme-lock-declaration",
+      "content_length": 1130,
+      "line_range": [
+        546,
+        567
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

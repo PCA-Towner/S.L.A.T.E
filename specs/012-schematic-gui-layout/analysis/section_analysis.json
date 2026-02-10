@@ -1,0 +1,562 @@
+{
+  "spec_id": "012-schematic-gui-layout",
+  "analyzed_at": "2026-02-10T07:40:02.305624+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 268,
+      "line_range": [
+        8,
+        11
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Philosophy",
+      "anchor": "design-philosophy",
+      "content_length": 0,
+      "line_range": [
+        12,
+        13
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Schematic as UI Component",
+          "anchor": "schematic-as-ui-component",
+          "content_length": 311,
+          "line_range": [
+            14,
+            19
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Layout Zones",
+          "anchor": "layout-zones",
+          "content_length": 259,
+          "line_range": [
+            20,
+            25
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Layout Grid System",
+      "anchor": "layout-grid-system",
+      "content_length": 0,
+      "line_range": [
+        26,
+        27
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Dashboard Main Layout",
+          "anchor": "dashboard-main-layout",
+          "content_length": 2729,
+          "line_range": [
+            28,
+            65
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Grid Specifications",
+          "anchor": "grid-specifications",
+          "content_length": 327,
+          "line_range": [
+            66,
+            75
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Breakpoints",
+          "anchor": "breakpoints",
+          "content_length": 277,
+          "line_range": [
+            76,
+            84
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Schematic Widget Types",
+      "anchor": "schematic-widget-types",
+      "content_length": 0,
+      "line_range": [
+        85,
+        86
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. Hero Schematic Widget",
+          "anchor": "1-hero-schematic-widget",
+          "content_length": 1007,
+          "line_range": [
+            87,
+            137
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. Compact Widget",
+          "anchor": "2-compact-widget",
+          "content_length": 415,
+          "line_range": [
+            138,
+            163
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. Card Schematic",
+          "anchor": "3-card-schematic",
+          "content_length": 254,
+          "line_range": [
+            164,
+            181
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4. Modal Schematic",
+          "anchor": "4-modal-schematic",
+          "content_length": 704,
+          "line_range": [
+            182,
+            221
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Status Visualization",
+      "anchor": "status-visualization",
+      "content_length": 0,
+      "line_range": [
+        222,
+        223
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Component Status Colors",
+          "anchor": "component-status-colors",
+          "content_length": 349,
+          "line_range": [
+            224,
+            232
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Live Status Indicator",
+          "anchor": "live-status-indicator",
+          "content_length": 532,
+          "line_range": [
+            233,
+            253
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Patterns",
+      "anchor": "integration-patterns",
+      "content_length": 0,
+      "line_range": [
+        254,
+        255
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Pattern 1: Dashboard Hero",
+          "anchor": "pattern-1-dashboard-hero",
+          "content_length": 513,
+          "line_range": [
+            256,
+            274
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Pattern 2: Sidebar Widget",
+          "anchor": "pattern-2-sidebar-widget",
+          "content_length": 465,
+          "line_range": [
+            275,
+            293
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Pattern 3: Activity Visualization",
+          "anchor": "pattern-3-activity-visualization",
+          "content_length": 367,
+          "line_range": [
+            294,
+            309
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "WebSocket Integration",
+      "anchor": "websocket-integration",
+      "content_length": 0,
+      "line_range": [
+        310,
+        311
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Live Update Protocol",
+          "anchor": "live-update-protocol",
+          "content_length": 1337,
+          "line_range": [
+            312,
+            366
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Responsive Behavior",
+      "anchor": "responsive-behavior",
+      "content_length": 0,
+      "line_range": [
+        367,
+        368
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Desktop (\u22651200px)",
+          "anchor": "desktop-1200px",
+          "content_length": 113,
+          "line_range": [
+            369,
+            373
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Tablet (768-1199px)",
+          "anchor": "tablet-768-1199px",
+          "content_length": 103,
+          "line_range": [
+            374,
+            378
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Mobile (<768px)",
+          "anchor": "mobile-768px",
+          "content_length": 687,
+          "line_range": [
+            379,
+            417
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Accessibility",
+      "anchor": "accessibility",
+      "content_length": 0,
+      "line_range": [
+        418,
+        419
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "ARIA Labels",
+          "anchor": "aria-labels",
+          "content_length": 197,
+          "line_range": [
+            420,
+            428
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Keyboard Navigation",
+          "anchor": "keyboard-navigation",
+          "content_length": 101,
+          "line_range": [
+            429,
+            433
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Screen Reader Support",
+          "anchor": "screen-reader-support",
+          "content_length": 133,
+          "line_range": [
+            434,
+            438
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Performance Considerations",
+      "anchor": "performance-considerations",
+      "content_length": 0,
+      "line_range": [
+        439,
+        440
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "SVG Optimization",
+          "anchor": "svg-optimization",
+          "content_length": 107,
+          "line_range": [
+            441,
+            445
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Update Throttling",
+          "anchor": "update-throttling",
+          "content_length": 119,
+          "line_range": [
+            446,
+            450
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Caching Strategy",
+          "anchor": "caching-strategy",
+          "content_length": 118,
+          "line_range": [
+            451,
+            455
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Priority",
+      "anchor": "implementation-priority",
+      "content_length": 0,
+      "line_range": [
+        456,
+        457
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Phase 1: Core Integration",
+          "anchor": "phase-1-core-integration",
+          "content_length": 290,
+          "line_range": [
+            458,
+            464
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 2: Widget Library",
+          "anchor": "phase-2-widget-library",
+          "content_length": 111,
+          "line_range": [
+            465,
+            470
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Phase 3: Interactive Features",
+          "anchor": "phase-3-interactive-features",
+          "content_length": 256,
+          "line_range": [
+            471,
+            476
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Theme Lock Declaration",
+      "anchor": "theme-lock-declaration",
+      "content_length": 1130,
+      "line_range": [
+        477,
+        498
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

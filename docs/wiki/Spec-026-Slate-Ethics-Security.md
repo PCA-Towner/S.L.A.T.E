@@ -1,6 +1,6 @@
 # Spec 026: SLATE Ethics and Security Framework
 <!-- Auto-generated from specs/026-slate-ethics-security/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.727467+00:00 -->
+<!-- Generated: 2026-02-10T06:47:15.094210+00:00 -->
 
 ## Contents
 

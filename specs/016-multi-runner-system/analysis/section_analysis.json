@@ -1,0 +1,548 @@
+{
+  "spec_id": "016-multi-runner-system",
+  "analyzed_at": "2026-02-10T07:40:05.060634+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 570,
+      "line_range": [
+        8,
+        18
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 0,
+      "line_range": [
+        19,
+        20
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "System Overview",
+          "anchor": "system-overview",
+          "content_length": 2677,
+          "line_range": [
+            21,
+            59
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Runner Distribution",
+          "anchor": "runner-distribution",
+          "content_length": 3010,
+          "line_range": [
+            60,
+            103
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Runner Profiles",
+      "anchor": "runner-profiles",
+      "content_length": 0,
+      "line_range": [
+        104,
+        105
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Profile Definitions",
+          "anchor": "profile-definitions",
+          "content_length": 514,
+          "line_range": [
+            106,
+            115
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Profile Details",
+          "anchor": "profile-details",
+          "content_length": 1862,
+          "line_range": [
+            116,
+            182
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Benchmark System",
+      "anchor": "benchmark-system",
+      "content_length": 0,
+      "line_range": [
+        183,
+        184
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Resource Detection",
+          "anchor": "resource-detection",
+          "content_length": 384,
+          "line_range": [
+            185,
+            202
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Capacity Calculation",
+          "anchor": "capacity-calculation",
+          "content_length": 2875,
+          "line_range": [
+            203,
+            244
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Benchmark CLI",
+          "anchor": "benchmark-cli",
+          "content_length": 244,
+          "line_range": [
+            245,
+            257
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Sample Benchmark Output",
+          "anchor": "sample-benchmark-output",
+          "content_length": 1198,
+          "line_range": [
+            258,
+            300
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Task Assignment",
+      "anchor": "task-assignment",
+      "content_length": 0,
+      "line_range": [
+        301,
+        302
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Assignment Algorithm",
+          "anchor": "assignment-algorithm",
+          "content_length": 3964,
+          "line_range": [
+            303,
+            358
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Load Balancing Strategy",
+          "anchor": "load-balancing-strategy",
+          "content_length": 3094,
+          "line_range": [
+            359,
+            403
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Configuration",
+      "anchor": "configuration",
+      "content_length": 0,
+      "line_range": [
+        404,
+        405
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Configuration File (.slate_runners.json)",
+          "anchor": "configuration-file-slate_runnersjson",
+          "content_length": 634,
+          "line_range": [
+            406,
+            438
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Configuration Options",
+          "anchor": "configuration-options",
+          "content_length": 343,
+          "line_range": [
+            439,
+            447
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Coordinator CLI",
+      "anchor": "coordinator-cli",
+      "content_length": 0,
+      "line_range": [
+        448,
+        449
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Commands",
+          "anchor": "commands",
+          "content_length": 556,
+          "line_range": [
+            450,
+            474
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Status Output",
+          "anchor": "status-output",
+          "content_length": 1417,
+          "line_range": [
+            475,
+            512
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "GitHub Actions Integration",
+      "anchor": "github-actions-integration",
+      "content_length": 0,
+      "line_range": [
+        513,
+        514
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Workflow Integration",
+          "anchor": "workflow-integration",
+          "content_length": 281,
+          "line_range": [
+            515,
+            522
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Workflow Configuration",
+          "anchor": "workflow-configuration",
+          "content_length": 940,
+          "line_range": [
+            523,
+            567
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Runner Registration",
+          "anchor": "runner-registration",
+          "content_length": 206,
+          "line_range": [
+            568,
+            579
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Resource Reservation",
+      "anchor": "resource-reservation",
+      "content_length": 0,
+      "line_range": [
+        580,
+        581
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "GPU Memory Reservation",
+          "anchor": "gpu-memory-reservation",
+          "content_length": 1865,
+          "line_range": [
+            582,
+            610
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Reservation Protocol",
+          "anchor": "reservation-protocol",
+          "content_length": 200,
+          "line_range": [
+            611,
+            616
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Error Handling",
+      "anchor": "error-handling",
+      "content_length": 0,
+      "line_range": [
+        617,
+        618
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Error States",
+          "anchor": "error-states",
+          "content_length": 305,
+          "line_range": [
+            619,
+            627
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Recovery Flow",
+          "anchor": "recovery-flow",
+          "content_length": 2867,
+          "line_range": [
+            628,
+            669
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Monitoring",
+      "anchor": "monitoring",
+      "content_length": 0,
+      "line_range": [
+        670,
+        671
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Metrics Collected",
+          "anchor": "metrics-collected",
+          "content_length": 503,
+          "line_range": [
+            672,
+            684
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Dashboard Integration",
+          "anchor": "dashboard-integration",
+          "content_length": 313,
+          "line_range": [
+            685,
+            707
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 285,
+      "line_range": [
+        708,
+        716
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 268,
+      "line_range": [
+        717,
+        724
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Future Enhancements",
+      "anchor": "future-enhancements",
+      "content_length": 411,
+      "line_range": [
+        725,
+        736
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Specification Lock",
+      "anchor": "specification-lock",
+      "content_length": 1130,
+      "line_range": [
+        737,
+        758
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

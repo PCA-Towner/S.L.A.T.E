@@ -143,6 +143,7 @@ class OllamaClient:
                  stream: bool = False, keep_alive: str = "24h") -> dict:
         """Generate text with a model."""
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add num_gpu 999 to force all layers to GPU VRAM, never CPU
+        # num_ctx caps context window to fit in 16GB VRAM (models like mistral-nemo default to 1M which OOMs)
         data = {
             "model": model,
             "prompt": prompt,
@@ -152,6 +153,7 @@ class OllamaClient:
                 "temperature": temperature,
                 "num_predict": max_tokens,
                 "num_gpu": 999,
+                "num_ctx": 8192,
             },
         }
         if system:
@@ -614,15 +616,26 @@ Categories: implement, test, analyze, integrate, complex"""
             pass
 
         # PyTorch check
+        # Modified: 2026-02-10T12:15:00Z | Author: COPILOT | Change: Handle broken torch namespace installs
         pytorch_status = {"installed": False}
         try:
             import torch
-            pytorch_status = {
-                "installed": True,
-                "version": torch.__version__,
-                "cuda_available": torch.cuda.is_available(),
-                "gpu_count": torch.cuda.device_count(),
-            }
+            version = getattr(torch, '__version__', None)
+            if version is None:
+                pytorch_status = {"installed": False, "error": "torch namespace only"}
+            else:
+                try:
+                    cuda_avail = torch.cuda.is_available()
+                    gpu_count = torch.cuda.device_count()
+                except AttributeError:
+                    cuda_avail = False
+                    gpu_count = 0
+                pytorch_status = {
+                    "installed": True,
+                    "version": version,
+                    "cuda_available": cuda_avail,
+                    "gpu_count": gpu_count,
+                }
         except ImportError:
             pass
 

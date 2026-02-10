@@ -1,0 +1,374 @@
+{
+  "spec_id": "020-custom-slate-models",
+  "analyzed_at": "2026-02-10T07:40:07.379920+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 979,
+      "line_range": [
+        8,
+        29
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Model Comparison",
+      "anchor": "model-comparison",
+      "content_length": 501,
+      "line_range": [
+        30,
+        37
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Model Specifications",
+      "anchor": "model-specifications",
+      "content_length": 0,
+      "line_range": [
+        38,
+        39
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "slate-coder (12B)",
+          "anchor": "slate-coder-12b",
+          "content_length": 1155,
+          "line_range": [
+            40,
+            74
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "slate-fast (3B)",
+          "anchor": "slate-fast-3b",
+          "content_length": 912,
+          "line_range": [
+            75,
+            103
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "slate-planner (7B)",
+          "anchor": "slate-planner-7b",
+          "content_length": 949,
+          "line_range": [
+            104,
+            133
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Base Model Selection Rationale",
+      "anchor": "base-model-selection-rationale",
+      "content_length": 374,
+      "line_range": [
+        134,
+        141
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Modelfile Locations",
+      "anchor": "modelfile-locations",
+      "content_length": 197,
+      "line_range": [
+        142,
+        150
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Training Pipeline",
+      "anchor": "training-pipeline",
+      "content_length": 79,
+      "line_range": [
+        151,
+        154
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Build Process",
+          "anchor": "build-process",
+          "content_length": 1371,
+          "line_range": [
+            155,
+            178
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Trainer Commands",
+          "anchor": "trainer-commands",
+          "content_length": 574,
+          "line_range": [
+            179,
+            203
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Model Testing",
+          "anchor": "model-testing",
+          "content_length": 493,
+          "line_range": [
+            204,
+            213
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Benchmarking",
+          "anchor": "benchmarking",
+          "content_length": 287,
+          "line_range": [
+            214,
+            223
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Model Selection for Task Types",
+      "anchor": "model-selection-for-task-types",
+      "content_length": 526,
+      "line_range": [
+        224,
+        236
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Performance Characteristics",
+      "anchor": "performance-characteristics",
+      "content_length": 0,
+      "line_range": [
+        237,
+        238
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Inference Speed (Approximate)",
+          "anchor": "inference-speed-approximate",
+          "content_length": 283,
+          "line_range": [
+            239,
+            246
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "GPU Load Balancing",
+          "anchor": "gpu-load-balancing",
+          "content_length": 606,
+          "line_range": [
+            247,
+            266
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Context Update Mechanism",
+      "anchor": "context-update-mechanism",
+      "content_length": 130,
+      "line_range": [
+        267,
+        272
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Current Project State",
+      "anchor": "current-project-state",
+      "content_length": 189,
+      "line_range": [
+        273,
+        280
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Key Modules",
+          "anchor": "key-modules",
+          "content_length": 138,
+          "line_range": [
+            281,
+            289
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "State Management",
+      "anchor": "state-management",
+      "content_length": 411,
+      "line_range": [
+        290,
+        310
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Kubernetes Integration",
+      "anchor": "kubernetes-integration",
+      "content_length": 473,
+      "line_range": [
+        311,
+        332
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Security Considerations",
+      "anchor": "security-considerations",
+      "content_length": 306,
+      "line_range": [
+        333,
+        339
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Tech Tree Integration",
+      "anchor": "tech-tree-integration",
+      "content_length": 330,
+      "line_range": [
+        340,
+        350
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "File Manifest",
+      "anchor": "file-manifest",
+      "content_length": 441,
+      "line_range": [
+        351,
+        361
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 404,
+      "line_range": [
+        362,
+        373
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+  "spec_id": "015-vendor-integration",
+  "analyzed_at": "2026-02-10T07:40:04.464874+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 2593,
+      "line_range": [
+        8,
+        47
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integrated Vendors",
+      "anchor": "integrated-vendors",
+      "content_length": 0,
+      "line_range": [
+        48,
+        49
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Summary Table",
+          "anchor": "summary-table",
+          "content_length": 575,
+          "line_range": [
+            50,
+            59
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor 1: OpenAI Agents Python",
+      "anchor": "vendor-1-openai-agents-python",
+      "content_length": 0,
+      "line_range": [
+        60,
+        61
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Overview",
+          "anchor": "overview",
+          "content_length": 174,
+          "line_range": [
+            62,
+            65
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Problem Statement",
+          "anchor": "problem-statement",
+          "content_length": 173,
+          "line_range": [
+            66,
+            69
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Solution: sys.path Swap",
+          "anchor": "solution-syspath-swap",
+          "content_length": 558,
+          "line_range": [
+            70,
+            92
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Exported Types",
+          "anchor": "exported-types",
+          "content_length": 738,
+          "line_range": [
+            93,
+            106
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Usage Pattern",
+          "anchor": "usage-pattern",
+          "content_length": 400,
+          "line_range": [
+            107,
+            125
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Points",
+          "anchor": "integration-points",
+          "content_length": 230,
+          "line_range": [
+            126,
+            131
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor 2: Microsoft AutoGen",
+      "anchor": "vendor-2-microsoft-autogen",
+      "content_length": 0,
+      "line_range": [
+        132,
+        133
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Overview",
+          "anchor": "overview",
+          "content_length": 134,
+          "line_range": [
+            134,
+            137
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Vendor Path Structure",
+          "anchor": "vendor-path-structure",
+          "content_length": 591,
+          "line_range": [
+            138,
+            155
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Version Mocking",
+          "anchor": "version-mocking",
+          "content_length": 345,
+          "line_range": [
+            156,
+            167
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Exported Types",
+          "anchor": "exported-types",
+          "content_length": 1020,
+          "line_range": [
+            168,
+            188
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "SLATE Agent Factory",
+          "anchor": "slate-agent-factory",
+          "content_length": 383,
+          "line_range": [
+            189,
+            207
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Usage Pattern",
+          "anchor": "usage-pattern",
+          "content_length": 429,
+          "line_range": [
+            208,
+            227
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor 3: Microsoft Semantic Kernel",
+      "anchor": "vendor-3-microsoft-semantic-kernel",
+      "content_length": 0,
+      "line_range": [
+        228,
+        229
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Overview",
+          "anchor": "overview",
+          "content_length": 129,
+          "line_range": [
+            230,
+            233
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Module",
+          "anchor": "integration-module",
+          "content_length": 442,
+          "line_range": [
+            234,
+            251
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Key Features",
+          "anchor": "key-features",
+          "content_length": 268,
+          "line_range": [
+            252,
+            261
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Vendor Path",
+          "anchor": "vendor-path",
+          "content_length": 131,
+          "line_range": [
+            262,
+            272
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor 4: GitHub Copilot SDK",
+      "anchor": "vendor-4-github-copilot-sdk",
+      "content_length": 0,
+      "line_range": [
+        273,
+        274
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Overview",
+          "anchor": "overview",
+          "content_length": 140,
+          "line_range": [
+            275,
+            278
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Structure",
+          "anchor": "integration-structure",
+          "content_length": 176,
+          "line_range": [
+            279,
+            287
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "SLATE Tools Integration",
+          "anchor": "slate-tools-integration",
+          "content_length": 309,
+          "line_range": [
+            288,
+            303
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Exported Types",
+          "anchor": "exported-types",
+          "content_length": 227,
+          "line_range": [
+            304,
+            311
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Files",
+          "anchor": "integration-files",
+          "content_length": 163,
+          "line_range": [
+            312,
+            317
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor 5: Spec-Kit",
+      "anchor": "vendor-5-spec-kit",
+      "content_length": 0,
+      "line_range": [
+        318,
+        319
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Overview",
+          "anchor": "overview",
+          "content_length": 152,
+          "line_range": [
+            320,
+            323
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Points",
+          "anchor": "integration-points",
+          "content_length": 433,
+          "line_range": [
+            324,
+            342
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Spec Lifecycle",
+          "anchor": "spec-lifecycle",
+          "content_length": 70,
+          "line_range": [
+            343,
+            348
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Features",
+          "anchor": "features",
+          "content_length": 260,
+          "line_range": [
+            349,
+            357
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Unified Integration Module",
+      "anchor": "unified-integration-module",
+      "content_length": 0,
+      "line_range": [
+        358,
+        359
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "vendor_integration.py",
+          "anchor": "vendor_integrationpy",
+          "content_length": 243,
+          "line_range": [
+            360,
+            367
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "API",
+          "anchor": "api",
+          "content_length": 302,
+          "line_range": [
+            368,
+            381
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "CLI Interface",
+          "anchor": "cli-interface",
+          "content_length": 190,
+          "line_range": [
+            382,
+            394
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Status Output",
+          "anchor": "status-output",
+          "content_length": 491,
+          "line_range": [
+            395,
+            421
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Claude Agent SDK Integration",
+      "anchor": "claude-agent-sdk-integration",
+      "content_length": 0,
+      "line_range": [
+        422,
+        423
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Integration Architecture",
+          "anchor": "integration-architecture",
+          "content_length": 1059,
+          "line_range": [
+            424,
+            445
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "SLATE Agent Objects",
+          "anchor": "slate-agent-objects",
+          "content_length": 1005,
+          "line_range": [
+            446,
+            483
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "ActionGuard Guardrail",
+          "anchor": "actionguard-guardrail",
+          "content_length": 520,
+          "line_range": [
+            484,
+            501
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Type Bridges",
+      "anchor": "type-bridges",
+      "content_length": 0,
+      "line_range": [
+        502,
+        503
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Type Compatibility Matrix",
+          "anchor": "type-compatibility-matrix",
+          "content_length": 456,
+          "line_range": [
+            504,
+            513
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Bridge Functions",
+          "anchor": "bridge-functions",
+          "content_length": 320,
+          "line_range": [
+            514,
+            526
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Vendor Submodule Management",
+      "anchor": "vendor-submodule-management",
+      "content_length": 0,
+      "line_range": [
+        527,
+        528
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Git Submodules",
+          "anchor": "git-submodules",
+          "content_length": 379,
+          "line_range": [
+            529,
+            541
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": ".gitmodules Configuration",
+          "anchor": "gitmodules-configuration",
+          "content_length": 456,
+          "line_range": [
+            542,
+            557
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Fork Sync Commands",
+          "anchor": "fork-sync-commands",
+          "content_length": 160,
+          "line_range": [
+            558,
+            567
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Error Handling",
+      "anchor": "error-handling",
+      "content_length": 0,
+      "line_range": [
+        568,
+        569
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "SDK Unavailability",
+          "anchor": "sdk-unavailability",
+          "content_length": 318,
+          "line_range": [
+            570,
+            590
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Error Logging",
+          "anchor": "error-logging",
+          "content_length": 137,
+          "line_range": [
+            591,
+            599
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Security Considerations",
+      "anchor": "security-considerations",
+      "content_length": 0,
+      "line_range": [
+        600,
+        601
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Vendor Source Validation",
+          "anchor": "vendor-source-validation",
+          "content_length": 218,
+          "line_range": [
+            602,
+            614
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "ActionGuard Integration",
+          "anchor": "actionguard-integration",
+          "content_length": 190,
+          "line_range": [
+            615,
+            622
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Testing",
+      "anchor": "testing",
+      "content_length": 0,
+      "line_range": [
+        623,
+        624
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Unit Tests",
+          "anchor": "unit-tests",
+          "content_length": 471,
+          "line_range": [
+            625,
+            643
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integration Tests",
+          "anchor": "integration-tests",
+          "content_length": 313,
+          "line_range": [
+            644,
+            660
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 573,
+      "line_range": [
+        661,
+        672
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 254,
+      "line_range": [
+        673,
+        682
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Lock Declaration",
+      "anchor": "integration-lock-declaration",
+      "content_length": 1279,
+      "line_range": [
+        683,
+        704
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

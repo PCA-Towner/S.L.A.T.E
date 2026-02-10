@@ -1,6 +1,6 @@
 # Spec 025: SLATE User Permissions, Interactive Onboarding & Morph System
 <!-- Auto-generated from specs/025-slate-user-permissions-onboarding/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.714981+00:00 -->
+<!-- Generated: 2026-02-10T06:47:06.004618+00:00 -->
 
 ## Contents
 

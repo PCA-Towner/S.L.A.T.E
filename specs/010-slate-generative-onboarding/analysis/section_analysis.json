@@ -1,0 +1,448 @@
+{
+  "spec_id": "010-slate-generative-onboarding",
+  "analyzed_at": "2026-02-10T07:40:01.156348+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 175,
+      "line_range": [
+        7,
+        10
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Goals",
+      "anchor": "goals",
+      "content_length": 370,
+      "line_range": [
+        11,
+        18
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 0,
+      "line_range": [
+        19,
+        20
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "VSCode Extension Components",
+          "anchor": "vscode-extension-components",
+          "content_length": 277,
+          "line_range": [
+            21,
+            28
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Python Backend",
+          "anchor": "python-backend",
+          "content_length": 200,
+          "line_range": [
+            29,
+            36
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design System (Spec 007 Alignment)",
+      "anchor": "design-system-spec-007-alignment",
+      "content_length": 0,
+      "line_range": [
+        37,
+        38
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Color Palette",
+          "anchor": "color-palette",
+          "content_length": 631,
+          "line_range": [
+            39,
+            58
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Typography",
+          "anchor": "typography",
+          "content_length": 141,
+          "line_range": [
+            59,
+            65
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Guided Install Flow",
+      "anchor": "guided-install-flow",
+      "content_length": 0,
+      "line_range": [
+        66,
+        67
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "7 Steps",
+          "anchor": "7-steps",
+          "content_length": 446,
+          "line_range": [
+            68,
+            79
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AI Narration Examples",
+          "anchor": "ai-narration-examples",
+          "content_length": 457,
+          "line_range": [
+            80,
+            92
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "UI Components",
+      "anchor": "ui-components",
+      "content_length": 0,
+      "line_range": [
+        93,
+        94
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Hero Section",
+          "anchor": "hero-section",
+          "content_length": 1348,
+          "line_range": [
+            95,
+            119
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Guided Mode Overlay",
+          "anchor": "guided-mode-overlay",
+          "content_length": 1161,
+          "line_range": [
+            120,
+            141
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Generative UI Engine",
+      "anchor": "generative-ui-engine",
+      "content_length": 0,
+      "line_range": [
+        142,
+        143
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "System Analysis",
+          "anchor": "system-analysis",
+          "content_length": 295,
+          "line_range": [
+            144,
+            159
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AI Narration",
+          "anchor": "ai-narration",
+          "content_length": 308,
+          "line_range": [
+            160,
+            169
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Animation Hints",
+          "anchor": "animation-hints",
+          "content_length": 442,
+          "line_range": [
+            170,
+            181
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Files Created",
+      "anchor": "files-created",
+      "content_length": 0,
+      "line_range": [
+        182,
+        183
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "TypeScript (VSCode Extension)",
+          "anchor": "typescript-vscode-extension",
+          "content_length": 130,
+          "line_range": [
+            184,
+            189
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Python (Backend)",
+          "anchor": "python-backend",
+          "content_length": 120,
+          "line_range": [
+            190,
+            195
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Package.json Updates",
+          "anchor": "packagejson-updates",
+          "content_length": 92,
+          "line_range": [
+            196,
+            200
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Testing",
+      "anchor": "testing",
+      "content_length": 0,
+      "line_range": [
+        201,
+        202
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "TypeScript Compilation",
+          "anchor": "typescript-compilation",
+          "content_length": 81,
+          "line_range": [
+            203,
+            209
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "System Analysis",
+          "anchor": "system-analysis",
+          "content_length": 312,
+          "line_range": [
+            210,
+            222
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "AI Narration",
+          "anchor": "ai-narration",
+          "content_length": 133,
+          "line_range": [
+            223,
+            229
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Metrics",
+      "anchor": "success-metrics",
+      "content_length": 369,
+      "line_range": [
+        230,
+        237
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Integration Points",
+      "anchor": "integration-points",
+      "content_length": 0,
+      "line_range": [
+        238,
+        239
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "With Spec 008 (Guided Experience)",
+          "anchor": "with-spec-008-guided-experience",
+          "content_length": 97,
+          "line_range": [
+            240,
+            245
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "With Spec 009 (Roadmap Awareness)",
+          "anchor": "with-spec-009-roadmap-awareness",
+          "content_length": 124,
+          "line_range": [
+            246,
+            251
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "With @slate Participant",
+          "anchor": "with-slate-participant",
+          "content_length": 141,
+          "line_range": [
+            252,
+            257
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

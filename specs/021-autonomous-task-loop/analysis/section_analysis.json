@@ -1,0 +1,462 @@
+{
+  "spec_id": "021-autonomous-task-loop",
+  "analyzed_at": "2026-02-10T07:40:07.908669+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 673,
+      "line_range": [
+        9,
+        20
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Architecture",
+      "anchor": "architecture",
+      "content_length": 4427,
+      "line_range": [
+        21,
+        81
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Core Components",
+      "anchor": "core-components",
+      "content_length": 0,
+      "line_range": [
+        82,
+        83
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. Unified Autonomous Loop (`slate_unified_autonomous.py`)",
+          "anchor": "1-unified-autonomous-loop-slate_unified_autonomouspy",
+          "content_length": 418,
+          "line_range": [
+            84,
+            95
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. Integrated Autonomous Loop (`integrated_autonomous_loop.py`)",
+          "anchor": "2-integrated-autonomous-loop-integrated_autonomous_looppy",
+          "content_length": 375,
+          "line_range": [
+            96,
+            106
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. Copilot Slate Runner (`copilot_slate_runner.py`)",
+          "anchor": "3-copilot-slate-runner-copilot_slate_runnerpy",
+          "content_length": 295,
+          "line_range": [
+            107,
+            116
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "5-Source Task Discovery",
+      "anchor": "5-source-task-discovery",
+      "content_length": 2936,
+      "line_range": [
+        117,
+        160
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Discovery Flow",
+          "anchor": "discovery-flow",
+          "content_length": 1053,
+          "line_range": [
+            161,
+            196
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "ML Classification System",
+      "anchor": "ml-classification-system",
+      "content_length": 3157,
+      "line_range": [
+        197,
+        244
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Classification Result",
+          "anchor": "classification-result",
+          "content_length": 310,
+          "line_range": [
+            245,
+            256
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Agent Routing",
+      "anchor": "agent-routing",
+      "content_length": 743,
+      "line_range": [
+        257,
+        271
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Code Task Execution Flow",
+          "anchor": "code-task-execution-flow",
+          "content_length": 731,
+          "line_range": [
+            272,
+            299
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Inference Fallback Chain",
+          "anchor": "inference-fallback-chain",
+          "content_length": 978,
+          "line_range": [
+            300,
+            332
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Self-Healing Capabilities",
+      "anchor": "self-healing-capabilities",
+      "content_length": 2729,
+      "line_range": [
+        333,
+        374
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Health Check Flow",
+          "anchor": "health-check-flow",
+          "content_length": 550,
+          "line_range": [
+            375,
+            393
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Self-Heal Flow",
+          "anchor": "self-heal-flow",
+          "content_length": 259,
+          "line_range": [
+            394,
+            408
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Error Recovery",
+      "anchor": "error-recovery",
+      "content_length": 56,
+      "line_range": [
+        409,
+        412
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Task-Level Recovery",
+          "anchor": "task-level-recovery",
+          "content_length": 431,
+          "line_range": [
+            413,
+            429
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Code Change Safety",
+          "anchor": "code-change-safety",
+          "content_length": 328,
+          "line_range": [
+            430,
+            438
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Stale Task Detection",
+          "anchor": "stale-task-detection",
+          "content_length": 408,
+          "line_range": [
+            439,
+            451
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Workflow Integration",
+      "anchor": "workflow-integration",
+      "content_length": 2423,
+      "line_range": [
+        452,
+        489
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "State Management",
+      "anchor": "state-management",
+      "content_length": 0,
+      "line_range": [
+        490,
+        491
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Unified Autonomous State (`.slate_autonomous_state.json`)",
+          "anchor": "unified-autonomous-state-slate_autonomous_statejson",
+          "content_length": 594,
+          "line_range": [
+            492,
+            522
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Integrated State (`.slate_integrated_state.json`)",
+          "anchor": "integrated-state-slate_integrated_statejson",
+          "content_length": 339,
+          "line_range": [
+            523,
+            541
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "CLI Reference",
+      "anchor": "cli-reference",
+      "content_length": 0,
+      "line_range": [
+        542,
+        543
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "slate_unified_autonomous.py",
+          "anchor": "slate_unified_autonomouspy",
+          "content_length": 519,
+          "line_range": [
+            544,
+            565
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "integrated_autonomous_loop.py",
+          "anchor": "integrated_autonomous_looppy",
+          "content_length": 459,
+          "line_range": [
+            566,
+            584
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "copilot_slate_runner.py",
+          "anchor": "copilot_slate_runnerpy",
+          "content_length": 398,
+          "line_range": [
+            585,
+            603
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Execution Cycle",
+      "anchor": "execution-cycle",
+      "content_length": 5892,
+      "line_range": [
+        604,
+        687
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 647,
+      "line_range": [
+        688,
+        701
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Related Specifications",
+      "anchor": "related-specifications",
+      "content_length": 242,
+      "line_range": [
+        702,
+        707
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Workflow Files",
+      "anchor": "workflow-files",
+      "content_length": 271,
+      "line_range": [
+        708,
+        715
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+/* Project Dragon - Blueprint Theme */
+
+:root {
+    /* Blueprint Palette from Design Tokens */
+    --color-bg: #0D1B2A;
+    --color-grid: #1B3A4B;
+    --color-accent: #98C1D9;
+    --color-node: #E0FBFC;
+    --color-alert: #FF4B4B;
+
+    /* Watchmaker Accents */
+    --color-copper: #B87333;
+    --color-brass: #C9A959;
+
+    --font-mono: 'Cascadia Code', 'JetBrains Mono', monospace;
+}
+
+body.dragon-theme {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg);
+    color: var(--color-node);
+    font-family: var(--font-mono);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Background Grid Effect */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        linear-gradient(var(--color-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* CRT Scanline Effect */
+.slate-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(0deg,
+            rgba(0, 0, 0, 0.15),
+            rgba(0, 0, 0, 0.15) 1px,
+            transparent 1px,
+            transparent 2px);
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* Header */
+.dragon-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    z-index: 10;
+    border-bottom: 1px solid var(--color-grid);
+    background: rgba(13, 27, 42, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.slate-logo {
+    font-weight: bold;
+    color: var(--color-accent);
+}
+
+.project-name {
+    letter-spacing: 2px;
+}
+
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--color-active, #4CAF50);
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 10px var(--color-active, #4CAF50);
+}
+
+/* Game Container */
+.game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* UI Layers */
+#uiLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(13, 27, 42, 0.9);
+    pointer-events: auto;
+    transition: opacity 0.5s;
+}
+
+.screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.title {
+    font-size: 4rem;
+    margin: 0;
+    color: var(--color-accent);
+    text-shadow: 0 0 20px rgba(152, 193, 217, 0.5);
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: var(--color-copper);
+    margin-bottom: 2rem;
+    letter-spacing: 4px;
+}
+
+.slate-btn {
+    background: transparent;
+    border: 2px solid var(--color-accent);
+    color: var(--color-accent);
+    padding: 15px 40px;
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.slate-btn:hover {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    box-shadow: 0 0 20px var(--color-accent);
+}
+
+/* HUD */
+#hud {
+    background: transparent;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 100px 20px 20px 20px;
+    /* clear header */
+    pointer-events: none;
+}
+
+.stats-panel {
+    background: rgba(13, 27, 42, 0.8);
+    border: 1px solid var(--color-grid);
+    padding: 15px;
+    width: 250px;
+}
+
+.log-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 400px;
+    height: 150px;
+    background: rgba(13, 27, 42, 0.8);
+    border: 1px solid var(--color-grid);
+    padding: 10px;
+    overflow-y: auto;
+    font-size: 0.9rem;
+    color: var(--color-node);
+}
+
+.bar-container {
+    width: 100%;
+    height: 10px;
+    background: var(--color-grid);
+    margin-top: 5px;
+}
+
+.bar.health {
+    height: 100%;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px var(--color-accent);
+    transition: width 0.3s;
+}
+
+.warning {
+    color: var(--color-alert);
+}
+
+/* Skill Tree Styles */
+.tree-container {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    border: 1px solid var(--color-grid);
+    background: rgba(13, 27, 42, 0.9);
+    backdrop-filter: blur(10px);
+}
+
+.skill-node {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-grid);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 2;
+}
+
+.skill-node:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 15px var(--color-accent);
+    background: rgba(152, 193, 217, 0.1);
+}
+
+.skill-node.unlocked {
+    border-color: var(--color-copper);
+    background: rgba(184, 115, 51, 0.2);
+    box-shadow: 0 0 10px var(--color-copper);
+}
+
+.skill-node.active {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-bg);
+}
+
+.skill-node .icon {
+    font-size: 1.5rem;
+}
+
+.skill-node .label {
+    position: absolute;
+    bottom: -25px;
+    width: 120px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--color-node);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.skill-connector {
+    position: absolute;
+    height: 2px;
+    background: var(--color-grid);
+    transform-origin: left center;
+    z-index: 1;
+}
+
+.skill-info {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 250px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 10px;
+    border: 1px solid var(--color-grid);
+}
+
+.skill-info h3 {
+    margin: 0 0 5px 0;
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+}
+
+.skill-info p {
+    margin: 0 0 10px 0;
+    font-size: 0.75rem;
+    color: var(--color-node);
+    line-height: 1.4;
+}
+
+.slate-btn.small {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    width: 100%;
+}
+
+.slate-btn[disabled] {
+    border-color: var(--color-grid);
+    color: var(--color-grid);
+    cursor: not-allowed;
+    box-shadow: none;
+}

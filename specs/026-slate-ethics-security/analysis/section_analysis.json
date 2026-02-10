@@ -1,0 +1,191 @@
+{
+  "spec_id": "026-slate-ethics-security",
+  "analyzed_at": "2026-02-10T07:40:09.843293+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 185,
+      "line_range": [
+        8,
+        11
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "SLATE Laws of Robotics",
+      "anchor": "slate-laws-of-robotics",
+      "content_length": 476,
+      "line_range": [
+        12,
+        22
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Ethical Boundaries",
+      "anchor": "ethical-boundaries",
+      "content_length": 0,
+      "line_range": [
+        23,
+        24
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Prohibited Uses (Enforced by ActionGuard)",
+          "anchor": "prohibited-uses-enforced-by-actionguard",
+          "content_length": 677,
+          "line_range": [
+            25,
+            35
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Permitted Security Research",
+          "anchor": "permitted-security-research",
+          "content_length": 305,
+          "line_range": [
+            36,
+            44
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Security Architecture",
+      "anchor": "security-architecture",
+      "content_length": 0,
+      "line_range": [
+        45,
+        46
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Layer Model",
+          "anchor": "layer-model",
+          "content_length": 512,
+          "line_range": [
+            47,
+            58
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Local-Only Enforcement",
+          "anchor": "local-only-enforcement",
+          "content_length": 341,
+          "line_range": [
+            59,
+            68
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Legal Compliance",
+      "anchor": "legal-compliance",
+      "content_length": 0,
+      "line_range": [
+        69,
+        70
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Required Compliance Areas",
+          "anchor": "required-compliance-areas",
+          "content_length": 515,
+          "line_range": [
+            71,
+            80
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Responsible Disclosure",
+          "anchor": "responsible-disclosure",
+          "content_length": 183,
+          "line_range": [
+            81,
+            87
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 389,
+      "line_range": [
+        88,
+        97
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Success Criteria",
+      "anchor": "success-criteria",
+      "content_length": 441,
+      "line_range": [
+        98,
+        108
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

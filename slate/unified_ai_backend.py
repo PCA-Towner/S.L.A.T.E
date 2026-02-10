@@ -68,10 +68,17 @@ logger = logging.getLogger("slate.unified_ai_backend")
 # Configuration
 # ═══════════════════════════════════════════════════════════════════════════════
 
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
-FOUNDRY_HOST = os.environ.get("FOUNDRY_HOST", "http://127.0.0.1:5272")
-LMSTUDIO_HOST = os.environ.get("LMSTUDIO_HOST", "http://127.0.0.1:1234")
-TRELLIS_HOST = os.environ.get("TRELLIS_HOST", "http://127.0.0.1:8086")
+# Ensure all host URLs have http:// prefix (env vars may omit it)
+def _ensure_http(url: str) -> str:
+    """Ensure URL has http:// or https:// prefix."""
+    if url and not url.startswith(("http://", "https://")):
+        return f"http://{url}"
+    return url
+
+OLLAMA_HOST = _ensure_http(os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+FOUNDRY_HOST = _ensure_http(os.environ.get("FOUNDRY_HOST", "http://127.0.0.1:5272"))
+LMSTUDIO_HOST = _ensure_http(os.environ.get("LMSTUDIO_HOST", "http://127.0.0.1:1234"))
+TRELLIS_HOST = _ensure_http(os.environ.get("TRELLIS_HOST", "http://127.0.0.1:8086"))
 
 # CLI tool paths — everything on E:\ drive
 TOOLS_DIR = Path(os.environ.get("SLATE_TOOLS_DIR", str(WORKSPACE_ROOT / ".tools" / "npm-global")))
@@ -93,6 +100,7 @@ TASK_MODELS = {
     "classification":     {"ollama": "slate-fast", "lmstudio": "auto"},
     "prompt_engineering": {"claude_code": "opus-4.6", "ollama": "slate-planner",  "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
     "verification":       {"gemini": "gemini-2.5-pro", "copilot": "gpt-4o",      "ollama": "slate-planner", "lmstudio": "auto"},
+    "game_content":       {"ollama": "slate-fast",    "claude_code": "opus-4.6",  "lmstudio": "auto"},
 }
 
 # Provider priority per task type (first = preferred, lmstudio = failover for GPU tasks)
@@ -109,6 +117,7 @@ TASK_ROUTING = {
     "classification":     ["ollama", "lmstudio"],
     "prompt_engineering": ["claude_code", "ollama", "gemini", "lmstudio"],
     "verification":       ["gemini", "copilot", "ollama", "lmstudio"],
+    "game_content":       ["ollama", "claude_code", "lmstudio"],
     "3d_generation":      ["trellis2"],
     "avatar_generation":  ["trellis2"],
     "asset_generation":   ["trellis2"],
@@ -991,6 +1000,7 @@ class UnifiedAIBackend:
             "classification": ["classify", "categorize", "route", "triage", "sort"],
             "prompt_engineering": ["prompt", "super prompt", "template", "instruction"],
             "verification": ["verify", "cross-check", "validate output", "double-check", "confirm correctness"],
+            "game_content": ["npc", "dialogue", "encounter", "cutscene", "loot", "narration", "boss", "game content", "epitaph"],
         }
 
         for task_type, keywords in keyword_map.items():

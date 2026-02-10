@@ -1,6 +1,6 @@
 # Spec 023: SLATE Avatar System
 <!-- Auto-generated from specs/023-slate-avatar-system/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.695982+00:00 -->
+<!-- Generated: 2026-02-10T06:46:14.480805+00:00 -->
 
 ## Contents
 

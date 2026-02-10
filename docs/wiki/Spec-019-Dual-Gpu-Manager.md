@@ -1,6 +1,6 @@
 # Specification: Dual-GPU Manager
 <!-- Auto-generated from specs/019-dual-gpu-manager/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.645501+00:00 -->
+<!-- Generated: 2026-02-10T06:45:16.358832+00:00 -->
 
 | Property | Value |
 |----------|-------|

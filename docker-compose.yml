@@ -137,8 +137,9 @@ services:
               capabilities: [ gpu ]
         limits:
           memory: 16G
+    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in ollama image, use ollama CLI
     healthcheck:
-      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:11434/api/tags || exit 1" ]
+      test: [ "CMD", "ollama", "list" ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -163,8 +164,9 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
+    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in chromadb image, use bash /dev/tcp
     healthcheck:
-      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8000/api/v1/heartbeat || exit 1" ]
+      test: [ "CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'" ]
       interval: 30s
       timeout: 10s
       retries: 3

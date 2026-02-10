@@ -1,0 +1,290 @@
+{
+  "spec_id": "014-watchmaker-golden-ratio-ui",
+  "analyzed_at": "2026-02-10T07:40:03.380861+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 440,
+      "line_range": [
+        10,
+        20
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Core Ethos",
+      "anchor": "core-ethos",
+      "content_length": 176,
+      "line_range": [
+        21,
+        25
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "The Watchmaker Principles (Exhaustive)",
+      "anchor": "the-watchmaker-principles-exhaustive",
+      "content_length": 0,
+      "line_range": [
+        26,
+        27
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "1. PRECISION \u2014 The Horologist's Eye",
+          "anchor": "1-precision-the-horologists-eye",
+          "content_length": 207,
+          "line_range": [
+            28,
+            33
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "2. MECHANISM \u2014 The Visible Engine",
+          "anchor": "2-mechanism-the-visible-engine",
+          "content_length": 264,
+          "line_range": [
+            34,
+            39
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "3. DEPTH \u2014 The Layered Movement",
+          "anchor": "3-depth-the-layered-movement",
+          "content_length": 197,
+          "line_range": [
+            40,
+            44
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "4. FUNCTION \u2014 Purpose-Driven Design",
+          "anchor": "4-function-purpose-driven-design",
+          "content_length": 154,
+          "line_range": [
+            45,
+            50
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "5. CRAFT \u2014 Beauty in Technical Precision",
+          "anchor": "5-craft-beauty-in-technical-precision",
+          "content_length": 192,
+          "line_range": [
+            51,
+            56
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "The Golden Ratio System",
+      "anchor": "the-golden-ratio-system",
+      "content_length": 0,
+      "line_range": [
+        57,
+        58
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "\u03c6 (Phi) = 1.6180339887...",
+          "anchor": "\u03c6-phi-16180339887",
+          "content_length": 2011,
+          "line_range": [
+            59,
+            94
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Unified Color Palette (Token Unification)",
+      "anchor": "unified-color-palette-token-unification",
+      "content_length": 1171,
+      "line_range": [
+        95,
+        121
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Guided Operations Paradigm",
+      "anchor": "guided-operations-paradigm",
+      "content_length": 0,
+      "line_range": [
+        122,
+        123
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Principle: Buttons > Prompts",
+          "anchor": "principle-buttons-prompts",
+          "content_length": 268,
+          "line_range": [
+            124,
+            131
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Operation Groups",
+          "anchor": "operation-groups",
+          "content_length": 480,
+          "line_range": [
+            132,
+            143
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Prompt Ingestion in Onboarding",
+          "anchor": "prompt-ingestion-in-onboarding",
+          "content_length": 252,
+          "line_range": [
+            144,
+            154
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Schematic Design Principles",
+      "anchor": "schematic-design-principles",
+      "content_length": 0,
+      "line_range": [
+        155,
+        156
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Engineering Drawing Standards (from Spec 013)",
+          "anchor": "engineering-drawing-standards-from-spec-013",
+          "content_length": 145,
+          "line_range": [
+            157,
+            162
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Watchmaker Craft Details",
+          "anchor": "watchmaker-craft-details",
+          "content_length": 276,
+          "line_range": [
+            163,
+            170
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Application Surfaces",
+      "anchor": "application-surfaces",
+      "content_length": 371,
+      "line_range": [
+        171,
+        180
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Version",
+      "anchor": "version",
+      "content_length": 161,
+      "line_range": [
+        181,
+        189
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}

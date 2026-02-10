@@ -1,6 +1,6 @@
 # Spec 013: Engineering Drawing Theme System
 <!-- Auto-generated from specs/013-engineering-drawing-theme/spec.md -->
-<!-- Generated: 2026-02-10T05:31:19.564748+00:00 -->
+<!-- Generated: 2026-02-10T06:42:26.178966+00:00 -->
 
 | Property | Value |
 |----------|-------|

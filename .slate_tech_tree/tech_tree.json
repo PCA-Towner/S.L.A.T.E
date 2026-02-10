@@ -600,6 +600,19 @@
         "plugins/slate-copilot/src/slateRuntimeBackend.ts",
         "plugins/slate-copilot/src/tools.ts"
       ]
+    },
+    {
+      "id": "forge-game",
+      "name": "The Forge of SLATE",
+      "status": "in_progress",
+      "phase": 3,
+      "description": "AI-driven 2.5D dungeon scroller — spec-kit proof-of-concept, GitHub Pages brochure game, permission-gated AI NPCs, Da Vinci/Turner 8-bit art",
+      "paths": [
+        "specs/028-project-dragon-game/",
+        "src/forge/",
+        "docs/pages/forge.html",
+        "slate/forge_ai_engine.py"
+      ]
     }
   ],
   "edges": [
@@ -820,6 +833,10 @@
     {"from": "autonomous-loop", "to": "copilot-agent-bridge"},
     {"from": "copilot-sdk", "to": "copilot-agent-bridge"},
     {"from": "copilot-sdk", "to": "container-first-ext"},
-    {"from": "k8s-infra", "to": "container-first-ext"}
+    {"from": "k8s-infra", "to": "container-first-ext"},
+    {"from": "ui-dev", "to": "forge-game"},
+    {"from": "unified-ai-backend", "to": "forge-game"},
+    {"from": "spec-system", "to": "forge-game"},
+    {"from": "brand-identity", "to": "forge-game"}
   ]
 }

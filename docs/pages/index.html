@@ -1503,10 +1503,21 @@
         }
 
         /* — Fluid Typography Application — */
-        .hero h1 { font-size: var(--fluid-display) !important; }
-        .section-header h2 { font-size: var(--fluid-h2); }
-        .feature-card h3 { font-size: var(--fluid-h3); }
-        .section-header p { font-size: var(--fluid-body-lg); }
+        .hero h1 {
+            font-size: var(--fluid-display) !important;
+        }
+
+        .section-header h2 {
+            font-size: var(--fluid-h2);
+        }
+
+        .feature-card h3 {
+            font-size: var(--fluid-h3);
+        }
+
+        .section-header p {
+            font-size: var(--fluid-body-lg);
+        }
 
         /* — 3D Card Tilt Effect — */
         .feature-card,
@@ -1514,6 +1525,7 @@
             transform-style: preserve-3d;
             will-change: transform;
         }
+
         .feature-card.tilt-active,
         .health-card.tilt-active {
             transition: transform var(--tilt-transition), box-shadow 0.4s ease;
@@ -1529,8 +1541,12 @@
             pointer-events: none;
             animation: ripple-expand 600ms ease-out forwards;
         }
+
         @keyframes ripple-expand {
-            to { transform: scale(4); opacity: 0; }
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
         }
 
         /* — Text Reveal Animation — */
@@ -1538,11 +1554,13 @@
             overflow: hidden;
             display: inline-block;
         }
+
         .text-reveal-inner {
             display: inline-block;
             transform: translateY(120%);
             transition: transform 0.8s var(--ease-out-quint);
         }
+
         .text-reveal.revealed .text-reveal-inner {
             transform: translateY(0);
         }
@@ -1552,6 +1570,7 @@
             overflow: hidden;
             display: block;
         }
+
         .split-line-inner {
             display: block;
             transform: translateY(105%) rotate(2deg);
@@ -1559,6 +1578,7 @@
             opacity: 0;
             transition: transform 0.9s var(--ease-out-quint), opacity 0.6s ease;
         }
+
         .split-line.revealed .split-line-inner {
             transform: translateY(0) rotate(0deg);
             opacity: 1;
@@ -1568,9 +1588,11 @@
         .sdk-marquee:hover .sdk-marquee-inner {
             animation-play-state: paused;
         }
+
         .marquee-item {
             transition: transform 0.4s var(--ease-elastic), background 0.3s ease, box-shadow 0.3s ease;
         }
+
         .marquee-item:hover {
             transform: scale(1.08) translateY(-3px);
             background: rgba(184, 115, 51, 0.15);
@@ -1584,14 +1606,16 @@
             border: 1px solid rgba(184, 115, 51, 0.12);
             position: relative;
         }
+
         .card-stone::before {
             content: '';
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 40%, rgba(0,0,0,0.08) 100%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 40%, rgba(0, 0, 0, 0.08) 100%);
             pointer-events: none;
         }
+
         .card-stone::after {
             content: '';
             position: absolute;
@@ -1599,7 +1623,7 @@
             left: 0;
             right: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 30%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.08) 70%, transparent 100%);
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 70%, transparent 100%);
             pointer-events: none;
         }
 
@@ -1614,6 +1638,7 @@
             flex-direction: column;
             gap: 12px;
         }
+
         .section-dot {
             width: 8px;
             height: 8px;
@@ -1624,15 +1649,18 @@
             transition: all 0.4s var(--ease-out-quint);
             position: relative;
         }
+
         .section-dot.active {
             background: var(--sl-primary);
             box-shadow: 0 0 12px rgba(184, 115, 51, 0.5);
             transform: scale(1.4);
         }
+
         .section-dot:hover {
             background: var(--sl-primary-light);
             transform: scale(1.6);
         }
+
         .section-dot .dot-label {
             position: absolute;
             right: 20px;
@@ -1652,6 +1680,7 @@
             border: 1px solid rgba(184, 115, 51, 0.2);
             border-radius: 4px;
         }
+
         .section-dot:hover .dot-label {
             opacity: 1;
             transform: translateY(-50%) translateX(-4px);
@@ -1661,7 +1690,7 @@
         #cursorGlow {
             width: 500px;
             height: 500px;
-            background: radial-gradient(circle, rgba(184,115,51,0.06) 0%, rgba(184,115,51,0.02) 30%, transparent 70%);
+            background: radial-gradient(circle, rgba(184, 115, 51, 0.06) 0%, rgba(184, 115, 51, 0.02) 30%, transparent 70%);
             mix-blend-mode: screen;
         }
 
@@ -1670,6 +1699,7 @@
             position: relative;
             overflow: hidden;
         }
+
         .hero-stats .hero-stat::before {
             content: '';
             position: absolute;
@@ -1681,11 +1711,15 @@
             animation: morph-border 6s linear infinite;
             transition: opacity 0.4s ease;
         }
+
         .hero-stats .hero-stat:hover::before {
             opacity: 1;
         }
+
         @keyframes morph-border {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* — Enhanced Section Headers — Underline Reveal — */
@@ -1693,6 +1727,7 @@
             position: relative;
             display: inline-block;
         }
+
         .section-header h2::after {
             content: '';
             position: absolute;
@@ -1703,6 +1738,7 @@
             background: linear-gradient(90deg, var(--sl-primary), var(--sl-primary-light), transparent);
             transition: width 0.8s var(--ease-out-quint);
         }
+
         .section-header.revealed h2::after {
             width: 100%;
         }
@@ -1711,9 +1747,15 @@
         .status-jewel.active {
             animation: jewel-glow 2s ease-in-out infinite alternate;
         }
+
         @keyframes jewel-glow {
-            from { box-shadow: 0 0 6px rgba(76, 175, 80, 0.4), 0 0 12px rgba(76, 175, 80, 0.2); }
-            to   { box-shadow: 0 0 10px rgba(76, 175, 80, 0.6), 0 0 20px rgba(76, 175, 80, 0.3), 0 0 30px rgba(76, 175, 80, 0.1); }
+            from {
+                box-shadow: 0 0 6px rgba(76, 175, 80, 0.4), 0 0 12px rgba(76, 175, 80, 0.2);
+            }
+
+            to {
+                box-shadow: 0 0 10px rgba(76, 175, 80, 0.6), 0 0 20px rgba(76, 175, 80, 0.3), 0 0 30px rgba(76, 175, 80, 0.1);
+            }
         }
 
         /* — Floating Particles (CSS-only) — */
@@ -1724,6 +1766,7 @@
             pointer-events: none;
             z-index: 0;
         }
+
         .particle {
             position: absolute;
             width: 3px;
@@ -1733,25 +1776,80 @@
             opacity: 0;
             animation: particle-float 8s ease-in-out infinite;
         }
+
         @keyframes particle-float {
-            0%   { opacity: 0; transform: translateY(100vh) scale(0); }
-            10%  { opacity: 0.6; }
-            90%  { opacity: 0.2; }
-            100% { opacity: 0; transform: translateY(-20vh) scale(1.5); }
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+
+            10% {
+                opacity: 0.6;
+            }
+
+            90% {
+                opacity: 0.2;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-20vh) scale(1.5);
+            }
         }
-        .particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 7s; }
-        .particle:nth-child(2) { left: 25%; animation-delay: 1.2s; animation-duration: 9s; }
-        .particle:nth-child(3) { left: 40%; animation-delay: 2.4s; animation-duration: 6s; }
-        .particle:nth-child(4) { left: 55%; animation-delay: 0.8s; animation-duration: 10s; }
-        .particle:nth-child(5) { left: 70%; animation-delay: 3.1s; animation-duration: 8s; }
-        .particle:nth-child(6) { left: 85%; animation-delay: 1.7s; animation-duration: 7.5s; }
-        .particle:nth-child(7) { left: 15%; animation-delay: 4.0s; animation-duration: 9.5s; }
-        .particle:nth-child(8) { left: 60%; animation-delay: 2.0s; animation-duration: 6.5s; }
+
+        .particle:nth-child(1) {
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 7s;
+        }
+
+        .particle:nth-child(2) {
+            left: 25%;
+            animation-delay: 1.2s;
+            animation-duration: 9s;
+        }
+
+        .particle:nth-child(3) {
+            left: 40%;
+            animation-delay: 2.4s;
+            animation-duration: 6s;
+        }
+
+        .particle:nth-child(4) {
+            left: 55%;
+            animation-delay: 0.8s;
+            animation-duration: 10s;
+        }
+
+        .particle:nth-child(5) {
+            left: 70%;
+            animation-delay: 3.1s;
+            animation-duration: 8s;
+        }
+
+        .particle:nth-child(6) {
+            left: 85%;
+            animation-delay: 1.7s;
+            animation-duration: 7.5s;
+        }
+
+        .particle:nth-child(7) {
+            left: 15%;
+            animation-delay: 4.0s;
+            animation-duration: 9.5s;
+        }
+
+        .particle:nth-child(8) {
+            left: 60%;
+            animation-delay: 2.0s;
+            animation-duration: 6.5s;
+        }
 
         /* — Nav Link Letter Spacing on Hover — */
         .nav-links a {
             transition: color 0.3s ease, letter-spacing 0.4s var(--ease-out-quint);
         }
+
         .nav-links a:hover {
             letter-spacing: 0.06em;
         }
@@ -1762,9 +1860,15 @@
             background-size: 300% 100% !important;
             animation: gradient-shift 4s linear infinite;
         }
+
         @keyframes gradient-shift {
-            0%   { background-position: 0% 50%; }
-            100% { background-position: 300% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 300% 50%;
+            }
         }
 
         /* — Architecture Tab Active Glow — */
@@ -1778,7 +1882,10 @@
             background: var(--sl-primary);
             box-shadow: 0 2px 8px rgba(184, 115, 51, 0.4);
         }
-        .arch-tab { position: relative; }
+
+        .arch-tab {
+            position: relative;
+        }
 
         /* — Feature Card Inner Glow on Hover — */
         .feature-card:hover .icon-box {
@@ -1788,22 +1895,57 @@
 
         /* — v2 Responsive — */
         @media (max-width: 768px) {
-            .section-indicator { display: none; }
-            .particle-field { display: none; }
-            :root { --tilt-max: 6deg; }
+            .section-indicator {
+                display: none;
+            }
+
+            .particle-field {
+                display: none;
+            }
+
+            :root {
+                --tilt-max: 6deg;
+            }
         }
 
         /* — v2 Reduced Motion — */
         @media (prefers-reduced-motion: reduce) {
-            body::after { display: none; }
-            .particle-field { display: none; }
-            .hero-stats .hero-stat::before { animation: none; }
-            .status-jewel.active { animation: none; }
-            #scrollProgress { animation: none !important; }
-            .btn .ripple-ring { animation: none; }
-            .split-line-inner { transform: none; opacity: 1; }
-            .text-reveal-inner { transform: none; }
-            .section-dot { transition: none; }
+            body::after {
+                display: none;
+            }
+
+            .particle-field {
+                display: none;
+            }
+
+            .hero-stats .hero-stat::before {
+                animation: none;
+            }
+
+            .status-jewel.active {
+                animation: none;
+            }
+
+            #scrollProgress {
+                animation: none !important;
+            }
+
+            .btn .ripple-ring {
+                animation: none;
+            }
+
+            .split-line-inner {
+                transform: none;
+                opacity: 1;
+            }
+
+            .text-reveal-inner {
+                transform: none;
+            }
+
+            .section-dot {
+                transition: none;
+            }
         }
     </style>
 </head>
@@ -1823,7 +1965,8 @@
         <button class="section-dot active" data-section="hero"><span class="dot-label">Home</span></button>
         <button class="section-dot" data-section="health"><span class="dot-label">Health</span></button>
         <button class="section-dot" data-section="features"><span class="dot-label">Features</span></button>
-        <button class="section-dot" data-section="sdks" data-href="#sdk-integrations"><span class="dot-label">SDKs</span></button>
+        <button class="section-dot" data-section="sdks" data-href="#sdk-integrations"><span
+                class="dot-label">SDKs</span></button>
         <button class="section-dot" data-section="architecture"><span class="dot-label">Architecture</span></button>
         <button class="section-dot" data-section="roadmap"><span class="dot-label">Roadmap</span></button>
         <button class="section-dot" data-section="community"><span class="dot-label">Community</span></button>
@@ -2042,9 +2185,14 @@
         <section id="hero" class="hero" style="position: relative;">
             <!-- Floating Particles -->
             <div class="particle-field" aria-hidden="true">
-                <div class="particle"></div><div class="particle"></div><div class="particle"></div>
-                <div class="particle"></div><div class="particle"></div><div class="particle"></div>
-                <div class="particle"></div><div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
             </div>
             <div class="hero-version">
                 <span class="status-jewel active" aria-hidden="true"></span>
@@ -2397,11 +2545,15 @@
                             style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid rgba(184,115,51,0.2); position: relative;">
                             <div
                                 style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--sl-primary), var(--sl-primary-dark)); display: flex; align-items: center; justify-content: center;">
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Primary Architect">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" aria-label="Primary Architect">
                                     <!-- Compass rose / architect drafting symbol -->
-                                    <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z" fill="#E7E0D8" opacity="0.9"/>
-                                    <circle cx="12" cy="12" r="3" fill="none" stroke="#E7E0D8" stroke-width="1.5" opacity="0.6"/>
-                                </svg></div>
+                                    <path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z" fill="#E7E0D8"
+                                        opacity="0.9" />
+                                    <circle cx="12" cy="12" r="3" fill="none" stroke="#E7E0D8" stroke-width="1.5"
+                                        opacity="0.6" />
+                                </svg>
+                            </div>
                             <div>
                                 <div
                                     style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--sl-primary); letter-spacing: 0.15em; text-transform: uppercase;">
@@ -2457,12 +2609,17 @@
                             style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid rgba(76,175,80,0.15); position: relative;">
                             <div
                                 style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #4CAF50, #2E7D32); display: flex; align-items: center; justify-content: center;">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Terminal Agent">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" aria-label="Terminal Agent">
                                     <!-- Terminal / command prompt icon -->
-                                    <rect x="2" y="3" width="20" height="18" rx="2" fill="none" stroke="#E7E0D8" stroke-width="1.5"/>
-                                    <path d="M6 15L10 12L6 9" stroke="#E7E0D8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <line x1="13" y1="15" x2="18" y2="15" stroke="#E7E0D8" stroke-width="1.8" stroke-linecap="round"/>
-                                </svg></div>
+                                    <rect x="2" y="3" width="20" height="18" rx="2" fill="none" stroke="#E7E0D8"
+                                        stroke-width="1.5" />
+                                    <path d="M6 15L10 12L6 9" stroke="#E7E0D8" stroke-width="1.8" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <line x1="13" y1="15" x2="18" y2="15" stroke="#E7E0D8" stroke-width="1.8"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </div>
                             <div>
                                 <div
                                     style="font-family: var(--font-mono); font-size: 0.65rem; color: #4CAF50; letter-spacing: 0.15em; text-transform: uppercase;">
@@ -2519,12 +2676,17 @@
                             style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid rgba(33,150,243,0.15); position: relative;">
                             <div
                                 style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #2196F3, #1565C0); display: flex; align-items: center; justify-content: center;">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="IDE Agent">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" aria-label="IDE Agent">
                                     <!-- Code editor / IDE icon -->
-                                    <polyline points="8,6 2,12 8,18" fill="none" stroke="#E7E0D8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <polyline points="16,6 22,12 16,18" fill="none" stroke="#E7E0D8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <line x1="14" y1="4" x2="10" y2="20" stroke="#E7E0D8" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
-                                </svg></div>
+                                    <polyline points="8,6 2,12 8,18" fill="none" stroke="#E7E0D8" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <polyline points="16,6 22,12 16,18" fill="none" stroke="#E7E0D8" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <line x1="14" y1="4" x2="10" y2="20" stroke="#E7E0D8" stroke-width="1.5"
+                                        stroke-linecap="round" opacity="0.7" />
+                                </svg>
+                            </div>
                             <div>
                                 <div
                                     style="font-family: var(--font-mono); font-size: 0.65rem; color: #2196F3; letter-spacing: 0.15em; text-transform: uppercase;">
@@ -2804,6 +2966,39 @@
 
                 <!-- Watchmaker Cards with Gear Headers -->
                 <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+
+                    <!-- Project Dragon Card -->
+                    <article class="feature-card"
+                        style="border-color: rgba(184,115,51,0.3); background: linear-gradient(135deg, var(--sl-surface-variant), rgba(13,27,42,0.4));">
+                        <div
+                            style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(184,115,51,0.15);">
+                            <div
+                                style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                🐉
+                            </div>
+                            <div>
+                                <div
+                                    style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--sl-primary); letter-spacing: 0.15em;">
+                                    SPEC-KIT DEMO</div>
+                                <div style="font-size: 1.1rem; font-weight: 600;">Project Dragon</div>
+                            </div>
+                            <span class="status-jewel active" style="margin-left: auto;" aria-label="Active"></span>
+                        </div>
+                        <p style="color: var(--sl-on-surface-variant); font-size: 0.9375rem; margin-bottom: 16px;">
+                            AI-enabled adventure game demonstrating Spec-Kit logic, permission systems, and 8-bit Da
+                            Vinci aesthetic.</p>
+                        <a href="dragon/index.html"
+                            style="display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 14px; background: rgba(184,90,60,0.15); border: 1px solid var(--sl-primary); border-radius: 8px; color: var(--sl-primary-light); text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: background 0.2s;"
+                            onmouseover="this.style.background='rgba(184,90,60,0.3)'"
+                            onmouseout="this.style.background='rgba(184,90,60,0.15)'">
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                <polygon points="4,2 11,7 4,12" fill="currentColor" />
+                            </svg>
+                            Play Prototype
+                        </a>
+                        <span class="feature-badge" style="margin-top: 16px; background: var(--sl-primary);">INTERACTIVE
+                            DEMO</span>
+                    </article>
 
                     <!-- Token System Card -->
                     <article class="feature-card"
@@ -3794,9 +3989,9 @@
 
             // ═══ 3D Card Tilt Effect ═══
             if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelectorAll('.feature-card, .health-card').forEach(function(card) {
+                document.querySelectorAll('.feature-card, .health-card').forEach(function (card) {
                     card.classList.add('tilt-active');
-                    card.addEventListener('mousemove', function(e) {
+                    card.addEventListener('mousemove', function (e) {
                         var rect = card.getBoundingClientRect();
                         var x = (e.clientX - rect.left) / rect.width;
                         var y = (e.clientY - rect.top) / rect.height;
@@ -3804,31 +3999,31 @@
                         var tiltY = (x - 0.5) * 12;
                         card.style.transform = 'perspective(1000px) rotateX(' + tiltX + 'deg) rotateY(' + tiltY + 'deg) scale3d(1.02, 1.02, 1.02)';
                     });
-                    card.addEventListener('mouseleave', function() {
+                    card.addEventListener('mouseleave', function () {
                         card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
                     });
                 });
             }
 
             // ═══ Magnetic Button Effect ═══
-            document.querySelectorAll('.btn').forEach(function(btn) {
+            document.querySelectorAll('.btn').forEach(function (btn) {
                 btn.style.position = 'relative';
                 btn.style.overflow = 'hidden';
                 if (window.matchMedia('(pointer: fine)').matches) {
-                    btn.addEventListener('mousemove', function(e) {
+                    btn.addEventListener('mousemove', function (e) {
                         var rect = btn.getBoundingClientRect();
                         var x = e.clientX - rect.left - rect.width / 2;
                         var y = e.clientY - rect.top - rect.height / 2;
                         btn.style.transform = 'translate(' + (x * 0.2) + 'px, ' + (y * 0.2) + 'px)';
                     });
-                    btn.addEventListener('mouseleave', function() {
+                    btn.addEventListener('mouseleave', function () {
                         btn.style.transform = 'translate(0, 0)';
                         btn.style.transition = 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-                        setTimeout(function() { btn.style.transition = ''; }, 600);
+                        setTimeout(function () { btn.style.transition = ''; }, 600);
                     });
                 }
                 // Ripple effect on click
-                btn.addEventListener('click', function(e) {
+                btn.addEventListener('click', function (e) {
                     var rect = btn.getBoundingClientRect();
                     var ripple = document.createElement('span');
                     ripple.className = 'ripple-ring';
@@ -3837,13 +4032,13 @@
                     ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
                     ripple.style.marginLeft = ripple.style.marginTop = -(Math.max(rect.width, rect.height) / 2) + 'px';
                     btn.appendChild(ripple);
-                    setTimeout(function() { ripple.remove(); }, 700);
+                    setTimeout(function () { ripple.remove(); }, 700);
                 });
             });
 
             // ═══ Text Reveal on Scroll ═══
-            var textRevealObserver = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
+            var textRevealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('revealed');
                         textRevealObserver.unobserve(entry.target);
@@ -3852,7 +4047,7 @@
             }, { threshold: 0.15, rootMargin: '-60px' });
 
             // Apply text-reveal to section headers
-            document.querySelectorAll('.section-header').forEach(function(header) {
+            document.querySelectorAll('.section-header').forEach(function (header) {
                 header.classList.add('text-reveal');
                 textRevealObserver.observe(header);
             });
@@ -3860,12 +4055,12 @@
             // ═══ Section Indicator Tracking ═══
             var sectionDots = document.querySelectorAll('.section-dot');
             var trackedSections = [];
-            sectionDots.forEach(function(dot) {
+            sectionDots.forEach(function (dot) {
                 var sectionId = dot.dataset.href ? dot.dataset.href.replace('#', '') : dot.dataset.section;
                 var el = document.getElementById(sectionId);
                 if (el) trackedSections.push({ el: el, dot: dot });
 
-                dot.addEventListener('click', function() {
+                dot.addEventListener('click', function () {
                     var targetId = dot.dataset.href ? dot.dataset.href.replace('#', '') : dot.dataset.section;
                     var target = document.getElementById(targetId);
                     if (target) {
@@ -3875,17 +4070,17 @@
             });
 
             if (trackedSections.length > 0) {
-                var sectionObserver = new IntersectionObserver(function(entries) {
-                    entries.forEach(function(entry) {
+                var sectionObserver = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
                         if (entry.isIntersecting) {
-                            sectionDots.forEach(function(d) { d.classList.remove('active'); });
-                            trackedSections.forEach(function(s) {
+                            sectionDots.forEach(function (d) { d.classList.remove('active'); });
+                            trackedSections.forEach(function (s) {
                                 if (s.el === entry.target) s.dot.classList.add('active');
                             });
                         }
                     });
                 }, { threshold: 0.2, rootMargin: '-100px 0px -40% 0px' });
-                trackedSections.forEach(function(s) { sectionObserver.observe(s.el); });
+                trackedSections.forEach(function (s) { sectionObserver.observe(s.el); });
             }
 
             // ═══ Enhanced Cursor Glow (Lerped) ═══
@@ -3893,7 +4088,7 @@
             var cursorCurrent = { x: 0, y: 0 };
             var cursorEl = document.getElementById('cursorGlow');
             if (cursorEl && window.matchMedia('(pointer: fine)').matches) {
-                document.addEventListener('mousemove', function(e) {
+                document.addEventListener('mousemove', function (e) {
                     cursorTarget.x = e.clientX;
                     cursorTarget.y = e.clientY;
                 });

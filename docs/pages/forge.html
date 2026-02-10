@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description"
+        content="The Forge of SLATE — An AI-driven 2.5D dungeon scroller. Slay the dragon. Chemistry meets engineering. Permanent death. Built with SLATE spec-kit.">
+    <meta name="keywords"
+        content="slate game, ai game, dungeon crawler, 8-bit, local ai, ollama, roguelike, permadeath">
+    <meta name="author" content="S.L.A.T.E.">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="The Forge of SLATE — AI Dungeon Scroller">
+    <meta property="og:description"
+        content="An 8-bit dungeon scroller powered by local AI. Chemistry + engineering magic. Permanent death. Play in your browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/forge.html">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Forge of SLATE — AI Dungeon Scroller">
+    <meta name="twitter:description"
+        content="An 8-bit dungeon scroller powered by local AI. Chemistry + engineering magic. Permanent death.">
+
+    <title>The Forge of SLATE — AI Dungeon Scroller</title>
+    <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+    <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/forge.html">
+    <link rel="stylesheet" href="css/watchmaker.css">
+    <link rel="stylesheet" href="css/forge.css">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "The Forge of SLATE",
+        "description": "AI-driven 2.5D dungeon scroller with chemistry and engineering magic. Built with SLATE spec-kit.",
+        "genre": ["Dungeon Crawler", "Roguelike", "RPG"],
+        "gamePlatform": "Web Browser",
+        "applicationCategory": "Game",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "operatingSystem": "Any (Web Browser)",
+        "author": {
+            "@type": "Organization",
+            "name": "Synchronized Living Architecture",
+            "url": "https://github.com/SynchronizedLivingArchitecture"
+        }
+    }
+    </script>
+</head>
+
+<body class="forge-body">
+    <!-- Loading screen -->
+    <div id="forge-loading" class="forge-loading">
+        <div class="forge-loading-inner">
+            <div class="forge-gear-spinner"></div>
+            <h1 class="forge-title">THE FORGE OF SLATE</h1>
+            <p class="forge-subtitle">Initializing systems...</p>
+            <div class="forge-loading-bar">
+                <div class="forge-loading-fill" id="loading-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game canvas (fills viewport) -->
+    <canvas id="forge-canvas" tabindex="0"></canvas>
+
+    <!-- Touch controls overlay (mobile) -->
+    <div id="forge-touch-controls" class="forge-touch-controls" style="display:none;">
+        <div class="touch-dpad">
+            <button class="touch-btn touch-up" data-key="up" aria-label="Move up">&#9650;</button>
+            <button class="touch-btn touch-left" data-key="left" aria-label="Move left">&#9664;</button>
+            <button class="touch-btn touch-right" data-key="right" aria-label="Move right">&#9654;</button>
+            <button class="touch-btn touch-down" data-key="down" aria-label="Move down">&#9660;</button>
+        </div>
+        <div class="touch-actions">
+            <button class="touch-btn touch-action" data-key="action" aria-label="Action">A</button>
+            <button class="touch-btn touch-cancel" data-key="cancel" aria-label="Cancel">B</button>
+        </div>
+    </div>
+
+    <!-- AI connection indicator -->
+    <div id="forge-ai-status" class="forge-ai-status">
+        <span class="ai-jewel" id="ai-jewel"></span>
+        <span class="ai-label" id="ai-label">Offline</span>
+    </div>
+
+    <!-- Back to SLATE link -->
+    <a href="index.html" class="forge-back-link" title="Back to S.L.A.T.E.">
+        &larr; S.L.A.T.E.
+    </a>
+
+    <!-- Game script (built from src/forge/) -->
+    <script src="js/forge.bundle.js"></script>
+</body>
+
+</html>

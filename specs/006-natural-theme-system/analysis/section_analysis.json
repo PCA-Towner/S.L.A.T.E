@@ -1,0 +1,332 @@
+{
+  "spec_id": "006-natural-theme-system",
+  "analyzed_at": "2026-02-10T07:39:58.683189+00:00",
+  "sections": [
+    {
+      "level": 2,
+      "title": "Overview",
+      "anchor": "overview",
+      "content_length": 322,
+      "line_range": [
+        8,
+        16
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Design Inspiration Source",
+      "anchor": "design-inspiration-source",
+      "content_length": 395,
+      "line_range": [
+        17,
+        28
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Procedural Theme System",
+      "anchor": "procedural-theme-system",
+      "content_length": 0,
+      "line_range": [
+        29,
+        30
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Theme Slider Concept",
+          "anchor": "theme-slider-concept",
+          "content_length": 348,
+          "line_range": [
+            31,
+            45
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "CSS Variable Interpolation",
+          "anchor": "css-variable-interpolation",
+          "content_length": 287,
+          "line_range": [
+            46,
+            57
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Natural Color Palette",
+          "anchor": "natural-color-palette",
+          "content_length": 249,
+          "line_range": [
+            58,
+            91
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Component Architecture",
+      "anchor": "component-architecture",
+      "content_length": 0,
+      "line_range": [
+        92,
+        93
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "Linux-Style Modular Structure",
+          "anchor": "linux-style-modular-structure",
+          "content_length": 1159,
+          "line_range": [
+            94,
+            116
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Widget Categories",
+          "anchor": "widget-categories",
+          "content_length": 85,
+          "line_range": [
+            117,
+            167
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Hardware Control Interface",
+      "anchor": "hardware-control-interface",
+      "content_length": 0,
+      "line_range": [
+        168,
+        169
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "GPU Panel",
+          "anchor": "gpu-panel",
+          "content_length": 579,
+          "line_range": [
+            170,
+            186
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Benchmark Display",
+          "anchor": "benchmark-display",
+          "content_length": 535,
+          "line_range": [
+            187,
+            201
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Docker Integration Panel",
+      "anchor": "docker-integration-panel",
+      "content_length": 725,
+      "line_range": [
+        202,
+        221
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Typography System",
+      "anchor": "typography-system",
+      "content_length": 658,
+      "line_range": [
+        222,
+        243
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Spacing System",
+      "anchor": "spacing-system",
+      "content_length": 277,
+      "line_range": [
+        244,
+        257
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Animation System",
+      "anchor": "animation-system",
+      "content_length": 350,
+      "line_range": [
+        258,
+        277
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Responsive Breakpoints",
+      "anchor": "responsive-breakpoints",
+      "content_length": 202,
+      "line_range": [
+        278,
+        288
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Implementation Files",
+      "anchor": "implementation-files",
+      "content_length": 0,
+      "line_range": [
+        289,
+        290
+      ],
+      "subsections": [
+        {
+          "level": 3,
+          "title": "New Files",
+          "anchor": "new-files",
+          "content_length": 211,
+          "line_range": [
+            291,
+            296
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        },
+        {
+          "level": 3,
+          "title": "Modified Files",
+          "anchor": "modified-files",
+          "content_length": 131,
+          "line_range": [
+            297,
+            300
+          ],
+          "subsections": [],
+          "analysis": {
+            "error": "HTTP Error 404: Not Found"
+          }
+        }
+      ],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "API Endpoints (New)",
+      "anchor": "api-endpoints-new",
+      "content_length": 448,
+      "line_range": [
+        301,
+        312
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Accessibility Requirements",
+      "anchor": "accessibility-requirements",
+      "content_length": 205,
+      "line_range": [
+        313,
+        320
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    },
+    {
+      "level": 2,
+      "title": "Files Modified",
+      "anchor": "files-modified",
+      "content_length": 221,
+      "line_range": [
+        321,
+        327
+      ],
+      "subsections": [],
+      "analysis": {
+        "error": "HTTP Error 404: Not Found"
+      }
+    }
+  ]
+}
