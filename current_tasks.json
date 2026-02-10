@@ -191,10 +191,36 @@
       "completed_by": "autonomous_loop",
       "started_at": "2026-02-09T11:53:30.211240+00:00",
       "started_by": "autonomous_loop"
+    },
+    {
+      "id": "dmi_oneshot_012",
+      "title": "Deep Magic Integrator + One-Shot Detector (Code Intelligence)",
+      "description": "Created deep_magic_integrator.py (1834 lines): classifies code into Deep Magic/Black Magic/Heavy Wizardry tiers from Jargon File taxonomy. Pre-write gate in autonomous loop blocks risky arcane code modifications. MCP tool (slate_dmi) with classify/analyze/risk/validate/integrate actions. Created one_shot_detector.py (463 lines): P011-ONESHOT protocol classifying tasks as ONE_SHOT/FEW_SHOT/MULTI_STEP. Integrated into execute_task() to skip DIAGNOSE phase for simple tasks. 111 tests passing (51 DMI + 60 OneShot). Tech tree v3.2.0 with 2 new nodes and 5 edges.",
+      "priority": "high",
+      "assigned_to": "claude-code",
+      "source": "user_request",
+      "file_paths": "slate/deep_magic_integrator.py, slate/dmi_config.py, slate/dmi_patterns.py, slate/one_shot_detector.py, slate/slate_unified_autonomous.py, slate/mcp_server.py, .claude/behaviors/slate-protocols.md, tests/test_deep_magic_integrator.py, tests/test_one_shot_detector.py",
+      "status": "completed",
+      "created_at": "2026-02-10T18:00:00+00:00",
+      "completed_at": "2026-02-10T18:30:00+00:00",
+      "completed_by": "claude-code"
+    },
+    {
+      "id": "dmi_extension_013",
+      "title": "DMI @slate Extension Registration (36th LM Tool)",
+      "description": "Registered Deep Magic Integrator in @slate VS Code extension: Added IDmiParams interface, DmiTool class (classify/analyze/risk/integrate/validate/status actions), registered as 36th LM tool in registerSlateTools(). Added package.json contribution with full input schema (action enum, code, file_path, task_id, is_modification, context). Fixed 12+ type errors in DMI files (dmi_patterns.py type annotations, deep_magic_integrator.py unused imports, type narrowing). All 111 tests passing.",
+      "priority": "high",
+      "assigned_to": "claude-code",
+      "source": "continuation",
+      "file_paths": "plugins/slate-copilot/src/tools.ts, plugins/slate-copilot/package.json, slate/deep_magic_integrator.py, slate/dmi_patterns.py",
+      "status": "completed",
+      "created_at": "2026-02-11T02:00:00+00:00",
+      "completed_at": "2026-02-11T02:15:00+00:00",
+      "completed_by": "claude-code"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
   "last_cleaned": "2026-02-10T06:39:39.780482+00:00",
   "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
-  "last_updated": "2026-02-10T06:39:39.780482+00:00"
+  "last_updated": "2026-02-11T02:15:00.000000+00:00"
 }
