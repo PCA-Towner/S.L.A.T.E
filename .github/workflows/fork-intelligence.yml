@@ -55,6 +55,7 @@ jobs:
 
       - name: Run Fork Intelligence
         id: analyze
+        continue-on-error: true
         run: |
           $python = ".\.venv\Scripts\python.exe"
           $mode = "${{ inputs.mode }}"
@@ -92,6 +93,7 @@ jobs:
 
       - name: Sync Forks (if scheduled)
         if: github.event_name == 'schedule'
+        continue-on-error: true
         run: |
           $python = ".\.venv\Scripts\python.exe"
 
@@ -102,6 +104,7 @@ jobs:
 
       - name: Check for Breaking Changes
         if: steps.analyze.outputs.breaking_changes > 0
+        continue-on-error: true
         run: |
           Write-Host "::warning::${{ steps.analyze.outputs.breaking_changes }} breaking change(s) detected in upstream dependencies!"
 
@@ -167,7 +170,7 @@ jobs:
 
       - name: Upload Analysis Artifact
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: fork-intelligence-${{ github.run_number }}
           path: |

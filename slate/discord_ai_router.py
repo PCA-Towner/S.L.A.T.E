@@ -45,6 +45,7 @@ logger = logging.getLogger("slate.discord.ai_router")
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
 
 # Model routing table — maps question types to optimal models
+# Priority: Microsoft Phi-4 (14B) > slate-coder > slate-planner > slate-fast
 MODEL_ROUTES = {
     "code": {
         "model": "slate-coder",
@@ -68,11 +69,28 @@ MODEL_ROUTES = {
         "emoji": "⚡",
     },
     "support": {
-        "model": "slate-planner",
-        "description": "7B — used for support questions with context",
-        "max_tokens": 1536,
+        "model": "phi4",  # Microsoft Phi-4 14B for best reasoning
+        "fallback": "slate-planner",  # Fallback if phi4 not available
+        "description": "14B Microsoft Phi-4 — state-of-the-art reasoning",
+        "max_tokens": 2048,
         "temperature": 0.5,
-        "emoji": "🎓",
+        "emoji": "🧠",
+    },
+    "reasoning": {
+        "model": "phi4",
+        "fallback": "slate-coder",
+        "description": "14B Microsoft Phi-4 — complex reasoning tasks",
+        "max_tokens": 2048,
+        "temperature": 0.4,
+        "emoji": "🔮",
+    },
+    "quick": {
+        "model": "phi4-mini",
+        "fallback": "slate-fast",
+        "description": "3.8B Microsoft Phi-4-mini — fast + smart",
+        "max_tokens": 1024,
+        "temperature": 0.6,
+        "emoji": "⚡",
     },
 }
 
@@ -126,13 +144,29 @@ class DiscordAIRouter:
     def classify_question(self, question: str) -> str:
         """Classify a question into a routing category.
 
-        Returns one of: 'code', 'planning', 'general', 'support'
+        Returns one of: 'code', 'planning', 'reasoning', 'support', 'quick', 'general'
         """
         q_lower = question.lower()
 
         # Count keyword matches
         code_score = sum(1 for kw in CODE_KEYWORDS if kw in q_lower)
         plan_score = sum(1 for kw in PLANNING_KEYWORDS if kw in q_lower)
+
+        # Complex reasoning indicators (use Phi-4 for these)
+        reasoning_keywords = [
+            "why", "explain", "understand", "compare", "difference",
+            "best practice", "recommend", "should i", "trade-off",
+            "pros and cons", "alternatives", "reasoning", "logic",
+        ]
+        reasoning_score = sum(1 for kw in reasoning_keywords if kw in q_lower)
+
+        # Short simple questions get quick route (Phi-4-mini)
+        if len(question) < 50 and "?" in question:
+            return "quick"
+
+        # Complex reasoning questions → Phi-4
+        if reasoning_score >= 2:
+            return "reasoning"
 
         if code_score >= 2 or (code_score >= 1 and plan_score == 0):
             return "code"
@@ -186,7 +220,23 @@ class DiscordAIRouter:
         # Classify the question
         route = self.classify_question(question)
         route_config = MODEL_ROUTES[route]
-        model = force_model or route_config["model"]
+
+        # Get available models to check if primary is available
+        available_models = await self.get_available_models()
+        primary_model = route_config["model"]
+        fallback_model = route_config.get("fallback")
+
+        # Use fallback if primary not available
+        if force_model:
+            model = force_model
+        elif primary_model in available_models:
+            model = primary_model
+        elif fallback_model and fallback_model in available_models:
+            model = fallback_model
+            logger.info(f"Using fallback model {model} (primary {primary_model} not available)")
+        else:
+            model = primary_model  # Try anyway, will fail gracefully
+
         max_tokens = route_config["max_tokens"]
         temperature = route_config["temperature"]
 

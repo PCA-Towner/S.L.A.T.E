@@ -57,19 +57,24 @@ class QuestionDetector:
     """
 
     # SLATE-specific keywords (case-insensitive)
-    SLATE_KEYWORDS = [
-        "slate", "s.l.a.t.e", "ollama", "gpu", "dashboard", "tech tree",
-        "kubernetes", "k8s", "workflow", "spec", "chromadb", "inference",
-        "action guard", "actionguard", "token", "fork", "contribution",
-        "install", "watchmaker", "design system", "api", "mcp", "agent",
-        "dual gpu", "rtx 5070", "mistral", "foundry", "claude code",
-        "fastapi", "d3.js", "github pages", "discord bot", "slate.bot",
-        "slate.ai", "daniel perry", "synchronized living",
-        "tech tree", "schematic", "blueprint", "orrery",
-        "agentic", "autonomous", "self-hosted", "runner",
-        "deployment", "docker", "helm", "kustomize",
-        "pii scanner", "sdk source guard", "security",
+    # NOTE: These MUST be SLATE-specific to avoid false triggers on common tech terms
+    # High-confidence keywords (very SLATE-specific)
+    SLATE_KEYWORDS_HIGH = [
+        "slate", "s.l.a.t.e", "slate.bot", "slate.ai", "slatebot",
+        "synchronized living", "daniel perry", "tech tree",
+        "watchmaker", "actionguard", "action guard", "spec-kit", "speckit",
+        "sdk source guard", "pii scanner", "slate dashboard",
+        "slate runner", "slate workflow", "slate status",
+        "rtx 5070", "dual gpu",
     ]
+    # Medium-confidence keywords (need context or another keyword)
+    SLATE_KEYWORDS_MEDIUM = [
+        "ollama", "chromadb", "mistral-nemo", "foundry local",
+        "mcp server", "claude code", "tech tree", "orrery",
+        "schematic", "blueprint", "d3.js dashboard",
+    ]
+    # Legacy list for backwards compatibility (will be deprecated)
+    SLATE_KEYWORDS = SLATE_KEYWORDS_HIGH + SLATE_KEYWORDS_MEDIUM
 
     # Question patterns (regex, case-insensitive)
     QUESTION_PATTERNS = [
@@ -133,22 +138,26 @@ class QuestionDetector:
         content_lower = content.lower()
         confidence = 0.0
 
-        # ── Keyword matching ─────────────────────────────────────
-        keyword_hits = 0
-        for kw in cls.SLATE_KEYWORDS:
-            if kw in content_lower:
-                keyword_hits += 1
+        # ── Keyword matching (tiered) ─────────────────────────────
+        # High-confidence keywords are SLATE-specific → strong signal
+        # Medium-confidence keywords need additional context
+        high_hits = sum(1 for kw in cls.SLATE_KEYWORDS_HIGH if kw in content_lower)
+        medium_hits = sum(1 for kw in cls.SLATE_KEYWORDS_MEDIUM if kw in content_lower)
 
-        if keyword_hits == 0:
-            return False, 0.0  # No SLATE keywords → not relevant
+        # No SLATE keywords at all → not relevant
+        if high_hits == 0 and medium_hits == 0:
+            return False, 0.0
 
-        # Keyword confidence: 1 hit = 0.4, 2 = 0.6, 3+ = 0.7
-        if keyword_hits >= 3:
-            confidence = 0.7
-        elif keyword_hits >= 2:
-            confidence = 0.6
-        else:
-            confidence = 0.4
+        # High keywords give strong confidence
+        # Medium keywords give weaker confidence (need question pattern)
+        if high_hits >= 2:
+            confidence = 0.75
+        elif high_hits == 1:
+            confidence = 0.55
+        elif medium_hits >= 2:
+            confidence = 0.45
+        elif medium_hits == 1:
+            confidence = 0.30  # Need question pattern to reach threshold
 
         # ── Question pattern matching ─────────────────────────────
         is_question_pattern = False
@@ -161,8 +170,13 @@ class QuestionDetector:
             confidence += 0.25  # Boost for question patterns
 
         # ── Threshold ────────────────────────────────────────────
-        # Need at least 0.5 confidence to auto-respond
-        is_question = confidence >= 0.5
+        # Need at least 0.55 confidence to auto-respond
+        # This requires either:
+        #   - One high-confidence keyword (0.55), OR
+        #   - Two medium keywords + question pattern (0.45 + 0.25 = 0.70), OR
+        #   - One high keyword + question pattern (0.55 + 0.25 = 0.80)
+        # Single medium keywords alone (0.30 + 0.25 = 0.55) just barely qualify
+        is_question = confidence >= 0.55
         return is_question, min(confidence, 1.0)
 
 

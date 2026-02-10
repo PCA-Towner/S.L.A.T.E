@@ -93,7 +93,8 @@ class SlateRunnerManager:
         runner_file = self.runner_dir / ".runner"
         if runner_file.exists():
             try:
-                return json.loads(runner_file.read_text(encoding="utf-8-sig"))
+                data: Dict[str, Any] = json.loads(runner_file.read_text(encoding="utf-8-sig"))
+                return data
             except (json.JSONDecodeError, IOError):
                 return None
         return None
@@ -105,7 +106,8 @@ class SlateRunnerManager:
         slate_config = self.runner_dir / ".slate_runner_config.json"
         if slate_config.exists():
             try:
-                return json.loads(slate_config.read_text(encoding="utf-8"))
+                data: Dict[str, Any] = json.loads(slate_config.read_text(encoding="utf-8"))
+                return data
             except (json.JSONDecodeError, IOError):
                 return None
         return None
@@ -167,7 +169,7 @@ class SlateRunnerManager:
 
     def _detect_github(self) -> Dict[str, Any]:
         """Detect GitHub repository and authentication state."""
-        result = {"authenticated": False, "repo": None, "workflows": []}
+        result: Dict[str, Any] = {"authenticated": False, "repo": None, "workflows": []}
 
         try:
             auth_check = subprocess.run(
@@ -207,7 +209,7 @@ class SlateRunnerManager:
 
     def setup(self, force: bool = False) -> Dict[str, Any]:
         """Auto-configure runner for SLATE agentic workflows."""
-        result = {"success": False, "actions": [], "errors": []}
+        result: Dict[str, Any] = {"success": False, "actions": [], "errors": []}
 
         detection = self.detect()
 

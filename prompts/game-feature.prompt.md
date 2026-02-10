@@ -1,6 +1,6 @@
 ---
 name: game-feature
-description: Autonomous game feature development for SLATE game projects (Project Dragon, etc.)
+description: Autonomous game feature development for SLATE game projects (Project Phoenix, etc.)
 model: slate-coder
 ---
 
@@ -32,3 +32,4 @@ The game uses:
 - All new systems must integrate with the existing game loop in `game.js`
 - Use requestAnimationFrame-based timing, not setInterval
 - Keep functions small and testable
+

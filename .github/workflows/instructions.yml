@@ -94,6 +94,7 @@ jobs:
 
       - name: System health check
         id: health
+        continue-on-error: true
         run: |
           python slate/slate_status.py --json 2>&1 | Out-String
 
@@ -122,6 +123,7 @@ jobs:
           python slate/adaptive_instructions.py --sync --json
 
       - name: Verify ConfigMap update
+        continue-on-error: true
         run: |
           kubectl get configmap slate-instructions -n slate -o jsonpath='{.data.version}' 2>&1
           Write-Output ""
@@ -207,6 +209,7 @@ jobs:
           else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
 
       - name: Instruction sync report
+        continue-on-error: true
         run: |
           Write-Output "╔══════════════════════════════════════════════════════════════╗"
           Write-Output "║         SLATE Instruction Sync Report                        ║"

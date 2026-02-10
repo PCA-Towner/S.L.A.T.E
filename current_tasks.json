@@ -219,41 +219,108 @@
       "completed_by": "claude-code"
     },
     {
-      "id": "dragon_combat_014",
-      "title": "Project Dragon: Combat System (d20 mechanics, enemies, turn-based battles)",
-      "description": "Implement the combat system for Project Dragon. Create a new combat.js module with: d20 dice rolling mechanics, enemy class (skeleton, slime, dragon) with HP/ATK/DEF stats, turn-based battle loop (player attacks, enemy attacks, resolution), hit/miss calculated via d20 + modifiers vs AC, damage display and death animations. Integrate with existing game.js loop and renderer.js for battle UI overlay.",
+      "id": "phoenix_combat_014",
+      "title": "Project Phoenix: Combat System (d20 mechanics, enemies, turn-based battles)",
+      "description": "Implement the combat system for Project Phoenix. Create a new combat.js module with: d20 dice rolling mechanics, enemy class (skeleton, slime, dragon) with HP/ATK/DEF stats, turn-based battle loop (player attacks, enemy attacks, resolution), hit/miss calculated via d20 + modifiers vs AC, damage display and death animations. Integrate with existing game.js loop and renderer.js for battle UI overlay.",
       "priority": "high",
       "assigned_to": "ALPHA",
       "source": "user_request",
-      "file_paths": "docs/pages/dragon/js/combat.js, docs/pages/dragon/js/game.js, docs/pages/dragon/js/renderer.js",
-      "status": "pending",
-      "created_at": "2026-02-10T21:50:00+00:00"
+      "file_paths": "docs/pages/phoenix/js/combat.js, docs/pages/phoenix/js/game.js, docs/pages/phoenix/js/renderer.js",
+      "status": "completed",
+      "created_at": "2026-02-10T21:50:00+00:00",
+      "started_at": "2026-02-10T22:06:58.280525+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-10T22:08:59.686487+00:00",
+      "completed_by": "autonomous_loop"
     },
     {
-      "id": "dragon_rooms_015",
-      "title": "Project Dragon: Dungeon Room System (procedural rooms, doors, transitions)",
-      "description": "Implement a dungeon room system for Project Dragon. Create rooms.js with: Room class (walls, floor tiles, doors, hazards, treasure), procedural room generation (rectangular rooms with random features), door/transition system (player walks to edge to move between rooms), room state persistence (cleared enemies, opened chests). Integrate with systems.js for collision and renderer.js for room drawing.",
+      "id": "phoenix_rooms_015",
+      "title": "Project Phoenix: Dungeon Room System (procedural rooms, doors, transitions)",
+      "description": "Implement a dungeon room system for Project Phoenix. Create rooms.js with: Room class (walls, floor tiles, doors, hazards, treasure), procedural room generation (rectangular rooms with random features), door/transition system (player walks to edge to move between rooms), room state persistence (cleared enemies, opened chests). Integrate with systems.js for collision and renderer.js for room drawing.",
       "priority": "high",
       "assigned_to": "ALPHA",
       "source": "user_request",
-      "file_paths": "docs/pages/dragon/js/rooms.js, docs/pages/dragon/js/systems.js, docs/pages/dragon/js/renderer.js",
-      "status": "pending",
-      "created_at": "2026-02-10T21:50:00+00:00"
+      "file_paths": "docs/pages/phoenix/js/rooms.js, docs/pages/phoenix/js/systems.js, docs/pages/phoenix/js/renderer.js",
+      "status": "completed",
+      "created_at": "2026-02-10T21:50:00+00:00",
+      "started_at": "2026-02-10T22:09:08.480195+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-10T22:09:24.996096+00:00",
+      "completed_by": "autonomous_loop"
     },
     {
-      "id": "dragon_skills_016",
-      "title": "Project Dragon: Expanded Skill Tree (15+ nodes, combat and exploration)",
-      "description": "Expand the Project Dragon skill tree from 3 nodes to 15+. Add combat skills (Power Strike, Shield Block, Critical Hit, Multi-Hit), magic skills (Fireball, Heal, Lightning), exploration skills (Lockpick, Trapfind, Stealth, Sprint). Each skill has prerequisites, XP cost, and a visual node in the skill tree UI. Update index.html skill tree overlay and game.js skill data structures.",
+      "id": "phoenix_skills_016",
+      "title": "Project Phoenix: Expanded Skill Tree (15+ nodes, combat and exploration)",
+      "description": "Expand the Project Phoenix skill tree from 3 nodes to 15+. Add combat skills (Power Strike, Shield Block, Critical Hit, Multi-Hit), magic skills (Fireball, Heal, Lightning), exploration skills (Lockpick, Trapfind, Stealth, Sprint). Each skill has prerequisites, XP cost, and a visual node in the skill tree UI. Update index.html skill tree overlay and game.js skill data structures.",
       "priority": "medium",
       "assigned_to": "ALPHA",
       "source": "user_request",
-      "file_paths": "docs/pages/dragon/js/game.js, docs/pages/dragon/index.html, docs/pages/dragon/css/style.css",
+      "file_paths": "docs/pages/phoenix/js/game.js, docs/pages/phoenix/index.html, docs/pages/phoenix/css/style.css",
+      "status": "completed",
+      "created_at": "2026-02-10T21:50:00+00:00",
+      "started_at": "2026-02-10T22:09:50.270698+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-10T22:10:09.886301+00:00",
+      "completed_by": "autonomous_loop"
+    },
+    {
+      "id": "phoenix_inventory_017",
+      "title": "Project Phoenix: Inventory System (items, equipment, potions)",
+      "description": "Implement an inventory system for Project Phoenix. Add to game.js: inventory array with max slots (20), item types (weapon, armor, potion, key, scroll), equipment slots (weapon, armor, accessory), use/equip/drop actions. Add UI overlay in index.html showing inventory grid. Potions heal HP, weapons change ATK, armor changes DEF. Items drop from enemies and treasure chests in rooms.",
+      "priority": "high",
+      "assigned_to": "ALPHA",
+      "source": "user_request",
+      "file_paths": "docs/pages/phoenix/js/game.js, docs/pages/phoenix/js/combat.js, docs/pages/phoenix/js/rooms.js, docs/pages/phoenix/index.html",
       "status": "pending",
-      "created_at": "2026-02-10T21:50:00+00:00"
+      "created_at": "2026-02-10T22:15:14.877759+00:00"
+    },
+    {
+      "id": "phoenix_minimap_018",
+      "title": "Project Phoenix: Minimap and Dungeon Map (explored rooms, fog of war)",
+      "description": "Add a minimap/dungeon map overlay to Project Phoenix. Create a map.js module with: minimap in corner showing explored rooms as colored squares, full dungeon map overlay (press M), fog of war (unexplored rooms are dark), current room highlighted, door connections shown as lines between rooms. Integrate with rooms.js DungeonSystem.",
+      "priority": "medium",
+      "assigned_to": "ALPHA",
+      "source": "user_request",
+      "file_paths": "docs/pages/phoenix/js/map.js, docs/pages/phoenix/js/rooms.js, docs/pages/phoenix/js/renderer.js, docs/pages/phoenix/index.html",
+      "status": "pending",
+      "created_at": "2026-02-10T22:15:14.877759+00:00"
+    },
+    {
+      "id": "phoenix_save_019",
+      "title": "Project Phoenix: Save/Load System (localStorage persistence)",
+      "description": "Implement save/load for Project Phoenix using localStorage. Add save.js module with: saveGame() serializing player stats, inventory, explored rooms, skill tree, current room to JSON. loadGame() restoring state. Auto-save on room transitions. Save slot selection UI (3 slots). Delete save option. Show play time and level on save slot.",
+      "priority": "medium",
+      "assigned_to": "ALPHA",
+      "source": "user_request",
+      "file_paths": "docs/pages/phoenix/js/save.js, docs/pages/phoenix/js/game.js, docs/pages/phoenix/index.html",
+      "status": "pending",
+      "created_at": "2026-02-10T22:15:14.877759+00:00"
+    },
+    {
+      "id": "phoenix_audio_020",
+      "title": "Project Phoenix: Sound Effects and Music (Web Audio API)",
+      "description": "Add audio to Project Phoenix using Web Audio API. Create audio.js module with: sound effect system (sword swing, hit, miss, potion, door open, enemy death, level up), background music loop per room type, volume controls, mute toggle. Use oscillator-based synthesis (no external files needed). Retro 8-bit style sounds.",
+      "priority": "low",
+      "assigned_to": "ALPHA",
+      "source": "user_request",
+      "file_paths": "docs/pages/phoenix/js/audio.js, docs/pages/phoenix/js/game.js, docs/pages/phoenix/js/combat.js, docs/pages/phoenix/index.html",
+      "status": "pending",
+      "created_at": "2026-02-10T22:15:14.877759+00:00"
+    },
+    {
+      "id": "phoenix_npc_021",
+      "title": "Project Phoenix: NPC Dialog System (shopkeeper, quest giver)",
+      "description": "Add NPC interactions to Project Phoenix. Create npc.js module with: NPC class (name, dialog tree, type: shopkeeper/quest_giver/lore), dialog UI overlay with text box and choices, shopkeeper interface (buy/sell items), quest tracking (accept, progress, complete), reward system (XP, items, gold). Place NPCs in specific room types.",
+      "priority": "low",
+      "assigned_to": "ALPHA",
+      "source": "user_request",
+      "file_paths": "docs/pages/phoenix/js/npc.js, docs/pages/phoenix/js/game.js, docs/pages/phoenix/js/rooms.js, docs/pages/phoenix/index.html",
+      "status": "pending",
+      "created_at": "2026-02-10T22:15:14.877759+00:00"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
-  "last_cleaned": "2026-02-10T06:39:39.780482+00:00",
+  "last_cleaned": "2026-02-10T22:18:17.102135+00:00",
   "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
-  "last_updated": "2026-02-10T21:50:00.000000+00:00"
+  "last_updated": "2026-02-10T22:18:17.102139+00:00"
 }

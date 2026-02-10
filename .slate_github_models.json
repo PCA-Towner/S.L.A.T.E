@@ -1,11 +1,11 @@
 {
-  "total_calls": 72,
-  "total_input_tokens": 3704,
-  "total_output_tokens": 811,
-  "last_call": "2026-02-10T21:39:04.079921+00:00",
+  "total_calls": 80,
+  "total_input_tokens": 5899,
+  "total_output_tokens": 916,
+  "last_call": "2026-02-10T22:25:24.853683+00:00",
   "models_used": {
-    "gpt-4o-mini": 64,
+    "gpt-4o-mini": 67,
     "gpt-4o": 1,
-    "Mistral-large-2411": 7
+    "Mistral-large-2411": 12
   }
 }

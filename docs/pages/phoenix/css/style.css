@@ -1,0 +1,60 @@
+/* docs/pages/dragon/css/style.css */
+/* ... (previous CSS) */
+
+/* Skill Tree UI Styles */
+#skillTree {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 1200px;
+}
+
+.tree-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+}
+
+.skill-node {
+    position: absolute;
+    cursor: pointer;
+    padding: 1rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+    font-size: 1.2rem;
+    text-align: center;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.skill-node.unlocked {
+    opacity: 1;
+}
+
+.skill-node.locked {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.skill-connector {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background-color: var(--color-bg);
+    transform-origin: center;
+}
+
+.skill-info {
+    position: absolute;
+    bottom: -4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+    font-size: 1rem;
+}

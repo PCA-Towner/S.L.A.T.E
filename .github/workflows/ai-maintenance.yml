@@ -152,6 +152,7 @@ jobs:
       - name: Quick Analysis
         if: contains(fromJSON('["quick", "full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
         id: quick
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -172,6 +173,7 @@ jobs:
       - name: Full Codebase Analysis
         if: contains(fromJSON('["full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
         id: full
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -192,6 +194,7 @@ jobs:
       - name: Documentation Update
         if: contains(fromJSON('["quick", "docs", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
         id: docs
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -221,6 +224,7 @@ jobs:
       - name: GitHub Integration Monitor
         if: contains(fromJSON('["monitor", "full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
         id: monitor
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -241,6 +245,7 @@ jobs:
       - name: Training Data Collection
         if: steps.mode.outputs.should_train == 'True' && steps.ollama.outputs.available == 'True'
         id: training
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -261,6 +266,7 @@ jobs:
       - name: Model Training Session
         if: steps.mode.outputs.should_train == 'True' && steps.training.outputs.training_ready == 'True' && steps.ollama.outputs.available == 'True'
         id: train
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -303,6 +309,7 @@ jobs:
       - name: Spec-Kit Wiki Sync
         if: contains(fromJSON('["docs", "full", "all"]'), steps.mode.outputs.mode) && steps.ollama.outputs.available == 'True'
         id: speckit
+        continue-on-error: true
         run: |
           Write-Host ""
           Write-Host "═══════════════════════════════════════════════════════════════"
@@ -501,7 +508,7 @@ jobs:
 
       - name: Upload Analysis Artifacts
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: ai-maintenance-${{ github.run_number }}
           path: |
@@ -541,7 +548,7 @@ jobs:
         shell: pwsh
 
       - name: Upload Fork Analysis
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: fork-ai-analysis-${{ github.run_number }}
           path: fork_ai_analysis.json

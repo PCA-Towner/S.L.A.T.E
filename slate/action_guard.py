@@ -623,9 +623,9 @@ def _run_self_test():
         ("some_random_file.py", False),
         # ALLOWED: game/doc pages (docs/pages/ is writable, but docs/ root is not)
         # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Add game page write tests
-        ("docs/pages/dragon/js/combat.js", True),
-        ("docs/pages/dragon/index.html", True),
-        ("docs/pages/dragon/css/style.css", True),
+        ("docs/pages/phoenix/js/combat.js", True),
+        ("docs/pages/phoenix/index.html", True),
+        ("docs/pages/phoenix/css/style.css", True),
         # BLOCKED: docs root (outside pages/)
         ("docs/index.html", False),
     ]

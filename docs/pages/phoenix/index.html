@@ -1,0 +1,73 @@
+// docs/pages/dragon/js/game.js
+// ... (previous imports and code)
+
+// 5. Skill Tree Data
+const skillTree = {
+    survival: { xp: 0, prerequisites: [], skills: ['chemistry_1', 'engineering_1'] },
+    combat_1: { xp: 50, prerequisites: ['survival'], skills: ['power_strike'] },
+    power_strike: { xp: 100, prerequisites: ['combat_1'], skills: [] },
+
+    // ... add more skills here
+
+    magic_1: { xp: 50, prerequisites: ['survival'], skills: ['fireball', 'heal'] },
+    fireball: { xp: 75, prerequisites: ['magic_1'], skills: [] },
+    heal: { xp: 75, prerequisites: ['magic_1'], skills: [] },
+
+    exploration_1: { xp: 50, prerequisites: ['survival'], skills: ['lockpick', 'trapfind'] },
+    lockpick: { xp: 75, prerequisites: ['exploration_1'], skills: [] },
+    trapfind: { xp: 75, prerequisites: ['exploration_1'], skills: [] },
+
+    // ... (previous code)
+};
+
+// 6. Skill Tree UI
+const skillTreeUI = document.getElementById('skillTree');
+const skillNodes = skillTreeUI.querySelectorAll('.skill-node');
+
+// Update skill nodes with data from skillTree object
+skillNodes.forEach(node => {
+    const skillData = skillTree[node.dataset.skill];
+    node.innerHTML = `<div class="icon">${node.dataset.icon || '?'}</div><div class="label">${node.dataset.skill.toUpperCase()} (${skillData.xp} XP)</div>`;
+    node.classList.toggle('unlocked', playerXP >= skillData.xp && !hasPrerequisites(skillData.prerequisites));
+});
+
+// Check if player has enough XP and prerequisites for a skill
+function hasPrerequisites(prereqs) {
+    return prereqs.every(skill => playerSkills.has(skill) && skillTree[skill].xp <= playerXP);
+}
+
+// ... (previous code)
+
+// 7. Player Skills & XP Tracking
+let playerXP = 0;
+const playerSkills = new Set();
+
+function learnSkill(skill) {
+    if (!playerSkills.has(skill) && hasPrerequisites(skillTree[skill].prerequisites)) {
+        playerXP -= skillTree[skill].xp;
+        playerSkills.add(skill);
+        updateSkillNodes();
+    }
+}
+
+// ... (previous code)
+
+// 8. Update Skill Tree UI on Player XP Change
+function updateSkillNodes() {
+    skillNodes.forEach(node => {
+        const skillData = skillTree[node.dataset.skill];
+        node.classList.toggle('unlocked', playerXP >= skillData.xp && !hasPrerequisites(skillData.prerequisites));
+    });
+}
+
+// ... (previous code)
+
+// 9. Add Skill Tree UI Interaction
+skillTreeUI.addEventListener('click', event => {
+    const target = event.target.closest('.skill-node');
+    if (!target || !target.classList.contains('unlocked')) return;
+
+    learnSkill(target.dataset.skill);
+});
+
+// ... (previous code)

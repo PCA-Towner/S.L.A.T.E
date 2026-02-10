@@ -33,8 +33,7 @@ def test_single_gpu_compute():
     import torch
 
     if not torch.cuda.is_available():
-        print("SKIP: No CUDA")
-        return True
+        pytest.skip("No CUDA available")
 
     results = []
     for i in range(torch.cuda.device_count()):
@@ -81,16 +80,13 @@ def test_single_gpu_compute():
     for r in results:
         print(f"  GPU {r['gpu']}: {r['tflops']} TFLOPS ({r['ms']}ms)")
 
-    return True
-
 
 def test_multi_gpu_parallel():
     """Run matmul on both GPUs simultaneously."""
     import torch
 
     if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
-        print("SKIP: Need 2+ GPUs for multi-GPU test")
-        return True
+        pytest.skip("Need 2+ GPUs for multi-GPU test")
 
     print("=== Multi-GPU Parallel Compute ===")
     a0 = torch.randn(4096, 4096, device="cuda:0")
@@ -113,7 +109,6 @@ def test_multi_gpu_parallel():
     del a0, b0, c0, a1, b1, c1
     torch.cuda.empty_cache()
     print("=== Multi-GPU PASSED ===")
-    return True
 
 
 def test_embedding_simulation():
@@ -121,8 +116,7 @@ def test_embedding_simulation():
     import torch
 
     if not torch.cuda.is_available():
-        print("SKIP: No CUDA")
-        return True
+        pytest.skip("No CUDA available")
 
     dev = torch.device("cuda:0")
     print("=== Embedding Generation (simulated) ===")
@@ -148,7 +142,6 @@ def test_embedding_simulation():
     del embeddings, weight, projected
     torch.cuda.empty_cache()
     print("=== Embedding Test PASSED ===")
-    return True
 
 
 if __name__ == "__main__":

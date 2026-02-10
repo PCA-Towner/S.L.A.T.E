@@ -66,13 +66,15 @@ class UnifiedAutonomousLoop:
     """Adaptive autonomous agent loop for SLATE."""
 
     # Modified: 2026-02-09T11:35:00Z | Author: COPILOT | Change: Add session-level completed_ids to prevent ephemeral task re-execution
+    # Modified: 2026-02-10T22:15:00Z | Author: COPILOT | Change: Persist completed_ids across sessions to prevent ephemeral task re-execution (kanban 78x, coverage 108x bug)
     def __init__(self):
         self.workspace = WORKSPACE_ROOT
         self.state = self._load_state()
         self.ml = None  # Lazy-loaded ML orchestrator
         self._slate_models_checked = False
         self._github_models = None  # Lazy-loaded GitHub Models client
-        self.completed_ids: set[str] = set()  # Session-level tracking for ephemeral tasks
+        # Load persisted completed_ids from state, then merge session tracking
+        self.completed_ids: set[str] = set(self.state.get("completed_ids", []))
         LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     def _get_ml(self):
@@ -811,6 +813,10 @@ class UnifiedAutonomousLoop:
         agent = routing["agent"]
         self._log(f"  Routed to {agent} (method={routing['method']}, conf={routing['confidence']:.1f})")
 
+        # Modified: 2026-02-10T22:15:00Z | Author: COPILOT | Change: Register ephemeral tasks in task file before execution
+        # Ensure the task exists in current_tasks.json so status updates persist
+        self._ensure_task_registered(task)
+
         # Mark in-progress
         self._update_task_status(task_id, "in_progress")
 
@@ -1297,7 +1303,30 @@ class UnifiedAutonomousLoop:
         if not code_blocks:
             return []
 
-        for i, fp in enumerate(target_files):
+        # Modified: 2026-02-10T18:00:00Z | Author: Claude Opus 4.6 | Change: Match code blocks to files by extension instead of positional index
+        # Build a pool of code blocks indexed by detected language type
+        _block_pool: dict[str, list[str]] = {".py": [], ".js": [], ".html": [], ".css": []}
+        for _cb in code_blocks:
+            _cb = _cb.strip()
+            if len(_cb) < 20:
+                continue
+            # Heuristic: detect language from content
+            if _cb.startswith("<!") or _cb.startswith("<html") or "<div" in _cb[:200]:
+                _block_pool[".html"].append(_cb)
+            elif _cb.lstrip().startswith("/*") and ("class " in _cb[:300] or "function " in _cb[:300]):
+                _block_pool[".js"].append(_cb)
+            elif "const " in _cb[:100] or "class " in _cb[:200] or "function " in _cb[:200] or "=>" in _cb[:300]:
+                _block_pool[".js"].append(_cb)
+            elif "def " in _cb[:200] or "import " in _cb[:100] or "class " in _cb[:200]:
+                _block_pool[".py"].append(_cb)
+            elif _cb.lstrip().startswith("{") or _cb.lstrip().startswith(".") or ":" in _cb[:50]:
+                _block_pool[".css"].append(_cb)
+            else:
+                _block_pool[".py"].append(_cb)  # default to Python
+
+        _block_used: dict[str, int] = {ext: 0 for ext in _block_pool}
+
+        for fp in target_files:
             ext = Path(fp).suffix.lower()
             if ext not in self.WRITABLE_EXTENSIONS:
                 continue
@@ -1308,10 +1337,15 @@ class UnifiedAutonomousLoop:
             # For non-test, non-game files: only write to existing files
             if not is_test_file and not is_game_file and not full_path.exists():
                 continue
-            if i >= len(code_blocks):
-                break
 
-            code = code_blocks[i].strip()
+            # Get next code block of the matching type
+            pool = _block_pool.get(ext, [])
+            idx = _block_used.get(ext, 0)
+            if idx >= len(pool):
+                continue
+            _block_used[ext] = idx + 1
+
+            code = pool[idx]
             if len(code) < 20:  # Too short to be meaningful
                 continue
 
@@ -1360,12 +1394,55 @@ class UnifiedAutonomousLoop:
 
         return applied
 
+    # Modified: 2026-02-10T22:15:00Z | Author: COPILOT | Change: Add _ensure_task_registered to prevent ephemeral task repetition (kanban 78x, coverage 108x bug)
+    def _ensure_task_registered(self, task: dict):
+        """Ensure an ephemeral task is registered in current_tasks.json before execution.
+        
+        Ephemeral tasks from coverage gaps, codebase scans, kanban boards, and scheduled
+        prompts are discovered dynamically but not stored in the task file. This causes them
+        to be re-executed across sessions (kanban task ran 78 times, coverage task 108 times).
+        
+        This method registers them so _update_task_status can find and mark them completed.
+        """
+        task_id = task.get("id", "")
+        if not task_id or not TASK_FILE.exists():
+            return
+        try:
+            data = json.loads(TASK_FILE.read_text(encoding="utf-8"))
+            existing_ids = {t.get("id") for t in data.get("tasks", [])}
+            if task_id not in existing_ids:
+                now = datetime.now(timezone.utc).isoformat()
+                registered = {
+                    "id": task_id,
+                    "title": task.get("title", task_id),
+                    "description": task.get("description", ""),
+                    "priority": task.get("priority", "low"),
+                    "assigned_to": task.get("assigned_to", "ALPHA"),
+                    "source": task.get("source", "ephemeral"),
+                    "file_paths": task.get("file_paths", ""),
+                    "status": "pending",
+                    "created_at": now,
+                    "registered_by": "autonomous_loop",
+                }
+                data.setdefault("tasks", []).append(registered)
+                data["last_updated"] = now
+                TASK_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+                self._log(f"  Registered ephemeral task: {task_id}")
+        except Exception as e:
+            self._log(f"Failed to register ephemeral task: {e}", "WARN")
+
+    # Modified: 2026-02-10T22:15:00Z | Author: COPILOT | Change: Register ephemeral tasks in task file on status update, persist completed_ids to state
     def _update_task_status(self, task_id: str, status: str, error: str = ""):
-        """Update task status in current_tasks.json."""
+        """Update task status in current_tasks.json.
+        
+        If the task doesn't exist in the file (ephemeral task from coverage/kanban/codebase),
+        it gets registered first so future sessions won't re-execute it.
+        """
         if not TASK_FILE.exists():
             return
         try:
             data = json.loads(TASK_FILE.read_text(encoding="utf-8"))
+            found = False
             for task in data.get("tasks", []):
                 if task.get("id") == task_id:
                     task["status"] = status
@@ -1379,7 +1456,36 @@ class UnifiedAutonomousLoop:
                     elif status == "failed":
                         task["failed_at"] = now
                         task["error"] = error
+                    found = True
                     break
+            
+            # Register ephemeral tasks that aren't in the task file yet
+            if not found:
+                now = datetime.now(timezone.utc).isoformat()
+                ephemeral_task = {
+                    "id": task_id,
+                    "title": task_id,  # Will be overwritten by _register_ephemeral_task
+                    "status": status,
+                    "source": "ephemeral",
+                    "created_at": now,
+                }
+                if status == "in_progress":
+                    ephemeral_task["started_at"] = now
+                    ephemeral_task["started_by"] = "autonomous_loop"
+                elif status == "completed":
+                    ephemeral_task["completed_at"] = now
+                    ephemeral_task["completed_by"] = "autonomous_loop"
+                elif status == "failed":
+                    ephemeral_task["failed_at"] = now
+                    ephemeral_task["error"] = error
+                data.setdefault("tasks", []).append(ephemeral_task)
+            
+            # Persist completed_ids to state file for cross-session durability
+            if status in ("completed", "failed"):
+                self.completed_ids.add(task_id)
+                self.state["completed_ids"] = list(self.completed_ids)
+                self._save_state()
+            
             data["last_updated"] = datetime.now(timezone.utc).isoformat()
             TASK_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
         except Exception as e:
