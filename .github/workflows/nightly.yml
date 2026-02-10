@@ -185,7 +185,7 @@ jobs:
         continue-on-error: true
       - name: Upload Analysis
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ai-codebase-analysis
           path: codebase_analysis.json

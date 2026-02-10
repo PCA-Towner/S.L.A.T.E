@@ -110,7 +110,7 @@ jobs:
             Write-Host "::warning::EXE not found (spec may be missing)"
           }
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: hashFiles('dist_v2/SLATE/SLATE.exe') != ''
         with:
           name: SLATE-exe-${{ needs.version.outputs.version }}

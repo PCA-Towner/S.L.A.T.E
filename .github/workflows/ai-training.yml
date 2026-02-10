@@ -176,7 +176,7 @@ jobs:
         shell: powershell
 
       - name: Upload Training Data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: training-data-secure
           path: |
@@ -300,7 +300,7 @@ jobs:
 
       - name: Upload Training Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: training-results-${{ github.run_number }}
           path: |
@@ -417,7 +417,7 @@ jobs:
         shell: powershell
 
       - name: Upload Schedule
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ai-schedule-${{ github.run_number }}
           path: ai_schedule.json

@@ -162,7 +162,7 @@ jobs:
         run: nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader
       - name: Upload Review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ai-pr-review-${{ github.run_number }}
           path: ai_review.json

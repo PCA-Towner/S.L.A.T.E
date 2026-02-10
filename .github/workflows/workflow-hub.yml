@@ -249,7 +249,7 @@ jobs:
 
       - name: Upload docs artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: docs-automation-${{ github.run_number }}
           path: |
@@ -310,7 +310,7 @@ jobs:
 
       - name: Upload pages artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pages-automation-${{ github.run_number }}
           path: hub_pages_result.json
@@ -365,7 +365,7 @@ jobs:
 
       - name: Upload research artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: research-automation-${{ github.run_number }}
           path: hub_research_result.json
@@ -426,7 +426,7 @@ jobs:
 
       - name: Upload planning artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: planning-automation-${{ github.run_number }}
           path: |
