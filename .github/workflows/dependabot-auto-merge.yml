@@ -31,8 +31,10 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Auto-merge minor and patch updates
+        # Modified: 2026-02-10T05:00:00Z | Author: COPILOT | Change: Fix bash $PR_URL to PowerShell $env:PR_URL, add shell directive
         if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: gh pr merge --auto --squash "$env:PR_URL"
+        shell: powershell
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

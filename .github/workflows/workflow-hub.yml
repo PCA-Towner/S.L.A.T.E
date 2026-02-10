@@ -1,11 +1,13 @@
+# Modified: 2026-02-09T22:00:00Z | Author: COPILOT | Change: Rewrite entire workflow from bash to PowerShell for Windows self-hosted runner
 # Modified: 2026-02-09T08:22:00-05:00 | Author: Gemini | Change: Rewrite for Linux Docker runners (bash shell)
+# # DEPRECATED: 2026-02-09 | Reason: Bash shell default replaced with PowerShell for Windows runners
 # NOTE: All AIs modifying this file must add a dated comment like the one above.
 #
 # SLATE Workflow Hub — Central AI-Powered Automation
 # =================================================
 # Unifies documentation, pages, research, planning into one dispatchable workflow.
 # Uses local Ollama inference on self-hosted GPU runners.
-# Runs on BOTH Linux (Docker) and Windows (native) runners.
+# Runs on Windows self-hosted runners with PowerShell.
 #
 # Modes:
 #   full-automation  — Run ALL automation (docs + pages + research + planning + wiki)
@@ -75,10 +77,9 @@ permissions:
   pages: write
   id-token: write
 
-# Use bash by default (Linux Docker runners)
 defaults:
   run:
-    shell: bash
+    shell: powershell
 
 jobs:
   # ═══════════════ PHASE 0: Verify Infrastructure ═══════════════
@@ -94,38 +95,39 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Determine mode
         id: mode
         run: |
-          MODE="${{ github.event.inputs.mode }}"
-          HOUR=$(date -u +%H)
+          $Mode = '${{ github.event.inputs.mode }}'
+          $Hour = (Get-Date).ToUniversalTime().Hour
 
-          if [ -z "$MODE" ]; then
-            if [ "$HOUR" = "00" ]; then
-              MODE="docs-update"
-            else
-              MODE="full-automation"
-            fi
-          fi
+          if (-not $Mode) {
+            if ($Hour -eq 0) {
+              $Mode = 'docs-update'
+            } else {
+              $Mode = 'full-automation'
+            }
+          }
 
-          echo "Mode: $MODE"
-          echo "mode=$MODE" >> $GITHUB_OUTPUT
+          Write-Output "Mode: $Mode"
+          "mode=$Mode" | Out-File -Append $env:GITHUB_OUTPUT
 
       - name: Check Ollama + GPUs
         id: check
         run: |
-          # Modified: 2026-02-09T10:28:00-05:00 | Author: Gemini | Change: Fix GITHUB_OUTPUT FileNotFoundError in Docker runners
-          # NOTE: All AIs modifying this file must add a dated comment like the one above.
-          python3 << 'PYEOF' | tee /tmp/infra_check.txt
+          # Modified: 2026-02-09T22:00:00Z | Author: COPILOT | Change: Rewrite infra check from bash/python3 heredoc to PowerShell
+          $script = @'
           import urllib.request, json, subprocess, sys, os
 
-          # Check Ollama — try host.docker.internal first, then localhost
           ollama_ok = False
           models = []
           ollama_urls = [
-              os.environ.get('OLLAMA_HOST', 'host.docker.internal:11434'),
+              os.environ.get('OLLAMA_HOST', '127.0.0.1:11434'),
               '127.0.0.1:11434',
-              'host.docker.internal:11434',
           ]
 
           for url in ollama_urls:
@@ -143,7 +145,6 @@ jobs:
               except Exception as e:
                   print(f'Ollama at {url}: {e}')
 
-          # Check GPU
           gpu_ok = False
           try:
               r = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader'],
@@ -154,18 +155,23 @@ jobs:
           except Exception:
               pass
 
-          # Print outputs as GHOUT: prefixed lines for bash to capture
           print(f'GHOUT:ollama_ok={str(ollama_ok).lower()}')
           print(f'GHOUT:models={",".join(models)}')
           print(f'GHOUT:gpu_ok={str(gpu_ok).lower()}')
-          PYEOF
+          '@
+          $script | python -
 
-          # Extract GHOUT: lines and write to GITHUB_OUTPUT via bash
-          grep '^GHOUT:' /tmp/infra_check.txt | sed 's/^GHOUT://' >> $GITHUB_OUTPUT || {
-            echo "WARNING: Could not extract outputs, setting defaults"
-            echo "ollama_ok=false" >> $GITHUB_OUTPUT
-            echo "models=" >> $GITHUB_OUTPUT
-            echo "gpu_ok=false" >> $GITHUB_OUTPUT
+          $output = $script | python - 2>&1
+          $output | ForEach-Object { Write-Output $_ }
+          $output | Where-Object { $_ -match '^GHOUT:' } | ForEach-Object {
+            $line = $_ -replace '^GHOUT:', ''
+            $line | Out-File -Append $env:GITHUB_OUTPUT
+          }
+          if (-not ($output | Where-Object { $_ -match '^GHOUT:' })) {
+            Write-Warning "Could not extract outputs, setting defaults"
+            "ollama_ok=false" | Out-File -Append $env:GITHUB_OUTPUT
+            "models=" | Out-File -Append $env:GITHUB_OUTPUT
+            "gpu_ok=false" | Out-File -Append $env:GITHUB_OUTPUT
           }
 
   # ═══════════════ PHASE 1: Documentation Automation ═══════════════
@@ -188,41 +194,45 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Run Documentation Automation
         id: docs
         run: |
-          MODE="${{ needs.verify-infra.outputs.mode }}"
-          HUB_MODE="docs-generate"
-          if [ "$MODE" = "docs-update" ]; then HUB_MODE="docs-update"; fi
-          if [ "$MODE" = "full-automation" ]; then HUB_MODE="docs-generate"; fi
+          $Mode = '${{ needs.verify-infra.outputs.mode }}'
+          $HubMode = 'docs-generate'
+          if ($Mode -eq 'docs-update') { $HubMode = 'docs-update' }
+          if ($Mode -eq 'full-automation') { $HubMode = 'docs-generate' }
 
-          echo ""
-          echo "═══════════════════════════════════════════════════════════════"
-          echo "  Documentation Automation — Mode: $HUB_MODE"
-          echo "═══════════════════════════════════════════════════════════════"
-          echo ""
+          Write-Output ""
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output "  Documentation Automation — Mode: $HubMode"
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output ""
 
-          python3 slate/slate_workflow_hub.py --mode "$HUB_MODE" --json > hub_docs_result.json || true
-          cat hub_docs_result.json || echo "{}"
+          python slate/slate_workflow_hub.py --mode $HubMode --json | Out-File hub_docs_result.json -Encoding utf8
+          Get-Content hub_docs_result.json -ErrorAction SilentlyContinue
 
       - name: Update existing docs (if full-automation)
         if: needs.verify-infra.outputs.mode == 'full-automation'
         run: |
-          python3 slate/slate_workflow_hub.py --mode docs-update --json > hub_docs_update.json || true
+          python slate/slate_workflow_hub.py --mode docs-update --json | Out-File hub_docs_update.json -Encoding utf8
         continue-on-error: true
 
       - name: Check for changes
         id: changes
         run: |
-          CHANGES=$(git status --porcelain docs/ plans/ CHANGELOG.md || true)
-          if [ -n "$CHANGES" ]; then
-            echo "has_changes=true" >> $GITHUB_OUTPUT
-            echo "Documentation changes detected:"
-            echo "$CHANGES"
-          else
-            echo "has_changes=false" >> $GITHUB_OUTPUT
-            echo "No documentation changes"
-          fi
+          $Changes = git status --porcelain docs/ plans/ CHANGELOG.md 2>&1
+          if ($Changes) {
+            "has_changes=true" | Out-File -Append $env:GITHUB_OUTPUT
+            Write-Output "Documentation changes detected:"
+            Write-Output $Changes
+          } else {
+            "has_changes=false" | Out-File -Append $env:GITHUB_OUTPUT
+            Write-Output "No documentation changes"
+          }
 
       - name: Commit doc changes
         if: steps.changes.outputs.has_changes == 'true' && (github.event.inputs.commit_results == 'true' || github.event_name == 'schedule')
@@ -230,12 +240,10 @@ jobs:
           git config user.name "SLATE Workflow Hub"
           git config user.email "slate-hub@slate.local"
           git add docs/ plans/ CHANGELOG.md
-          git commit -m "docs: AI-powered documentation update
-
-          Generated by SLATE Workflow Hub
-
-          Co-Authored-By: SLATE AI <slate-ai@slate.local>" || echo "Nothing to commit"
-          git push || echo "Push failed"
+          git commit -m "docs: AI-powered documentation update`n`nGenerated by SLATE Workflow Hub`n`nCo-Authored-By: SLATE AI <slate-ai@slate.local>"
+          if ($LASTEXITCODE -ne 0) { Write-Output "Nothing to commit" }
+          git push
+          if ($LASTEXITCODE -ne 0) { Write-Output "Push failed" }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -267,34 +275,36 @@ jobs:
         with:
           ref: main
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Update Pages Content
         run: |
-          echo ""
-          echo "═══════════════════════════════════════════════════════════════"
-          echo "  Pages Automation — Generating updated page data + status"
-          echo "═══════════════════════════════════════════════════════════════"
-          echo ""
-          python3 slate/slate_workflow_hub.py --mode pages-update --json > hub_pages_result.json || true
-          cat hub_pages_result.json || echo "{}"
+          Write-Output ""
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output "  Pages Automation — Generating updated page data + status"
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output ""
+          python slate/slate_workflow_hub.py --mode pages-update --json | Out-File hub_pages_result.json -Encoding utf8
+          Get-Content hub_pages_result.json -ErrorAction SilentlyContinue
 
       - name: Commit page changes
         if: github.event.inputs.commit_results == 'true' || github.event_name == 'schedule'
         run: |
           git config user.name "SLATE Workflow Hub"
           git config user.email "slate-hub@slate.local"
-          CHANGES=$(git status --porcelain docs/pages/ || true)
-          if [ -n "$CHANGES" ]; then
+          $Changes = git status --porcelain docs/pages/ 2>&1
+          if ($Changes) {
             git add docs/pages/
-            git commit -m "pages: Auto-update GitHub Pages content
-
-            Generated by SLATE Workflow Hub
-
-            Co-Authored-By: SLATE AI <slate-ai@slate.local>" || echo "Nothing to commit"
-            git push || echo "Push failed"
-            echo "Pages changes committed"
-          else
-            echo "No page changes to commit"
-          fi
+            git commit -m "pages: Auto-update GitHub Pages content`n`nGenerated by SLATE Workflow Hub`n`nCo-Authored-By: SLATE AI <slate-ai@slate.local>"
+            if ($LASTEXITCODE -ne 0) { Write-Output "Nothing to commit" }
+            git push
+            if ($LASTEXITCODE -ne 0) { Write-Output "Push failed" }
+            Write-Output "Pages changes committed"
+          } else {
+            Write-Output "No page changes to commit"
+          }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -323,31 +333,33 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Architecture Research
         run: |
-          echo ""
-          echo "═══════════════════════════════════════════════════════════════"
-          echo "  Research Automation — AI Architecture + Workflow Analysis"
-          echo "═══════════════════════════════════════════════════════════════"
-          echo ""
-          python3 slate/slate_workflow_hub.py --mode research --json > hub_research_result.json || true
-          cat hub_research_result.json || echo "{}"
+          Write-Output ""
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output "  Research Automation — AI Architecture + Workflow Analysis"
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output ""
+          python slate/slate_workflow_hub.py --mode research --json | Out-File hub_research_result.json -Encoding utf8
+          Get-Content hub_research_result.json -ErrorAction SilentlyContinue
 
       - name: Commit research reports
         if: github.event.inputs.commit_results == 'true' || github.event_name == 'schedule'
         run: |
           git config user.name "SLATE Workflow Hub"
           git config user.email "slate-hub@slate.local"
-          CHANGES=$(git status --porcelain docs/report/ || true)
-          if [ -n "$CHANGES" ]; then
+          $Changes = git status --porcelain docs/report/ 2>&1
+          if ($Changes) {
             git add docs/report/
-            git commit -m "research: AI-powered codebase analysis
-
-            Generated by SLATE Workflow Hub
-
-            Co-Authored-By: SLATE AI <slate-ai@slate.local>" || echo "Nothing to commit"
-            git push || echo "Push failed"
-          fi
+            git commit -m "research: AI-powered codebase analysis`n`nGenerated by SLATE Workflow Hub`n`nCo-Authored-By: SLATE AI <slate-ai@slate.local>"
+            if ($LASTEXITCODE -ne 0) { Write-Output "Nothing to commit" }
+            git push
+            if ($LASTEXITCODE -ne 0) { Write-Output "Push failed" }
+          }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -378,35 +390,37 @@ jobs:
           fetch-depth: 0
           ref: main
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Generate Planning Artifacts
         run: |
-          echo ""
-          echo "═══════════════════════════════════════════════════════════════"
-          echo "  Planning Automation — Roadmap + Changelog"
-          echo "═══════════════════════════════════════════════════════════════"
-          echo ""
+          Write-Output ""
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output "  Planning Automation — Roadmap + Changelog"
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output ""
 
-          MODE="${{ needs.verify-infra.outputs.mode }}"
-          if [ "$MODE" = "full-automation" ]; then MODE="plan"; fi
+          $Mode = '${{ needs.verify-infra.outputs.mode }}'
+          if ($Mode -eq 'full-automation') { $Mode = 'plan' }
 
-          python3 slate/slate_workflow_hub.py --mode "$MODE" --json > hub_planning_result.json || true
-          cat hub_planning_result.json || echo "{}"
+          python slate/slate_workflow_hub.py --mode $Mode --json | Out-File hub_planning_result.json -Encoding utf8
+          Get-Content hub_planning_result.json -ErrorAction SilentlyContinue
 
       - name: Commit planning artifacts
         if: github.event.inputs.commit_results == 'true' || github.event_name == 'schedule'
         run: |
           git config user.name "SLATE Workflow Hub"
           git config user.email "slate-hub@slate.local"
-          CHANGES=$(git status --porcelain plans/ CHANGELOG.md docs/report/ || true)
-          if [ -n "$CHANGES" ]; then
+          $Changes = git status --porcelain plans/ CHANGELOG.md docs/report/ 2>&1
+          if ($Changes) {
             git add plans/ CHANGELOG.md docs/report/
-            git commit -m "plan: AI-generated roadmap + changelog
-
-            Generated by SLATE Workflow Hub
-
-            Co-Authored-By: SLATE AI <slate-ai@slate.local>" || echo "Nothing to commit"
-            git push || echo "Push failed"
-          fi
+            git commit -m "plan: AI-generated roadmap + changelog`n`nGenerated by SLATE Workflow Hub`n`nCo-Authored-By: SLATE AI <slate-ai@slate.local>"
+            if ($LASTEXITCODE -ne 0) { Write-Output "Nothing to commit" }
+            git push
+            if ($LASTEXITCODE -ne 0) { Write-Output "Push failed" }
+          }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -438,14 +452,18 @@ jobs:
         with:
           ref: main
 
+      - name: Setup Python
+        run: |
+          "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH
+
       - name: Spec-Kit Wiki Sync
         run: |
-          echo ""
-          echo "═══════════════════════════════════════════════════════════════"
-          echo "  Wiki Sync — Spec-Kit + AI Analysis"
-          echo "═══════════════════════════════════════════════════════════════"
-          echo ""
-          python3 slate/slate_spec_kit.py --process-all --wiki --analyze || true
+          Write-Output ""
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output "  Wiki Sync — Spec-Kit + AI Analysis"
+          Write-Output "═══════════════════════════════════════════════════════════════"
+          Write-Output ""
+          python slate/slate_spec_kit.py --process-all --wiki --analyze
         continue-on-error: true
 
       - name: Commit wiki updates
@@ -453,16 +471,14 @@ jobs:
         run: |
           git config user.name "SLATE Workflow Hub"
           git config user.email "slate-hub@slate.local"
-          CHANGES=$(git status --porcelain docs/wiki/ specs/ || true)
-          if [ -n "$CHANGES" ]; then
+          $Changes = git status --porcelain docs/wiki/ specs/ 2>&1
+          if ($Changes) {
             git add docs/wiki/ specs/
-            git commit -m "wiki: Auto-sync from specs + AI analysis
-
-            Generated by SLATE Workflow Hub
-
-            Co-Authored-By: SLATE AI <slate-ai@slate.local>" || echo "Nothing to commit"
-            git push || echo "Push failed"
-          fi
+            git commit -m "wiki: Auto-sync from specs + AI analysis`n`nGenerated by SLATE Workflow Hub`n`nCo-Authored-By: SLATE AI <slate-ai@slate.local>"
+            if ($LASTEXITCODE -ne 0) { Write-Output "Nothing to commit" }
+            git push
+            if ($LASTEXITCODE -ne 0) { Write-Output "Push failed" }
+          }
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -484,7 +500,8 @@ jobs:
     steps:
       - name: Generate Summary
         run: |
-          cat >> $GITHUB_STEP_SUMMARY << 'SUMMARY'
+          # Modified: 2026-02-09T22:00:00Z | Author: COPILOT | Change: Convert bash heredoc to PowerShell Out-File for GITHUB_STEP_SUMMARY
+          @"
           ## SLATE Workflow Hub Report
 
           **Mode**: ${{ needs.verify-infra.outputs.mode }}
@@ -508,4 +525,4 @@ jobs:
 
           ---
           *SLATE Workflow Hub — AI-Powered Automation*
-          SUMMARY
+          "@ | Out-File -Append $env:GITHUB_STEP_SUMMARY -Encoding utf8

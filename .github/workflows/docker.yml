@@ -181,10 +181,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag GPU as latest
+        # Modified: 2026-02-10T05:00:00Z | Author: COPILOT | Change: Convert bash backslash continuation to PowerShell backtick, add shell directive
         run: |
-          docker buildx imagetools create \
-            --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
+          docker buildx imagetools create `
+            --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest `
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-gpu
+        shell: powershell
 
   # Validate compose files after build
   compose-validate:
@@ -224,22 +226,26 @@ jobs:
     if: always()
     steps:
       - name: Generate summary
+        # Modified: 2026-02-10T05:00:00Z | Author: COPILOT | Change: Convert bash echo to PowerShell Out-File, add shell directive
         run: |
-          echo "## Docker Build Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Image | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Build Matrix (GPU/CPU/Dev) | ${{ needs.build.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Tag Latest | ${{ needs.tag-latest.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Compose Validate | ${{ needs.compose-validate.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Images" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-gpu" >> $GITHUB_STEP_SUMMARY
-          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-cpu" >> $GITHUB_STEP_SUMMARY
-          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-dev" >> $GITHUB_STEP_SUMMARY
-          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          @"
+          ## Docker Build Summary
+
+          | Image | Status |
+          |-------|--------|
+          | Build Matrix (GPU/CPU/Dev) | ${{ needs.build.result }} |
+          | Tag Latest | ${{ needs.tag-latest.result }} |
+          | Compose Validate | ${{ needs.compose-validate.result }} |
+
+          ### Images
+          ``````
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-gpu
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-cpu
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest-dev
+          docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          ``````
+          "@ | Out-File -Append $env:GITHUB_STEP_SUMMARY -Encoding utf8
+        shell: powershell
         env:
           REGISTRY: ghcr.io
           IMAGE_NAME: ${{ github.repository }}
