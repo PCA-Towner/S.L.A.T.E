@@ -1423,7 +1423,9 @@ def _setup_github_pages(tracker, origin_url, details_parts):
 
 
 def step_benchmark(tracker, args):
-    """Step 8: Run system benchmarks."""
+    # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: Benchmark-first (moved earlier in pipeline)
+    # AI contributors: Add date/time + marker when modifying this function.
+    """Step: Run system benchmarks (now runs early — benchmark-first ethos)."""
     tracker.start_step("benchmark")
 
     benchmark_script = WORKSPACE_ROOT / "slate" / "slate_benchmark.py"
@@ -1460,6 +1462,54 @@ def step_benchmark(tracker, args):
         tracker.complete_step("benchmark", success=True, warning=True,
                               details=f"Benchmark skipped: {e}")
         return True
+
+
+# Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: New step_system_profile for profile persistence
+# AI contributors: Add date/time + marker when modifying this function.
+def step_system_profile(tracker, args):
+    """Step: Generate and persist .slate_config/system_profile.json.
+
+    This runs immediately after benchmark and gpu_detect so all subsequent
+    install steps and downstream services (orchestrator, multi-runner) can
+    use the canonical system profile instead of re-detecting hardware.
+    """
+    tracker.start_step("system_profile")
+    tracker.update_progress("system_profile", 10, "Generating system profile")
+
+    python_exe = _get_python_exe()
+    hw_script = WORKSPACE_ROOT / "slate" / "slate_hardware_optimizer.py"
+
+    if not python_exe.exists() or not hw_script.exists():
+        tracker.skip_step("system_profile", "Hardware optimizer not available")
+        return True
+
+    tracker.update_progress("system_profile", 30, "Detecting GPU + CPU + RAM + runner capacity")
+    try:
+        result = _run_cmd([python_exe, str(hw_script), "--generate-profile"], timeout=120)
+        if result.returncode == 0:
+            profile_path = WORKSPACE_ROOT / ".slate_config" / "system_profile.json"
+            if profile_path.exists():
+                try:
+                    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+                    gpu_count = profile.get("gpu_count", 0)
+                    mode = profile.get("mode", "cpu")
+                    runners = profile.get("recommended_runners", 0)
+                    detail = (f"Profile saved — {mode} mode, "
+                              f"{gpu_count} GPU(s), {runners} recommended runners")
+                except (json.JSONDecodeError, KeyError):
+                    detail = "Profile saved"
+                tracker.complete_step("system_profile", success=True, details=detail)
+            else:
+                tracker.complete_step("system_profile", success=True, warning=True,
+                                      details="Profile generation ran but file not found")
+        else:
+            tracker.complete_step("system_profile", success=True, warning=True,
+                                  details="Profile generation returned warnings")
+    except Exception as e:
+        tracker.complete_step("system_profile", success=True, warning=True,
+                              details=f"Profile generation failed: {e}")
+    return True
+
 
 
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Add ecosystem steps for models, skills, ChromaDB, GPU, runner
@@ -2327,7 +2377,7 @@ def main():
             pass
 
     # Define all installation steps in canonical order
-    # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add instruction_files, setup_validate steps
+    # Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Benchmark-first — move benchmark+profile after gpu_detect, before pytorch_setup
     install_steps = [
         ("dashboard_boot", step_dashboard_boot),
         ("python_check",   step_python_check),
@@ -2335,6 +2385,8 @@ def main():
         ("venv_setup",     step_venv_setup),
         ("deps_install",   step_deps_install),
         ("gpu_detect",     step_gpu_detect),
+        ("benchmark",      step_benchmark),       # Benchmark-first: run BEFORE pytorch/ollama
+        ("system_profile", step_system_profile),   # Generate persistent HW profile
         ("pytorch_setup",  step_pytorch_setup),
         ("ollama_setup",   step_ollama_setup),
         ("docker_check",   step_docker_check),
@@ -2354,7 +2406,6 @@ def main():
         ("fork_deps",      step_fork_deps),
         ("fork_upstream",  step_fork_upstream),
         ("github_pages",   step_github_pages),
-        ("benchmark",      step_benchmark),
         ("setup_validate", step_setup_validate),
         ("runtime_check",  step_runtime_check),
     ]

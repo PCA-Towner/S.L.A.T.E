@@ -52,19 +52,27 @@ This checks all prerequisites and reports a pass/fail summary. Use `--quick` for
 
 ## Quick Start
 
+<!-- Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Update Quick Start with benchmark-first commands -->
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git
 cd S.L.A.T.E
 
-# 2. Run the installer
-python install_slate.py --install
+# 2. Run the full installer (benchmark-first + system profile generation)
+python install_slate.py --full
 
 # 3. Validate
-python slate/slate_setup_validator.py --quick
+python slate/slate_status.py --quick
+python slate/slate_runtime.py --check-all
+
+# 4. Start services
+python slate/slate_orchestrator.py start
 ```
 
-The installer handles virtual environment creation, dependency installation, instruction file setup, and optional component configuration.
+The installer runs 29 steps including benchmark-early hardware profiling. A persistent system profile
+is generated at `.slate_config/system_profile.json` that adapts runner count, model sizes, GPU assignment,
+and quantization recommendations to your actual hardware.
 
 ---
 
@@ -128,6 +136,66 @@ python slate/slate_setup_validator.py
 python slate/slate_status.py --quick
 python slate/slate_runtime.py --check-all
 ```
+
+---
+
+<!-- Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Add Dev Workflow section for dev isolation -->
+## Developer Workflow (Dev Isolation)
+
+For developing SLATE itself (Slate-on-Slate), use `--dev` mode to avoid circular breakage.
+
+### Option 1: Docker Dev Profile (Recommended)
+
+```bash
+# Build dev image (editable install, hot-reload)
+docker compose -f docker-compose.dev.yml up
+
+# Edit code locally — changes are mounted into the container
+# Container runs on port 8080 with GPU passthrough
+```
+
+### Option 2: Local Dev Install
+
+```bash
+python install_slate.py --dev     # Verbose output, editable pip install
+```
+
+### Dev Workflow
+
+```bash
+# 1. Fork via GitHub UI
+# 2. Clone your fork
+git clone https://github.com/YOUR_USERNAME/S.L.A.T.E.git && cd S.L.A.T.E
+
+# 3. Install in dev mode
+python install_slate.py --dev
+
+# 4. Edit, test, iterate
+python slate/slate_status.py --quick
+python -m pytest tests/ -x
+
+# 5. Validate before commit
+python slate/slate_workflow_manager.py --enforce
+python slate/slate_fork_manager.py --validate
+
+# 6. Commit and push
+git add -A && git commit -m "fix(component): description"
+git push origin main
+```
+
+### System Profile
+
+After install, your hardware profile is at `.slate_config/system_profile.json`.
+View it with:
+
+```bash
+python slate/system_profile.py --load
+python slate/system_profile.py --validate
+python slate/system_profile.py --regenerate  # Force re-detection
+```
+
+Downstream consumers (multi-runner, GPU manager, orchestrator) load this profile
+to adapt runner counts, model sizes, and GPU assignment to your hardware.
 
 ---
 

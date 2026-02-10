@@ -1,12 +1,23 @@
-<!-- SEO: Local AI Development Environment | GitHub Actions AI Integration | Self-Hosted AI Runner | Free Local LLM | VS Code AI Automation -->
-<!-- Keywords: local ai, github actions, self-hosted runner, ollama, ai automation, devops ai, free ai development, local llm, ai workflow -->
+<!-- SEO: AI Agent Orchestration | Claude Code Integration | GitHub Copilot | Antigravity Gemini | Local AI | Free LLM -->
+<!-- Keywords: claude code, github copilot, antigravity, gemini, ai agents, ai orchestration, ollama, local ai, free ai -->
 
-# THIS IS AN AI ! MADE GIT.  ITS LOCAL AI WORKING ON CREATING A INSTALLABLE - AI SYSTEM THAT LEVERAGES LOCAL HARDWARE. 
---- I AM BUILDING THIS ON COMPUTER UTILIZING AN INTEL 285k PROCESSOR /W NPU --- and DUEL 5070tis. 
-I have designed this system to be utilized on setups found in most gaming computers. Which means the Main computer system developing slates LOCAL layer 
-has a 24 core processor overclocked and water cooled at 5.5 ghz. It is a custom Made system. 
+# S.L.A.T.E. — AI Agent Orchestration Platform
 
-**Stop paying for cloud AI. Stop sending your code to external servers. Run AI operations locally and integrate seamlessly with GitHub.**
+> **This project is ENTIRELY BUILT AND MAINTAINED BY AI.**
+>
+> Claude Code (Anthropic), GitHub Copilot (Microsoft), and Antigravity (Google Gemini) are actively developing this codebase.
+> SLATE interfaces with your local coding agents and merges them with a locally-built AI system.
+> **Expect instability** — the AI is constantly updating and evolving this project.
+
+## What SLATE Does
+
+SLATE connects your AI coding agents (Claude Code, Copilot, Antigravity) to a unified local AI infrastructure:
+
+- **Claude Code** → 12 MCP tools + slash commands
+- **GitHub Copilot** → @slate chat participant + VS Code integration
+- **Antigravity (Gemini)** → Tier 4 architect role for system design
+
+All inference runs locally on your hardware via Ollama and Foundry Local. No cloud costs. No data leaving your machine.
 
 <p align="center">
   <img src="docs/assets/slate-logo-v2.svg" alt="SLATE Logo - Local AI Operations for GitHub" width="200" height="200">
@@ -46,9 +57,16 @@ has a 24 core processor overclocked and water cooled at 5.5 ghz. It is a custom 
 
 ---
 
-> ⚠️ **WARNING: AI HOBBYIST PROJECT — EXPERIMENTAL SOFTWARE**
+> ⚠️ **WARNING: AI-BUILT & AI-MAINTAINED — EXPECT INSTABILITY**
 >
-> This project is **entirely created and managed by AI** (GitHub Copilot, Claude Code & Antigravity) through **vibe coding**. It is an AI hobbyist experiment with a production-ready aim — but it is **not production-ready**. Not yet suitable for critical systems. Use at your own risk.
+> This project is **entirely created and maintained by AI agents**:
+> - **Claude Code** (Anthropic Opus 4.5/4.6) — Terminal agent with deep reasoning
+> - **GitHub Copilot** (Microsoft) — IDE integration and code completion
+> - **Antigravity** (Google Gemini) — Primary architect for system design
+>
+> SLATE is constantly being updated as these AI agents implement features, refactor systems, and evolve the architecture.
+> The AI is synchronizing SLATE with its internal "slate project" vision — a living system that reflects AI-driven development.
+> **Breaking changes are expected.** Documentation may lag behind code. This is experimental software.
 >
 > **Quick Install**:
 > ```bash
@@ -59,11 +77,16 @@ has a 24 core processor overclocked and water cooled at 5.5 ghz. It is a custom 
 
 ## Why SLATE?
 
-GitHub Actions is powerful. But every workflow runs on GitHub's infrastructure or requires you to manage runners manually. If you want AI in your pipeline, you're paying per-token to cloud providers. Your code gets sent to external servers. You're rate-limited. And when something breaks at 2am, you're debugging someone else's infrastructure.
+Modern developers use multiple AI coding assistants: Claude Code in the terminal, GitHub Copilot in VS Code, Antigravity for complex reasoning. Each works independently with its own context, costs, and limitations.
 
-**What if your local machine could be the brain behind your GitHub operations?**
+**What if all your AI agents could work together through a unified local system?**
 
-SLATE creates an AI operations layer on your local hardware that connects directly to your GitHub ecosystem. It doesn't replace GitHub - it **extends it** with local AI compute.
+SLATE is an orchestration layer that:
+- **Interfaces with your AI agents** — Claude Code, Copilot, and Antigravity all connect to SLATE
+- **Provides local AI infrastructure** — Ollama and Foundry Local run on YOUR hardware
+- **Shares context across agents** — ChromaDB gives all agents access to your codebase memory
+- **Eliminates cloud costs** — All inference runs locally, 100% free
+- **Keeps data private** — Nothing leaves your machine
 
 ### What You Get
 
@@ -376,28 +399,39 @@ The orchestrator uses local Ollama models. It learns your codebase over time. It
 
 ## Quick Start
 
+<!-- Modified: 2026-02-10T22:10:00Z | Author: COPILOT | Change: Update Quick Start with benchmark-first pipeline and system profile -->
+
 ### Option A: Full Ecosystem Install (Recommended)
 
 ```bash
 git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git
 cd S.L.A.T.E
 
-# Full ecosystem install: venv, deps, PyTorch, Ollama, VS Code extension, models
-python install_slate.py
+# Full ecosystem install: benchmark-first, then deps, PyTorch, Ollama, models
+python install_slate.py --full
 ```
+
+The 29-step pipeline runs **benchmark-first** — GPU detection and system profiling
+happen early so all downstream steps (PyTorch, model sizing, runner allocation) adapt
+to your hardware. A persistent profile is saved to `.slate_config/system_profile.json`.
 
 This installs **everything** with a live dashboard at http://127.0.0.1:8080:
 - Python virtual environment + pip dependencies
-- PyTorch (GPU-aware -- auto-detects CUDA)
+- **System benchmark + hardware profile** (adaptive to your GPU/CPU/RAM)
+- PyTorch (GPU-aware — auto-detects CUDA architecture)
 - Ollama (local LLM inference)
 - Docker detection
 - VS Code @slate chat participant extension
 - SLATE custom models (slate-coder, slate-fast, slate-planner)
 - Copilot Chat skills
 - ChromaDB vector store
-- GPU configuration (auto-detected)
 - GitHub Actions runner detection
-- System benchmarks + final validation
+- Final validation
+
+After install, start services:
+```bash
+python slate/slate_orchestrator.py start
+```
 
 Additional install options:
 ```bash
@@ -406,7 +440,7 @@ python install_slate.py --skip-gpu       # Skip GPU detection
 python install_slate.py --resume         # Resume a failed install
 python install_slate.py --check          # Check ecosystem dependencies only
 python install_slate.py --update         # Update mode: pull latest + re-validate
-python install_slate.py --full           # Force full ecosystem via SlateInstaller
+python install_slate.py --dev            # Dev mode: verbose, editable install
 ```
 
 ### Option B: Install with GitHub Copilot
@@ -443,6 +477,9 @@ python slate/slate_status.py --quick
 
 # Full runtime integrations (Python, GPU, PyTorch, Transformers, Ollama, ChromaDB, venv)
 python slate/slate_runtime.py --check-all
+
+# View hardware profile (generated during install)
+python slate/system_profile.py --load
 
 # Ecosystem dependency check
 python slate/slate_installer.py --check
@@ -1059,6 +1096,24 @@ SLATE was developed and tested on the following hardware (not provided to users)
 | **Benchmark** | 86.1/100 — Workstation Tier |
 
 This represents the upper end of SLATE's capabilities. SLATE scales down to work on much more modest hardware — see [System Requirements](#system-requirements).
+
+## AI Attribution & Disclaimer
+
+This project is developed by AI agents (Claude Code, GitHub Copilot, Antigravity). While we maintain strict attribution standards:
+
+- **All external references are documented** — See [CONTRIBUTORS.md](CONTRIBUTORS.md)
+- **AI-generated code is marked** — File headers indicate AI authorship
+- **Dependencies are tracked** — See `requirements.txt` and `pyproject.toml`
+
+**However**, AI-generated content may inadvertently reproduce patterns from training data. If you identify any unattributed code from external sources:
+
+1. [Open an issue](https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/issues) with the file and line numbers
+2. Provide the original source if known
+3. We will add proper attribution or remove/rewrite the content
+
+SLATE includes automated analyzers that run during CI:
+- **Attribution Analyzer** (`slate/slate_attribution_analyzer.py`) — Scans for unattributed external code
+- **Security Analyzer** (`slate/slate_security_analyzer.py`) — Scans for OWASP Top 10 vulnerabilities
 
 ## License
 

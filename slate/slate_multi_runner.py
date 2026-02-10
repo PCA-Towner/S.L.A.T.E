@@ -56,11 +56,32 @@ class MultiRunnerCoordinator:
         self._lock = threading.Lock()
 
     def initialize(self, use_optimal: bool = True) -> MultiRunnerConfig:
-        """Initialize multi-runner configuration."""
-        self.benchmark.benchmark_all()
+        # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: Use cached system profile when available
+        # AI contributors: Add date/time + marker when modifying this method.
+        """Initialize multi-runner configuration.
+
+        Checks .slate_config/system_profile.json first to avoid re-running
+        the full benchmark. Falls back to live benchmark if profile is missing or stale.
+        """
+        cached_optimal = None
+        try:
+            from slate.slate_hardware_optimizer import load_system_profile
+            profile = load_system_profile(self.workspace, max_age_hours=24.0)
+            if profile and "runner_benchmark" in profile:
+                rb = profile["runner_benchmark"]
+                if "optimal" in rb and "capacities" in rb:
+                    # Use cached benchmark data
+                    self.benchmark.results = rb
+                    cached_optimal = rb["optimal"]
+        except Exception:
+            pass
+
+        if cached_optimal is None:
+            # No usable cache — run fresh benchmark
+            self.benchmark.benchmark_all()
 
         if use_optimal:
-            optimal = self.benchmark.results["optimal"]
+            optimal = cached_optimal or self.benchmark.results["optimal"]
             config = self._create_from_optimal(optimal)
         else:
             config = self._create_minimal()
@@ -68,6 +89,7 @@ class MultiRunnerCoordinator:
         self.config = config
         self._save_config()
         return config
+
 
     def _create_from_optimal(self, optimal: dict) -> MultiRunnerConfig:
         """Create runner config from optimal benchmark results."""
@@ -104,13 +126,32 @@ class MultiRunnerCoordinator:
         )
 
     def _create_minimal(self) -> MultiRunnerConfig:
-        """Create minimal 2-runner configuration."""
+        # Modified: 2026-02-10T22:05:00Z | Author: COPILOT | Change: Load system_profile for adaptive minimal config instead of hardcoded gpu_id=0/1
+        """Create minimal runner configuration, adaptive to detected hardware."""
+        gpu_ids: list[int | None] = [None]
+        try:
+            from slate.slate_hardware_optimizer import load_system_profile
+            profile = load_system_profile(self.workspace, max_age_hours=0)
+            if profile:
+                gpus = profile.get("gpus", [])
+                if gpus:
+                    gpu_ids = [g.get("index", i) for i, g in enumerate(gpus)]
+        except Exception:
+            pass
+
+        runners = []
+        profiles = ["standard", "light", "quick", "inference"]
+        for i, gid in enumerate(gpu_ids):
+            runners.append(RunnerInstance(
+                id=f"runner-{i + 1:03d}",
+                name=f"slate-{'primary' if i == 0 else 'secondary' if i == 1 else f'gpu{i}'}",
+                profile=profiles[i % len(profiles)],
+                gpu_id=gid,
+            ))
+
         return MultiRunnerConfig(
-            runners=[
-                RunnerInstance(id="runner-001", name="slate-primary", profile="standard", gpu_id=0),
-                RunnerInstance(id="runner-002", name="slate-secondary", profile="light", gpu_id=1),
-            ],
-            max_parallel_workflows=2,
+            runners=runners,
+            max_parallel_workflows=max(2, len(runners)),
         )
 
     def _save_config(self) -> None:

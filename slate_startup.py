@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-06T12:00:00Z | Author: COPILOT | Change: Create SLATE VSCode auto-start script
+# Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Add --install, --update triggers and system profile loading
 """
 SLATE Startup Script for VSCode Integration
 ============================================
@@ -10,6 +10,8 @@ Usage:
     python slate_startup.py --stop   # Stop all services
     python slate_startup.py --status # Check status
     python slate_startup.py --quick  # Quick start (dashboard only)
+    python slate_startup.py --install  # Run full install (delegates to install_slate.py)
+    python slate_startup.py --update   # Run update (delegates to install_slate.py --update)
 """
 
 import argparse
@@ -157,6 +159,22 @@ def start_services():
 
     state = {"services": {}}
 
+    # Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Load system profile on startup
+    # Load or generate system profile
+    profile_path = WORKSPACE / ".slate_config" / "system_profile.json"
+    if profile_path.exists():
+        try:
+            with open(profile_path, "r", encoding="utf-8") as f:
+                profile = json.load(f)
+            gpu_count = profile.get("gpu_count", 0)
+            runners = profile.get("recommended_runners", 2)
+            print(f"  Profile:   [OK] {gpu_count} GPU(s), {runners} runners recommended")
+            state["profile"] = profile
+        except Exception:
+            print("  Profile:   [WARN] Failed to load system profile")
+    else:
+        print("  Profile:   [-] Not generated (run: python install_slate.py --full)")
+
     # Check GPU
     gpu = check_gpu()
     if gpu["available"]:
@@ -250,14 +268,54 @@ def main():
     parser.add_argument("--stop", action="store_true", help="Stop all services")
     parser.add_argument("--status", action="store_true", help="Show status")
     parser.add_argument("--quick", action="store_true", help="Quick start (dashboard only)")
+    # Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Add --install and --update triggers
+    parser.add_argument("--install", action="store_true", help="Run full install (install_slate.py --full)")
+    parser.add_argument("--update", action="store_true", help="Run update (install_slate.py --update)")
+    # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: Add --dev flag for dev isolation
+    parser.add_argument("--dev", action="store_true", help="Force SLATE_MODE=dev for dev isolation (hot-reload)")
     args = parser.parse_args()
 
-    if args.stop:
+    # Set dev isolation mode if requested
+    if args.dev:
+        os.environ["SLATE_MODE"] = "dev"
+
+    if args.install:
+        return run_install_or_update(update=False)
+    elif args.update:
+        return run_install_or_update(update=True)
+    elif args.stop:
         return stop_services()
     elif args.status:
         return show_status()
     else:
         return start_services()
+
+
+# Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Add install/update delegation functions
+def run_install_or_update(update: bool = False) -> int:
+    """Delegate to install_slate.py for install or update."""
+    install_script = WORKSPACE / "install_slate.py"
+    if not install_script.exists():
+        print(f"  [FAIL] install_slate.py not found at {install_script}")
+        return 1
+
+    # Use system python for initial install (venv may not exist yet)
+    if update:
+        cmd = [sys.executable, str(install_script), "--update"]
+        print("\n  S.L.A.T.E. Updating...\n")
+    else:
+        cmd = [sys.executable, str(install_script), "--full"]
+        print("\n  S.L.A.T.E. Installing...\n")
+
+    try:
+        result = subprocess.run(cmd, cwd=str(WORKSPACE))
+        return result.returncode
+    except KeyboardInterrupt:
+        print("\n  Cancelled by user.")
+        return 1
+    except Exception as e:
+        print(f"\n  [FAIL] {e}")
+        return 1
 
 
 if __name__ == "__main__":
