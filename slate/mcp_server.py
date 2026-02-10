@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # Modified: 2026-02-07T10:45:00Z | Author: COPILOT | Change: Add Claude Code validation tool
+# Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Integrate token validation into MCP request flow
+# AI Note: When modifying this file, add a dated comment with your agent name.
 """
 SLATE MCP Server - Model Context Protocol server for Claude Code / Copilot integration.
 
@@ -12,21 +14,77 @@ Provides tools for:
 - Runner management
 - Benchmark execution
 - Claude Code validation and management
+
+Security:
+- Optional token validation via SlateTokenSystem (graceful degradation)
+- ActionGuard integration blocks dangerous operations
+- All bindings restricted to 127.0.0.1 (local-only)
 """
 
 import asyncio
 import json
 import subprocess
 import sys
+import logging
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
+# Set up MCP-specific logger
+_mcp_log = logging.getLogger("slate.mcp")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
+
 # Modified: 2026-02-08T18:00:00Z | Author: Claude Opus 4.5 | Change: Import instruction loader for dynamic tool definitions
 from slate.instruction_loader import get_instruction_loader
+
+# Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Token validation for MCP
+# Token system import — graceful if not available
+_token_system = None
+try:
+    from slate.slate_token_system import SlateTokenSystem, TokenScope
+    _token_system = SlateTokenSystem()
+    _mcp_log.info(f"Token system initialized: {len(_token_system.tokens)} tokens loaded")
+except Exception as e:
+    _mcp_log.warning(f"Token system unavailable (degraded mode): {e}")
+
+
+def _validate_mcp_token(arguments: dict[str, Any], tool_name: str) -> dict[str, Any]:
+    """Validate an MCP request token if provided.
+
+    Token validation is OPTIONAL for local-only operation but audited.
+    When a _token argument is present, it is validated against SlateTokenSystem
+    with 'execute' scope. The token argument is consumed (removed from arguments)
+    before the tool handler receives them.
+
+    Returns:
+        Dict with 'valid' (bool), 'reason' (str), 'token_id' (str|None)
+    """
+    token_value = arguments.pop("_token", None)
+
+    # No token provided — allow but log for audit trail
+    if not token_value:
+        _mcp_log.debug(f"Tool '{tool_name}' called without token (local mode)")
+        return {"valid": True, "reason": "no_token_required", "token_id": None}
+
+    # Token system not available — allow but warn
+    if _token_system is None:
+        _mcp_log.warning(f"Token provided for '{tool_name}' but token system unavailable")
+        return {"valid": True, "reason": "token_system_unavailable", "token_id": None}
+
+    # Validate token with 'execute' scope
+    result = _token_system.validate_token(token_value, required_scope=TokenScope.EXECUTE)
+    if result.get("valid"):
+        _mcp_log.info(f"Token validated for '{tool_name}': {result.get('token_id')}")
+    else:
+        _mcp_log.warning(
+            f"Token validation FAILED for '{tool_name}': {result.get('reason')} "
+            f"(token_id={result.get('token_id')})"
+        )
+    return result
 
 # MCP Protocol imports
 try:
@@ -390,7 +448,21 @@ async def list_tools() -> list[Tool]:
 
 @server.call_tool()
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
-    """Execute a SLATE tool."""
+    """Execute a SLATE tool.
+
+    Security: Token validation is checked before tool execution.
+    If a _token argument is present, it must pass SlateTokenSystem
+    validation with 'execute' scope. Invalid tokens are rejected.
+    Missing tokens are allowed (local-only graceful degradation).
+    """
+    # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Token validation gate
+    token_result = _validate_mcp_token(arguments, name)
+    if not token_result.get("valid"):
+        return [TextContent(
+            type="text",
+            text=f"Authentication failed: {token_result.get('reason', 'Invalid token')}. "
+                 f"Provide a valid SLATE service token with 'execute' scope."
+        )]
 
     if name == "slate_status":
         fmt = arguments.get("format", "quick")

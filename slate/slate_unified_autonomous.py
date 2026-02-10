@@ -703,17 +703,57 @@ class UnifiedAutonomousLoop:
         except Exception:
             pass
 
-        # Fall back to ML inference if Ollama available
+        # Fall back to ML inference with few-shot examples if Ollama available
+        # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Add few-shot examples for 3B model accuracy
+        # AI Note: When modifying this file, add a dated comment with your agent name.
         try:
-            ml = self._get_ml()
-            if ml.ollama.is_running():
-                result = ml.classify_task(combined)
-                return {
-                    "agent": result.get("routed_agent", "ALPHA"),
-                    "method": "ml_inference",
-                    "confidence": 0.8,
-                    "classification": result.get("classification", ""),
-                }
+            few_shot_prompt = (
+                "Classify this task into exactly ONE agent category.\n\n"
+                "## Examples\n\n"
+                "Task: 'Add retry logic to the Ollama client when connection times out'\n"
+                'Answer: {"agent": "ALPHA", "confidence": 0.95}\n\n'
+                "Task: 'Write unit tests for the token system validation methods'\n"
+                'Answer: {"agent": "BETA", "confidence": 0.92}\n\n'
+                "Task: 'Research how TRELLIS.2 handles low-VRAM GPUs and document findings'\n"
+                'Answer: {"agent": "GAMMA", "confidence": 0.90}\n\n'
+                "Task: 'Connect Claude Code SDK to the unified AI backend'\n"
+                'Answer: {"agent": "DELTA", "confidence": 0.88}\n\n'
+                "Task: 'The dashboard shows stale data, investigate why sync is failing'\n"
+                'Answer: {"agent": "COPILOT_CHAT", "confidence": 0.87}\n\n'
+                "Task: 'Refactor task discovery and add 3 new sources, then update wiki'\n"
+                'Answer: {"agent": "COPILOT", "confidence": 0.85}\n\n'
+                "Task: 'Redesign plugin architecture to support hot-reloading'\n"
+                'Answer: {"agent": "ANTIGRAVITY", "confidence": 0.91}\n\n'
+                f"## Your Task\n\nTask: '{combined[:300]}'\n\n"
+                "Categories: ALPHA (code), BETA (test), GAMMA (analyze/document), "
+                "DELTA (integrations), COPILOT_CHAT (diagnose), COPILOT (multi-step), "
+                "ANTIGRAVITY (architecture)\n\n"
+                'Output ONLY valid JSON: {"agent": "NAME", "confidence": 0.0-1.0}'
+            )
+            result = self._infer_with_fallback(
+                prompt=few_shot_prompt,
+                task_type="planning",
+                system="You are a task classifier. Output only valid JSON. No explanation.",
+                max_tokens=64,
+                temperature=0.1,
+            )
+            response = result.get("response", "")
+            # Parse JSON from response
+            import re as _re
+            json_match = _re.search(r'\{[^}]+\}', response)
+            if json_match:
+                parsed = json.loads(json_match.group())
+                agent = parsed.get("agent", "ALPHA").upper()
+                # Validate agent name
+                valid_agents = set(AGENT_PATTERNS.keys()) | {"ANTIGRAVITY"}
+                if agent in valid_agents:
+                    return {
+                        "agent": agent,
+                        "method": "ml_few_shot",
+                        "confidence": min(float(parsed.get("confidence", 0.8)), 1.0),
+                        "model": result.get("model", ""),
+                        "source": result.get("source", ""),
+                    }
         except Exception:
             pass
 
