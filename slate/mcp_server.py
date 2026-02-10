@@ -15,6 +15,7 @@ Provides tools for:
 """
 
 import asyncio
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -92,6 +93,34 @@ def run_slate_command(module: str, *args: str) -> dict[str, Any]:
             "stdout": "",
             "stderr": str(e),
             "returncode": -1
+        }
+
+
+def _read_json_tail(relative_path: str, limit: int = 10) -> dict[str, Any]:
+    """Read the last N entries from a JSON array file."""
+    fpath = WORKSPACE_ROOT / relative_path
+    if not fpath.exists():
+        return {
+            "success": False, "stdout": "",
+            "stderr": f"File not found: {relative_path}", "returncode": 1,
+        }
+    try:
+        data = json.loads(fpath.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            tail = data[-limit:]
+        elif isinstance(data, dict) and "events" in data:
+            tail = data["events"][-limit:]
+        else:
+            tail = data
+        return {
+            "success": True,
+            "stdout": json.dumps(tail, indent=2, default=str),
+            "stderr": "", "returncode": 0,
+        }
+    except Exception as e:
+        return {
+            "success": False, "stdout": "",
+            "stderr": str(e), "returncode": 1,
         }
 
 
@@ -312,6 +341,26 @@ async def list_tools() -> list[Tool]:
             }
         ),
         Tool(
+            name="slate_discord",
+            description="Manage the SLATE Discord bot — check health, read community feedback, view ML interaction logs, and community stats",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["status", "feedback", "logs", "stats"],
+                        "description": "status: bot health + config, feedback: recent community feedback, logs: ML interaction log, stats: community tier stats",
+                        "default": "status"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Number of recent entries to return (for feedback/logs actions)",
+                        "default": 10
+                    }
+                }
+            }
+        ),
+        Tool(
             name="slate_schematic",
             description="Generate circuit-board style system diagrams and architecture visualizations using SLATE locked theme",
             inputSchema={
@@ -449,6 +498,21 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
             result = run_slate_command("slate_spec_kit.py", "--process-all", "--analyze")
         else:
             result = run_slate_command("slate_spec_kit.py", "--status")
+
+    elif name == "slate_discord":
+        action = arguments.get("action", "status")
+        limit = int(arguments.get("limit", 10))
+        if action == "status":
+            result = run_slate_command("slate_discord_bot.py", "--status")
+        elif action == "feedback":
+            result = _read_json_tail(".slate_discussions/discord_feedback.json", limit)
+        elif action == "logs":
+            result = _read_json_tail(".slate_discussions/discord_ml_log.json", limit)
+        elif action == "stats":
+            # Read community members file directly
+            result = _read_json_tail(".slate_community/members.json", limit)
+        else:
+            result = run_slate_command("slate_discord_bot.py", "--status")
 
     elif name == "slate_schematic":
         action = arguments.get("action", "from-system")

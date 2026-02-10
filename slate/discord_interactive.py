@@ -211,7 +211,7 @@ class SupportResponseView(discord.ui.View):
             if prompt:
                 # Sanitize through security gate
                 if self.security:
-                    safe = self.security.sanitize_output(prompt)
+                    safe = self.security.sanitize_output(prompt, ai_generated=True)
                     if safe.allowed:
                         prompt = safe.filtered_content
                     else:
@@ -447,7 +447,7 @@ class SpecKitFollowUpView(discord.ui.View):
             if mini_spec:
                 # Sanitize
                 if self.security:
-                    safe = self.security.sanitize_output(mini_spec)
+                    safe = self.security.sanitize_output(mini_spec, ai_generated=True)
                     if safe.allowed:
                         mini_spec = safe.filtered_content
 
@@ -488,7 +488,7 @@ class SpecKitFollowUpView(discord.ui.View):
 
             if tasks:
                 if self.security:
-                    safe = self.security.sanitize_output(tasks)
+                    safe = self.security.sanitize_output(tasks, ai_generated=True)
                     if safe.allowed:
                         tasks = safe.filtered_content
 

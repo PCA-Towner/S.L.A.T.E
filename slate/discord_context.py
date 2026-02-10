@@ -118,6 +118,82 @@ class RollingChannelBuffer:
         return sum(len(buf) for buf in self._buffers.values())
 
 
+class UserConversationTracker:
+    """
+    Per-user conversation history for multi-turn @mention sessions.
+
+    Tracks the last N exchanges (user question + bot response) per user,
+    giving the AI context about what this specific user has been asking about.
+
+    Privacy: Uses hashed user IDs, content truncated, auto-expires after 30 min.
+    """
+
+    MAX_TURNS = 5      # Last 5 exchanges per user
+    MAX_USERS = 100     # Track up to 100 users
+    EXPIRY_SECONDS = 1800  # 30 min inactivity → clear
+
+    def __init__(self):
+        # user_hash → {"turns": [{"role": "user"/"assistant", "content": str}], "last_active": float}
+        self._histories: OrderedDict[str, dict] = OrderedDict()
+
+    def _user_key(self, user_id: int) -> str:
+        """Hash user ID for privacy."""
+        import hashlib
+        return hashlib.sha256(str(user_id).encode()).hexdigest()[:16]
+
+    def record_user_message(self, user_id: int, content: str) -> None:
+        """Record a user's @mention message."""
+        key = self._user_key(user_id)
+        self._ensure_user(key)
+        self._histories[key]["turns"].append({
+            "role": "user",
+            "content": content[:300],
+        })
+        self._histories[key]["last_active"] = time.time()
+        self._trim(key)
+
+    def record_bot_response(self, user_id: int, content: str) -> None:
+        """Record the bot's response to a user."""
+        key = self._user_key(user_id)
+        self._ensure_user(key)
+        self._histories[key]["turns"].append({
+            "role": "assistant",
+            "content": content[:300],
+        })
+        self._histories[key]["last_active"] = time.time()
+        self._trim(key)
+
+    def get_history(self, user_id: int) -> list[dict]:
+        """Get conversation history for a user (excluding the latest question)."""
+        key = self._user_key(user_id)
+        self._prune_expired()
+        entry = self._histories.get(key)
+        if not entry:
+            return []
+        return entry["turns"][:]  # Copy
+
+    def _ensure_user(self, key: str) -> None:
+        """Create user entry if it doesn't exist."""
+        if key not in self._histories:
+            if len(self._histories) >= self.MAX_USERS:
+                self._histories.popitem(last=False)
+            self._histories[key] = {"turns": [], "last_active": time.time()}
+        self._histories.move_to_end(key)
+
+    def _trim(self, key: str) -> None:
+        """Keep only the last MAX_TURNS * 2 entries (user + assistant pairs)."""
+        entry = self._histories.get(key)
+        if entry and len(entry["turns"]) > self.MAX_TURNS * 2:
+            entry["turns"] = entry["turns"][-(self.MAX_TURNS * 2):]
+
+    def _prune_expired(self) -> None:
+        """Remove users inactive for > EXPIRY_SECONDS."""
+        now = time.time()
+        expired = [k for k, v in self._histories.items() if now - v["last_active"] > self.EXPIRY_SECONDS]
+        for k in expired:
+            del self._histories[k]
+
+
 # ── Knowledge Context Builder ───────────────────────────────────────────
 
 

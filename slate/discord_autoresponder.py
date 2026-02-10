@@ -371,7 +371,7 @@ class DeferredResponseQueue:
                         ai_response = await get_ai_response(item.question, [])
                         if ai_response:
                             # Sanitize
-                            safe = security_gate.sanitize_output(ai_response)
+                            safe = security_gate.sanitize_output(ai_response, ai_generated=True)
                             if safe.allowed:
                                 # Try to edit the original bot reply with better answer
                                 # Import discord here to avoid circular imports
@@ -635,8 +635,8 @@ class AutoResponder:
                     )
                     source = "📋 General"
 
-        # Sanitize output
-        safe_response = self.security.sanitize_output(ai_response)
+        # Sanitize output (AI content: allow ports in educational context)
+        safe_response = self.security.sanitize_output(ai_response, ai_generated=True)
         if not safe_response.allowed:
             ai_response = "I found an answer but it contained sensitive information."
             source = "⚠️ Filtered"

@@ -46,11 +46,15 @@ logger = logging.getLogger("slate.discord_security")
 # These patterns are HARDCODED and NEVER configurable via Discord.
 # They prevent leaking system internals to Discord users.
 
+# Port pattern (defined early so it can be referenced in SYSTEM_INFO_PATTERNS
+# and selectively skipped for AI-generated content)
+PORT_PATTERN = re.compile(r":\d{4,5}\b")
+
 SYSTEM_INFO_PATTERNS: list[re.Pattern] = [
     # IP addresses (all forms — public and private)
     re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b"),
     # Port numbers in service context (:NNNN)
-    re.compile(r":\d{4,5}\b"),
+    PORT_PATTERN,
     # Windows file paths (drive letters)
     re.compile(r"[A-Za-z]:\\[^\s\"']+"),
     # Unix file paths (absolute)
@@ -82,6 +86,8 @@ SYSTEM_INFO_PATTERNS: list[re.Pattern] = [
     # Connection strings
     re.compile(r"(?:mongodb|postgres|mysql|redis)://[^\s\"']+", re.IGNORECASE),
 ]
+
+AI_SAFE_PATTERNS: set[re.Pattern] = {PORT_PATTERN}
 
 # Safe replacements for blocked patterns
 REDACTION_TEXT = "[REDACTED]"
@@ -255,7 +261,7 @@ class DiscordSecurityGate:
 
     # ── Output Filtering ──────────────────────────────────────────
 
-    def sanitize_output(self, text: str) -> SecurityResult:
+    def sanitize_output(self, text: str, ai_generated: bool = False) -> SecurityResult:
         """
         Filter bot output before sending to Discord.
 
@@ -263,6 +269,11 @@ class DiscordSecurityGate:
         1. System info blocklist (IPs, paths, tokens, etc.)
         2. PII Scanner integration
         3. Discord-specific content blocks (@everyone, etc.)
+
+        Args:
+            text: The text to sanitize.
+            ai_generated: If True, skip port-number redaction so AI responses
+                can reference SLATE service ports in educational context.
         """
         if not text:
             return SecurityResult(allowed=True, filtered_content="")
@@ -271,7 +282,13 @@ class DiscordSecurityGate:
         filtered = text
 
         # Step 1: System info blocklist
-        for pattern in SYSTEM_INFO_PATTERNS:
+        # For AI-generated content, skip patterns that are safe in educational context
+        active_patterns = (
+            [p for p in SYSTEM_INFO_PATTERNS if p not in AI_SAFE_PATTERNS]
+            if ai_generated
+            else SYSTEM_INFO_PATTERNS
+        )
+        for pattern in active_patterns:
             matches = pattern.findall(filtered)
             if matches:
                 filtered = pattern.sub(REDACTION_TEXT, filtered)

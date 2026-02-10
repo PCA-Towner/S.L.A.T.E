@@ -525,6 +525,31 @@ class MessageIntentClassifier:
                         "conversation_mode": "casual",
                     }
 
+        # Check for spec references (e.g., "spec-027", "spec 012", "what is spec 5")
+        import re as _re
+        if _re.search(r"spec[-\s]?\d{1,3}", text):
+            return {
+                "intent": "tech_question",
+                "confidence": 0.85,
+                "show_tech_buttons": True,
+                "show_prompt_button": False,
+                "conversation_mode": "support",
+            }
+
+        # Check for slash command references typed as @mention text
+        # (e.g., "slate-learn", "slate-status", "slate-feedback")
+        if _re.search(r"\bslate[-_](learn|status|feedback|support|tree|about|register|profile)\b", text):
+            cmd_match = _re.search(r"\bslate[-_](\w+)\b", text)
+            cmd_name = cmd_match.group(0).replace("_", "-") if cmd_match else "slate-help"
+            return {
+                "intent": "command_help",
+                "confidence": 0.9,
+                "show_tech_buttons": False,
+                "show_prompt_button": False,
+                "conversation_mode": "support",
+                "suggested_command": f"/{cmd_name}",
+            }
+
         # Check for meta questions about the bot
         for pattern in cls.META_PATTERNS:
             if pattern in text:
@@ -554,7 +579,10 @@ class MessageIntentClassifier:
             "gpu", "docker", "kubernetes", "dashboard", "ollama", "deploy",
             "workflow", "inference", "spec", "fork", "install", "config",
             "error", "fix", "setup", "port", "api", "endpoint", "model",
-            "multi gpu", "multi-gpu", "compatibility", "requirements",
+            "multi gpu", "multi-gpu", "compatibility", "compatbil", "requirements",
+            "container", "token", "chromadb", "fastapi", "trellis", "avatar",
+            "copilot", "runner", "helm", "k8s", "cuda", "rtx", "nvidia",
+            "python", "yaml", "json", "update", "voice", "chat integration",
         ]
         negative_indicators = [
             "fault", "faults", "problem", "problems", "issue", "issues",

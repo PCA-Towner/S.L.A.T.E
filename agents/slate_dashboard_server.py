@@ -2677,6 +2677,65 @@ async def api_record_tokens(request: Request):
         return JSONResponse(content={"error": str(e)})
 
 
+# ─── Discord Bot Integration ──────────────────────────────────────────────────
+# Modified: 2026-02-10T02:00:00Z | Author: Claude Opus 4.6 | Change: Add Discord bot monitoring endpoints
+
+@app.get("/api/discord/status")
+async def discord_status():
+    """Check Discord bot health via its HTTP API on port 8086."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8086/health", method="GET")
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode())
+                return {"online": True, **data}
+    except Exception:
+        pass
+    return {"online": False, "status": "offline"}
+
+
+@app.get("/api/discord/feedback")
+async def discord_feedback():
+    """Return recent Discord community feedback."""
+    fpath = WORKSPACE_ROOT / ".slate_discussions" / "discord_feedback.json"
+    if not fpath.exists():
+        return {"events": [], "total": 0}
+    try:
+        data = json.loads(fpath.read_text(encoding="utf-8"))
+        events = data.get("events", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+        return {"events": events[-10:], "total": len(events)}
+    except Exception:
+        return {"events": [], "total": 0}
+
+
+@app.get("/api/discord/stats")
+async def discord_stats():
+    """Return Discord community stats (members, tiers, interactions)."""
+    members_path = WORKSPACE_ROOT / ".slate_community" / "members.json"
+    ml_path = WORKSPACE_ROOT / ".slate_discussions" / "discord_ml_log.json"
+    stats = {"members": 0, "tiers": {}, "interactions": 0, "intents": {}}
+    try:
+        if members_path.exists():
+            members = json.loads(members_path.read_text(encoding="utf-8"))
+            member_data = members.get("members", {}) if isinstance(members, dict) else {}
+            stats["members"] = len(member_data)
+            for m in member_data.values():
+                tier = str(m.get("tier", 0))
+                stats["tiers"][tier] = stats["tiers"].get(tier, 0) + 1
+        if ml_path.exists():
+            ml = json.loads(ml_path.read_text(encoding="utf-8"))
+            if isinstance(ml, list):
+                stats["interactions"] = len(ml)
+                # Count intents
+                for entry in ml:
+                    intent = entry.get("metadata", {}).get("intent", "unknown")
+                    stats["intents"][intent] = stats["intents"].get(intent, 0) + 1
+    except Exception:
+        pass
+    return stats
+
+
 # ─── WebSocket ────────────────────────────────────────────────────────────────
 
 # Modified: 2026-02-07T07:30:00Z | Author: COPILOT | Change: Run blocking status() in thread executor to prevent event loop blocking
@@ -6026,6 +6085,13 @@ DASHBOARD_HTML = """
                         </div>
                         <span class="badge pending" id="docker-badge">Checking</span>
                     </div>
+                    <div class="service-item">
+                        <div class="service-name">
+                            <div class="service-icon">&#9883;</div>
+                            <span>Discord Bot</span>
+                        </div>
+                        <span class="badge pending" id="discord-badge">Checking</span>
+                    </div>
                 </div>
             </div>
 
@@ -6041,6 +6107,42 @@ DASHBOARD_HTML = """
                 <div style="display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
                     <button class="btn btn-ghost" onclick="dockerActionAll('start')" style="flex: 1; font-size: 0.75rem;">Start All</button>
                     <button class="btn btn-ghost" onclick="dockerActionAll('stop')" style="flex: 1; font-size: 0.75rem;">Stop All</button>
+                </div>
+            </div>
+
+            <!-- Discord Bot -->
+            <div class="card col-6">
+                <div class="card-header">
+                    <span class="card-title">Discord Bot</span>
+                    <button class="card-action" onclick="refreshDiscord()">Refresh</button>
+                </div>
+                <div id="discord-panel">
+                    <div class="service-list">
+                        <div class="service-item">
+                            <div class="service-name">
+                                <div class="service-icon">&#9883;</div>
+                                <span>slate.bot</span>
+                            </div>
+                            <span class="badge pending" id="discord-bot-status">Checking</span>
+                        </div>
+                        <div class="service-item">
+                            <div class="service-name">
+                                <div class="service-icon">&#9733;</div>
+                                <span>Members</span>
+                            </div>
+                            <span class="badge" id="discord-member-count">--</span>
+                        </div>
+                        <div class="service-item">
+                            <div class="service-name">
+                                <div class="service-icon">&#8644;</div>
+                                <span>Interactions</span>
+                            </div>
+                            <span class="badge" id="discord-interaction-count">--</span>
+                        </div>
+                    </div>
+                    <div id="discord-feedback-list" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        <div class="empty-state" style="font-size: 0.75rem;">Loading feedback...</div>
+                    </div>
                 </div>
             </div>
 
@@ -6669,6 +6771,26 @@ DASHBOARD_HTML = """
                             <span>Checking...</span>
                         </div>
                         <button class="integration-action" onclick="configureIntegration('gpu')">Optimize</button>
+                    </div>
+
+                    <!-- Discord Integration -->
+                    <div class="integration-card" id="int-discord">
+                        <div class="integration-header">
+                            <div class="integration-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/>
+                                </svg>
+                            </div>
+                            <div class="integration-info">
+                                <h3>Discord</h3>
+                                <p>Community Bot (Port 8086)</p>
+                            </div>
+                        </div>
+                        <div class="integration-status" id="int-discord-status">
+                            <span class="arch-status-dot pending"></span>
+                            <span>Checking...</span>
+                        </div>
+                        <button class="integration-action" onclick="refreshDiscord()">View Panel</button>
                     </div>
                 </div>
             </div>
@@ -7957,6 +8079,86 @@ DASHBOARD_HTML = """
             }
         }
 
+        // Discord Bot
+        async function refreshDiscord() {
+            try {
+                const [statusRes, statsRes, feedbackRes] = await Promise.all([
+                    fetch('/api/discord/status'),
+                    fetch('/api/discord/stats'),
+                    fetch('/api/discord/feedback')
+                ]);
+                const status = await statusRes.json();
+                const stats = await statsRes.json();
+                const feedback = await feedbackRes.json();
+
+                // Update service list badge
+                const badge = document.getElementById('discord-badge');
+                if (badge) {
+                    badge.className = status.online ? 'badge online' : 'badge offline';
+                    badge.textContent = status.online ? 'Online' : 'Offline';
+                }
+
+                // Update Discord panel
+                const botStatus = document.getElementById('discord-bot-status');
+                if (botStatus) {
+                    botStatus.className = status.online ? 'badge online' : 'badge offline';
+                    botStatus.textContent = status.online ? 'Online (8086)' : 'Offline';
+                }
+
+                const memberCount = document.getElementById('discord-member-count');
+                if (memberCount) memberCount.textContent = stats.members || 0;
+
+                const interactionCount = document.getElementById('discord-interaction-count');
+                if (interactionCount) interactionCount.textContent = stats.interactions || 0;
+
+                // Show tier distribution if available
+                if (stats.tiers && Object.keys(stats.tiers).length > 0) {
+                    const tierNames = {'0': 'Visitor', '1': 'Member', '2': 'Contributor', '3': 'Maintainer', '4': 'Admin'};
+                    const tierText = Object.entries(stats.tiers)
+                        .map(([t, c]) => (tierNames[t] || 'T' + t) + ': ' + c)
+                        .join(' · ');
+                    const memberEl = document.getElementById('discord-member-count');
+                    if (memberEl) memberEl.title = tierText;
+                }
+
+                // Show recent feedback
+                const feedbackList = document.getElementById('discord-feedback-list');
+                if (feedbackList && feedback.events && feedback.events.length > 0) {
+                    feedbackList.innerHTML = '<div style="font-size:0.7rem;opacity:0.6;margin-bottom:6px;">Recent Feedback (' + feedback.total + ' total)</div>' +
+                        feedback.events.slice(-3).reverse().map(e => {
+                            const typeIcon = e.type === 'bug_report' ? '&#128027;' :
+                                            e.type === 'feature_request' ? '&#128161;' :
+                                            e.type === 'idea' ? '&#10024;' : '&#128172;';
+                            const time = e.timestamp ? new Date(e.timestamp).toLocaleDateString() : '';
+                            return '<div style="font-size:0.75rem;padding:4px 0;border-bottom:1px solid var(--border);">' +
+                                '<span>' + typeIcon + '</span> ' +
+                                '<span style="opacity:0.8;">' + (e.feedback || e.content || '').substring(0, 60) + '</span>' +
+                                (time ? ' <span style="opacity:0.4;font-size:0.65rem;">' + time + '</span>' : '') +
+                                '</div>';
+                        }).join('');
+                } else if (feedbackList) {
+                    feedbackList.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">No feedback yet</div>';
+                }
+
+                // Update integration card
+                const discordCard = document.getElementById('int-discord');
+                const discordStatus = document.getElementById('int-discord-status');
+                if (discordCard && discordStatus) {
+                    if (status.online) {
+                        discordCard.classList.add('connected');
+                        discordStatus.innerHTML = '<span class="arch-status-dot active"></span><span>Online · ' + (stats.members || 0) + ' Members</span>';
+                    } else {
+                        discordCard.classList.remove('connected');
+                        discordStatus.innerHTML = '<span class="arch-status-dot inactive"></span><span>Offline</span>';
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to refresh Discord:', e);
+                const feedbackList = document.getElementById('discord-feedback-list');
+                if (feedbackList) feedbackList.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">Discord API unavailable</div>';
+            }
+        }
+
         // Activity Feed
         async function refreshActivity() {
             try {
@@ -8354,6 +8556,7 @@ DASHBOARD_HTML = """
             refreshSpecs();
             refreshForks();
             refreshDocker();
+            refreshDiscord();
             refreshHardwareControl();
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({ type: 'refresh' }));

@@ -2729,6 +2729,7 @@ def build_template() -> str:
                             <div class="svc-item"><div class="svc-name"><div class="svc-icon">A</div><span>Ollama</span></div><span class="badge pending" id="ollama-badge">Checking</span></div>
                             <div class="svc-item"><div class="svc-name"><div class="svc-icon">F</div><span>Foundry</span></div><span class="badge pending" id="foundry-badge">Checking</span></div>
                             <div class="svc-item"><div class="svc-name"><div class="svc-icon">&#128051;</div><span>Docker</span></div><span class="badge pending" id="docker-badge">Checking</span></div>
+                            <div class="svc-item"><div class="svc-name"><div class="svc-icon">&#9883;</div><span>Discord Bot</span></div><span class="badge pending" id="discord-badge">Checking</span></div>
                         </div>
                     </div>
 
@@ -2901,6 +2902,20 @@ def build_template() -> str:
                         <div style="display:flex;gap:var(--sl-space-2);margin-top:var(--sl-space-3);padding-top:var(--sl-space-3);border-top:1px solid var(--sl-border);">
                             <button class="btn btn-outline" onclick="dockerActionAll('start')" style="flex:1;font-size:0.65rem;">Start All</button>
                             <button class="btn btn-outline" onclick="dockerActionAll('stop')" style="flex:1;font-size:0.65rem;">Stop All</button>
+                        </div>
+                    </div>
+
+                    <!-- Discord Bot Panel -->
+                    <div class="card col-6">
+                        <div class="card-header">
+                            <span class="card-title">Discord Bot</span>
+                            <button class="card-action" onclick="refreshDiscord()">Refresh</button>
+                        </div>
+                        <div id="discord-panel">
+                            <div class="svc-item"><div class="svc-name"><div class="svc-icon">&#9883;</div><span>slate.bot</span></div><span class="badge pending" id="discord-bot-status">Checking</span></div>
+                            <div class="svc-item"><div class="svc-name"><div class="svc-icon">&#9733;</div><span>Members</span></div><span class="badge" id="discord-member-count">--</span></div>
+                            <div class="svc-item"><div class="svc-name"><div class="svc-icon">&#8644;</div><span>Interactions</span></div><span class="badge" id="discord-interaction-count">--</span></div>
+                            <div id="discord-feedback-list" style="margin-top:var(--sl-space-3);padding-top:var(--sl-space-3);border-top:1px solid var(--sl-border);"><div class="empty" style="font-size:0.7rem;">Loading feedback...</div></div>
                         </div>
                     </div>
 
@@ -3841,7 +3856,8 @@ def build_template_js() -> str:
                         'runner': 'runner-badge',
                         'ollama': 'ollama-badge',
                         'foundry': 'foundry-badge',
-                        'docker': 'docker-badge'
+                        'docker': 'docker-badge',
+                        'discord': 'discord-badge'
                     };
                     for (const [key, elemId] of Object.entries(mapping)) {
                         const badge = document.getElementById(elemId);
@@ -4016,6 +4032,45 @@ def build_template_js() -> str:
             } catch (e) {}
         }
 
+        async function refreshDiscord() {
+            try {
+                const [statusRes, statsRes, feedbackRes] = await Promise.all([
+                    fetch('/api/discord/status'),
+                    fetch('/api/discord/stats'),
+                    fetch('/api/discord/feedback')
+                ]);
+                const status = await statusRes.json();
+                const stats = await statsRes.json();
+                const feedback = await feedbackRes.json();
+
+                const badge = document.getElementById('discord-badge');
+                if (badge) { badge.className = 'badge ' + (status.online ? 'online' : 'offline'); badge.textContent = status.online ? 'Online' : 'Offline'; }
+
+                const botStatus = document.getElementById('discord-bot-status');
+                if (botStatus) { botStatus.className = 'badge ' + (status.online ? 'online' : 'offline'); botStatus.textContent = status.online ? 'Online (8086)' : 'Offline'; }
+
+                const memberCount = document.getElementById('discord-member-count');
+                if (memberCount) memberCount.textContent = stats.members || 0;
+
+                const interactionCount = document.getElementById('discord-interaction-count');
+                if (interactionCount) interactionCount.textContent = stats.interactions || 0;
+
+                const feedbackList = document.getElementById('discord-feedback-list');
+                if (feedbackList && feedback.events && feedback.events.length > 0) {
+                    feedbackList.innerHTML = '<div style="font-size:0.65rem;opacity:0.5;margin-bottom:4px;">Recent Feedback (' + feedback.total + ')</div>' +
+                        feedback.events.slice(-3).reverse().map(e => {
+                            const icon = e.type === 'bug_report' ? '&#128027;' : e.type === 'feature_request' ? '&#128161;' : '&#128172;';
+                            return '<div style="font-size:0.7rem;padding:3px 0;border-bottom:1px solid var(--sl-border);">' + icon + ' ' + (e.feedback || e.content || '').substring(0, 55) + '</div>';
+                        }).join('');
+                } else if (feedbackList) {
+                    feedbackList.innerHTML = '<div class="empty" style="font-size:0.7rem;">No feedback yet</div>';
+                }
+            } catch (e) {
+                const feedbackList = document.getElementById('discord-feedback-list');
+                if (feedbackList) feedbackList.innerHTML = '<div class="empty" style="font-size:0.7rem;">Discord API unavailable</div>';
+            }
+        }
+
         async function createTask() {
             const title = document.getElementById('new-task-title').value.trim();
             if (!title) return;
@@ -4065,6 +4120,7 @@ def build_template_js() -> str:
             refreshSpecs();
             refreshForks();
             refreshDocker();
+            refreshDiscord();
             refreshKubernetes();
         }
 

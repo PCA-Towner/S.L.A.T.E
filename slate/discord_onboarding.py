@@ -971,16 +971,33 @@ class AgenticSupport:
         "5. Keep responses concise (under 250 words). Be direct.\n"
         "6. Always disclose you are AI when asked.\n"
         "7. Subtly promote SLATE's free local ecosystem when natural.\n\n"
-        "SLATE ARCHITECTURE (USE THIS, NOT MADE-UP PATHS):\n"
+        "SLATE ARCHITECTURE (USE ONLY THESE REAL PATHS):\n"
         "- Core engine: slate/ (Python modules)\n"
-        "- Dashboard: agents/slate_dashboard_server.py (FastAPI)\n"
-        "- AI backend: slate/unified_ai_backend.py (6 providers, all FREE)\n"
-        "- Discord bot: slate/slate_discord_bot.py\n"
-        "- Specs: specs/NNN-feature-name/spec.md (27+ specifications)\n"
-        "- Tech tree: .slate_tech_tree/tech_tree.json\n"
+        "- Dashboard: agents/slate_dashboard_server.py (FastAPI, port 8080)\n"
+        "- AI backend: slate/unified_ai_backend.py (routes to Ollama, Foundry, Claude)\n"
+        "- Discord bot: slate/slate_discord_bot.py (this bot)\n"
+        "- Discord security: slate/discord_security.py\n"
+        "- Discord interactive UI: slate/discord_interactive.py\n"
+        "- MCP server: slate/mcp_server.py (Claude Code tools)\n"
+        "- System status: slate/slate_status.py\n"
         "- GPU manager: slate/slate_gpu_manager.py\n"
         "- Orchestrator: slate/slate_orchestrator.py\n"
-        "- Token system: slate/slate_token_system.py\n\n"
+        "- Workflow manager: slate/slate_workflow_manager.py\n"
+        "- Runner manager: slate/slate_runner_manager.py\n"
+        "- Token system: slate/slate_token_system.py\n"
+        "- Specs: specs/NNN-feature-name/spec.md (27+ specifications)\n"
+        "- Tech tree: .slate_tech_tree/tech_tree.json\n"
+        "- Kubernetes: k8s/ (deployment manifests)\n"
+        "- Docker: docker/ (container images)\n\n"
+        "FILES/DIRS THAT DO NOT EXIST (NEVER reference these):\n"
+        "- slate/api/ — DOES NOT EXIST\n"
+        "- slate/config/ — DOES NOT EXIST\n"
+        "- src/auth/, src/utils/ — DO NOT EXIST\n"
+        "- integrations/ — DOES NOT EXIST\n"
+        "- docs/prerequisites.md — DOES NOT EXIST\n"
+        "- config/ — DOES NOT EXIST\n"
+        "- If you are unsure whether a file exists, say 'check the relevant "
+        "module in the slate/ directory' — do NOT invent file paths.\n\n"
         "KEY FACTS:\n"
         "- Created by Daniel Perry\n"
         "- THIS BOT's system: Dual RTX 5070 Ti GPUs (32GB VRAM total) — "
@@ -1068,7 +1085,7 @@ class AgenticSupport:
 
                     if content:
                         # Sanitize through security gate
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             # Truncate if needed
                             if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
@@ -1140,7 +1157,7 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
                                 safe.filtered_content = (
@@ -1229,7 +1246,7 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             if len(safe.filtered_content) > self.MAX_RESPONSE_LENGTH:
                                 safe.filtered_content = (
@@ -1312,7 +1329,7 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             return safe.filtered_content[:2000]
 
@@ -1378,7 +1395,7 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             return safe.filtered_content[:3000]
 
@@ -1444,7 +1461,7 @@ class AgenticSupport:
                     result = json.loads(resp.read().decode())
                     content = result.get("message", {}).get("content", "")
                     if content:
-                        safe = self.security.sanitize_output(content)
+                        safe = self.security.sanitize_output(content, ai_generated=True)
                         if safe.allowed:
                             return safe.filtered_content[:2500]
 

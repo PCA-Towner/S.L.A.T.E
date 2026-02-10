@@ -96,7 +96,7 @@ from slate.discord_onboarding import (
 from slate.discord_autoresponder import AutoResponder, QuestionDetector
 from slate.discord_workflows import WorkflowEngine
 from slate.discord_showcase import ShowcaseScheduler
-from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer
+from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer, UserConversationTracker
 from slate.discord_interactive import (
     SupportResponseView, TutorialSelectView, FeedbackModal,
     ExploreSelectView, AnimatedEmbed, get_ml_logger,
@@ -433,6 +433,7 @@ class SlateBot:
         self._server_setup_done = False
         # Context & knowledge systems
         self.rolling_buffer = RollingChannelBuffer()
+        self.user_tracker = UserConversationTracker()
         self.context_builder = KnowledgeContextBuilder(
             self.rolling_buffer, self.security,
         )
@@ -795,6 +796,25 @@ class SlateBot:
                 await message.reply(embed=embed)
                 return
 
+            # ── Command help (user typed a command name as text) ──────
+            if intent["intent"] == "command_help":
+                suggested = intent.get("suggested_command", "/slate-help")
+                cmd_help_text = (
+                    f"It looks like you're trying to use **{suggested}** — "
+                    f"that's a slash command! Type it directly in Discord:\n\n"
+                    f"👉 **{suggested}**\n\n"
+                    f"Slash commands give you interactive responses with buttons and menus. "
+                    f"Try typing `/slate-` to see all available commands!"
+                )
+                embed = discord.Embed(
+                    description=cmd_help_text,
+                    color=SLATE_INFO,
+                    timestamp=datetime.now(timezone.utc),
+                )
+                embed.set_footer(text="slate.bot • 💡 Tip")
+                await message.reply(embed=embed)
+                return
+
             # Validate input through security gate
             validation = self.security.validate_input(question)
             if not validation.allowed:
@@ -818,13 +838,30 @@ class SlateBot:
                     )
                     return
 
+            # Record user message in per-user conversation tracker
+            try:
+                self.user_tracker.record_user_message(message.author.id, question)
+            except Exception:
+                pass
+
             # Show typing indicator while generating response
             async with message.channel.typing():
+                # Get per-user conversation history for multi-turn awareness
+                user_history = []
+                try:
+                    user_history = self.user_tracker.get_history(message.author.id)
+                    # Exclude the latest message (already in the question param)
+                    if user_history and user_history[-1].get("role") == "user":
+                        user_history = user_history[:-1]
+                except Exception:
+                    pass
+
                 # Build knowledge context from all SLATE sources
                 knowledge_ctx = ""
                 try:
                     knowledge_ctx = await self.context_builder.build_context(
                         question, message.channel.id,
+                        conversation_history=user_history or None,
                     )
                 except Exception as e:
                     logger.debug(f"Context builder error: {e}")
@@ -840,6 +877,7 @@ class SlateBot:
                         if knowledge_ctx:
                             ai_response = await self.onboarding.get_ai_support_response_with_knowledge(
                                 question, knowledge_ctx,
+                                conversation_history=user_history or None,
                             )
                         else:
                             ai_response = await self.onboarding.get_ai_support_response(question)
@@ -864,8 +902,8 @@ class SlateBot:
                     )
                     source = "📋 General"
 
-            # Sanitize output
-            safe_response = self.security.sanitize_output(ai_response)
+            # Sanitize output (ai_generated=True: allow ports in educational context)
+            safe_response = self.security.sanitize_output(ai_response, ai_generated=True)
             if not safe_response.allowed:
                 ai_response = "I found an answer but it contained sensitive info. Please rephrase."
                 source = "⚠️ Filtered"
@@ -890,6 +928,12 @@ class SlateBot:
                 )
 
             await message.reply(embed=embed, view=view)
+
+            # Record bot response in per-user conversation tracker
+            try:
+                self.user_tracker.record_bot_response(message.author.id, ai_response[:300])
+            except Exception:
+                pass
 
             # ML logging for response
             ml.log_interaction(
@@ -1273,8 +1317,8 @@ class SlateBot:
                 response_source = "🧠 AI" if ai_answer and not is_busy and await self.onboarding.agentic.check_available() else "📚 KB"
 
                 if ai_answer:
-                    # Sanitize answer through security gate
-                    safe = self.security.sanitize_output(ai_answer)
+                    # Sanitize answer through security gate (AI content: allow ports)
+                    safe = self.security.sanitize_output(ai_answer, ai_generated=True)
                     if not safe.allowed:
                         ai_answer = "I found an answer but it contained sensitive information. Please rephrase."
                     else:
@@ -1618,8 +1662,8 @@ class SlateBot:
                     f"📖 [GitHub Wiki]({GITHUB_URL}/wiki)"
                 )
 
-            # Sanitize
-            safe = self.security.sanitize_output(answer)
+            # Sanitize (AI content: allow ports in educational context)
+            safe = self.security.sanitize_output(answer, ai_generated=True)
             if safe.allowed:
                 answer = safe.filtered_content
 
