@@ -4,7 +4,10 @@
 import pathlib
 
 HERE = pathlib.Path(__file__).parent
-JS_DIR = HERE / "js"
+# Modified: 2026-02-10T20:00:00-05:00 | Author: Claude Opus 4.6 | Change: Use src/ dir (js/ locked by VS Code), add fallback
+JS_DIR = HERE / "src"
+if not JS_DIR.exists():
+    JS_DIR = HERE / "js"  # Fallback to original
 BUNDLE = HERE.parent / "js" / "forge.bundle.js"
 
 # Order matters — dependencies first
@@ -13,13 +16,14 @@ FILES = [
     JS_DIR / "systems.js",     # No deps
     JS_DIR / "rooms.js",       # Uses DungeonRoom (standalone)
     JS_DIR / "combat.js",      # References systems
+    JS_DIR / "map.js",         # DungeonMap — depends on DungeonSystem from rooms.js
     JS_DIR / "game.js",        # Main entry — depends on all above
 ]
 
 def build():
     parts = [
         "// forge.bundle.js — auto-generated, do not edit directly",
-        "// Built from docs/pages/dragon/js/*.js",
+        "// Built from docs/pages/dragon/js/*.js — Project Phoenix",
         "'use strict';",
         "",
     ]

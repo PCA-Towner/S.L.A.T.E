@@ -1,13 +1,17 @@
 // forge.bundle.js — auto-generated, do not edit directly
-// Built from docs/pages/dragon/js/*.js
+// Built from docs/pages/dragon/js/*.js — Project Phoenix
 'use strict';
 
 // ── renderer.js ─────────────────────────────────────────────────
 /**
- * Project Dragon Renderer
+ * Project Phoenix — Renderer
+ * Modified: 2026-02-16T03:00:00Z | Author: COPILOT | Change: Extract renderer.js source file from forge.bundle.js, add drawRoom/drawCombatOverlay/drawHUD/drawTransition methods
+ *
  * Handles Canvas 2.5D rendering with "Blueprint" aesthetic.
+ * Uses SLATE Design Tokens for color scheme.
  */
-class ProjectDragonRenderer {
+
+class ProjectPhoenixRenderer {
     constructor(canvas, config) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d', { alpha: false });
@@ -16,13 +20,15 @@ class ProjectDragonRenderer {
         this.width = 0;
         this.height = 0;
 
-        // Asset Colors
+        // SLATE Design Token Colors
         this.col = {
-            bg: '#0D1B2A',
-            grid: '#1B3A4B',
+            bg:     '#0D1B2A',
+            grid:   '#1B3A4B',
             accent: '#98C1D9',
-            node: '#E0FBFC',
-            alert: '#FF4B4B'
+            node:   '#E0FBFC',
+            alert:  '#FF4B4B',
+            gold:   '#FFD700',
+            potion: '#66FF66'
         };
 
         this.init();
@@ -41,21 +47,23 @@ class ProjectDragonRenderer {
         this.ctx.imageSmoothingEnabled = false;
     }
 
-    // World X -> Screen X
+    /** World X -> Screen X (camera transform) */
     applyCamera(x, state) {
         return x - state.camera.x;
     }
+
+    // ─── Core Render ────────────────────────────────────────
 
     render(state) {
         // Clear
         this.ctx.fillStyle = this.col.bg;
         this.ctx.fillRect(0, 0, this.width, this.height);
 
-        // 1. Background Layers
+        // 1. Background Layers (parallax grid)
         this.drawGrid(state.camera.x * 0.5, 0.5, this.col.grid); // Far
         this.drawGrid(state.camera.x * 1.0, 1.0, this.col.grid); // Near
 
-        // 2. Level Geometry
+        // 2. Ground line
         this.ctx.strokeStyle = this.col.accent;
         this.ctx.lineWidth = 2;
         this.ctx.beginPath();
@@ -86,71 +94,7 @@ class ProjectDragonRenderer {
         }
     }
 
-    drawGlitchEffect() {
-        const w = this.width;
-        const h = this.height;
-
-        // Random slices
-        for (let i = 0; i < 5; i++) {
-            const y = Math.random() * h;
-            const hSlice = Math.random() * 50;
-
-            // Colored bands
-            this.ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0}, ${Math.random() * 50}, ${Math.random() * 255}, 0.2)`;
-            this.ctx.fillRect(0, y, w, hSlice);
-
-            // Lines
-            this.ctx.fillStyle = `rgba(255, 0, 255, 0.5)`;
-            this.ctx.fillRect(Math.random() * w, Math.random() * h, 100, 2);
-        }
-    }
-
-    drawVictoryLine(state) {
-        const vx = this.applyCamera(state.victoryX, state);
-        const y = this.height - 100;
-
-        this.ctx.strokeStyle = '#FFD700'; // Gold
-        this.ctx.lineWidth = 4;
-        this.ctx.beginPath();
-        this.ctx.moveTo(vx, y);
-        this.ctx.lineTo(vx, y - 200);
-        this.ctx.stroke();
-
-        // TEXT
-        this.ctx.fillStyle = '#FFD700';
-        this.ctx.font = '20px monospace';
-        this.ctx.fillText("GOAL", vx - 20, y - 210);
-    }
-
-    drawHazards(hazards, state) {
-        for (const h of hazards) {
-            const x = this.applyCamera(h.x, state);
-            const y = this.height - 100 - h.y - h.h;
-
-            this.ctx.fillStyle = this.col.alert;
-            this.ctx.strokeStyle = this.col.alert;
-            this.ctx.lineWidth = 2;
-
-            if (h.type === 'spike') {
-                this.ctx.beginPath();
-                this.ctx.moveTo(x, y + h.h);
-                this.ctx.lineTo(x + h.w / 2, y);
-                this.ctx.lineTo(x + h.w, y + h.h);
-                this.ctx.closePath();
-                this.ctx.stroke();
-            } else if (h.type === 'lava') {
-                this.ctx.fillStyle = '#FF4B4B';
-                this.ctx.fillRect(x, y + h.h - 10, h.w, 10);
-            } else if (h.type === 'mine') {
-                this.ctx.beginPath();
-                this.ctx.arc(x + h.w / 2, y + h.h / 2, h.w / 2, 0, Math.PI * 2);
-                this.ctx.stroke();
-                this.ctx.beginPath();
-                this.ctx.arc(x + h.w / 2, y + h.h / 2, 4, 0, Math.PI * 2);
-                this.ctx.fill();
-            }
-        }
-    }
+    // ─── Background ─────────────────────────────────────────
 
     drawGrid(offsetX, scale, color) {
         const gridSize = 50 * scale;
@@ -176,6 +120,8 @@ class ProjectDragonRenderer {
         this.ctx.globalAlpha = 1.0;
     }
 
+    // ─── Player ─────────────────────────────────────────────
+
     drawPlayer(player, state) {
         const x = this.applyCamera(player.x, state);
         const y = this.height - 100 - player.y;
@@ -188,11 +134,13 @@ class ProjectDragonRenderer {
         this.ctx.fillStyle = this.col.bg;
         this.ctx.lineWidth = 2;
 
+        // Head
         this.ctx.beginPath();
         this.ctx.arc(x + jitterX, y - 20 + jitterY, 20, 0, Math.PI * 2);
         this.ctx.fill();
         this.ctx.stroke();
 
+        // Crosshair / limbs
         this.ctx.beginPath();
         this.ctx.moveTo(x - 20 + jitterX, y - 20 + jitterY);
         this.ctx.lineTo(x + 20 + jitterX, y - 20 + jitterY);
@@ -200,6 +148,8 @@ class ProjectDragonRenderer {
         this.ctx.lineTo(x + jitterX, y + jitterY);
         this.ctx.stroke();
     }
+
+    // ─── Room Rendering ─────────────────────────────────────
 
     drawRoom(room, state) {
         if (!room) return;
@@ -223,7 +173,7 @@ class ProjectDragonRenderer {
         for (const d of room.doors) {
             const x = this.applyCamera(d.x, state);
             const y = this.height - 100 - d.h;
-            ctx.fillStyle = '#FFD700';
+            ctx.fillStyle = this.col.gold;
             ctx.fillRect(x, y, d.w, d.h);
             ctx.font = '10px monospace';
             ctx.fillText(d.side === 'left' ? '◄' : '►', x + 8, y + d.h / 2);
@@ -234,7 +184,7 @@ class ProjectDragonRenderer {
             if (item.collected) continue;
             const x = this.applyCamera(item.x, state);
             const y = this.height - 110;
-            ctx.fillStyle = item.type === 'potion' ? '#66FF66' : '#FFD700';
+            ctx.fillStyle = item.type === 'potion' ? this.col.potion : this.col.gold;
             ctx.fillRect(x, y, 12, 12);
             ctx.fillStyle = '#000';
             ctx.font = '8px monospace';
@@ -262,6 +212,8 @@ class ProjectDragonRenderer {
         }
     }
 
+    // ─── Combat Overlay ─────────────────────────────────────
+
     drawCombatOverlay(combat) {
         if (!combat || !combat.active) return;
         const ctx = this.ctx;
@@ -283,13 +235,13 @@ class ProjectDragonRenderer {
             ctx.font = '18px monospace';
             ctx.fillText(enemy.name, w / 2, 90);
 
-            // HP bar
+            // Enemy HP bar
             const barW = 200, barH = 12;
             const barX = (w - barW) / 2;
             const ratio = Math.max(0, enemy.hp / enemy.maxHp);
             ctx.fillStyle = '#333';
             ctx.fillRect(barX, 100, barW, barH);
-            ctx.fillStyle = ratio > 0.5 ? '#66FF66' : ratio > 0.25 ? '#FFD700' : '#FF4B4B';
+            ctx.fillStyle = ratio > 0.5 ? this.col.potion : ratio > 0.25 ? this.col.gold : this.col.alert;
             ctx.fillRect(barX, 100, barW * ratio, barH);
             ctx.strokeStyle = this.col.accent;
             ctx.strokeRect(barX, 100, barW, barH);
@@ -307,24 +259,20 @@ class ProjectDragonRenderer {
             ctx.fillText(logs[i], 40, 160 + i * 22);
         }
 
-        // Actions
+        // Actions (player turn idle)
         if (combat.turn === 'player' && combat.turnPhase === 'idle') {
             ctx.font = '16px monospace';
             ctx.textAlign = 'center';
             const actions = ['[A] Attack', '[S] Skill', '[F] Flee'];
             for (let i = 0; i < actions.length; i++) {
-                ctx.fillStyle = i === combat.selectedAction ? '#FFD700' : this.col.accent;
+                ctx.fillStyle = i === combat.selectedAction ? this.col.gold : this.col.accent;
                 ctx.fillText(actions[i], w / 2 - 120 + i * 120, h - 80);
             }
         }
         ctx.textAlign = 'left';
     }
 
-    drawTransition(alpha) {
-        if (alpha <= 0) return;
-        this.ctx.fillStyle = `rgba(13, 27, 42, ${alpha})`;
-        this.ctx.fillRect(0, 0, this.width, this.height);
-    }
+    // ─── HUD ────────────────────────────────────────────────
 
     drawHUD(player) {
         if (!player) return;
@@ -332,18 +280,147 @@ class ProjectDragonRenderer {
         const barW = 150, barH = 10;
         const ratio = Math.max(0, player.stats.hp / player.stats.maxHp);
 
+        // HP bar (positioned to avoid minimap at top-left)
+        const hpX = this.width - barW - 20;
+        const hpY = 10;
+
         ctx.fillStyle = '#333';
-        ctx.fillRect(10, 10, barW, barH);
-        ctx.fillStyle = ratio > 0.5 ? '#66FF66' : ratio > 0.25 ? '#FFD700' : '#FF4B4B';
-        ctx.fillRect(10, 10, barW * ratio, barH);
+        ctx.fillRect(hpX, hpY, barW, barH);
+        ctx.fillStyle = ratio > 0.5 ? this.col.potion : ratio > 0.25 ? this.col.gold : this.col.alert;
+        ctx.fillRect(hpX, hpY, barW * ratio, barH);
         ctx.strokeStyle = this.col.accent;
-        ctx.strokeRect(10, 10, barW, barH);
+        ctx.strokeRect(hpX, hpY, barW, barH);
 
         ctx.fillStyle = this.col.node;
         ctx.font = '12px monospace';
-        ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, 10, 36);
-        if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, 10, 52);
+        ctx.textAlign = 'right';
+        ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, this.width - 20, hpY + barH + 16);
+        if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, this.width - 20, hpY + barH + 32);
+        ctx.textAlign = 'left';
     }
+
+    // ─── Inventory Overlay ──────────────────────────────────
+
+    drawInventory(inventory, gold) {
+        const ctx = this.ctx;
+        const w = this.width, h = this.height;
+
+        // Semi-transparent backdrop
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.9)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = this.col.node;
+        ctx.font = '24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('INVENTORY', w / 2, 50);
+
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '16px monospace';
+        ctx.fillText(`Gold: ${gold || 0}`, w / 2, 80);
+
+        ctx.textAlign = 'left';
+        ctx.font = '14px monospace';
+
+        if (!inventory || inventory.length === 0) {
+            ctx.fillStyle = this.col.accent;
+            ctx.fillText('Empty — explore to find items', w / 2 - 140, 120);
+        } else {
+            for (let i = 0; i < inventory.length; i++) {
+                const item = inventory[i];
+                const y = 120 + i * 28;
+                ctx.fillStyle = this.col.gold;
+                ctx.fillText(`[${i + 1}]`, w / 2 - 160, y);
+                ctx.fillStyle = item.type === 'potion' ? this.col.potion : this.col.node;
+                ctx.fillText(`${item.name} x${item.count}`, w / 2 - 120, y);
+                ctx.fillStyle = this.col.accent;
+                ctx.fillText(`(${item.value})`, w / 2 + 60, y);
+            }
+        }
+
+        ctx.fillStyle = this.col.accent;
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Press I to close | Number keys to use item', w / 2, h - 40);
+        ctx.textAlign = 'left';
+    }
+
+    // ─── Transitions ────────────────────────────────────────
+
+    drawTransition(alpha) {
+        if (alpha <= 0) return;
+        this.ctx.fillStyle = `rgba(13, 27, 42, ${alpha})`;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    // ─── Hazards ────────────────────────────────────────────
+
+    drawHazards(hazards, state) {
+        for (const h of hazards) {
+            const x = this.applyCamera(h.x, state);
+            const y = this.height - 100 - h.y - h.h;
+
+            this.ctx.fillStyle = this.col.alert;
+            this.ctx.strokeStyle = this.col.alert;
+            this.ctx.lineWidth = 2;
+
+            if (h.type === 'spike') {
+                this.ctx.beginPath();
+                this.ctx.moveTo(x, y + h.h);
+                this.ctx.lineTo(x + h.w / 2, y);
+                this.ctx.lineTo(x + h.w, y + h.h);
+                this.ctx.closePath();
+                this.ctx.stroke();
+            } else if (h.type === 'lava') {
+                this.ctx.fillStyle = this.col.alert;
+                this.ctx.fillRect(x, y + h.h - 10, h.w, 10);
+            } else if (h.type === 'mine') {
+                this.ctx.beginPath();
+                this.ctx.arc(x + h.w / 2, y + h.h / 2, h.w / 2, 0, Math.PI * 2);
+                this.ctx.stroke();
+                this.ctx.beginPath();
+                this.ctx.arc(x + h.w / 2, y + h.h / 2, 4, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+        }
+    }
+
+    // ─── Victory Line ───────────────────────────────────────
+
+    drawVictoryLine(state) {
+        const vx = this.applyCamera(state.victoryX, state);
+        const y = this.height - 100;
+
+        this.ctx.strokeStyle = this.col.gold;
+        this.ctx.lineWidth = 4;
+        this.ctx.beginPath();
+        this.ctx.moveTo(vx, y);
+        this.ctx.lineTo(vx, y - 200);
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = this.col.gold;
+        this.ctx.font = '20px monospace';
+        this.ctx.fillText('GOAL', vx - 20, y - 210);
+    }
+
+    // ─── Glitch Effect ──────────────────────────────────────
+
+    drawGlitchEffect() {
+        const w = this.width;
+        const h = this.height;
+
+        for (let i = 0; i < 5; i++) {
+            const y = Math.random() * h;
+            const hSlice = Math.random() * 50;
+
+            this.ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0}, ${Math.random() * 50}, ${Math.random() * 255}, 0.2)`;
+            this.ctx.fillRect(0, y, w, hSlice);
+
+            this.ctx.fillStyle = 'rgba(255, 0, 255, 0.5)';
+            this.ctx.fillRect(Math.random() * w, Math.random() * h, 100, 2);
+        }
+    }
+
+    // ─── Particles ──────────────────────────────────────────
 
     drawParticles(particles, state) {
         if (!particles) return;
@@ -368,15 +445,25 @@ class ProjectDragonRenderer {
 
 // ── systems.js ──────────────────────────────────────────────────
 /**
- * Project Dragon Gameplay Systems
- * Handles logic, physics, and game state updates.
+ * Project Phoenix — Gameplay Systems
+ * Modified: 2026-02-10T20:15:00-05:00 | Author: Claude Opus 4.6 | Change: Expand player.skills to 30 flags matching SKILL_TREE, add sprint/stealth movement modifiers
+ *
+ * Handles game state, physics, input, permadeath, and particle effects.
+ * Central state object consumed by renderer, combat, dungeon, and map subsystems.
  */
-class ProjectDragonSystems {
+
+class ProjectPhoenixSystems {
     constructor(callbacks) {
         this.callbacks = callbacks || {};
+
+        // Cross-references set by game.js after construction
+        this.combat = null;
+        this.dungeon = null;
+
         this.state = {
             active: false,
             gameTime: 0,
+            inCombat: false,
             camera: { x: 0, y: 0 },
             player: {
                 x: 100,
@@ -385,77 +472,123 @@ class ProjectDragonSystems {
                 vy: 0,
                 grounded: true,
                 dead: false,
+                xp: 0,
                 stats: { hp: 100, maxHp: 100 },
                 skills: {
+                    // Core
                     survival: true,
+                    // Combat branch
+                    combat_1: false,
+                    power_strike: false,
+                    critical_hit: false,
+                    shield_block: false,
+                    multi_hit: false,
+                    berserker_rage: false,
+                    assassinate: false,
+                    fortress: false,
+                    // Magic branch
+                    magic_1: false,
+                    fireball: false,
+                    heal: false,
+                    lightning: false,
+                    meteor: false,
+                    chain_lightning: false,
+                    resurrect: false,
+                    // Exploration branch
+                    exploration_1: false,
+                    lockpick: false,
+                    trapfind: false,
+                    stealth: false,
+                    sprint: false,
+                    master_thief: false,
+                    shadow_step: false,
+                    // Chemistry branch
                     chemistry_1: false,
-                    engineering_1: false
+                    combustion: false,
+                    potion_craft: false,
+                    steam_power: false,
+                    lightning_rod: false,
+                    dragons_bane: false,
+                    // Engineering branch
+                    engineering_1: false,
+                    crossbow: false,
+                    fortify: false,
+                    fire_bolts: false,
+                    clockwork: false,
+                    grand_mechanism: false
                 }
             },
             input: {
                 keys: {},
                 mouse: { x: 0, y: 0, down: false }
             },
+            inventory: [],  // { type, name, value, count }
+            gold: 0,
             particles: [],
-            hazards: [
-                { x: 400, y: 0, w: 50, h: 50, type: 'spike' },
-                { x: 800, y: 0, w: 100, h: 50, type: 'lava' },
-                { x: 1200, y: 0, w: 50, h: 50, type: 'spike' },
-                { x: 1500, y: 100, w: 50, h: 50, type: 'mine' }
-            ],
-            victoryX: 2000
+            hazards: [],
+            victoryX: null
         };
 
         this.constants = {
             gravity: 0.5,
             jumpForce: 12,
             moveSpeed: 5,
-            friction: 0.85
+            friction: 0.85,
+            groundY: 0
         };
 
         this.setupInput();
         this.checkPermadeath();
     }
 
+    // ─── Input ──────────────────────────────────────────────
+
     setupInput() {
         window.addEventListener('keydown', (e) => this.state.input.keys[e.code] = true);
         window.addEventListener('keyup', (e) => this.state.input.keys[e.code] = false);
-        window.addEventListener('mousedown', (e) => this.state.input.mouse.down = true);
-        window.addEventListener('mouseup', (e) => this.state.input.mouse.down = false);
+        window.addEventListener('mousedown', () => this.state.input.mouse.down = true);
+        window.addEventListener('mouseup', () => this.state.input.mouse.down = false);
         window.addEventListener('mousemove', (e) => {
             this.state.input.mouse.x = e.clientX;
             this.state.input.mouse.y = e.clientY;
         });
     }
 
+    // ─── Permadeath ─────────────────────────────────────────
+
     checkPermadeath() {
-        const dead = localStorage.getItem('project_dragon_dead');
+        const dead = localStorage.getItem('project_phoenix_dead');
         if (dead === 'true') {
-            console.log("Systems: PERMADEATH DETECTED. User is locked out.");
+            console.log('Systems: PERMADEATH DETECTED. User is locked out.');
             if (this.callbacks.onPermadeath) this.callbacks.onPermadeath();
         }
     }
 
+    // ─── Game Lifecycle ─────────────────────────────────────
+
     startGame() {
-        if (localStorage.getItem('project_dragon_dead') === 'true') {
-            console.warn("Systems: Cannot start. Subject is terminated.");
+        if (localStorage.getItem('project_phoenix_dead') === 'true') {
+            console.warn('Systems: Cannot start. Subject is terminated.');
             if (this.callbacks.onPermadeath) this.callbacks.onPermadeath();
             return;
         }
 
         this.state.active = true;
         this.state.gameTime = 0;
+        this.state.inCombat = false;
         this.resetPlayer();
-        console.log("Systems: Game Started");
+        console.log('Systems: Game Started');
     }
 
     resetPlayer() {
-        this.state.player.x = 100;
-        this.state.player.y = 0;
-        this.state.player.vx = 0;
-        this.state.player.vy = 0;
-        this.state.player.dead = false;
-        this.state.player.stats.hp = 100;
+        const p = this.state.player;
+        p.x = 100;
+        p.y = 0;
+        p.vx = 0;
+        p.vy = 0;
+        p.grounded = true;
+        p.dead = false;
+        p.stats.hp = p.stats.maxHp;
         this.state.particles = [];
         this.state.camera.x = 0;
     }
@@ -463,15 +596,15 @@ class ProjectDragonSystems {
     die() {
         if (this.state.player.dead) return;
 
-        console.log("Systems: CRITICAL FAILURE. Subject Terminated.");
+        console.log('Systems: CRITICAL FAILURE. Subject Terminated.');
         this.state.player.dead = true;
-        this.state.active = false; // Stop update loop logic but keep rendering
+        this.state.active = false;
 
-        // Particles
+        // Death particles
         this.spawnParticles(this.state.player.x, this.state.player.y, 40, 'glitch');
 
         // PERMADEATH: Save death state
-        localStorage.setItem('project_dragon_dead', 'true');
+        localStorage.setItem('project_phoenix_dead', 'true');
 
         if (this.callbacks.onDeath) this.callbacks.onDeath();
     }
@@ -479,42 +612,42 @@ class ProjectDragonSystems {
     win() {
         if (this.state.player.dead) return;
 
-        console.log("Systems: MISSION COMPLETE.");
+        console.log('Systems: MISSION COMPLETE.');
         this.state.active = false;
 
         if (this.callbacks.onVictory) this.callbacks.onVictory();
     }
 
     reboot() {
-        console.log("Systems: SYSTEM REBOOT. Clearing Permadeath state.");
-        localStorage.removeItem('project_dragon_dead');
+        console.log('Systems: SYSTEM REBOOT. Clearing Permadeath state.');
+        localStorage.removeItem('project_phoenix_dead');
         this.resetPlayer();
     }
+
+    // ─── Update Loop ────────────────────────────────────────
 
     update(deltaTime) {
         // Always update particles
         this.updateParticles(deltaTime);
 
         if (!this.state.active) return;
+        if (this.state.inCombat) return; // Freeze movement during combat
 
         this.state.gameTime += deltaTime;
 
         this.updatePlayer();
         this.updateCamera();
 
-        // Hazard Collision
+        // Room-aware hazard collision
         this.checkHazards();
 
-        // Victory Condition
-        if (this.state.player.x >= this.state.victoryX) {
-            this.win();
-        }
-
-        // Test Death Condition (Fall off world or test key)
-        if (this.state.player.y < -500 || this.state.input.keys['KeyK']) {
-            this.die(); // Kill key for testing
+        // Fall off world → death
+        if (this.state.player.y < -500) {
+            this.die();
         }
     }
+
+    // ─── Particles ──────────────────────────────────────────
 
     updateParticles(dt) {
         for (let i = this.state.particles.length - 1; i >= 0; i--) {
@@ -522,10 +655,8 @@ class ProjectDragonSystems {
             p.life -= dt;
             p.x += p.vx;
             p.y += p.vy;
-
-            // Simple Particle Physics
             p.vy -= 0.5; // Gravity
-            p.x += Math.sin(p.life * 10) * 0.5; // "Wafting"
+            p.x += Math.sin(p.life * 10) * 0.5; // Waft
 
             if (p.life <= 0) {
                 this.state.particles.splice(i, 1);
@@ -546,27 +677,38 @@ class ProjectDragonSystems {
         }
     }
 
+    // ─── Collision ──────────────────────────────────────────
+
     checkHazards() {
         const p = this.state.player;
+        if (p.dead) return;
+
+        // Get hazards from current dungeon room if available
+        let hazards = this.state.hazards;
+        if (this.dungeon) {
+            const room = this.dungeon.getCurrentRoom();
+            if (room) hazards = room.hazards;
+        }
+
         const playerBox = {
             x: p.x - 20,
-            y: p.y, // Pivot is bottom
+            y: p.y,
             w: 40,
             h: 40
         };
 
-        for (const h of this.state.hazards) {
-            // Check overlap
+        for (const h of hazards) {
             if (playerBox.x < h.x + h.w &&
                 playerBox.x + playerBox.w > h.x &&
                 playerBox.y < h.y + h.h &&
                 playerBox.y + playerBox.h > h.y) {
-
                 this.die();
                 return;
             }
         }
     }
+
+    // ─── Player Physics ─────────────────────────────────────
 
     updatePlayer() {
         const p = this.state.player;
@@ -575,13 +717,14 @@ class ProjectDragonSystems {
 
         if (p.dead) return;
 
-        // Movement
-        if (k['KeyD'] || k['ArrowRight']) p.vx += 1;
-        if (k['KeyA'] || k['ArrowLeft']) p.vx -= 1;
+        // Movement (sprint skill increases speed)
+        const moveBoost = p.skills.sprint ? 1.5 : 1;
+        if (k['KeyD'] || k['ArrowRight']) p.vx += 1 * moveBoost;
+        if (k['KeyA'] || k['ArrowLeft']) p.vx -= 1 * moveBoost;
 
-        // Jump
+        // Jump (steam_power gives higher jump)
         if ((k['Space'] || k['ArrowUp']) && p.grounded) {
-            p.vy = c.jumpForce;
+            p.vy = p.skills.steam_power ? c.jumpForce * 1.3 : c.jumpForce;
             p.grounded = false;
             this.spawnParticles(p.x, p.y, 5, 'dust');
         }
@@ -594,21 +737,30 @@ class ProjectDragonSystems {
             p.vy -= c.gravity;
             p.y += p.vy;
         } else {
-            // Impact dust
             if (p.vy < -2) this.spawnParticles(p.x, p.y, 8, 'dust');
             p.vy = 0;
         }
 
-        // Floor Collision (Floor is y=0)
+        // Floor Collision (floor is y=0)
         if (p.y <= 0) {
             p.y = 0;
             p.grounded = true;
         }
+
+        // Room boundary clamping (if dungeon is active)
+        if (this.dungeon) {
+            const room = this.dungeon.getCurrentRoom();
+            if (room) {
+                if (p.x < 0) p.x = 0;
+                if (p.x > room.width) p.x = room.width;
+            }
+        }
     }
 
+    // ─── Camera ─────────────────────────────────────────────
+
     updateCamera() {
-        // Camera follows player smoothly
-        const targetX = this.state.player.x - 200; // Offset
+        const targetX = this.state.player.x - 200;
         this.state.camera.x += (targetX - this.state.camera.x) * 0.1;
     }
 }
@@ -616,7 +768,7 @@ class ProjectDragonSystems {
 
 // ── rooms.js ────────────────────────────────────────────────────
 /**
- * Project Dragon - Dungeon Room System
+ * Project Phoenix - Dungeon Room System
  * Procedural rooms with platforms, hazards, enemies, items, and door transitions.
  * Generated with assistance from slate-coder (Ollama local), fixed by Claude Opus 4.6.
  */
@@ -714,6 +866,8 @@ class DungeonSystem {
         this.transitionTarget = null;
         this.transitionAlpha = 0;
         this.roomsCleared = 0;
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add DungeonMap reference for minimap/fog-of-war
+        this.map = null; // Set after DungeonMap is instantiated
     }
 
     generate(floorNumber) {
@@ -751,6 +905,8 @@ class DungeonSystem {
         this.currentRoomId = 0;
         this.dungeonGenerated = true;
         this.rooms.get(0).visited = true;
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Invalidate minimap layout on dungeon generation
+        if (this.map) this.map.invalidateLayout();
     }
 
     _roomWidth(type) {
@@ -806,8 +962,8 @@ class DungeonSystem {
 
 // ── combat.js ───────────────────────────────────────────────────
 /**
- * Project Dragon — Combat System
- * Modified: 2026-02-15T14:30:00Z | Author: SLATE-CODER | Change: Implement d20 combat mechanics, enemy classes, turn-based battles, hit/miss calculation, damage display, and death animations.
+ * Project Phoenix — Combat System
+ * Modified: 2026-02-10T20:20:00-05:00 | Author: Claude Opus 4.6 | Change: Expand getPlayerStats to handle all 30 skills — combat, magic, chemistry, engineering bonuses
  *
  * d20-based turn-based combat with hit/miss, damage, and death.
  * Integrates with systems.js state and renderer.js for battle UI.
@@ -844,22 +1000,59 @@ class CombatSystem {
         return total;
     }
 
-    /** Get player combat stats (including skill bonuses) */
+    /** Get player combat stats (including skill bonuses from all 30 skills) */
     getPlayerStats() {
         const p = this.systems.state.player;
         const skills = p.skills || {};
-        let atk = 3;  // Base attack modifier
-        let def = 10; // Base AC
+        let atk = 3;       // Base attack modifier
+        let def = 10;      // Base AC
         let dmgBonus = 0;
         let critRange = 20; // Natural 20 = crit
+        let healPerTurn = 0;
+        let bonusVsDragon = 0;
 
-        if (skills.power_strike) { dmgBonus += 2; }
-        if (skills.critical_hit) { critRange = 19; } // Crit on 19-20
-        if (skills.shield_block) { def += 2; }
-        if (skills.multi_hit) { atk += 1; }
+        // Core
         if (skills.survival) { def += 1; }
 
-        return { atk, def, dmgBonus, critRange, maxHp: p.stats.maxHp, hp: p.stats.hp };
+        // Combat branch
+        if (skills.power_strike) { dmgBonus += 2; }
+        if (skills.critical_hit) { critRange = 19; }    // Crit on 19-20
+        if (skills.shield_block) { def += 2; }
+        if (skills.multi_hit) { atk += 1; }
+        if (skills.berserker_rage) { dmgBonus += 4; def -= 2; } // Glass cannon
+        if (skills.assassinate) { critRange = Math.min(critRange, 17); } // Crit on 17-20
+        if (skills.fortress) { def += 4; }
+
+        // Magic branch
+        if (skills.fireball) { dmgBonus += 1; }         // Fire bonus
+        if (skills.heal) { healPerTurn = 2; }            // Regen per turn
+        if (skills.lightning) { atk += 1; }              // Shock precision
+        if (skills.meteor) { dmgBonus += 3; }            // AoE devastation
+        if (skills.chain_lightning) { atk += 2; }        // Multi-target
+        if (skills.resurrect) { healPerTurn += 3; }      // Strong regen
+
+        // Exploration branch (mostly non-combat, small bonuses)
+        if (skills.stealth) { atk += 1; }               // Sneak attack
+        if (skills.shadow_step) { def += 2; }            // Evasion
+
+        // Chemistry branch
+        if (skills.combustion) { dmgBonus += 1; }        // Fire dmg
+        if (skills.potion_craft) { healPerTurn += 1; }   // Potion regen
+        if (skills.steam_power) { atk += 1; }            // Mechanized strikes
+        if (skills.lightning_rod) { dmgBonus += 2; }     // Electric surge
+        if (skills.dragons_bane) { bonusVsDragon = 10; } // Dragon killer
+
+        // Engineering branch
+        if (skills.crossbow) { atk += 1; }              // Ranged accuracy
+        if (skills.fortify) { def += 2; }               // Structural defense
+        if (skills.fire_bolts) { dmgBonus += 2; }       // Incendiary bolts
+        if (skills.clockwork) { atk += 1; def += 1; }   // Companion assist
+        if (skills.grand_mechanism) { dmgBonus += 3; def += 3; } // Ultimate engineer
+
+        return {
+            atk, def, dmgBonus, critRange, healPerTurn, bonusVsDragon,
+            maxHp: p.stats.maxHp, hp: p.stats.hp
+        };
     }
 
     /** Start combat encounter with an enemy */
@@ -920,17 +1113,34 @@ class CombatSystem {
 
         this.rollResult = { roll: attackRoll, total: totalAttack, target: enemy.ac };
 
+        // Dragon's Bane bonus
+        const dragonBonus = (enemy.name === 'Dragon' && stats.bonusVsDragon) ? stats.bonusVsDragon : 0;
+        const isCrit = attackRoll >= stats.critRange;
+
         if (attackRoll === 1) {
             // Critical miss
             this.log(`🎲 Rolled 1 — CRITICAL MISS!`);
         } else if (totalAttack >= enemy.ac) {
-            // Hit
-            const damage = this.roll(1, 8) + stats.dmgBonus;
+            // Hit — apply crit multiplier and dragon bonus
+            let damage = this.roll(1, 8) + stats.dmgBonus + dragonBonus;
+            if (isCrit) damage = Math.floor(damage * 2);
             enemy.hp = Math.max(0, enemy.hp - damage);
-            this.log(`🎲 Rolled ${attackRoll} — HIT! ${damage} damage`);
+            const tag = isCrit ? 'CRITICAL HIT' : 'HIT';
+            const dragonTag = dragonBonus > 0 ? " (Dragon's Bane!)" : '';
+            this.log(`🎲 Rolled ${attackRoll} — ${tag}! ${damage} damage${dragonTag}`);
         } else {
             // Miss
             this.log(`🎲 Rolled ${attackRoll} — MISS!`);
+        }
+
+        // Heal per turn (from heal/resurrect/potion_craft)
+        if (stats.healPerTurn > 0) {
+            const p = this.systems.state.player;
+            const healed = Math.min(stats.healPerTurn, p.stats.maxHp - p.stats.hp);
+            if (healed > 0) {
+                p.stats.hp += healed;
+                this.log(`💚 Regenerated ${healed} HP`);
+            }
         }
 
         if (enemy.hp <= 0) {
@@ -1010,31 +1220,524 @@ const SKELETON = new Enemy('Skeleton', 20, 12, 3, 4, 15);
 const SLIME = new Enemy('Slime', 15, 10, 2, 3, 10);
 const DRAGON = new Enemy('Dragon', 100, 16, 8, 10, 50);
 
-// ── game.js ─────────────────────────────────────────────────────
+
+// ── map.js ──────────────────────────────────────────────────────
 /**
- * Project Dragon - Game Initialization & Main Loop
- * Connects all subsystems: renderer, systems, combat, dungeon.
+ * Project Phoenix — Minimap & Dungeon Map System
+ * Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Create minimap with fog of war, full overlay (M key), room connections, current room highlight
+ *
+ * Renders a corner minimap showing explored rooms as colored squares and
+ * a full-screen dungeon map overlay toggled with M. Integrates with
+ * DungeonSystem from rooms.js.
  */
 
+class DungeonMap {
+    /**
+     * @param {DungeonSystem} dungeonSystem - Reference to the dungeon system
+     * @param {CanvasRenderingContext2D} ctx - Canvas 2D context for drawing
+     */
+    constructor(dungeonSystem, ctx) {
+        this.dungeon = dungeonSystem;
+        this.ctx = ctx;
+        this.fullMapOpen = false;
+
+        // Layout cache — recalculated when dungeon is (re)generated
+        this.layout = new Map(); // roomId -> { x, y, w, h } in abstract grid coords
+        this.layoutDirty = true;
+
+        // Minimap config (corner HUD)
+        this.mini = {
+            x: 16,           // top-left offset
+            y: 16,
+            maxWidth: 200,
+            maxHeight: 120,
+            padding: 8,
+            roomSize: 20,    // px per room node
+            gap: 10          // px between connected rooms
+        };
+
+        // Full map config (overlay)
+        this.full = {
+            roomSize: 50,
+            gap: 24,
+            padding: 60
+        };
+
+        // Colors by room type
+        this.typeColors = {
+            start:     '#4FC3F7', // light blue
+            corridor:  '#78909C', // blue-grey
+            chamber:   '#AB47BC', // purple
+            treasure:  '#FFD54F', // gold
+            boss:      '#EF5350', // red
+            exit:      '#66BB6A', // green
+            _default:  '#90A4AE'
+        };
+
+        this.fogColor = 'rgba(13, 27, 42, 0.85)';
+        this.bgColor  = 'rgba(13, 27, 42, 0.92)';
+        this.lineColor = 'rgba(152, 193, 217, 0.5)';
+        this.currentRoomGlow = '#E0FBFC';
+        this.visitedBorder = '#98C1D9';
+        this.unvisitedFill = '#1B2838';
+
+        this._bindInput();
+    }
+
+    // ─── Input ──────────────────────────────────────────────
+
+    _bindInput() {
+        this._keyHandler = (e) => {
+            if (e.code === 'KeyM') {
+                this.fullMapOpen = !this.fullMapOpen;
+            }
+        };
+        window.addEventListener('keydown', this._keyHandler);
+    }
+
+    destroy() {
+        window.removeEventListener('keydown', this._keyHandler);
+    }
+
+    // ─── Layout Computation ─────────────────────────────────
+
+    /**
+     * Build an abstract grid layout from the dungeon room graph.
+     * Rooms are laid out left-to-right along a line with branching
+     * for any non-linear connections.
+     */
+    computeLayout() {
+        this.layout.clear();
+        if (!this.dungeon || !this.dungeon.rooms || this.dungeon.rooms.size === 0) return;
+
+        const visited = new Set();
+        const queue = [{ id: 0, col: 0, row: 0 }];
+        let maxCol = 0;
+        let maxRow = 0;
+
+        while (queue.length > 0) {
+            const { id, col, row } = queue.shift();
+            if (visited.has(id)) continue;
+
+            const room = this.dungeon.rooms.get(id);
+            if (!room) continue;
+
+            visited.add(id);
+            this.layout.set(id, { col, row });
+            if (col > maxCol) maxCol = col;
+            if (row > maxRow) maxRow = row;
+
+            // Enqueue connected rooms via doors
+            let rightCount = 0;
+            let downCount = 0;
+            for (const door of room.doors) {
+                if (visited.has(door.targetRoom)) continue;
+                if (door.side === 'right') {
+                    queue.push({ id: door.targetRoom, col: col + 1, row });
+                    rightCount++;
+                } else if (door.side === 'left') {
+                    // already visited via parent — skip
+                } else if (door.side === 'top' || door.side === 'bottom') {
+                    downCount++;
+                    queue.push({ id: door.targetRoom, col, row: row + downCount });
+                } else {
+                    // Fallback: place to the right
+                    queue.push({ id: door.targetRoom, col: col + 1, row });
+                }
+            }
+        }
+
+        this.gridCols = maxCol + 1;
+        this.gridRows = maxRow + 1;
+        this.layoutDirty = false;
+    }
+
+    // ─── Color helpers ──────────────────────────────────────
+
+    _roomColor(room) {
+        return this.typeColors[room.type] || this.typeColors._default;
+    }
+
+    // ─── Drawing: Minimap (corner HUD) ──────────────────────
+
+    drawMinimap() {
+        if (!this.dungeon.dungeonGenerated) return;
+        if (this.layoutDirty || this.layout.size === 0) this.computeLayout();
+
+        const ctx = this.ctx;
+        const m = this.mini;
+        const rs = m.roomSize;
+        const gap = m.gap;
+
+        const totalW = this.gridCols * (rs + gap) - gap + m.padding * 2;
+        const totalH = this.gridRows * (rs + gap) - gap + m.padding * 2;
+
+        // Scale to fit within maxWidth × maxHeight
+        const scaleX = Math.min(1, m.maxWidth / totalW);
+        const scaleY = Math.min(1, m.maxHeight / totalH);
+        const scale = Math.min(scaleX, scaleY);
+
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.scale(scale, scale);
+
+        // Background panel
+        ctx.fillStyle = this.bgColor;
+        ctx.strokeStyle = this.visitedBorder;
+        ctx.lineWidth = 1;
+        this._roundRect(0, 0, totalW, totalH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = this.visitedBorder;
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('MAP', m.padding, m.padding - 1);
+
+        // Draw connections first (behind rooms)
+        this._drawConnections(m.padding, m.padding + 10, rs, gap, false);
+
+        // Draw rooms
+        this._drawRooms(m.padding, m.padding + 10, rs, gap, false);
+
+        ctx.restore();
+    }
+
+    // ─── Drawing: Full Map Overlay ──────────────────────────
+
+    drawFullMap(canvasWidth, canvasHeight) {
+        if (!this.fullMapOpen) return;
+        if (!this.dungeon.dungeonGenerated) return;
+        if (this.layoutDirty || this.layout.size === 0) this.computeLayout();
+
+        const ctx = this.ctx;
+        const f = this.full;
+        const rs = f.roomSize;
+        const gap = f.gap;
+
+        // Semi-transparent dark overlay
+        ctx.fillStyle = this.bgColor;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        const totalW = this.gridCols * (rs + gap) - gap;
+        const totalH = this.gridRows * (rs + gap) - gap;
+        const offsetX = (canvasWidth - totalW) / 2;
+        const offsetY = (canvasHeight - totalH) / 2;
+
+        // Title
+        ctx.fillStyle = this.currentRoomGlow;
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DUNGEON MAP', canvasWidth / 2, offsetY - 24);
+
+        // Subtitle
+        ctx.fillStyle = this.visitedBorder;
+        ctx.font = '12px monospace';
+        const currentRoom = this.dungeon.getCurrentRoom();
+        const roomName = currentRoom ? currentRoom.name : '';
+        const explored = this._countVisited();
+        ctx.fillText(
+            `${roomName}  ·  ${explored}/${this.dungeon.totalRooms} explored  ·  Press M to close`,
+            canvasWidth / 2, offsetY - 8
+        );
+
+        // Draw connections
+        this._drawConnections(offsetX, offsetY, rs, gap, true);
+
+        // Draw rooms
+        this._drawRooms(offsetX, offsetY, rs, gap, true);
+
+        // Legend
+        this._drawLegend(canvasWidth, canvasHeight);
+    }
+
+    // ─── Shared drawing helpers ─────────────────────────────
+
+    /**
+     * Draw doors/connections between rooms as lines.
+     */
+    _drawConnections(ox, oy, roomSize, gap, showLabels) {
+        const ctx = this.ctx;
+        const drawn = new Set();
+
+        for (const [id, pos] of this.layout) {
+            const room = this.dungeon.rooms.get(id);
+            if (!room) continue;
+
+            const cx = ox + pos.col * (roomSize + gap) + roomSize / 2;
+            const cy = oy + pos.row * (roomSize + gap) + roomSize / 2;
+
+            for (const door of room.doors) {
+                const targetPos = this.layout.get(door.targetRoom);
+                if (!targetPos) continue;
+
+                const key = [Math.min(id, door.targetRoom), Math.max(id, door.targetRoom)].join('-');
+                if (drawn.has(key)) continue;
+                drawn.add(key);
+
+                const targetRoom = this.dungeon.rooms.get(door.targetRoom);
+                const bothVisited = room.visited && targetRoom && targetRoom.visited;
+
+                const tx = ox + targetPos.col * (roomSize + gap) + roomSize / 2;
+                const ty = oy + targetPos.row * (roomSize + gap) + roomSize / 2;
+
+                ctx.strokeStyle = bothVisited ? this.lineColor : 'rgba(40, 50, 60, 0.4)';
+                ctx.lineWidth = bothVisited ? 2 : 1;
+                ctx.setLineDash(bothVisited ? [] : [4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+    }
+
+    /**
+     * Draw room nodes.
+     */
+    _drawRooms(ox, oy, roomSize, gap, showLabels) {
+        const ctx = this.ctx;
+        const currentId = this.dungeon.currentRoomId;
+
+        for (const [id, pos] of this.layout) {
+            const room = this.dungeon.rooms.get(id);
+            if (!room) continue;
+
+            const rx = ox + pos.col * (roomSize + gap);
+            const ry = oy + pos.row * (roomSize + gap);
+
+            if (room.visited) {
+                // Visited room — colored fill
+                const color = this._roomColor(room);
+
+                // Current room glow
+                if (id === currentId) {
+                    ctx.shadowColor = this.currentRoomGlow;
+                    ctx.shadowBlur = showLabels ? 14 : 6;
+                }
+
+                ctx.fillStyle = color;
+                ctx.strokeStyle = id === currentId ? this.currentRoomGlow : this.visitedBorder;
+                ctx.lineWidth = id === currentId ? 2.5 : 1;
+                this._roundRect(rx, ry, roomSize, roomSize, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+
+                // Cleared indicator (check mark)
+                if (room.cleared) {
+                    ctx.fillStyle = '#0D1B2A';
+                    ctx.font = `${Math.floor(roomSize * 0.5)}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('✓', rx + roomSize / 2, ry + roomSize / 2);
+                }
+
+                // Type icon for full map
+                if (showLabels && !room.cleared) {
+                    ctx.fillStyle = '#0D1B2A';
+                    ctx.font = `${Math.floor(roomSize * 0.4)}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(this._typeIcon(room.type), rx + roomSize / 2, ry + roomSize / 2);
+                }
+
+                // Room name label (full map only)
+                if (showLabels) {
+                    ctx.fillStyle = this.visitedBorder;
+                    ctx.font = '10px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(room.name, rx + roomSize / 2, ry + roomSize + 4);
+                }
+            } else {
+                // Unvisited room — fog of war (dark square with ?)
+                ctx.fillStyle = this.unvisitedFill;
+                ctx.strokeStyle = 'rgba(60, 70, 80, 0.5)';
+                ctx.lineWidth = 1;
+                this._roundRect(rx, ry, roomSize, roomSize, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                if (showLabels) {
+                    ctx.fillStyle = 'rgba(100, 110, 120, 0.6)';
+                    ctx.font = `${Math.floor(roomSize * 0.45)}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('?', rx + roomSize / 2, ry + roomSize / 2);
+                }
+            }
+        }
+
+        // Reset text baseline
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /**
+     * Draw a legend in the bottom-right of the full map overlay.
+     */
+    _drawLegend(canvasWidth, canvasHeight) {
+        const ctx = this.ctx;
+        const entries = [
+            { label: 'Start',    color: this.typeColors.start },
+            { label: 'Corridor', color: this.typeColors.corridor },
+            { label: 'Chamber',  color: this.typeColors.chamber },
+            { label: 'Treasure', color: this.typeColors.treasure },
+            { label: 'Boss',     color: this.typeColors.boss },
+            { label: 'Unknown',  color: this.unvisitedFill }
+        ];
+        const entryH = 18;
+        const boxSize = 12;
+        const x = canvasWidth - 140;
+        const y = canvasHeight - entries.length * entryH - 20;
+
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.7)';
+        this._roundRect(x - 10, y - 6, 140, entries.length * entryH + 12, 6);
+        ctx.fill();
+
+        for (let i = 0; i < entries.length; i++) {
+            const ey = y + i * entryH;
+            ctx.fillStyle = entries[i].color;
+            ctx.fillRect(x, ey, boxSize, boxSize);
+            ctx.strokeStyle = this.visitedBorder;
+            ctx.lineWidth = 0.5;
+            ctx.strokeRect(x, ey, boxSize, boxSize);
+
+            ctx.fillStyle = this.visitedBorder;
+            ctx.font = '11px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(entries[i].label, x + boxSize + 6, ey + boxSize - 1);
+        }
+    }
+
+    // ─── Utility ────────────────────────────────────────────
+
+    _typeIcon(type) {
+        switch (type) {
+            case 'start':    return '▶';
+            case 'corridor': return '═';
+            case 'chamber':  return '◆';
+            case 'treasure': return '★';
+            case 'boss':     return '☠';
+            case 'exit':     return '◀';
+            default:         return '·';
+        }
+    }
+
+    _countVisited() {
+        let count = 0;
+        for (const [, room] of this.dungeon.rooms) {
+            if (room.visited) count++;
+        }
+        return count;
+    }
+
+    /**
+     * Draw a rounded rectangle path (fill/stroke separately).
+     */
+    _roundRect(x, y, w, h, r) {
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    /**
+     * Mark layout as dirty — call after dungeon regeneration.
+     */
+    invalidateLayout() {
+        this.layoutDirty = true;
+    }
+
+    /**
+     * Render both minimap and full overlay.
+     * Call this from the main render loop AFTER world rendering.
+     */
+    render(canvasWidth, canvasHeight) {
+        // Always draw corner minimap (unless full map is open)
+        if (!this.fullMapOpen) {
+            this.drawMinimap();
+        }
+
+        // Full map overlay on top of everything
+        this.drawFullMap(canvasWidth, canvasHeight);
+    }
+}
+
+
+// ── game.js ─────────────────────────────────────────────────────
+/**
+ * Project Phoenix — Game Initialization & Main Loop
+ * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
+ *
+ * Connects all subsystems: renderer, systems, dungeon, combat, map.
+ * Manages game screens (loading → title → playing → permadeath/victory).
+ */
+
+// ── Skill Tree (30 nodes across 5 branches — spec 028) ─────────
+// Modified: 2026-02-10T19:45:00-05:00 | Author: Claude Opus 4.6 | Change: Expand to 30 nodes, add Chemistry + Engineering branches per spec 028
 const SKILL_TREE = {
-    survival:       { xp: 0,   prereqs: [],              label: 'Survivalist' },
-    combat_1:       { xp: 50,  prereqs: ['survival'],     label: 'Combatant' },
-    power_strike:   { xp: 100, prereqs: ['combat_1'],     label: 'Power Strike' },
-    critical_hit:   { xp: 150, prereqs: ['combat_1'],     label: 'Critical Hit' },
-    shield_block:   { xp: 100, prereqs: ['combat_1'],     label: 'Shield Block' },
-    multi_hit:      { xp: 200, prereqs: ['power_strike'], label: 'Multi-Hit' },
-    magic_1:        { xp: 50,  prereqs: ['survival'],     label: 'Mage' },
-    fireball:       { xp: 100, prereqs: ['magic_1'],      label: 'Fireball' },
-    heal:           { xp: 100, prereqs: ['magic_1'],      label: 'Heal' },
-    lightning:      { xp: 150, prereqs: ['magic_1'],      label: 'Lightning' },
-    exploration_1:  { xp: 50,  prereqs: ['survival'],     label: 'Explorer' },
-    lockpick:       { xp: 75,  prereqs: ['exploration_1'], label: 'Lockpick' },
-    trapfind:       { xp: 75,  prereqs: ['exploration_1'], label: 'Trap Finder' },
-    stealth:        { xp: 100, prereqs: ['exploration_1'], label: 'Stealth' },
-    sprint:         { xp: 75,  prereqs: ['exploration_1'], label: 'Sprint' }
+    // ── Root ──
+    survival:          { xp: 0,   prereqs: [],                  label: 'Survivalist',      branch: 'core' },
+
+    // ── Combat Branch ──
+    combat_1:          { xp: 50,  prereqs: ['survival'],         label: 'Combatant',        branch: 'combat' },
+    power_strike:      { xp: 100, prereqs: ['combat_1'],         label: 'Power Strike',     branch: 'combat' },
+    critical_hit:      { xp: 150, prereqs: ['combat_1'],         label: 'Critical Hit',     branch: 'combat' },
+    shield_block:      { xp: 100, prereqs: ['combat_1'],         label: 'Shield Block',     branch: 'combat' },
+    multi_hit:         { xp: 200, prereqs: ['power_strike'],     label: 'Multi-Hit',        branch: 'combat' },
+    berserker_rage:    { xp: 300, prereqs: ['multi_hit'],        label: 'Berserker Rage',   branch: 'combat' },
+    assassinate:       { xp: 250, prereqs: ['critical_hit'],     label: 'Assassinate',      branch: 'combat' },
+    fortress:          { xp: 200, prereqs: ['shield_block'],     label: 'Fortress',         branch: 'combat' },
+
+    // ── Magic Branch ──
+    magic_1:           { xp: 50,  prereqs: ['survival'],         label: 'Mage',             branch: 'magic' },
+    fireball:          { xp: 100, prereqs: ['magic_1'],          label: 'Fireball',         branch: 'magic' },
+    heal:              { xp: 100, prereqs: ['magic_1'],          label: 'Heal',             branch: 'magic' },
+    lightning:         { xp: 150, prereqs: ['magic_1'],          label: 'Lightning',        branch: 'magic' },
+    meteor:            { xp: 250, prereqs: ['fireball'],         label: 'Meteor',           branch: 'magic' },
+    chain_lightning:   { xp: 250, prereqs: ['lightning'],        label: 'Chain Lightning',  branch: 'magic' },
+    resurrect:         { xp: 300, prereqs: ['heal'],             label: 'Resurrect',        branch: 'magic' },
+
+    // ── Exploration Branch ──
+    exploration_1:     { xp: 50,  prereqs: ['survival'],         label: 'Explorer',         branch: 'exploration' },
+    lockpick:          { xp: 75,  prereqs: ['exploration_1'],    label: 'Lockpick',         branch: 'exploration' },
+    trapfind:          { xp: 75,  prereqs: ['exploration_1'],    label: 'Trap Finder',      branch: 'exploration' },
+    stealth:           { xp: 100, prereqs: ['exploration_1'],    label: 'Stealth',          branch: 'exploration' },
+    sprint:            { xp: 75,  prereqs: ['exploration_1'],    label: 'Sprint',           branch: 'exploration' },
+    master_thief:      { xp: 200, prereqs: ['lockpick'],         label: 'Master Thief',     branch: 'exploration' },
+    shadow_step:       { xp: 200, prereqs: ['stealth'],          label: 'Shadow Step',      branch: 'exploration' },
+
+    // ── Chemistry Branch (spec 028: Apprentice → Combustion → Steam → Lightning Rod → Dragon's Bane) ──
+    chemistry_1:       { xp: 50,  prereqs: ['survival'],         label: 'Apprentice Chemist', branch: 'chemistry' },
+    combustion:        { xp: 100, prereqs: ['chemistry_1'],      label: 'Combustion Theory',  branch: 'chemistry' },
+    potion_craft:      { xp: 100, prereqs: ['chemistry_1'],      label: 'Potion Craft',       branch: 'chemistry' },
+    steam_power:       { xp: 200, prereqs: ['combustion'],       label: 'Steam Engine',       branch: 'chemistry' },
+    lightning_rod:     { xp: 250, prereqs: ['steam_power'],      label: 'Lightning Rod',      branch: 'chemistry' },
+    dragons_bane:      { xp: 400, prereqs: ['lightning_rod'],    label: "Dragon's Bane",      branch: 'chemistry' },
+
+    // ── Engineering Branch (spec 028: Apprentice → Crossbow → Fire Bolts → Clockwork → Grand Mechanism) ──
+    engineering_1:     { xp: 50,  prereqs: ['survival'],         label: 'Apprentice Engineer', branch: 'engineering' },
+    crossbow:          { xp: 100, prereqs: ['engineering_1'],    label: 'Crossbow',            branch: 'engineering' },
+    fortify:           { xp: 100, prereqs: ['engineering_1'],    label: 'Fortify',             branch: 'engineering' },
+    fire_bolts:        { xp: 200, prereqs: ['crossbow'],         label: 'Fire Bolts',          branch: 'engineering' },
+    clockwork:         { xp: 300, prereqs: ['fire_bolts'],       label: 'Clockwork Companion', branch: 'engineering' },
+    grand_mechanism:   { xp: 400, prereqs: ['clockwork'],        label: 'Grand Mechanism',     branch: 'engineering' }
 };
 
-class ProjectDragonGame {
+// ── Main Game Class ─────────────────────────────────────────────
+class ProjectPhoenixGame {
     constructor() {
         this.canvas = document.getElementById('forge-canvas');
         if (!this.canvas) {
@@ -1042,32 +1745,41 @@ class ProjectDragonGame {
             return;
         }
 
-        this.renderer = new ProjectDragonRenderer(this.canvas);
-        this.systems = new ProjectDragonSystems({
-            onDeath: () => this.onDeath(),
-            onVictory: () => this.onVictory(),
-            onPermadeath: () => this.showPermadeath()
+        // Subsystem instantiation
+        this.renderer = new ProjectPhoenixRenderer(this.canvas);
+        this.systems  = new ProjectPhoenixSystems({
+            onDeath:     () => this.onDeath(),
+            onVictory:   () => this.onVictory(),
+            onPermadeath:() => this.showPermadeath()
         });
         this.dungeon = new DungeonSystem(this.systems);
-        this.combat = new CombatSystem(this.systems);
-        this.systems.combat = this.combat;
-        this.systems.dungeon = this.dungeon;
+        this.combat  = new CombatSystem(this.systems);
+        this.map     = new DungeonMap(this.dungeon, this.renderer.ctx);
 
-        this.screen = 'loading';
-        this.lastTime = 0;
+        // Wire cross-references so subsystems can talk to each other
+        this.systems.combat  = this.combat;
+        this.systems.dungeon = this.dungeon;
+        this.dungeon.map     = this.map;   // rooms.js calls this.map.invalidateLayout()
+
+        this.screen        = 'loading';
+        this.lastTime      = 0;
+        this.inventoryOpen = false;
 
         this.setupInput();
         this.init();
     }
 
+    // ── Loading Screen ──────────────────────────────────────────
     init() {
-        if (localStorage.getItem('project_dragon_dead') === 'true') {
+        // Check permadeath flag
+        if (localStorage.getItem('project_phoenix_dead') === 'true') {
             this.screen = 'permadeath';
             this.hideLoading();
             this.loop(0);
             return;
         }
 
+        // Simulate loading progress
         const loadingFill = document.getElementById('loading-fill');
         let progress = 0;
         const interval = setInterval(() => {
@@ -1089,29 +1801,67 @@ class ProjectDragonGame {
         if (el) el.style.display = 'none';
     }
 
+    // ── Input ───────────────────────────────────────────────────
     setupInput() {
         window.addEventListener('keydown', (e) => {
-            if (this.screen === 'title' && (e.code === 'Space' || e.code === 'Enter')) {
-                this.startGame();
-                return;
+            // Title screen
+            if (this.screen === 'title') {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    this.startGame();
+                    return;
+                }
+                if (e.code === 'KeyC' && this.hasSaveGame()) {
+                    this.loadGame();
+                    return;
+                }
             }
+
+            // Permadeath — reboot
             if (this.screen === 'permadeath' && e.code === 'KeyR') {
                 this.systems.reboot();
                 this.screen = 'title';
                 return;
             }
+
             if (this.screen !== 'playing') return;
 
+            // Combat input (attack / flee / use potion)
             if (this.combat.active) {
                 if (e.code === 'KeyA' || e.code === 'Enter') this.combat.playerAttack();
                 else if (e.code === 'KeyF') this.combat.finalizeCombat();
+                else if (e.code === 'KeyP') {
+                    // Use first potion in inventory during combat
+                    const potionIdx = this.systems.state.inventory.findIndex(i => i.type === 'potion');
+                    if (potionIdx >= 0) this.useInventoryItem(potionIdx);
+                }
                 return;
             }
 
+            // Toggle inventory overlay
+            if (e.code === 'KeyI') {
+                this.inventoryOpen = !this.inventoryOpen;
+                return;
+            }
+
+            // Use inventory item by number key (1-9)
+            if (this.inventoryOpen && e.code >= 'Digit1' && e.code <= 'Digit9') {
+                const idx = parseInt(e.code.replace('Digit', '')) - 1;
+                this.useInventoryItem(idx);
+                return;
+            }
+
+            // Save/Load
+            if (e.code === 'F5') { this.saveGame(); return; }
+            if (e.code === 'F9') { this.loadGame(); return; }
+
+            // Map overlay is handled by DungeonMap's own key listener (M key)
+
+            // Interact
             if (e.code === 'KeyE') this.tryInteract();
         });
     }
 
+    // ── Start Game ──────────────────────────────────────────────
     startGame() {
         this.systems.startGame();
         this.dungeon.generate(1);
@@ -1120,11 +1870,38 @@ class ProjectDragonGame {
         this.screen = 'playing';
     }
 
+    // ── Skill Unlock System ─────────────────────────────────────
+    /**
+     * Check all skills in SKILL_TREE and unlock any whose XP threshold
+     * is met and whose prerequisites are all unlocked.
+     * Returns array of newly unlocked skill keys.
+     */
+    checkSkillUnlocks() {
+        const p = this.systems.state.player;
+        const skills = p.skills;
+        const unlocked = [];
+
+        for (const [key, node] of Object.entries(SKILL_TREE)) {
+            if (skills[key]) continue; // Already unlocked
+            if (p.xp < node.xp) continue; // Not enough XP
+            // Check prerequisites
+            const prereqsMet = node.prereqs.every(req => skills[req]);
+            if (!prereqsMet) continue;
+
+            skills[key] = true;
+            unlocked.push(key);
+        }
+
+        return unlocked;
+    }
+
+    // ── Interaction: doors, enemies, items ──────────────────────
     tryInteract() {
         const room = this.dungeon.getCurrentRoom();
         if (!room) return;
         const px = this.systems.state.player.x;
 
+        // Doors — transition to connected room
         for (const door of room.doors) {
             if (Math.abs(px - door.x - door.w / 2) < 40) {
                 this.dungeon.transitionToRoom(door.targetRoom);
@@ -1136,6 +1913,7 @@ class ProjectDragonGame {
             }
         }
 
+        // Enemies — start combat
         for (const enemy of room.enemies) {
             if (enemy.alive && Math.abs(px - enemy.x) < 50) {
                 this.combat.startCombat(enemy);
@@ -1143,67 +1921,208 @@ class ProjectDragonGame {
             }
         }
 
+        // Items — pick up into inventory
         for (const item of room.items) {
             if (!item.collected && Math.abs(px - item.x) < 30) {
                 item.collected = true;
-                if (item.type === 'potion') {
-                    const p = this.systems.state.player;
-                    p.stats.hp = Math.min(p.stats.maxHp, p.stats.hp + item.value);
-                } else if (item.type === 'gold') {
-                    this.systems.state.player.xp = (this.systems.state.player.xp || 0) + item.value;
+                if (item.type === 'gold') {
+                    this.systems.state.gold += item.value;
+                    this.systems.state.player.xp = (this.systems.state.player.xp || 0) + Math.floor(item.value / 2);
+                    this.checkSkillUnlocks();
+                } else {
+                    this.addToInventory(item.type, item.value);
                 }
             }
         }
     }
 
+    // ── Inventory ──────────────────────────────────────────────
+    addToInventory(type, value) {
+        const inv = this.systems.state.inventory;
+        const existing = inv.find(i => i.type === type);
+        if (existing) {
+            existing.count++;
+        } else {
+            inv.push({ type, name: this._itemName(type), value, count: 1 });
+        }
+    }
+
+    useInventoryItem(index) {
+        const inv = this.systems.state.inventory;
+        if (index < 0 || index >= inv.length) return;
+        const item = inv[index];
+        const p = this.systems.state.player;
+
+        if (item.type === 'potion') {
+            const healed = Math.min(item.value, p.stats.maxHp - p.stats.hp);
+            p.stats.hp += healed;
+            if (this.combat.active) this.combat.log(`💚 Used potion: +${healed} HP`);
+        }
+
+        item.count--;
+        if (item.count <= 0) inv.splice(index, 1);
+    }
+
+    _itemName(type) {
+        const names = { potion: 'Health Potion', key: 'Dungeon Key', bomb: 'Bomb' };
+        return names[type] || type;
+    }
+
+    // ── Save / Load (localStorage) ─────────────────────────────
+    saveGame() {
+        const p = this.systems.state.player;
+        const save = {
+            version: 1,
+            timestamp: Date.now(),
+            player: {
+                xp: p.xp,
+                hp: p.stats.hp,
+                maxHp: p.stats.maxHp,
+                skills: { ...p.skills },
+                x: p.x,
+                y: p.y
+            },
+            inventory: this.systems.state.inventory.map(i => ({ ...i })),
+            gold: this.systems.state.gold,
+            dungeon: {
+                currentRoomId: this.dungeon.currentRoomId,
+                roomsCleared: this.dungeon.roomsCleared,
+                visitedRooms: Array.from(this.dungeon.rooms.entries())
+                    .filter(([, r]) => r.visited)
+                    .map(([id]) => id)
+            }
+        };
+        localStorage.setItem('project_phoenix_save', JSON.stringify(save));
+        console.log('Game saved');
+    }
+
+    loadGame() {
+        const raw = localStorage.getItem('project_phoenix_save');
+        if (!raw) return false;
+        try {
+            const save = JSON.parse(raw);
+            if (save.version !== 1) return false;
+
+            // Restore player state
+            this.systems.startGame();
+            const p = this.systems.state.player;
+            p.xp = save.player.xp;
+            p.stats.hp = save.player.hp;
+            p.stats.maxHp = save.player.maxHp;
+            p.skills = save.player.skills;
+            p.x = save.player.x;
+            p.y = save.player.y;
+
+            // Restore inventory
+            this.systems.state.inventory = save.inventory || [];
+            this.systems.state.gold = save.gold || 0;
+
+            // Restore dungeon
+            this.dungeon.generate(1);
+            if (this.dungeon.rooms.has(save.dungeon.currentRoomId)) {
+                this.dungeon.currentRoomId = save.dungeon.currentRoomId;
+            }
+            for (const id of (save.dungeon.visitedRooms || [])) {
+                const room = this.dungeon.rooms.get(id);
+                if (room) room.visited = true;
+            }
+
+            this.screen = 'playing';
+            console.log('Game loaded');
+            return true;
+        } catch (e) {
+            console.warn('Failed to load save:', e);
+            return false;
+        }
+    }
+
+    hasSaveGame() {
+        return !!localStorage.getItem('project_phoenix_save');
+    }
+
+    // ── State Transitions ───────────────────────────────────────
     onDeath() {
         this.screen = 'dead';
         setTimeout(() => { this.screen = 'permadeath'; }, 3000);
     }
 
-    onVictory() { this.screen = 'victory'; }
+    onVictory()    { this.screen = 'victory'; }
     showPermadeath() { this.screen = 'permadeath'; }
 
+    // ── Game Loop ───────────────────────────────────────────────
     loop(timestamp) {
         const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
         this.lastTime = timestamp;
 
+        // Update subsystems
         if (this.screen === 'playing') {
             this.systems.update(dt);
             this.dungeon.update(dt);
+
+            // After combat victory, check for skill unlocks
+            if (this.combat.active && this.combat.turnPhase === 'victory') {
+                this.combat.victoryTimer -= dt;
+                if (this.combat.victoryTimer <= 0) {
+                    this.combat.finalizeCombat();
+                    const newSkills = this.checkSkillUnlocks();
+                    if (newSkills.length > 0) {
+                        console.log('Skills unlocked:', newSkills.map(k => SKILL_TREE[k].label));
+                    }
+                }
+            }
         }
 
+        // Render base (grid, player, hazards, particles, effects)
         this.renderer.render(this.systems.state);
 
+        // Render game-world layers
         if (this.screen === 'playing') {
             const room = this.dungeon.getCurrentRoom();
             if (room) this.renderer.drawRoom(room, this.systems.state);
+
             this.renderer.drawHUD(this.systems.state.player);
+
+            // Dungeon map (minimap + full overlay)
+            this.map.render(this.renderer.width, this.renderer.height);
+
             if (this.combat.active) this.renderer.drawCombatOverlay(this.combat);
             if (this.dungeon.transitioning) this.renderer.drawTransition(this.dungeon.transitionAlpha);
+            if (this.inventoryOpen) this.renderer.drawInventory(this.systems.state.inventory, this.systems.state.gold);
         }
 
-        if (this.screen === 'title') this.drawTitle();
+        // Overlay screens
+        if (this.screen === 'title')      this.drawTitle();
         if (this.screen === 'permadeath') this.drawPermadeath();
-        if (this.screen === 'victory') this.drawVictory();
+        if (this.screen === 'victory')    this.drawVictory();
 
         requestAnimationFrame((t) => this.loop(t));
     }
 
+    // ── Screen Overlays ─────────────────────────────────────────
     drawTitle() {
         const ctx = this.renderer.ctx;
         const w = this.renderer.width, h = this.renderer.height;
         ctx.fillStyle = 'rgba(13,27,42,0.9)';
         ctx.fillRect(0, 0, w, h);
         ctx.textAlign = 'center';
+
         ctx.fillStyle = '#E0FBFC'; ctx.font = '36px monospace';
-        ctx.fillText('THE FORGE OF SLATE', w/2, h/2 - 60);
+        ctx.fillText('THE FORGE OF SLATE', w / 2, h / 2 - 60);
+
         ctx.fillStyle = '#98C1D9'; ctx.font = '16px monospace';
-        ctx.fillText('An AI-driven dungeon scroller', w/2, h/2 - 20);
+        ctx.fillText('An AI-driven dungeon scroller', w / 2, h / 2 - 20);
+
         ctx.fillStyle = '#FFD700'; ctx.font = '18px monospace';
-        ctx.fillText('Press SPACE to begin', w/2, h/2 + 40);
+        ctx.fillText('Press SPACE to begin', w / 2, h / 2 + 40);
+
+        if (this.hasSaveGame()) {
+            ctx.fillStyle = this.renderer.col.potion;
+            ctx.fillText('Press C to continue saved game', w / 2, h / 2 + 65);
+        }
+
         ctx.fillStyle = '#98C1D9'; ctx.font = '12px monospace';
-        ctx.fillText('WASD/Arrows: Move | E: Interact | A: Attack | F: Flee', w/2, h/2 + 80);
+        ctx.fillText('WASD: Move | E: Interact | A: Attack | F: Flee | I: Items | M: Map | P: Potion', w / 2, h / 2 + 80);
+
         ctx.textAlign = 'left';
     }
 
@@ -1211,10 +2130,13 @@ class ProjectDragonGame {
         const ctx = this.renderer.ctx;
         const w = this.renderer.width, h = this.renderer.height;
         ctx.textAlign = 'center';
+
         ctx.fillStyle = '#FF4B4B'; ctx.font = '30px monospace';
-        ctx.fillText('SUBJECT TERMINATED', w/2, h/2 - 20);
+        ctx.fillText('SUBJECT TERMINATED', w / 2, h / 2 - 20);
+
         ctx.fillStyle = '#98C1D9'; ctx.font = '14px monospace';
-        ctx.fillText('Permadeath enforced. Press R to reboot.', w/2, h/2 + 20);
+        ctx.fillText('Permadeath enforced. Press R to reboot.', w / 2, h / 2 + 20);
+
         ctx.textAlign = 'left';
     }
 
@@ -1224,16 +2146,19 @@ class ProjectDragonGame {
         ctx.fillStyle = 'rgba(13,27,42,0.9)';
         ctx.fillRect(0, 0, w, h);
         ctx.textAlign = 'center';
+
         ctx.fillStyle = '#FFD700'; ctx.font = '30px monospace';
-        ctx.fillText('MISSION COMPLETE', w/2, h/2 - 20);
+        ctx.fillText('MISSION COMPLETE', w / 2, h / 2 - 20);
+
         ctx.fillStyle = '#E0FBFC'; ctx.font = '16px monospace';
-        ctx.fillText('The Dragon has been slain.', w/2, h/2 + 20);
+        ctx.fillText('The Dragon has been slain.', w / 2, h / 2 + 20);
+
         ctx.textAlign = 'left';
     }
 }
 
-// Boot
+// ── Boot ────────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
-    window.game = new ProjectDragonGame();
+    window.game = new ProjectPhoenixGame();
 });
 
