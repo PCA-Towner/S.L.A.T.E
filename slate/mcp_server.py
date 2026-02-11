@@ -40,17 +40,28 @@ _mcp_log = logging.getLogger("slate.mcp")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
 
 # Modified: 2026-02-08T18:00:00Z | Author: Claude Opus 4.5 | Change: Import instruction loader for dynamic tool definitions
-from slate.instruction_loader import get_instruction_loader
+# Modified: 2026-02-10T19:00:00-05:00 | Author: Claude Opus 4.6 | Change: Defer import to function call site (line 208)
 
 # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Token validation for MCP
-# Token system import — graceful if not available
+# Modified: 2026-02-10T19:00:00-05:00 | Author: Claude Opus 4.6 | Change: Lazy token init — fix 60s MCP startup timeout
+# Token system import — lazy initialization to avoid blocking module load
 _token_system = None
-try:
-    from slate.slate_token_system import SlateTokenSystem, TokenScope
-    _token_system = SlateTokenSystem()
-    _mcp_log.info(f"Token system initialized: {len(_token_system.tokens)} tokens loaded")
-except Exception as e:
-    _mcp_log.warning(f"Token system unavailable (degraded mode): {e}")
+_token_system_initialized = False
+
+
+def _get_token_system():
+    """Lazy-initialize token system on first use (not at module import)."""
+    global _token_system, _token_system_initialized
+    if _token_system_initialized:
+        return _token_system
+    _token_system_initialized = True
+    try:
+        from slate.slate_token_system import SlateTokenSystem, TokenScope  # noqa: F811
+        _token_system = SlateTokenSystem()
+        _mcp_log.info(f"Token system initialized: {len(_token_system.tokens)} tokens loaded")
+    except Exception as e:
+        _mcp_log.warning(f"Token system unavailable (degraded mode): {e}")
+    return _token_system
 
 
 def _validate_mcp_token(arguments: dict[str, Any], tool_name: str) -> dict[str, Any]:
@@ -72,12 +83,14 @@ def _validate_mcp_token(arguments: dict[str, Any], tool_name: str) -> dict[str, 
         return {"valid": True, "reason": "no_token_required", "token_id": None}
 
     # Token system not available — allow but warn
-    if _token_system is None:
+    token_sys = _get_token_system()
+    if token_sys is None:
         _mcp_log.warning(f"Token provided for '{tool_name}' but token system unavailable")
         return {"valid": True, "reason": "token_system_unavailable", "token_id": None}
 
     # Validate token with 'execute' scope
-    result = _token_system.validate_token(token_value, required_scope=TokenScope.EXECUTE)
+    from slate.slate_token_system import TokenScope
+    result = token_sys.validate_token(token_value, required_scope=TokenScope.EXECUTE)
     if result.get("valid"):
         _mcp_log.info(f"Token validated for '{tool_name}': {result.get('token_id')}")
     else:
@@ -192,6 +205,7 @@ def _get_dynamic_tools() -> list[Tool]:
     Enables hot-reloading of tool definitions via ConfigMap updates.
     """
     try:
+        from slate.instruction_loader import get_instruction_loader
         loader = get_instruction_loader()
         tool_defs = loader.get_mcp_tool_definitions()
         if tool_defs:

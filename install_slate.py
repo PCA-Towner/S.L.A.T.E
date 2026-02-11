@@ -459,6 +459,10 @@ def step_deps_install(tracker, args):
         install_args = [str(pip), "install", "-r", str(req_file)]
         if not args.dev:
             install_args.append("--quiet")
+        # Modified: 2026-02-10T19:10:00-05:00 | Author: Claude Opus 4.6 | Change: Editable install in --dev mode
+        if args.dev:
+            # Editable install so local changes take effect immediately
+            install_args.extend(["-e", str(WORKSPACE_ROOT)])
         result = subprocess.run(install_args, capture_output=True, text=True,
                                 timeout=600, cwd=str(WORKSPACE_ROOT))
 
@@ -2281,7 +2285,7 @@ Examples:
     parser.add_argument("--beta", action="store_true",
                         help="Initialize from S.L.A.T.E.-BETA fork instead of upstream")
     parser.add_argument("--dev", action="store_true",
-                        help="Developer mode — verbose output, editable install")
+                        help="Developer mode — verbose output, editable install, Docker dev isolation")
     parser.add_argument("--resume", action="store_true",
                         help="Resume a previously failed installation")
     parser.add_argument("--update", action="store_true",
@@ -2331,6 +2335,18 @@ def main():
             print(f"  ✗ Could not load ecosystem installer: {e}")
             print("    Run the base install first: python install_slate.py")
             return 1
+
+    # ── Dev isolation mode (Docker) ─────────────────────────────────
+    # Modified: 2026-02-10T19:10:00-05:00 | Author: Claude Opus 4.6 | Change: Wire --dev to docker-compose.dev.yml
+    if args.dev:
+        os.environ["SLATE_MODE"] = "dev"
+        dev_compose = WORKSPACE_ROOT / "docker-compose.dev.yml"
+        if dev_compose.exists():
+            print("  ℹ Dev mode: Setting SLATE_MODE=dev")
+            print(f"  ℹ Docker dev compose available: {dev_compose}")
+            print("  ℹ For full Docker isolation, run:")
+            print("    docker compose -f docker-compose.dev.yml up -d")
+            print("  ℹ Continuing with local editable install...\n")
 
     # ── Standard install flow (dashboard-first) ──────────────────────
     print_banner()
