@@ -1,0 +1,503 @@
+{
+    "title": "The Forge of SLATE: Origins",
+    "subtitle": "An Interactive Comic Experience",
+    "version": "1.0.0",
+    "author": "SLATE Development Team",
+    "created": "2026-02-11",
+    "characters": {
+        "elara": {
+            "name": "Elara Voss",
+            "role": "Engineer-Alchemist",
+            "color": "#D4A27A",
+            "icon": "⚒️"
+        },
+        "sage": {
+            "name": "Master Aldric",
+            "role": "The Sage",
+            "color": "#98C1D9",
+            "icon": "🧙"
+        },
+        "alchemist": {
+            "name": "Maren Quicksilver",
+            "role": "The Alchemist",
+            "color": "#22C55E",
+            "icon": "⚗️"
+        },
+        "tinker": {
+            "name": "Grizzek the Tinker",
+            "role": "Goblin Inventor",
+            "color": "#EF4444",
+            "icon": "👺"
+        }
+    },
+    "pages": [
+        {
+            "id": "prologue",
+            "chapter": "Prologue — The Last Light",
+            "panels": [
+                {
+                    "id": "p1",
+                    "layout": "splash",
+                    "image": "panel_01_workshop.webp",
+                    "animated": true,
+                    "animationType": "gears",
+                    "narration": "Ashenmoor. A village built on ingenuity, where every cobblestone hides a gear chamber and the cathedral bells are wound by spring mechanisms three centuries old.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "p2",
+                    "layout": "split",
+                    "image": "panel_02_mentor.webp",
+                    "dialogue": [
+                        {
+                            "character": "sage",
+                            "text": "The equation is not wrong, Elara. Your hands know it. Stop second-guessing the brass."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "The tolerances on this coupling are less than a hair's width. One miscalculation and—"
+                        },
+                        {
+                            "character": "sage",
+                            "text": "And you fix it. That is the whole of engineering. Fail precisely, learn exactly."
+                        }
+                    ],
+                    "narration": "Elara Voss had apprenticed under Master Aldric for eleven years. In that time she had learned that precision was not the absence of error — it was the mastery of recovery.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "p3",
+                    "layout": "wide",
+                    "image": "panel_03_village.webp",
+                    "narration": "The last good evening. She would remember the amber light through the workshop windows, the smell of machine oil and rosemary from the garden below, the comfortable rhythm of tools on metal. She would remember it for the rest of her life, in the quiet moments between fighting and grief, and she would wonder if she had appreciated it enough.",
+                    "mood": "bittersweet"
+                }
+            ]
+        },
+        {
+            "id": "act1",
+            "chapter": "Act I — The Fire",
+            "panels": [
+                {
+                    "id": "a1_1",
+                    "layout": "splash",
+                    "image": "panel_04_fire.webp",
+                    "animated": true,
+                    "animationType": "fire",
+                    "narration": "It began with a sound like the world tearing. The western wall fractured along a line nobody had thought to reinforce, and through the gap poured something out of old nightmares — goblins with stolen tools and torches made from the village's own timber.",
+                    "mood": "dark"
+                },
+                {
+                    "id": "a1_2",
+                    "layout": "grid",
+                    "image": "panel_05_chaos.webp",
+                    "dialogue": [
+                        {
+                            "character": "elara",
+                            "text": "Master Aldric! The western workshop—"
+                        },
+                        {
+                            "character": "sage",
+                            "text": "I see it, girl. I designed that wall. I know what it means that it's fallen."
+                        }
+                    ],
+                    "narration": "There was no panic in the old man's voice. Only the terrible calm of someone doing arithmetic on the time left.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "a1_3",
+                    "layout": "split",
+                    "image": "panel_06_gift.webp",
+                    "dialogue": [
+                        {
+                            "character": "sage",
+                            "text": "Take this. The blueprint fragment. It shows the road to the Forge — the old Forge, beneath the mountain. Everything I should have told you, everything I was saving for when you were ready—"
+                        },
+                        {
+                            "character": "elara",
+                            "text": "I'm not leaving you here."
+                        },
+                        {
+                            "character": "sage",
+                            "text": "You are not leaving me. You are continuing the work. There is a difference, and it matters, and I need you to understand it before I say goodbye."
+                        }
+                    ],
+                    "narration": "He pressed the rolled blueprint into her soot-stained hands. The paper was warm from being carried against his chest. How long had he been preparing for this? How long had he known?",
+                    "mood": "grief"
+                },
+                {
+                    "id": "a1_4",
+                    "layout": "wide",
+                    "image": "panel_07_dragon_shadow.webp",
+                    "animated": true,
+                    "animationType": "lightning",
+                    "narration": "Above it all — above the flames and the screaming metal and the small desperate courage of people trying to save what they'd built — the shadow. Vast. Patient. The Aetherwyrm had not come to destroy Ashenmoor. It had sent others for that. It had come to watch. And in the watching, Elara understood something that would drive her forward through every dark passage to come: this was not random violence. This was deliberate. This was personal.",
+                    "mood": "dread"
+                }
+            ]
+        },
+        {
+            "id": "act2",
+            "chapter": "Act II — Into the Ruins",
+            "panels": [
+                {
+                    "id": "a2_1",
+                    "layout": "wide",
+                    "image": "panel_08_ruins.webp",
+                    "narration": "Three days later. The fires had stopped because there was nothing left to burn. Elara walked through what remained of the forge district with a tool belt of salvaged instruments and a heart full of a feeling she didn't have a word for yet. Later she would learn it was the particular loneliness of the last person who remembers how things were supposed to work.",
+                    "mood": "melancholy"
+                },
+                {
+                    "id": "a2_2",
+                    "layout": "split",
+                    "image": "panel_09_alchemist.webp",
+                    "dialogue": [
+                        {
+                            "character": "alchemist",
+                            "text": "Don't — don't come closer. I've rigged the doorway with a phosphorus compound. One wrong step and we both sublimate."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "Maren? Maren Quicksilver? You survived?"
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "Survived is a generous word. I am present. I am vertical. I have all my original fingers, which at this point feels like hubris."
+                        }
+                    ],
+                    "narration": "The Alchemist had barricaded herself in what was left of the apothecary cellar. She smelled of sulfur and adrenaline and the specific panic of a very intelligent person who has been alone with her thoughts for too long.",
+                    "mood": "relief"
+                },
+                {
+                    "id": "a2_3",
+                    "layout": "grid",
+                    "image": "panel_10_map.webp",
+                    "dialogue": [
+                        {
+                            "character": "elara",
+                            "text": "Aldric gave me this. A path to the old Forge beneath the mountain."
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "The Forge is a fairy tale engineers tell each other to feel important."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "Everything in this village was a fairy tale once."
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "...That is annoyingly difficult to argue with."
+                        }
+                    ],
+                    "narration": "They studied the blueprint together. Maren's chemical knowledge filled in the notations Elara's mechanical training couldn't parse. Together, they could read the whole map. Apart, neither would have gotten past the first chamber.",
+                    "mood": "resolve"
+                }
+            ]
+        },
+        {
+            "id": "branch1",
+            "chapter": "The Path Divides",
+            "panels": [
+                {
+                    "id": "b1_1",
+                    "layout": "splash",
+                    "image": "panel_11_branch.webp",
+                    "narration": "The entrance to the old works yawned before them — a throat of carved stone and corroded copper, breathing air that tasted of rust and deep water. Two passages branched from the main shaft. One descended sharply, the stone here scratched with fresh goblin marks. The other was narrower, overgrown with copper-crystal formations, and from it came the faintest sound of running water.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "b1_2",
+                    "layout": "wide",
+                    "image": "panel_12_choice.webp",
+                    "dialogue": [
+                        {
+                            "character": "alchemist",
+                            "text": "The scratches lead down. That's where the goblins are dragging whatever they've stolen. But the crystal passage — those formations only grow near geothermal vents. There could be equipment down there. Intact equipment."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "We could use equipment. But every hour we wait, the Tinker builds with our tools."
+                        }
+                    ],
+                    "narration": "The choice crystallized like one of Maren's compounds — clear and irreversible."
+                }
+            ],
+            "branch": {
+                "prompt": "How does Elara proceed?",
+                "options": [
+                    {
+                        "id": "pursue_tinker",
+                        "text": "Follow the goblin trail directly — confront the Tinker before he finishes his machine",
+                        "consequence": "Elara and Maren descend into danger, armed with determination but little else.",
+                        "next": "act3_direct"
+                    },
+                    {
+                        "id": "explore_crystals",
+                        "text": "Take the crystal passage — find equipment first, fight smarter",
+                        "consequence": "Preparation takes time, but the tools of the old engineers may tip the balance.",
+                        "next": "act3_prepared"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "act3_direct",
+            "chapter": "Act III — The Hard Way",
+            "panels": [
+                {
+                    "id": "a3d_1",
+                    "layout": "wide",
+                    "image": "panel_13_descent.webp",
+                    "narration": "The goblin trail led down through passages that had once been maintenance corridors for machines too large to imagine. The walls were etched with engineering diagrams in a notation Elara half-recognized — her master's master's master's language, refined through centuries into something almost musical.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "a3d_2",
+                    "layout": "grid",
+                    "image": "panel_14_scout.webp",
+                    "animated": true,
+                    "animationType": "combat",
+                    "dialogue": [
+                        {
+                            "character": "elara",
+                            "text": "Contact. One scout, armed with — is that Mrs. Harlow's flour sifter?"
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "Modified. He's soldered a blade to the rotating drum. That's actually... mechanically clever."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "You can admire his engineering after I've disarmed him."
+                        }
+                    ],
+                    "narration": "The goblin was small and fast and fought with the desperate creativity of someone who understands tools but not the ethics of using them. Elara handled him with the same precision she brought to a stubborn coupling joint — firmly, carefully, with respect for the forces involved.",
+                    "mood": "action"
+                },
+                {
+                    "id": "a3d_3",
+                    "layout": "splash",
+                    "image": "panel_15_workshop.webp",
+                    "animated": true,
+                    "animationType": "gears",
+                    "narration": "And then — the Tinker's workshop. It was horrible and magnificent. Every stolen tool, every salvaged component, every scrap of Ashenmoor's knowledge had been assembled into something that Elara recognized with a sick jolt of understanding: a smaller version of the diagrams on the walls. The Tinker was building a forge. Not creating — replicating. Copying the old machines without understanding the principles behind them. And getting it almost right, which was somehow worse than getting it completely wrong.",
+                    "mood": "dread"
+                }
+            ]
+        },
+        {
+            "id": "act3_prepared",
+            "chapter": "Act III — The Wise Way",
+            "panels": [
+                {
+                    "id": "a3p_1",
+                    "layout": "wide",
+                    "image": "panel_16_crystals.webp",
+                    "narration": "The crystal passage opened into a geothermal chamber that had been a workshop once. The equipment was old — centuries old — but built with a precision that made Elara's breath catch. These were not tools. These were instruments. The difference between a hammer and a calibrated pressure applicator. The difference between cooking and chemistry.",
+                    "mood": "wonder"
+                },
+                {
+                    "id": "a3p_2",
+                    "layout": "split",
+                    "image": "panel_17_discovery.webp",
+                    "dialogue": [
+                        {
+                            "character": "alchemist",
+                            "text": "Elara. This compound in the crystal matrix — it's a thermal catalyst. I've only ever read about these in theory papers that most people think are fiction."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "Can you use it?"
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "Can I use it? This is like asking a musician if they can use a Stradivarius. Yes. Yes, I can use it. I can use it to make the Tinker's day very, very educational."
+                        }
+                    ],
+                    "narration": "They spent an hour they couldn't really afford equipping themselves. Every minute was time the Tinker had to finish whatever he was building. But the old engineers had understood something fundamental: the right tool doesn't just make the work possible. It makes the work right.",
+                    "mood": "resolve"
+                },
+                {
+                    "id": "a3p_3",
+                    "layout": "splash",
+                    "image": "panel_18_equipped.webp",
+                    "animated": true,
+                    "animationType": "gears",
+                    "narration": "When they finally descended to the Tinker's lair, they went not as refugees but as engineers. Elara carried instruments of the old Forge. Maren carried compounds that had not been synthesized in living memory. They went down into the dark, and they brought their knowledge with them, and the dark was not ready for that.",
+                    "mood": "triumph"
+                }
+            ]
+        },
+        {
+            "id": "act4",
+            "chapter": "Act IV — The Tinker's Truth",
+            "panels": [
+                {
+                    "id": "a4_1",
+                    "layout": "splash",
+                    "image": "panel_19_tinker.webp",
+                    "animated": true,
+                    "animationType": "sparks",
+                    "narration": "Grizzek the Tinker was smaller than she expected. He crouched at the center of his stolen workshop like a spider at the center of a web made from someone else's silk. His hands — clever, quick, scarred — moved over a control surface with a fluency that Elara recognized because it was the same fluency she saw in her own hands when the work was going well.",
+                    "mood": "complex"
+                },
+                {
+                    "id": "a4_2",
+                    "layout": "split",
+                    "image": "panel_20_confrontation.webp",
+                    "dialogue": [
+                        {
+                            "character": "tinker",
+                            "text": "You see it, yes? You understand? They said Grizzek is thief, is destroyer. But Grizzek BUILDS. Grizzek looks at your pretty machines and thinks: why not for Grizzek? Why not for Grizzek's people?"
+                        },
+                        {
+                            "character": "elara",
+                            "text": "You burned our village."
+                        },
+                        {
+                            "character": "tinker",
+                            "text": "The Wyrm burned your village. Grizzek just... collected the pieces. What else should Grizzek do? Let the fire eat everything? At least this way, something survives."
+                        }
+                    ],
+                    "narration": "She wanted him to be a monster. It would have been simpler if he were a monster. But he was something more difficult than that — he was a craftsman working with stolen knowledge because nobody had ever offered to teach him honestly. And the machine he had built, for all its crude approximation, worked. That was the thing she couldn't look away from. It worked.",
+                    "mood": "empathy"
+                },
+                {
+                    "id": "a4_3",
+                    "layout": "wide",
+                    "image": "panel_21_battle.webp",
+                    "animated": true,
+                    "animationType": "combat",
+                    "narration": "The fight, when it came, was not the savage hack-and-slash of adventure stories. It was two engineers trying to out-think each other. Grizzek turned his stolen machines against them. Elara turned her knowledge of how those machines actually worked against him. Maren's compounds disrupted the crude power supply. Elara's understanding of the original blueprints let her find the emergency shutoffs that Grizzek had never known existed.",
+                    "mood": "action"
+                }
+            ],
+            "branch": {
+                "prompt": "The Tinker's machine sputters. Elara can end this — but how?",
+                "options": [
+                    {
+                        "id": "destroy_machine",
+                        "text": "Destroy the machine completely — ensure it can never be misused again",
+                        "consequence": "Knowledge is lost, but so is the danger. Some things are too powerful for incomplete understanding.",
+                        "next": "epilogue_destroy"
+                    },
+                    {
+                        "id": "reprogram_machine",
+                        "text": "Reprogram it — redirect its purpose from weapon to tool",
+                        "consequence": "The risk is enormous. But the machine works. And knowledge, once created, deserves a chance to become better.",
+                        "next": "epilogue_reprogram"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "epilogue_destroy",
+            "chapter": "Epilogue — Ashes and Anvils",
+            "panels": [
+                {
+                    "id": "ed_1",
+                    "layout": "wide",
+                    "image": "panel_22_destruction.webp",
+                    "narration": "The machine came apart with a sound like a giant sighing. Components built from stolen genius scattered across the stone floor. Grizzek watched with eyes that held no rage — only a tiredness that went deeper than the physical. He had built the best thing he would ever build, and he had watched it die, and he understood that it was his own incomplete understanding that had killed it.",
+                    "mood": "melancholy"
+                },
+                {
+                    "id": "ed_2",
+                    "layout": "splash",
+                    "image": "panel_23_tunnel.webp",
+                    "animated": true,
+                    "animationType": "fog",
+                    "narration": "Below the workshop, the tunnel split. Left descended into darkness so complete it seemed to have weight. Right glowed with a light that was not fire — steadier, older, carrying the faintest smell of heated copper. The old Forge. Aldric's Forge. The place where the real work would begin.",
+                    "mood": "hope"
+                },
+                {
+                    "id": "ed_3",
+                    "layout": "wide",
+                    "dialogue": [
+                        {
+                            "character": "alchemist",
+                            "text": "You know that destroying a working machine goes against everything your master taught you."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "He also taught me that a mechanism built on incomplete understanding isn't a tool. It's a catastrophe with a delayed fuse."
+                        },
+                        {
+                            "character": "alchemist",
+                            "text": "... I really wish you were wrong about that."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "So do I."
+                        }
+                    ],
+                    "narration": "They walked toward the light. Behind them, the ashes of what had been. Ahead, the possibility of what could be built better. This is the story of an engineer. It does not end. It iterates.",
+                    "mood": "bittersweet"
+                }
+            ],
+            "ending": {
+                "text": "To be continued in The Forge of SLATE...",
+                "link": "../forge.html",
+                "linkText": "Play Chapter 1 →"
+            }
+        },
+        {
+            "id": "epilogue_reprogram",
+            "chapter": "Epilogue — New Equations",
+            "panels": [
+                {
+                    "id": "er_1",
+                    "layout": "wide",
+                    "image": "panel_24_reprogram.webp",
+                    "dialogue": [
+                        {
+                            "character": "elara",
+                            "text": "The power coupling connects here. Not where he put it — where the original design intended. See the difference?"
+                        },
+                        {
+                            "character": "tinker",
+                            "text": "... Is different. The flow is — Grizzek sees. Is like water finding the right channel."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "Engineering isn't about forcing things to work. It's about understanding the shape the solution already wants to be."
+                        }
+                    ],
+                    "narration": "She taught a goblin how to read a blueprint properly. It was, in its way, the most dangerous thing she had ever done. More dangerous than fighting. More dangerous than fire. Knowledge, freely given, is the most volatile substance in any world.",
+                    "mood": "complex"
+                },
+                {
+                    "id": "er_2",
+                    "layout": "splash",
+                    "image": "panel_25_new_light.webp",
+                    "animated": true,
+                    "animationType": "gears",
+                    "narration": "The machine hummed differently now. Not the grinding shriek of stolen power forced through misunderstood channels, but a steady thrum that resonated with something deep in the stone. The old Forge, far below, answered with a pulse of warm copper light. Recognition. The machine worked. Properly this time. Not as a weapon. As a beacon.",
+                    "mood": "triumph"
+                },
+                {
+                    "id": "er_3",
+                    "layout": "wide",
+                    "dialogue": [
+                        {
+                            "character": "alchemist",
+                            "text": "You just armed a goblin with real engineering knowledge. Aldric would have had several opinions about that."
+                        },
+                        {
+                            "character": "elara",
+                            "text": "Aldric taught me that knowledge hoarded is knowledge rotting. Besides — the Aetherwyrm is down there. We're going to need every engineer we can get."
+                        }
+                    ],
+                    "narration": "They descended together — the engineer, the alchemist, and, at a cautious distance, a goblin who had just learned that there is a difference between copying and understanding, and that the difference changes everything.",
+                    "mood": "hope"
+                }
+            ],
+            "ending": {
+                "text": "To be continued in The Forge of SLATE...",
+                "link": "../forge.html",
+                "linkText": "Play Chapter 1 →"
+            }
+        }
+    ]
+}

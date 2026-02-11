@@ -28,7 +28,9 @@
         { id: 'how-it-works', label: 'How It Works', href: prefix + 'how-it-works.html' },
         { id: 'capabilities', label: 'Capabilities', href: prefix + 'status.html' },
         { id: 'tech-tree', label: 'Tech Tree', href: prefix + 'tech-tree.html' },
-        { id: 'learn', label: 'Learn', href: prefix + 'learn/index.html' }
+        { id: 'learn', label: 'Learn', href: prefix + 'learn/index.html' },
+        // Modified: 2026-02-11T14:35:00-05:00 | Author: Gemini (Antigravity) | Adding game dev hub
+        { id: 'game-dev', label: 'Game Dev', href: prefix + 'game-dev.html' }
     ];
 
     const navLinksHTML = navItems

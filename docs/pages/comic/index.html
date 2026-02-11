@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Modified: 2026-02-11T14:30:00-05:00 | Author: Gemini (Antigravity) | Change: Interactive comic book reader -->
+<!-- Other AIs: add date+marker to your changes too -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="The Forge of SLATE: Origins — An interactive choose-your-own-adventure comic book. Experience the origin story of the Engineer-Alchemist in Da Vinci and Turner inspired art.">
+    <meta name="keywords"
+        content="interactive comic, choose your own adventure, slate game, ai art, da vinci, turner, digital comic">
+    <meta name="author" content="S.L.A.T.E. Development Team">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="The Forge of SLATE: Origins — Interactive Comic">
+    <meta property="og:description"
+        content="A choose-your-own-adventure comic book. Da Vinci engineering meets Turner atmosphere. Your choices shape the story.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/comic/">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Forge of SLATE: Origins">
+    <meta name="twitter:description"
+        content="Interactive comic — Da Vinci engineering meets Turner atmosphere. Choose your path.">
+
+    <title>The Forge of SLATE: Origins — Interactive Comic</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/slate-logo-v2.svg">
+    <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/comic/">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Merriweather:ital,wght@0,400;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ComicStory",
+        "name": "The Forge of SLATE: Origins",
+        "description": "An interactive choose-your-own-adventure comic exploring the origin story of Elara Voss, the Engineer-Alchemist, and the fall of Ashenmoor. Da Vinci engineering meets Turner atmosphere.",
+        "genre": ["Fantasy", "Interactive Fiction", "Choose Your Own Adventure"],
+        "author": {
+            "@type": "Organization",
+            "name": "S.L.A.T.E. Development Team"
+        },
+        "isPartOf": {
+            "@type": "VideoGame",
+            "name": "The Forge of SLATE"
+        },
+        "inLanguage": "en"
+    }
+    </script>
+
+    <link rel="stylesheet" href="css/comic.css">
+</head>
+
+<body class="comic-body">
+    <!-- Background Effects -->
+    <div class="comic-bg-grid"></div>
+    <div class="comic-bg-glow"></div>
+
+    <!-- Navigation -->
+    <nav class="comic-nav" id="comic-nav">
+        <a href="../index.html" class="comic-nav-brand">
+            <img src="../assets/slate-logo-v2.svg" alt="SLATE" width="24" height="24">
+            <span>S.L.A.T.E.</span>
+        </a>
+        <ul class="comic-nav-links">
+            <li><a href="../game-dev.html">Game Dev</a></li>
+            <li><a href="../forge.html">Play Game</a></li>
+            <li><a href="../index.html">Home</a></li>
+        </ul>
+    </nav>
+
+    <!-- Reading Progress -->
+    <div class="comic-progress">
+        <div class="comic-progress-fill" id="comic-progress-fill"></div>
+    </div>
+
+    <!-- ═══ Title Page ═══ -->
+    <section class="comic-title-page" id="comic-title-page">
+        <div class="comic-chapter-label">A SLATE INTERACTIVE EXPERIENCE</div>
+        <h1>The Forge of SLATE</h1>
+        <h2>Origins</h2>
+
+        <p
+            style="max-width: 480px; color: var(--comic-text-dim); font-size: 14px; line-height: 1.7; margin-bottom: 16px;">
+            An interactive comic book set in the world of The Forge of SLATE.
+            Your choices shape the story. Every path reveals a different truth
+            about the Engineer-Alchemist, the Goblin Tinker, and the ancient
+            machines beneath Ashenmoor.
+        </p>
+
+        <div class="comic-title-meta">
+            Art inspired by Da Vinci · Turner · Leonardo · Stan Lee
+        </div>
+
+        <!-- Characters Gallery -->
+        <div class="comic-characters" id="comic-characters"></div>
+
+        <button class="comic-start-btn" id="comic-start-btn">
+            Begin the Story
+        </button>
+
+        <div class="comic-scroll-hint" style="margin-top: 40px;">
+            ↓ Scroll to read · Click to choose your path
+        </div>
+    </section>
+
+    <!-- ═══ Comic Reader (rendered by engine) ═══ -->
+    <main id="comic-reader" style="display: none;"></main>
+
+    <!-- Page Counter -->
+    <div class="comic-page-counter" id="comic-page-counter"></div>
+
+    <!-- Restart Button (fixed) -->
+    <button id="comic-restart-btn" style="position: fixed; bottom: 16px; right: 16px; z-index: 900;
+               padding: 8px 16px; background: rgba(26, 24, 22, 0.9);
+               border: 1px solid rgba(184, 90, 60, 0.2); border-radius: 8px;
+               color: var(--comic-text-dim); font-family: var(--font-mono);
+               font-size: 11px; cursor: pointer; backdrop-filter: blur(8px);
+               transition: all 0.2s; display: none;">
+        ↺ Restart
+    </button>
+
+    <!-- Experimental / Vibe Coded notice -->
+    <div style="position: fixed; bottom: 8px; left: 8px; z-index: 9999; display: flex; gap: 4px; opacity: 0.8;">
+        <span
+            style="display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; font-family: monospace; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(139,92,246,0.2); color: #C4B5FD; border: 1px solid rgba(139,92,246,0.4);">🎨
+            Interactive Comic</span>
+        <span
+            style="display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; font-family: monospace; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(232,168,76,0.2); color: #E8A84C; border: 1px solid rgba(232,168,76,0.4);">⚒️
+            Game Dev</span>
+    </div>
+
+    <!-- Show restart button when reading -->
+    <script>
+        // Modified: 2026-02-11T14:30:00-05:00 | Author: Gemini (Antigravity)
+        const _rb = document.getElementById('comic-restart-btn');
+        const _tp = document.getElementById('comic-title-page');
+        if (_rb && _tp) {
+            new MutationObserver(() => {
+                _rb.style.display = _tp.style.display === 'none' ? 'block' : 'none';
+            }).observe(_tp, { attributes: true, attributeFilter: ['style'] });
+        }
+    </script>
+
+    <!-- Comic Engine -->
+    <script src="js/comic-engine.js"></script>
+</body>
+
+</html>
