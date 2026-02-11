@@ -315,6 +315,22 @@
 			}
 		},
 		{
+			"label": "SLATE: Copilot Dispatch Status",
+			"type": "shell",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": [
+				"${workspaceFolder}/slate/copilot_dispatch.py",
+				"status"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"detail": "Show Ollama subagent dispatch statistics (all-time dispatches, tokens, training pairs)",
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
 			"label": "SLATE: Unified Single Task",
 			"type": "shell",
 			"command": "${workspaceFolder}/.venv/Scripts/python.exe",

@@ -285,6 +285,8 @@ slate/              # Core SDK modules (30 Python files)
   deep_magic_integrator.py  # DMI: arcane code classifier + pre-write gate
   dmi_config.py             # DMI configuration and known patterns
   dmi_patterns.py           # DMI regex/heuristic pattern libraries
+  # Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Add copilot_dispatch.py to project structure
+  copilot_dispatch.py       # Copilot session dispatch — delegate tasks to local Ollama subagents
 
 agents/             # API servers & agent modules
   runner_api.py             # RunnerAPI class (GitHub API integration)

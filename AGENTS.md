@@ -260,6 +260,8 @@ slate/              # Core SDK modules (30+ Python files)
   token_propagator.py       # Spec 025: Design token distribution
   # Modified: 2026-02-10T12:55:00Z | Author: COPILOT | Change: Add one-shot detector to AGENTS.md project structure
   one_shot_detector.py      # One-shot task detection (P011-ONESHOT)
+  # Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Add copilot_dispatch.py to project structure
+  copilot_dispatch.py       # Copilot session dispatch — delegate tasks to local Ollama subagents
 
 agents/             # API servers & agent modules
   runner_api.py             # RunnerAPI class for CI integration
