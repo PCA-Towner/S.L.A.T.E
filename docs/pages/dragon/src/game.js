@@ -4,6 +4,7 @@
  * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add AI NPC dialogue system — Ollama REST API + pre-baked fallback
  * Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Add 5-chapter story progression with branching choices, boss defeat tracking, chapter intro/branch screens
  * Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add permadeath with AI epitaph, checksum save validation, death counter
+ * Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Add mobile touch controls — virtual D-pad + action buttons, responsive viewport
  *
  * Connects all subsystems: renderer, systems, dungeon, combat, map.
  * Manages game screens (loading → title → playing → permadeath/victory).
@@ -116,7 +117,23 @@ class ProjectPhoenixGame {
         this.deathEpitaph = null;
         this.deathStats = null;
 
+        // Mobile touch controls
+        // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Virtual D-pad and action buttons for touch devices
+        this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        this.touchState = {
+            left: false,
+            right: false,
+            jump: false,
+            attack: false,
+            interact: false,
+            inventory: false,
+            map: false,
+            potion: false
+        };
+        this.activeTouches = new Map(); // trackingId → button name
+
         this.setupInput();
+        if (this.isTouchDevice) this.setupTouchInput();
         this.init();
     }
 
@@ -245,6 +262,152 @@ class ProjectPhoenixGame {
             // Interact
             if (e.code === 'KeyE') this.tryInteract();
         });
+    }
+
+    // ── Touch Input ──────────────────────────────────────────
+    // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Handle touch events for virtual D-pad and action buttons
+    setupTouchInput() {
+        // Ensure viewport is set for mobile
+        if (!document.querySelector('meta[name="viewport"]')) {
+            const meta = document.createElement('meta');
+            meta.name = 'viewport';
+            meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+            document.head.appendChild(meta);
+        }
+
+        // Prevent default touch behaviors (scrolling, zooming)
+        this.canvas.addEventListener('touchstart', (e) => { e.preventDefault(); this._handleTouches(e); }, { passive: false });
+        this.canvas.addEventListener('touchmove', (e) => { e.preventDefault(); this._handleTouches(e); }, { passive: false });
+        this.canvas.addEventListener('touchend', (e) => { e.preventDefault(); this._handleTouchEnd(e); }, { passive: false });
+        this.canvas.addEventListener('touchcancel', (e) => { e.preventDefault(); this._handleTouchEnd(e); }, { passive: false });
+    }
+
+    _getTouchButtons() {
+        // Virtual button layout (positions are ratios of canvas dimensions)
+        const w = this.renderer.width;
+        const h = this.renderer.height;
+        const bSize = Math.min(60, w * 0.08); // Button size adapts to screen
+        const pad = bSize * 0.4;
+        const dpadX = bSize * 1.8;
+        const dpadY = h - bSize * 3.2;
+
+        return {
+            left:      { x: dpadX - bSize - pad, y: dpadY, w: bSize, h: bSize, key: 'ArrowLeft' },
+            right:     { x: dpadX + bSize + pad, y: dpadY, w: bSize, h: bSize, key: 'ArrowRight' },
+            jump:      { x: dpadX,               y: dpadY - bSize - pad, w: bSize, h: bSize, key: 'Space' },
+            attack:    { x: w - bSize * 2.5,     y: h - bSize * 2.2, w: bSize, h: bSize, key: 'KeyA' },
+            interact:  { x: w - bSize * 1.2,     y: h - bSize * 3.5, w: bSize, h: bSize, key: 'KeyE' },
+            inventory: { x: w - bSize * 3.8,     y: h - bSize * 3.5, w: bSize, h: bSize, key: 'KeyI' },
+            potion:    { x: w - bSize * 1.2,     y: h - bSize * 2.2, w: bSize, h: bSize, key: 'KeyP' }
+        };
+    }
+
+    _hitTestButton(tx, ty, btn) {
+        // Enlarge hit area by 25% for fat-finger friendliness
+        const margin = btn.w * 0.25;
+        return tx >= btn.x - margin && tx <= btn.x + btn.w + margin &&
+               ty >= btn.y - margin && ty <= btn.y + btn.h + margin;
+    }
+
+    _handleTouches(e) {
+        const buttons = this._getTouchButtons();
+        const keys = this.systems.state.input.keys;
+
+        // Reset all touch-driven keys
+        for (const name of Object.keys(buttons)) {
+            this.touchState[name] = false;
+        }
+
+        // Map active touches to buttons
+        this.activeTouches.clear();
+        for (let i = 0; i < e.touches.length; i++) {
+            const t = e.touches[i];
+            const rect = this.canvas.getBoundingClientRect();
+            const tx = t.clientX - rect.left;
+            const ty = t.clientY - rect.top;
+
+            for (const [name, btn] of Object.entries(buttons)) {
+                if (this._hitTestButton(tx, ty, btn)) {
+                    this.touchState[name] = true;
+                    this.activeTouches.set(t.identifier, name);
+                }
+            }
+
+            // Screen-level taps for menu screens
+            if (this.screen === 'title') {
+                this.startGame();
+            } else if (this.screen === 'permadeath') {
+                this.systems.reboot();
+                this.screen = 'title';
+            } else if (this.chapterScreen === 'intro') {
+                this.chapterScreen = null;
+            }
+        }
+
+        // Sync touch state to key state
+        for (const [name, btn] of Object.entries(buttons)) {
+            keys[btn.key] = this.touchState[name];
+        }
+    }
+
+    _handleTouchEnd(e) {
+        const buttons = this._getTouchButtons();
+        const keys = this.systems.state.input.keys;
+
+        // Remove ended touches
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            this.activeTouches.delete(e.changedTouches[i].identifier);
+        }
+
+        // Recalculate from remaining touches
+        for (const name of Object.keys(buttons)) {
+            this.touchState[name] = false;
+        }
+        for (const name of this.activeTouches.values()) {
+            this.touchState[name] = true;
+        }
+
+        // Sync
+        for (const [name, btn] of Object.entries(buttons)) {
+            keys[btn.key] = this.touchState[name];
+        }
+    }
+
+    // ── Draw Touch Controls ─────────────────────────────────────
+    // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Virtual D-pad + action button overlay for mobile
+    drawTouchControls() {
+        const ctx = this.renderer.ctx;
+        const buttons = this._getTouchButtons();
+        const ts = this.touchState;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (const [name, btn] of Object.entries(buttons)) {
+            const pressed = ts[name];
+            const r = btn.r;
+
+            // Button disc
+            ctx.beginPath();
+            ctx.arc(btn.x, btn.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = pressed ? 'rgba(0,200,255,0.45)' : 'rgba(0,200,255,0.15)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = pressed ? 'rgba(0,200,255,0.9)' : 'rgba(0,200,255,0.4)';
+            ctx.stroke();
+
+            // Label
+            const labels = {
+                left: '\u25C0', right: '\u25B6', jump: '\u25B2',
+                attack: 'A', interact: 'E', inventory: 'I', potion: 'P'
+            };
+            ctx.font = `${Math.round(r * 0.7)}px monospace`;
+            ctx.fillStyle = pressed ? 'rgba(255,255,255,0.95)' : 'rgba(200,220,255,0.7)';
+            ctx.fillText(labels[name] || name[0].toUpperCase(), btn.x, btn.y);
+        }
+
+        ctx.restore();
     }
 
     // ── Start Game ──────────────────────────────────────────────
@@ -664,6 +827,12 @@ class ProjectPhoenixGame {
             }
             if (this.chapterScreen === 'branch' && this.branchOptions) {
                 this.renderer.drawBranchChoice(this.branchOptions);
+            }
+
+            // Touch controls overlay (mobile only)
+            // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Render virtual D-pad and action buttons on touch devices
+            if (this.isTouchDevice) {
+                this.drawTouchControls();
             }
         }
 
