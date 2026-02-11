@@ -6,7 +6,6 @@
 import time
 import json
 import urllib.request
-import sys
 import os
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"

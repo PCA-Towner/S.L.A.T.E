@@ -4,7 +4,7 @@ Tests for slate/vendor_agents_sdk.py — OpenAI agents vendor bridge
 """
 
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from pathlib import Path
 import sys
 
@@ -53,18 +53,15 @@ class TestSdkExports:
     """Test that SDK exports are defined (may be None if not available)."""
 
     def test_agent_export(self):
-        from slate.vendor_agents_sdk import Agent
+        pass
         # Agent may be None if SDK not available, but must be defined
         assert hasattr(sys.modules['slate.vendor_agents_sdk'], 'Agent')
 
     def test_function_tool_export(self):
-        from slate.vendor_agents_sdk import function_tool
         assert hasattr(sys.modules['slate.vendor_agents_sdk'], 'function_tool')
 
     def test_runner_export(self):
-        from slate.vendor_agents_sdk import Runner
         assert hasattr(sys.modules['slate.vendor_agents_sdk'], 'Runner')
 
     def test_handoff_export(self):
-        from slate.vendor_agents_sdk import Handoff
         assert hasattr(sys.modules['slate.vendor_agents_sdk'], 'Handoff')

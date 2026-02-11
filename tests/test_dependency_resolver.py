@@ -1,6 +1,5 @@
 # tests/test_dependency_resolver.py
 
-import pytest
 from slate.dependency_resolver import (
     HEAVY_PACKAGES,
     SYSTEM_TOOLS,

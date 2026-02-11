@@ -13,13 +13,12 @@ Tests cover:
 - Hot-reload support
 """
 
-import json
 import os
 import sys
 import tempfile
 import time
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pytest
 
@@ -31,7 +30,6 @@ from slate.instruction_loader import (
     InstructionLoader,
     InstructionSet,
     get_instruction_loader,
-    K8S_CONFIG_PATH,
     WORKSPACE_ROOT as LOADER_WORKSPACE_ROOT,
 )
 

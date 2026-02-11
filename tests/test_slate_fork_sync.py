@@ -4,8 +4,7 @@ Tests for slate/slate_fork_sync.py — Fork sync with vendor deps
 """
 
 import pytest
-from unittest.mock import MagicMock, patch
-from pathlib import Path
+from unittest.mock import patch
 
 try:
     from slate.slate_fork_sync import (
@@ -13,8 +12,6 @@ try:
         FORK_REGISTRY,
         check_fork_status,
         get_all_fork_status,
-        sync_all_forks,
-        run_gh_command,
     )
     MODULE_AVAILABLE = True
 except ImportError as e:

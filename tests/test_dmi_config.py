@@ -3,7 +3,6 @@
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 """Tests for slate/dmi_config.py — DMI configuration dataclass."""
 
-import pytest
 from slate.dmi_config import DMIConfig
 
 

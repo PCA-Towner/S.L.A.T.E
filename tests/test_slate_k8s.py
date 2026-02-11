@@ -2,8 +2,7 @@
 # test_slate_k8s.py
 
 import subprocess
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from slate.slate_k8s import run, detect_provider, NAMESPACE
 
 

@@ -27,9 +27,8 @@ Usage:
 import asyncio
 import json
 import logging
-import os
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -612,7 +611,6 @@ class DevCycleEngine:
 
     async def _check_integration(self, name: str) -> bool:
         """Check if a specific integration is available."""
-        import subprocess
 
         checks = {
             "github_issues": lambda: Path(self.workspace / ".git").exists(),

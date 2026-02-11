@@ -9,7 +9,6 @@ Verifies that the unified_ai_backend records inference traffic to both:
 """
 
 import json
-import os
 import sys
 import tempfile
 from datetime import datetime, timezone

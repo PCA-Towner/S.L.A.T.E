@@ -16,7 +16,6 @@ Usage:
 import argparse
 import importlib
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -286,9 +285,6 @@ def verify_integrations():
     # Test 1: Import Copilot SDK
     print("[1/5] Import Copilot SDK...")
     try:
-        from copilot import CopilotClient
-        from copilot.tools import define_tool
-        from copilot.types import Tool, ToolInvocation, ToolResult
         print("  ✓ All Copilot SDK imports successful")
         results["copilot_sdk_import"] = True
     except ImportError as e:

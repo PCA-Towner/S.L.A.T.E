@@ -5,7 +5,6 @@ Tests for slate/slate_docker_daemon.py — Docker daemon management
 
 import pytest
 from unittest.mock import MagicMock, patch
-from pathlib import Path
 
 try:
     from slate.slate_docker_daemon import (

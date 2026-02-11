@@ -31,13 +31,10 @@ Usage:
 
 import json
 import logging
-import os
 import subprocess
-import sys
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any, Optional
@@ -474,7 +471,6 @@ class MetricsHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt: str, *args: Any) -> None:
         """Suppress request logging."""
-        pass
 
 
 def start_metrics_server(port: int = 9090, host: str = "127.0.0.1") -> threading.Thread:

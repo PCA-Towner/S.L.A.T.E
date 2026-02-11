@@ -7,15 +7,11 @@ mode detection, service lifecycle, PID management, status reporting.
 import json
 import os
 import time
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import pytest
 
 from slate.slate_orchestrator import (
     WORKSPACE_ROOT,
-    PID_FILE,
-    STATE_FILE,
     detect_mode,
     SlateOrchestrator,
 )

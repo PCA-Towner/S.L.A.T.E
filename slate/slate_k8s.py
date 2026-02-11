@@ -17,13 +17,9 @@ Commands:
 
 import argparse
 import json
-import os
-import shutil
 import subprocess
-import sys
 import time
 from pathlib import Path
-from typing import Optional
 
 WORKSPACE = Path(__file__).parent.parent
 K8S_DIR = WORKSPACE / "k8s"

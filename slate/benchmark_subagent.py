@@ -15,7 +15,10 @@ Each pattern runs the same 3 tasks and measures total latency,
 quality (response length/completeness), and throughput.
 """
 
-import json, time, sys, os, urllib.request, textwrap
+import json
+import time
+import sys
+import urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 

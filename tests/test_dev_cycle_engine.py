@@ -4,9 +4,6 @@ Tests for slate/dev_cycle_engine.py — Development cycle engine
 """
 
 import pytest
-import asyncio
-from unittest.mock import MagicMock, patch, AsyncMock
-from pathlib import Path
 
 try:
     from slate.dev_cycle_engine import (

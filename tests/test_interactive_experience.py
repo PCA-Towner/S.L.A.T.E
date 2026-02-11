@@ -11,12 +11,9 @@ Tests:
 - UI component generators
 """
 
-import asyncio
-import json
 import sys
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 

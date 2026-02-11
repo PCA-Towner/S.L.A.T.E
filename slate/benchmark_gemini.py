@@ -9,7 +9,10 @@ Tests all 3 Gemini models + Ollama on identical prompts.
 Includes a "subagent" test: Ollama generates code → Gemini reviews it.
 """
 
-import json, time, sys, os, urllib.request
+import json
+import time
+import sys
+import urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 

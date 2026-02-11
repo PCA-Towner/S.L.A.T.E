@@ -11,7 +11,6 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -34,7 +33,6 @@ from slate.schematic_sdk.components import (
     FlowConnector,
     GPUNode,
     AINode,
-    Layer,
     Port,
     PortPosition,
     QueueNode,
@@ -44,12 +42,7 @@ from slate.schematic_sdk.components import (
     OutputTerminal,
 )
 from slate.schematic_sdk.theme import (
-    BlueprintTheme,
-    DarkTheme,
-    LightTheme,
     SchematicColors,
-    SchematicEffects,
-    SchematicTheme,
     SchematicTypography,
     ThemeManager,
 )
@@ -57,7 +50,6 @@ from slate.schematic_sdk.layout import (
     ForceDirectedLayout,
     GridLayout,
     HierarchicalLayout,
-    LayoutEngine,
     LayoutResult,
     get_layout_engine,
 )
@@ -68,7 +60,6 @@ from slate.schematic_sdk.engine import (
     generate_system_diagram,
 )
 from slate.schematic_sdk.library import (
-    TEMPLATES,
     build_from_template,
     get_ai_inference_template,
     get_cicd_pipeline_template,

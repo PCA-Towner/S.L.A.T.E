@@ -32,7 +32,6 @@ import argparse
 import asyncio
 import json
 import logging
-import os
 import sys
 import threading
 from datetime import datetime, timezone
@@ -45,22 +44,19 @@ SDK_PYTHON_PATH = WORKSPACE_ROOT / "vendor" / "copilot-sdk" / "python"
 if str(SDK_PYTHON_PATH) not in sys.path:
     sys.path.insert(0, str(SDK_PYTHON_PATH))
 
-from copilot import CopilotClient, CopilotSession, define_tool
+from copilot import CopilotClient, CopilotSession
 from copilot.types import (
     ConnectionState,
     CopilotClientOptions,
     CustomAgentConfig,
     MCPLocalServerConfig,
-    MCPRemoteServerConfig,
     MCPServerConfig,
-    MessageOptions,
     PermissionRequest,
     PermissionRequestResult,
     ProviderConfig,
     SessionConfig,
     SessionHooks,
     Tool,
-    ToolResult,
 )
 
 # Modified: 2026-02-09T03:15:00Z | Author: COPILOT | Change: Import SLATE SDK tools

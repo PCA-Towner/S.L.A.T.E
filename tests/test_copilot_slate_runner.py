@@ -5,9 +5,7 @@ queue operations, constants.
 """
 
 import json
-import pytest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from slate.copilot_slate_runner import (
     CopilotSlateRunner,
@@ -16,7 +14,6 @@ from slate.copilot_slate_runner import (
     TASK_FILE,
     LOG_DIR,
     PID_FILE,
-    WORKSPACE_ROOT,
 )
 
 

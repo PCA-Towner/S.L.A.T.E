@@ -31,7 +31,7 @@ def test_check_venv(validator, tmp_path):
 def test_invalid_import():
     """Test handling of import errors."""
     with pytest.raises(ImportError):
-        import non_existent_module
+        pass
 
 @pytest.mark.skipif(sys.platform != 'linux', reason="GPU check requires Linux")
 def test_check_gpu(validator):

@@ -16,7 +16,11 @@ Each pattern proves a different orchestration capability:
   P5: Multi-model consensus — both solve, SLATE picks best answer
 """
 
-import json, time, sys, os, urllib.request, concurrent.futures
+import json
+import time
+import sys
+import urllib.request
+import concurrent.futures
 from pathlib import Path
 from datetime import datetime, timezone
 

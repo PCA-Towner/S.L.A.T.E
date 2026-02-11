@@ -26,7 +26,6 @@ import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -39,7 +38,7 @@ if str(SDK_PYTHON_PATH) not in sys.path:
     sys.path.insert(0, str(SDK_PYTHON_PATH))
 
 from copilot import define_tool
-from copilot.types import Tool, ToolResult
+from copilot.types import Tool
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Pydantic Parameter Models (auto-generate JSON schemas for SDK)

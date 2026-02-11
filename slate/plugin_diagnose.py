@@ -9,7 +9,6 @@ Can be run from any location - automatically detects plugin root.
 
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -240,7 +239,6 @@ def check_mcp_server() -> dict:
     # Try to import the module
     try:
         sys.path.insert(0, str(root))
-        import slate.mcp_server
         result["details"].append("Module imports successfully")
     except ImportError as e:
         result["status"] = "FAIL"

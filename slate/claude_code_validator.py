@@ -19,17 +19,16 @@ import json
 import logging
 import os
 import re
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from slate.action_guard import ActionGuard, get_guard
+from slate.action_guard import get_guard
 
 logger = logging.getLogger("slate.claude_code_validator")
 
@@ -497,7 +496,6 @@ class ClaudeCodeValidator:
 
         # Check for MCP package
         try:
-            import mcp
             results.append(ValidationResult(
                 valid=True,
                 component="sdk:mcp",

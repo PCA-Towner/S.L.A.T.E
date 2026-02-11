@@ -1,7 +1,7 @@
 # tests/test_slate_interactive_experience.py
 
 import pytest
-from slate.slate_interactive_experience import InteractionOption, InteractionNode, NodeType, EmotionalTone
+from slate.slate_interactive_experience import InteractionOption, InteractionNode, NodeType
 
 @pytest.fixture
 def sample_option():

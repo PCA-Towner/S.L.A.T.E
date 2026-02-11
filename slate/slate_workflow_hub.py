@@ -32,7 +32,7 @@ import time
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Optional
 
 # ─── Constants ───────────────────────────────────────────────────────────────
 

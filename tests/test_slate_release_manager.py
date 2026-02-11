@@ -1,7 +1,6 @@
 # test/test_slate_release_manager.py
 
 import pytest
-from pathlib import Path
 from slate.slate_release_manager import ReleaseManager, ReleaseChannel
 
 @pytest.fixture

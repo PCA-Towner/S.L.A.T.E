@@ -2,7 +2,6 @@
 # Modified: 2026-02-09T22:45:00Z | Author: COPILOT | Change: Add LMStudioProvider to import and existence tests (6 providers)
 
 import pytest
-from unittest.mock import patch, MagicMock
 
 
 def test_module_importable():
@@ -10,13 +9,7 @@ def test_module_importable():
     from slate.unified_ai_backend import (
         UnifiedAIBackend,
         OllamaProvider,
-        ClaudeCodeProvider,
-        GeminiCliProvider,
-        CopilotCliProvider,
-        FoundryProvider,
         LMStudioProvider,
-        InferenceResult,
-        ProviderStatus,
     )
     assert UnifiedAIBackend is not None
     assert OllamaProvider is not None

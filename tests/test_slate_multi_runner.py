@@ -1,9 +1,7 @@
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_multi_runner.py
 """Tests for slate/slate_multi_runner.py — Multi-runner parallel coordination."""
 
-import pytest
 from unittest.mock import patch, MagicMock
-from pathlib import Path
 
 from slate.slate_multi_runner import (
     RunnerInstance,

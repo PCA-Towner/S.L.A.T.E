@@ -4,8 +4,6 @@ Tests for slate/ml_orchestrator.py — model routing, GPU strategy,
 OllamaClient basics, constants.
 """
 
-import pytest
-from unittest.mock import patch, MagicMock
 
 from slate.ml_orchestrator import (
     MODEL_ROUTING,

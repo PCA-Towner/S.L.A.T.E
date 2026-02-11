@@ -4,7 +4,6 @@ Tests for slate/design_tokens.py — Design token system
 """
 
 import pytest
-from pathlib import Path
 
 try:
     from slate.design_tokens import ColorTokens

@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (truncated decorator at line 76)
 """Tests for slate/discord_autoresponder.py — GPU skeleton + Claude fix."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

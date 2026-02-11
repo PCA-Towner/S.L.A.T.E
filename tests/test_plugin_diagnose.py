@@ -1,7 +1,6 @@
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Fix tests — create test data inline, fix check_python logic
 # test_plugin_diagnose.py
 
-import os
 import pytest
 from pathlib import Path
 from slate.plugin_diagnose import find_plugin_root, check_python, check_plugin_structure, check_commands, check_skills

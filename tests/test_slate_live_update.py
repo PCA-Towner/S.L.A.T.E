@@ -1,8 +1,7 @@
 # tests/test_slate_live_update.py
 
 import pytest
-from pathlib import Path
-from slate.slate_live_update import LiveUpdateManager, DeploymentComponent
+from slate.slate_live_update import LiveUpdateManager
 
 @pytest.fixture
 def manager(tmp_path):

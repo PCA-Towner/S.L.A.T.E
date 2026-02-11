@@ -26,7 +26,6 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 UV_LOCK = WORKSPACE_ROOT / "uv.lock"

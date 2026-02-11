@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (missing import)
 """Tests for slate/discord_live_dashboard.py — GPU skeleton + Claude fix."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

@@ -6,20 +6,16 @@ Tests for slate.module_registry
 AAA (Arrange-Act-Assert) pattern throughout.
 """
 
-import importlib
 import sys
 import threading
-import time
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
-import pytest
 
 # Ensure workspace is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from slate.module_registry import ModuleRegistry, ReloadRecord, get_registry
+from slate.module_registry import ModuleRegistry, get_registry
 
 
 class TestModuleRegistry:

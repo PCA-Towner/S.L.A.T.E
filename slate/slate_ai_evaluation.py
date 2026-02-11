@@ -34,7 +34,6 @@ Usage:
 import argparse
 import json
 import os
-import subprocess
 import sys
 import statistics
 import time
@@ -42,7 +41,7 @@ import urllib.request
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 # Modified: 2026-07-12T02:30:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -59,6 +58,7 @@ OLLAMA_URL = os.environ.get("SLATE_OLLAMA_URL", "http://127.0.0.1:11434")
 
 
 # ── Golden Test Cases ───────────────────────────────────────────────────
+# Modified: 2026-02-11T07:35:00Z | Author: COPILOT | Change: Add harder benchmark tasks to prevent score saturation (Fix #8)
 
 GOLDEN_TESTS = {
     "classification": [
@@ -90,6 +90,28 @@ GOLDEN_TESTS = {
             "system": "Classify the task into one category: implement, test, analyze, fix. Reply with ONLY the category.",
             "expected_category": "implement",
         },
+        # Hard: ambiguous tasks that require reasoning about primary intent
+        {
+            "prompt": "Classify: 'Refactor the authentication module to support OAuth2 and add integration tests'",
+            "expected_contains": ["implement"],
+            "task_type": "classification",
+            "system": "Classify the task into one category: implement, test, analyze, fix. Reply with ONLY the category.",
+            "expected_category": "implement",
+        },
+        {
+            "prompt": "Classify: 'Investigate why the CI pipeline is 3x slower after the dependency update and propose optimizations'",
+            "expected_contains": ["analyze"],
+            "task_type": "classification",
+            "system": "Classify the task into one category: implement, test, analyze, fix. Reply with ONLY the category.",
+            "expected_category": "analyze",
+        },
+        {
+            "prompt": "Classify: 'The race condition in the connection pool causes intermittent 500 errors under load'",
+            "expected_contains": ["fix"],
+            "task_type": "classification",
+            "system": "Classify the task into one category: implement, test, analyze, fix. Reply with ONLY the category.",
+            "expected_category": "fix",
+        },
     ],
     "code_generation": [
         {
@@ -104,6 +126,27 @@ GOLDEN_TESTS = {
             "task_type": "code_generation",
             "system": "You are a Python expert. Output only code.",
         },
+        # Hard: requires understanding of data structures + edge cases
+        {
+            "prompt": "Write a Python class implementing an LRU cache with O(1) get and put operations. It should accept a max capacity and evict the least recently used item when full.",
+            "expected_contains": ["class", "def get", "def put", "capacity"],
+            "task_type": "code_generation",
+            "system": "You are a Python expert. Output only code with docstrings.",
+        },
+        # Hard: requires async + error handling knowledge
+        {
+            "prompt": "Write a Python async function that makes HTTP requests to a list of URLs concurrently with a semaphore limiting concurrency to 5. Return results as a dict mapping URL to status code. Handle timeouts and connection errors gracefully.",
+            "expected_contains": ["async", "Semaphore", "await", "def", "return"],
+            "task_type": "code_generation",
+            "system": "You are a Python expert. Output only code.",
+        },
+        # Hard: requires understanding of recursion + tree traversal
+        {
+            "prompt": "Write a Python function that serializes a binary tree to a string and another function that deserializes the string back to a binary tree. Use level-order (BFS) traversal with 'null' for missing nodes.",
+            "expected_contains": ["def serialize", "def deserialize", "queue", "null"],
+            "task_type": "code_generation",
+            "system": "You are a Python expert. Output only code.",
+        },
     ],
     "summarization": [
         {
@@ -113,6 +156,14 @@ GOLDEN_TESTS = {
             "system": "Summarize in 30 words or fewer.",
             "max_words": 40,
         },
+        # Hard: longer input, must distill key insight
+        {
+            "prompt": "Summarize: The Transformer architecture introduced in 'Attention Is All You Need' (2017) replaced recurrent layers with self-attention mechanisms. Unlike RNNs which process sequences sequentially, Transformers process all positions in parallel through scaled dot-product attention: Attention(Q,K,V) = softmax(QK^T/sqrt(d_k))V. Multi-head attention allows the model to attend to information from different representation subspaces. The encoder uses self-attention and feedforward layers, while the decoder adds cross-attention to encoder outputs. Position encodings using sine/cosine functions provide sequence order information. This architecture enabled models like BERT, GPT, and T5, and is now the foundation of modern LLMs.",
+            "expected_contains": ["Transformer", "attention", "parallel"],
+            "task_type": "summarization",
+            "system": "Summarize the key technical innovation in exactly one sentence.",
+            "max_words": 30,
+        },
     ],
     "code_review": [
         {
@@ -120,6 +171,35 @@ GOLDEN_TESTS = {
             "expected_contains": ["injection", "sql", "security"],
             "task_type": "code_review",
             "system": "You are a security-focused code reviewer. Identify issues.",
+        },
+        # Hard: subtle race condition + resource leak
+        {
+            "prompt": "Review this Python code:\n```python\nimport threading\n\nclass ConnectionPool:\n    def __init__(self, max_size=10):\n        self.pool = []\n        self.max_size = max_size\n        self.lock = threading.Lock()\n    \n    def get_connection(self):\n        if self.pool:\n            return self.pool.pop()\n        return self._create_connection()\n    \n    def release_connection(self, conn):\n        if len(self.pool) < self.max_size:\n            self.pool.append(conn)\n    \n    def _create_connection(self):\n        import socket\n        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n        s.connect(('db-host', 5432))\n        return s\n```",
+            "expected_contains": ["lock", "thread", "race"],
+            "task_type": "code_review",
+            "system": "You are a concurrency and reliability expert. Find thread-safety and resource management bugs.",
+        },
+        # Hard: logic error that only manifests with specific input
+        {
+            "prompt": "Review this Python code:\n```python\ndef binary_search(arr, target):\n    left, right = 0, len(arr)\n    while left < right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n```",
+            "expected_contains": ["off-by-one", "right", "boundary"],
+            "task_type": "code_review",
+            "system": "You are a algorithms expert. Find correctness bugs including edge cases and off-by-one errors. Be specific about what inputs trigger the bug.",
+        },
+    ],
+    # New category: multi-step reasoning
+    "reasoning": [
+        {
+            "prompt": "A function processes a list of timestamps and returns gaps longer than 5 minutes. It works correctly on sorted input but produces wrong results on unsorted input. The developer adds `timestamps.sort()` at the start, but now the function modifies the caller's list. What are two ways to fix this without changing the function signature?",
+            "expected_contains": ["sorted(", "copy"],
+            "task_type": "reasoning",
+            "system": "You are a Python expert. Give concise, specific answers with code examples.",
+        },
+        {
+            "prompt": "Given a Python web server that handles 1000 concurrent WebSocket connections, each receiving JSON messages at 10 msgs/sec, deserializing with json.loads(), and storing to SQLite — what is the most likely bottleneck and how would you fix it?",
+            "expected_contains": ["SQLite", "lock", "write"],
+            "task_type": "reasoning",
+            "system": "You are a systems architecture expert. Identify the bottleneck and propose a solution.",
         },
     ],
 }

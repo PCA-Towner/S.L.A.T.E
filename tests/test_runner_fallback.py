@@ -5,8 +5,6 @@ mode switching.
 """
 
 import json
-import pytest
-from pathlib import Path
 from unittest.mock import patch
 
 from slate.runner_fallback import (

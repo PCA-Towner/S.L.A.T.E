@@ -4,10 +4,7 @@ Tests for slate/adaptive_instructions.py — K8s adaptive instruction layer
 """
 
 import pytest
-import json
-from unittest.mock import MagicMock, patch, PropertyMock
-from pathlib import Path
-from datetime import datetime, timezone
+from unittest.mock import MagicMock, patch
 
 
 # Import from the module (wrap in try/except for optional dependencies)
@@ -18,8 +15,6 @@ try:
         SystemState,
         InstructionMode,
         AgentAvailability,
-        CONFIGMAP_NAME,
-        CONFIGMAP_NAMESPACE,
     )
     MODULE_AVAILABLE = True
 except ImportError as e:

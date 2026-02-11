@@ -2,8 +2,7 @@
 # Expanded: 2026-02-11 | Author: Claude Opus 4.6 | Change: Add lock/sync/verify/benchmark and error path tests
 # Other AIs: include your own timestamp when modifying this file.
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from pathlib import Path
 from slate.slate_uv import (
     get_uv_version,

@@ -2,8 +2,7 @@
 
 import json
 import pytest
-from pathlib import Path
-from slate.slate_prompt_runner import load_index, list_prompts, get_prompt, run_prompt, INDEX_PATH
+from slate.slate_prompt_runner import load_index, list_prompts, get_prompt, run_prompt
 
 @pytest.fixture
 def mock_index():

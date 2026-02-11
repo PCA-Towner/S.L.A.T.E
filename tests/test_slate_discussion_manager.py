@@ -4,18 +4,14 @@ Tests for slate/slate_discussion_manager.py — discussion log operations,
 event tracking, Q&A tracking, utility functions.
 """
 
-import json
 import pytest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from slate.slate_discussion_manager import (
     load_discussion_log,
     save_discussion_log,
     log_event,
     track_qa,
-    ensure_log_directory,
-    DISCUSSION_LOG_FILE,
 )
 
 

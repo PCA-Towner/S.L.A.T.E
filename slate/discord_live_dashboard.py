@@ -25,7 +25,6 @@ Dependencies: aiohttp (already installed), no discord.py needed.
 
 import asyncio
 import json
-import os
 import subprocess
 import sys
 import time
@@ -39,7 +38,7 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 try:
     from slate.discord_webhooks import (
         DiscordWebhookEngine, get_webhook_engine, DiscordEmbed,
-        EMBED_COLORS, SLATE_FOOTER, WebhookResult,
+        EMBED_COLORS, WebhookResult,
     )
 except ImportError:
     print("[!] discord_webhooks.py not found. Run from workspace root.")

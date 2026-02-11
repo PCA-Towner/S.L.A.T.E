@@ -541,7 +541,6 @@ class LLMGuardScanner:
             )
             from llm_guard.output_scanners import (
                 Toxicity as OutputToxicity,
-                NoRefusal,
                 BanTopics as OutputBanTopics,
                 MaliciousURLs,
             )

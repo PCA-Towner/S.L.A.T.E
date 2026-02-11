@@ -83,33 +83,29 @@ except ImportError:
     DISCORD_AVAILABLE = False
     logger.warning("discord.py not installed — bot features unavailable")
 
-from slate.discord_security import get_security_gate, DiscordSecurityGate
-from slate.slate_discord import EMBED_COLORS, get_discord
+from slate.discord_security import get_security_gate
+from slate.slate_discord import EMBED_COLORS
 from slate.slate_community import (
-    get_community_manager, CommunityManager, TIERS,
-    SLATE_AI_IDENTITY, find_support_answer,
+    get_community_manager, TIERS, find_support_answer,
 )
 from slate.discord_onboarding import (
-    get_onboarding_manager, OnboardingManager,
-    build_welcome_dm_embed,
+    get_onboarding_manager,
 )
-from slate.discord_autoresponder import AutoResponder, QuestionDetector
+from slate.discord_autoresponder import AutoResponder
 from slate.discord_workflows import WorkflowEngine
 from slate.discord_showcase import ShowcaseScheduler
 from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer, UserConversationTracker
 from slate.discord_interactive import (
     SupportResponseView, TutorialSelectView, FeedbackModal,
-    ExploreSelectView, AnimatedEmbed, get_ml_logger,
-    SLATE_COLOR as _INTERACTIVE_COLOR,
-    SLATE_ACCENT, SLATE_SUCCESS, SLATE_WARNING, SLATE_ERROR,
-    SLATE_INFO, SLATE_BLUEPRINT, SLATE_SURFACE,
+    ExploreSelectView, get_ml_logger, SLATE_ACCENT,
+    SLATE_SUCCESS,
+    SLATE_WARNING, SLATE_ERROR, SLATE_INFO, SLATE_SURFACE,
 )
 from slate.discord_bot_security import (
-    classify_intent, get_bot_registry, get_behavior_detector,
-    EVANGELISM_RESPONSES, AI_DISCLOSURE_POLICY,
+    classify_intent, get_bot_registry, EVANGELISM_RESPONSES,
 )
-from slate.discord_agents import get_agent_bridge, AgentBridge
-from slate.discord_ai_router import get_ai_router, DiscordAIRouter
+from slate.discord_agents import get_agent_bridge
+from slate.discord_ai_router import get_ai_router
 
 # ── Constants ─────────────────────────────────────────────────────────
 

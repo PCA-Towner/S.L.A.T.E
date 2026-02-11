@@ -4,8 +4,6 @@ Tests for slate/slate_personalization.py — User personalization
 """
 
 import pytest
-import json
-from unittest.mock import MagicMock, patch
 from pathlib import Path
 
 try:

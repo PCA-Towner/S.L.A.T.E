@@ -2,8 +2,7 @@
 # Previous test imported send_webhook_message which doesn't exist — classic AI-generated test that was never run.
 # Other AIs: include your own timestamp when modifying this file.
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from slate.slate_discord import DiscordEmbed, DiscordConfig, SendResult, SlateDiscord, EMBED_COLORS
 
 

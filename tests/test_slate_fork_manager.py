@@ -1,7 +1,5 @@
 # tests/test_slate_fork_manager.py
 
-import pytest
-from pathlib import Path
 from slate.slate_fork_manager import ForkConfig, SLATE_UPSTREAM, PROTECTED_FILES, REQUIRED_FILES
 
 def test_fork_config_initialization():

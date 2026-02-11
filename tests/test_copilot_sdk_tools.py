@@ -4,7 +4,6 @@ Tests for slate/copilot_sdk_tools.py — Copilot SDK tool definitions
 """
 
 import pytest
-from unittest.mock import MagicMock, patch
 from pathlib import Path
 
 

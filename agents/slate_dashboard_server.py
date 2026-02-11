@@ -92,8 +92,6 @@ try:
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
     from fastapi.responses import HTMLResponse, JSONResponse
     from fastapi.middleware.cors import CORSMiddleware
-    from starlette.middleware.base import BaseHTTPMiddleware
-    from starlette.responses import Response
     import uvicorn
 except ImportError:
     print("[!] Missing dependencies. Run: pip install fastapi uvicorn websockets")
@@ -152,7 +150,7 @@ app.add_middleware(VSCodeCompatMiddleware)
 
 try:
     from slate.interactive_api import create_interactive_router
-    from slate.claude_feedback_layer import get_feedback_layer, FeedbackEvent, EventType
+    from slate.claude_feedback_layer import get_feedback_layer, FeedbackEvent
 
     # Mount interactive API router (learning, dev cycle, feedback endpoints)
     interactive_router = create_interactive_router()
@@ -634,7 +632,7 @@ async def api_guided_step():
 async def api_logo_generate():
     """Generate logo SVG with current theme."""
     try:
-        from slate.logo_generator import generate_logo_svg, get_theme
+        from slate.logo_generator import generate_logo_svg
         theme_file = WORKSPACE_ROOT / ".slate_identity" / "theme_value.json"
         theme_name = "default"
         if theme_file.exists():
@@ -1807,7 +1805,7 @@ async def k8s_services():
 async def k8s_service_health(service_name: str):
     """Check health of a specific SLATE service."""
     try:
-        from slate.k8s_integration import get_k8s_integration, ServiceStatus
+        from slate.k8s_integration import get_k8s_integration
         integration = get_k8s_integration()
 
         # Find the service
@@ -2310,7 +2308,6 @@ async def api_reload(request: Request):
         {} or no body — reload all registered modules
     """
     try:
-        from slate.slate_watcher import DevReloadManager
         from slate.module_registry import get_registry
 
         # Parse optional module name

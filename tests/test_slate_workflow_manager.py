@@ -7,8 +7,6 @@ All tests follow Arrange-Act-Assert (AAA) pattern.
 
 import json
 import sys
-import tempfile
-import shutil
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch

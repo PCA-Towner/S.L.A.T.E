@@ -1,6 +1,5 @@
 # test_slate_forge.py
 
-import pytest
 from unittest.mock import patch
 from slate.slate_forge import read_forge, append_forge, forge_status
 

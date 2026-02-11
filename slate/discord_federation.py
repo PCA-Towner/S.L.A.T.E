@@ -56,12 +56,11 @@ Privacy:
 import hashlib
 import json
 import logging
-import os
 import sys
 import time
 import urllib.request
 import urllib.error
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional

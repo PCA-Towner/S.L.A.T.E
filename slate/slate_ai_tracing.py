@@ -35,12 +35,10 @@ import os
 import subprocess
 import sys
 import statistics
-import time
-from collections import defaultdict
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 # Modified: 2026-02-07T14:10:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -61,7 +59,6 @@ try:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import (
         SimpleSpanProcessor,
-        BatchSpanProcessor,
         ConsoleSpanExporter,
     )
     from opentelemetry.sdk.resources import Resource

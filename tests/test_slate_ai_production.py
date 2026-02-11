@@ -5,14 +5,11 @@ SLA compliance, failover chains, production readiness.
 """
 
 import json
-import pytest
-from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 from slate.slate_ai_production import (
     SLA_TARGETS,
     FAILOVER_CHAINS,
-    PROD_DIR,
     OLLAMA_URL,
     HealthCheckResult,
     SLAStatus,
@@ -21,11 +18,9 @@ from slate.slate_ai_production import (
     HealthMonitor,
     SLAChecker,
     FailoverManager,
-    ReadinessAssessor,
     ProductionManager,
     _get_gpu_info,
     _get_ollama_models,
-    _get_running_models,
 )
 
 

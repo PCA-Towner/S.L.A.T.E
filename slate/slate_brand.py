@@ -22,8 +22,6 @@ Brand Philosophy: Watchmaker + Blueprint + Living System
 # Modified: 2026-02-09T18:00:00Z | Author: Claude Opus 4.6 | Change: Create brand engine module
 
 import json
-import re
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path

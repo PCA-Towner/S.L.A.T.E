@@ -2,16 +2,12 @@
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 """Tests for slate/permission_gate.py — enums, dataclasses, and gate checks."""
 
-import pytest
 from datetime import datetime, timezone, timedelta
-from unittest.mock import patch
-from pathlib import Path
 
 from slate.permission_gate import (
     PermissionResult,
     OperationType,
     CheckResult,
-    AuditEntry,
     BudgetTracker,
     PermissionGate,
     _default_config,

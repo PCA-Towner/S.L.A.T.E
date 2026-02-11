@@ -2,8 +2,7 @@
 # Expanded: 2026-02-11 | Author: Claude Opus 4.6 | Change: Add execute_action, sequence lifecycle, panel state, and error path tests
 
 import pytest
-import asyncio
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, MagicMock
 from slate.slate_control_panel import (
     ActionState,
     ControlAction,

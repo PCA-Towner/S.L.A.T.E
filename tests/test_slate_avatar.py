@@ -1,8 +1,6 @@
 """Tests for slate_avatar.py — SLATE Avatar System engine."""
 
-import pytest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 import sys
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -11,7 +9,6 @@ from slate.slate_avatar import (
     AVATAR_CONNECTIONS,
     calculate_avatar_level,
     build_avatar_state,
-    export_avatar_state,
 )
 
 

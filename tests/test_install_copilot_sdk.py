@@ -5,8 +5,6 @@ Tests focus on check_dependency, check_install_status, and path validation
 without running actual pip installs.
 """
 
-import json
-import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys

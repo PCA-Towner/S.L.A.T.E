@@ -1,9 +1,7 @@
 # test_mcp_launcher.py
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Rewrite tests to properly mock env and subprocess
 
-import os
 import sys
-from pathlib import Path
 import pytest
 from unittest.mock import patch, MagicMock
 from slate.mcp_launcher import main

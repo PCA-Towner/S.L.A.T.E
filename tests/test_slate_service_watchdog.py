@@ -10,7 +10,6 @@ import time
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from slate.slate_service_watchdog import (
     DASHBOARD_PORT,
@@ -18,8 +17,6 @@ from slate.slate_service_watchdog import (
     HEALTH_CHECK_INTERVAL,
     MAX_RESTART_ATTEMPTS,
     RESTART_BACKOFF_BASE,
-    PID_FILE,
-    STATE_FILE,
     ServiceWatchdog,
 )
 

@@ -45,7 +45,7 @@ from collections import deque
 from datetime import datetime, timezone, timedelta, date
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Deque
+from typing import Dict, Any, Deque
 
 # ──────────────────────────────────────────────────────────
 # Configuration

@@ -10,7 +10,6 @@ from unittest.mock import patch, MagicMock
 from slate.slate_runner_benchmark import (
     RUNNER_PROFILES,
     SystemResources,
-    RunnerCapacity,
     RunnerBenchmark,
 )
 

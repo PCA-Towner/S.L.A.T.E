@@ -2,8 +2,7 @@
 
 import sys
 import os
-import pytest
-from agents.slate_dashboard_server import WORKSPACE_ROOT, K8S_MODE
+from agents.slate_dashboard_server import WORKSPACE_ROOT
 
 sys.path.insert(0, str(WORKSPACE_ROOT))
 

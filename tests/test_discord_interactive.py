@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (indentation error at line 93)
 """Tests for slate/discord_interactive.py — GPU skeleton + Claude fix."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

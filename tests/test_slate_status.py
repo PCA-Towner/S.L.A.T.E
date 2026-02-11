@@ -353,7 +353,6 @@ class TestGetGitHubModelsInfo:
 
     def test_import_failure_handled(self):
         """If slate_github_models cannot be imported, returns unavailable."""
-        import importlib
         with patch.dict("sys.modules", {"slate.slate_github_models": None}):
             # Force re-import failure
             info = get_github_models_info()

@@ -35,9 +35,7 @@ import time
 import urllib.request
 import urllib.error
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Optional, Any
+from typing import Optional
 
 logger = logging.getLogger("slate.discord.ai_router")
 

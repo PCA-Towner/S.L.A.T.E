@@ -25,7 +25,6 @@ Usage:
 
 import asyncio
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
@@ -40,23 +39,12 @@ from slate.action_guard import ActionGuard
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Import vendor openai-agents-python SDK for proper Agent/Guardrail types
 from slate.vendor_agents_sdk import (
     Agent as SDKAgent,
-    function_tool as sdk_function_tool,
-    FunctionTool as SDKFunctionTool,
     InputGuardrail as SDKInputGuardrail,
-    Handoff as SDKHandoff,
     handoff as sdk_handoff,
     SDK_AVAILABLE as AGENTS_SDK_AVAILABLE,
 )
 
 # Modified: 2026-02-09T04:45:00Z | Author: Claude | Change: Import vendor autogen SDK for multi-agent conversations
-from slate.vendor_autogen_sdk import (
-    Agent as AutoGenAgent,
-    BaseAgent as AutoGenBaseAgent,
-    AgentRuntime as AutoGenRuntime,
-    ClosureAgent as AutoGenClosureAgent,
-    MessageContext as AutoGenMessageContext,
-    SDK_AVAILABLE as AUTOGEN_SDK_AVAILABLE,
-)
 
 
 # ============================================================================

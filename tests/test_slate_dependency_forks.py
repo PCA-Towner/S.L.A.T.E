@@ -2,7 +2,6 @@
 """Tests for slate/slate_dependency_forks.py — Organizational fork management."""
 
 import json
-import pytest
 from unittest.mock import patch, MagicMock
 
 from slate.slate_dependency_forks import (

@@ -20,7 +20,6 @@ Metrics captured per task:
 import json
 import time
 import sys
-import os
 import subprocess
 import urllib.request
 import urllib.error

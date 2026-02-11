@@ -21,13 +21,12 @@ specific, SLATE-aware answers instead of generic troubleshooting.
 
 import json
 import logging
-import os
 import re
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.context")

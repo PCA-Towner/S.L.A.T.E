@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, rewritten by Claude (wrong constructor args)
 """Tests for slate/discord_context.py."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

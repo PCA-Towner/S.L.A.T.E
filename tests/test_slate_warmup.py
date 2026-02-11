@@ -5,8 +5,6 @@ PRELOAD_MODELS config, OLLAMA_ENV_CONFIG constants.
 """
 
 import json
-import pytest
-from pathlib import Path
 from unittest.mock import patch
 
 from slate.slate_warmup import (
@@ -17,7 +15,6 @@ from slate.slate_warmup import (
     LOG_DIR,
     OLLAMA_BASE,
     INDEX_REFRESH_INTERVAL,
-    WORKSPACE_ROOT,
 )
 
 

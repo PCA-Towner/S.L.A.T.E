@@ -1,7 +1,6 @@
 # tests/test_guided_mode.py
 # Tests for SLATE Guided Mode Engine
 
-import pytest
 import py_compile
 from pathlib import Path
 

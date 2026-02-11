@@ -8,7 +8,6 @@ Semantic Kernel connector, SLATE role mapping, and CLI interface.
 All tests are offline (no real API calls) unless explicitly opted in.
 """
 
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -26,7 +25,6 @@ from slate.slate_github_models import (
     RATE_LIMITS,
     RateTracker,
     SLATE_ROLE_MAP,
-    get_github_token,
 )
 
 

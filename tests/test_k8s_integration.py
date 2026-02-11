@@ -1,15 +1,13 @@
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Fix tests — remove nonexistent discover_services/get_pod_status, use actual API
 # tests/test_k8s_integration.py
 
-import asyncio
 import urllib.error
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from slate.k8s_integration import (
     ServiceStatus,
     ServiceHealth,
     SlateService,
-    DEFAULT_SERVICES,
     SlateK8sIntegration,
 )
 

@@ -6,9 +6,7 @@ collection management, text chunking, indexing, search, and status.
 """
 
 import json
-import sys
-from pathlib import Path
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import patch
 
 import pytest
 

@@ -12,7 +12,6 @@ Usage:
     python slate/slate_gpu_worker.py --generate-tests --max 5
 """
 
-import json
 import sys
 import time
 from pathlib import Path

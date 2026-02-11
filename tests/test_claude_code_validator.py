@@ -6,12 +6,9 @@ and security integration without modifying real config files.
 """
 
 import json
-import pytest
-from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
 import tempfile
-import os
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 

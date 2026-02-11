@@ -5,8 +5,6 @@ file persistence, default flags, module-level helpers.
 """
 
 import json
-import pytest
-from pathlib import Path
 
 from slate.feature_flags import (
     FeatureFlags,

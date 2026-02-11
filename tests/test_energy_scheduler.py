@@ -2,12 +2,10 @@
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 """Tests for slate/energy_scheduler.py — rate tiers, operation classification, scheduling."""
 
-import pytest
 from slate.energy_scheduler import (
     RateTier,
     OperationWeight,
     ScheduleDecision,
-    MonthlyCostEstimate,
     EnergyProviderDatabase,
     classify_operation,
 )

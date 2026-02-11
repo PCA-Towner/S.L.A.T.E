@@ -10,8 +10,6 @@ import json
 import os
 import sys
 import time
-import signal
-import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -24,7 +24,6 @@ dependencies beyond what SLATE already uses.
 # Modified: 2026-02-09T19:00:00Z | Author: Claude Opus 4.6 | Change: Create GraphRAG knowledge system
 
 import json
-import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field

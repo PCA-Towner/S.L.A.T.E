@@ -4,8 +4,7 @@ Tests for slate/slate_runtime.py — integration checks, check_all results,
 check_integration helper.
 """
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from slate.slate_runtime import (
     check_integration,

@@ -4,20 +4,14 @@ Tests for slate/pii_scanner.py — PII detection, redaction, allowlisting,
 GitHub content scanning, and Kubernetes manifest scanning.
 """
 
-import os
-import pytest
-from pathlib import Path
 
 
 # ── Imports ─────────────────────────────────────────────────────────────
 
 from slate.pii_scanner import (
     PIIMatch,
-    PII_PATTERNS,
-    ALLOWLIST_PATTERNS,
     scan_text,
     redact_text,
-    is_allowlisted,
     scan_github_content,
     scan_k8s_manifest,
     scan_k8s_directory,

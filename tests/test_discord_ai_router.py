@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (truncated at line 65)
 """Tests for slate/discord_ai_router.py — GPU skeleton + Claude fix."""
 
-import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import py_compile

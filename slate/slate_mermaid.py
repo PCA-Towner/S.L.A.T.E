@@ -12,7 +12,6 @@ Usage:
 """
 
 import json
-import os
 import sys
 import subprocess
 import urllib.request

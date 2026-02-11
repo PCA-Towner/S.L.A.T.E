@@ -4,11 +4,9 @@ Tests for slate/slate_k8s_deploy.py — K8s deployment manager.
 Tests focus on logic paths without requiring a live cluster.
 """
 
-import json
 import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
-import subprocess
 import sys
 
 # Add workspace root to path

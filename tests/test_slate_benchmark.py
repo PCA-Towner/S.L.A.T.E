@@ -3,8 +3,6 @@
 Tests for slate/slate_benchmark.py — individual benchmarks, run_benchmarks, result structure.
 """
 
-import pytest
-from unittest.mock import patch, MagicMock
 
 from slate.slate_benchmark import (
     benchmark_cpu_single,

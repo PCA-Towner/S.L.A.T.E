@@ -29,7 +29,6 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Optional, Dict, Any
 
 # Fix Windows console encoding for Unicode characters (═, ✓, ✗, etc.)
 if sys.platform == "win32":
@@ -938,8 +937,6 @@ class SlateInstaller:
             from slate.slate_personalization import (
                 PersonalizationManager,
                 validate_fork_name,
-                get_name_suggestions,
-                COLOR_PALETTES,
             )
         except ImportError as e:
             self._log("⚠", f"Personalization module not available: {e}")

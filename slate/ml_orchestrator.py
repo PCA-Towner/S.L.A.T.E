@@ -230,6 +230,9 @@ class MLOrchestrator:
         self.lmstudio = LMStudioClient()
         self.workspace = WORKSPACE_ROOT
         self.state = self._load_state()
+        # Modified: 2026-02-11T07:40:00Z | Author: COPILOT | Change: Add inference lock to prevent GPU contention (Fix #9 — slate-coder throughput bifurcation)
+        import threading
+        self._infer_lock = threading.Lock()
 
     def _load_state(self) -> dict:
         """Load orchestrator state."""
@@ -303,9 +306,9 @@ class MLOrchestrator:
             model = self.get_model_for_task(task_type)
             print(f"  Preloading {model} for {task_type}...")
             try:
-                # Warm up with a tiny inference
-                self.ollama.generate(model, "hello", max_tokens=1)
-                print(f"    Loaded {model}")
+                # Modified: 2026-02-11T06:02:00Z | Author: COPILOT | Change: Pass keep_alive=24h to prevent cold-load latency spikes (11-15s observed)
+                self.ollama.generate(model, "hello", max_tokens=1, keep_alive="24h")
+                print(f"    Loaded {model} (keep_alive=24h)")
             except Exception as e:
                 print(f"    Failed: {e}")
 
@@ -322,9 +325,11 @@ class MLOrchestrator:
         start = time.time()
         error_msg = None
         try:
-            result = self.ollama.generate(model, prompt, system=system,
-                                           temperature=temperature,
-                                           max_tokens=max_tokens)
+            # Modified: 2026-02-11T07:40:00Z | Author: COPILOT | Change: Serialize Ollama calls to prevent GPU contention (Fix #9)
+            with self._infer_lock:
+                result = self.ollama.generate(model, prompt, system=system,
+                                               temperature=temperature,
+                                               max_tokens=max_tokens)
         except Exception as e:
             error_msg = str(e)
             result = {"response": "", "eval_count": 0, "eval_duration": 0}
@@ -333,11 +338,14 @@ class MLOrchestrator:
         # Track stats
         self.state["total_inferences"] += 1
         if model not in self.state["model_stats"]:
-            self.state["model_stats"][model] = {"calls": 0, "tokens": 0, "time": 0}
+            # Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add eval_time field for accurate pure tok/s tracking
+            self.state["model_stats"][model] = {"calls": 0, "tokens": 0, "time": 0, "eval_time": 0}
         stats = self.state["model_stats"][model]
         stats["calls"] += 1
         stats["tokens"] += result.get("eval_count", 0)
         stats["time"] += elapsed
+        # Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Track pure eval_time from Ollama eval_duration (excludes cold-load, prompt processing)
+        stats["eval_time"] = stats.get("eval_time", 0) + result.get("eval_duration", 0) / 1e9
         self._save_state()
 
         # Trace inference (non-blocking — failures here don't affect inference)
@@ -697,11 +705,14 @@ Categories: implement, test, analyze, integrate, complex"""
             print(f"  Last Index: {s['last_index']}")
 
         # Model stats
+        # Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Display both gross and pure tok/s in model performance stats
         if s["model_stats"]:
             print("\n  Model Performance:")
             for model, ms in s["model_stats"].items():
-                avg_tps = ms["tokens"] / max(ms["time"], 0.001)
-                print(f"    {model}: {ms['calls']} calls, {ms['tokens']} tokens, {avg_tps:.0f} avg tok/s")
+                gross_tps = ms["tokens"] / max(ms["time"], 0.001)
+                eval_t = ms.get("eval_time", 0)
+                pure_tps = ms["tokens"] / max(eval_t, 0.001) if eval_t > 0 else gross_tps
+                print(f"    {model}: {ms['calls']} calls, {ms['tokens']} tokens, {pure_tps:.0f} tok/s (pure), {gross_tps:.0f} tok/s (gross)")
 
         # Modified: 2026-02-09T05:00:00Z | Author: COPILOT | Change: Add K8s CronJob awareness to ML status
         try:

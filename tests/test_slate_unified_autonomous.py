@@ -4,17 +4,13 @@ Tests for slate/slate_unified_autonomous.py — agent routing patterns,
 task classification, state management, stale detection.
 """
 
-import json
 import pytest
 from datetime import datetime, timezone, timedelta
-from pathlib import Path
 from unittest.mock import patch
 
 from slate.slate_unified_autonomous import (
     AGENT_PATTERNS,
     UnifiedAutonomousLoop,
-    TASK_FILE,
-    STATE_FILE,
 )
 
 

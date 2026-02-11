@@ -4,8 +4,6 @@ Tests for slate/notification_system.py — Notification system
 """
 
 import pytest
-from unittest.mock import MagicMock, patch
-from pathlib import Path
 
 try:
     from slate.notification_system import (

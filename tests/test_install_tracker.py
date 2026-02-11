@@ -5,12 +5,9 @@ Tests for SLATE Install Tracker.
 All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
-import json
 import sys
-import time
-from datetime import datetime
 from pathlib import Path
-from unittest.mock import MagicMock, mock_open, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 

@@ -53,9 +53,7 @@ import functools
 import hashlib
 import json
 import logging
-import os
 import subprocess
-import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -258,7 +256,6 @@ class CircuitBreaker:
 
 class CircuitBreakerOpen(Exception):
     """Raised when a circuit breaker is open (service unavailable)."""
-    pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -534,7 +531,6 @@ class ResourceGuard:
 
 class ResourcesExhausted(Exception):
     """Raised when system resources are too low for operation."""
-    pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

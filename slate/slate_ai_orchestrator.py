@@ -22,11 +22,8 @@ Usage:
 
 import argparse
 import json
-import os
 import subprocess
 import sys
-import threading
-import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path

@@ -17,7 +17,6 @@ import sys
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated, Optional
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:

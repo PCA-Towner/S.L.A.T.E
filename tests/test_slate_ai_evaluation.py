@@ -4,11 +4,7 @@ Tests for slate/slate_ai_evaluation.py — golden tests, model evaluation,
 benchmark runner, regression detection.
 """
 
-import json
-import pytest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
-from dataclasses import asdict
 from datetime import datetime, timezone
 
 from slate.slate_ai_evaluation import (

@@ -24,7 +24,6 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.showcase")
@@ -141,7 +140,6 @@ class ShowcaseScheduler:
 
     async def _post_showcase(self, channel, showcase_type: str):
         """Post a showcase message to the channel."""
-        import discord
 
         if showcase_type == "system_pulse":
             embed = await self._build_system_pulse()

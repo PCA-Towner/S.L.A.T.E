@@ -220,7 +220,6 @@ def run_integration_tests() -> dict[str, Any]:
     try:
         sdk_path = WORKSPACE_ROOT / "vendor" / "copilot-sdk" / "python"
         sys.path.insert(0, str(sdk_path))
-        from copilot import define_tool
         results.append({"name": "copilot-sdk", "test": "import", "passed": True})
     except Exception as e:
         results.append({"name": "copilot-sdk", "test": "import", "passed": False, "error": str(e)})

@@ -13,8 +13,6 @@ This creates a unique identity for each user's SLATE installation.
 """
 
 import json
-import math
-import os
 import re
 import sys
 from dataclasses import dataclass, field

@@ -190,11 +190,40 @@ class SubagentRouter:
 
     def _log(self, result: DispatchResult):
         """Append dispatch result to JSONL log for training analytics."""
+        # Modified: 2026-02-11T06:04:00Z | Author: COPILOT | Change: Add quality validation to reject function-name mismatches and silent bug fixes from training data
         try:
+            # Validate quality before logging
+            if not self._validate_training_quality(result):
+                return  # Skip low-quality pairs
             with open(LOG_PATH, "a", encoding="utf-8") as f:
                 f.write(json.dumps(asdict(result)) + "\n")
         except Exception:
             pass  # Non-critical — don't break dispatch on log failure
+
+    def _validate_training_quality(self, result: DispatchResult) -> bool:
+        """Reject training pairs with known quality issues.
+
+        # Modified: 2026-02-11T06:04:00Z | Author: COPILOT | Change: Prevent function-name mismatches and silent bug fixes from entering training data
+        Returns True if pair is usable, False if it should be skipped.
+        """
+        import re as _re
+
+        # Check 1: Function-name mismatch in code tasks
+        if result.task_type == "code":
+            match = _re.search(r'called\s+(\w+)', result.prompt)
+            if match:
+                expected_func = match.group(1)
+                if f"def {expected_func}" not in result.response:
+                    return False  # Response defines wrong function
+
+        # Check 2: Review says "no bugs" but silently modifies code
+        if result.task_type == "review":
+            no_bugs_phrases = ["no bugs", "no issues found", "no security issues found"]
+            if any(p in result.response.lower() for p in no_bugs_phrases):
+                if "```" in result.response and "```" in result.prompt:
+                    return False  # Likely silently fixed the code
+
+        return True
 
     # ── Public API ─────────────────────────────────────────────
 
@@ -269,9 +298,12 @@ class SubagentRouter:
 
     def review(self, code: str, context: str = "") -> str:
         """Review code using slate-coder."""
+        # Modified: 2026-02-11T07:45:00Z | Author: COPILOT | Change: Explicit instruction to LIST bugs, not silently fix them (Fix #10)
         prompt = (
             f"Review this code for bugs, security issues, and improvements. "
-            f"Be specific and concise.\n\n"
+            f"LIST each issue found with its line/location and severity. "
+            f"Do NOT rewrite the code — only describe the issues. "
+            f"If no issues are found, say 'No issues found' and explain why the code is correct.\n\n"
             f"Context: {context}\n\n"
             f"Code:\n{code[:2000]}"
         )

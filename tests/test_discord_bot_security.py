@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (truncated pytest.raises at line 77)
 """Tests for slate/discord_bot_security.py — GPU skeleton + Claude fix."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

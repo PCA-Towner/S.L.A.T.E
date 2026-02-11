@@ -19,7 +19,6 @@ Dependencies: aiohttp (already installed), no discord.py needed.
 """
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Create webhook notification engine (spec-027 §1)
 
-import asyncio
 import json
 import os
 import sys

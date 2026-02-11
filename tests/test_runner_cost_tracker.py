@@ -4,10 +4,8 @@ Tests for slate/runner_cost_tracker.py — cost calculation, data persistence,
 runner type detection, and savings analysis.
 """
 
-import json
 import pytest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from slate.runner_cost_tracker import (
     RUNNER_COSTS,

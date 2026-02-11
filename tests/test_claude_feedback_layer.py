@@ -1,6 +1,5 @@
 # tests/test_claude_feedback_layer.py
 
-import pytest
 from slate.claude_feedback_layer import (
     EventType,
     PatternType,

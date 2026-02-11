@@ -1,7 +1,6 @@
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Fix parse_sections signature, add line_start/line_end to SpecSection, use inline spec content
 # tests/test_slate_spec_kit.py
 
-import pytest
 from pathlib import Path
 from slate.slate_spec_kit import SpecParser, SpecSection, ParsedSpec
 

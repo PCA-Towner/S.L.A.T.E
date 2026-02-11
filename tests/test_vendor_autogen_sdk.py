@@ -4,7 +4,7 @@ Tests for slate/vendor_autogen_sdk.py — AutoGen vendor bridge
 """
 
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from pathlib import Path
 import sys
 
@@ -53,17 +53,13 @@ class TestSdkExports:
     """Test that SDK exports are defined."""
 
     def test_agent_export_defined(self):
-        from slate.vendor_autogen_sdk import Agent
         assert hasattr(sys.modules['slate.vendor_autogen_sdk'], 'Agent')
 
     def test_base_agent_export_defined(self):
-        from slate.vendor_autogen_sdk import BaseAgent
         assert hasattr(sys.modules['slate.vendor_autogen_sdk'], 'BaseAgent')
 
     def test_agent_runtime_export_defined(self):
-        from slate.vendor_autogen_sdk import AgentRuntime
         assert hasattr(sys.modules['slate.vendor_autogen_sdk'], 'AgentRuntime')
 
     def test_closure_agent_export_defined(self):
-        from slate.vendor_autogen_sdk import ClosureAgent
         assert hasattr(sys.modules['slate.vendor_autogen_sdk'], 'ClosureAgent')

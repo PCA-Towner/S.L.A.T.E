@@ -13,7 +13,6 @@ Usage:
 """
 
 import json
-import os
 import platform
 import subprocess
 import sys

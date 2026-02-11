@@ -18,15 +18,13 @@ All button callbacks go through the security gate and respect rate limits.
 Interactions are logged to the ML pipeline for analysis and model improvement.
 """
 
-import asyncio
 import hashlib
 import json
 import logging
-import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 import discord
 

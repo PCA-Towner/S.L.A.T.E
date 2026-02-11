@@ -20,7 +20,7 @@ from pathlib import Path
 WORKSPACE = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE))
 
-from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
+from slate.unified_ai_backend import UnifiedAIBackend
 from slate.token_counter import TokenCounter
 
 

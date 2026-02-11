@@ -2,7 +2,6 @@
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Fix imports to match actual slate_installer exports
 
 import pytest
-import os
 
 try:
     from slate.slate_installer import (

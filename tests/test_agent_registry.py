@@ -5,11 +5,9 @@ Tests for SLATE Agent Registry (kernel-style module system).
 All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
-import json
 import sys
 import threading
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 

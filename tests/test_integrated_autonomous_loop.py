@@ -5,9 +5,7 @@ state management, health checks, component initialization.
 """
 
 import json
-import pytest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from slate.integrated_autonomous_loop import (
     IntegratedAutonomousLoop,

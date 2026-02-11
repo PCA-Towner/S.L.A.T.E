@@ -1,13 +1,9 @@
 # tests/test_interactive_tutor.py
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock
 from slate.interactive_tutor import (
     LearningStep,
     StepCategory,
-    Achievement,
-    AchievementCategory,
-    SessionStatus,
 )
 
 def test_learning_step_to_dict():

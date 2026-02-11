@@ -5,9 +5,7 @@ RealMultiRunnerManager constants, runner discovery logic.
 """
 
 import json
-import pytest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 from dataclasses import fields
 
 from slate.slate_real_multi_runner import (

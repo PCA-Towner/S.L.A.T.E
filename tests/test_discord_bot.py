@@ -21,7 +21,6 @@ from slate.slate_discord_bot import (
     get_sanitized_status,
     get_tech_tree_summary,
     store_feedback,
-    _load_feedback,
     SlateBot,
     DISCORD_AVAILABLE,
 )

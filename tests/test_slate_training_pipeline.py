@@ -1,10 +1,8 @@
 # Modified: 2026-02-08T18:00:00Z | Author: COPILOT | Change: Add test coverage for slate_training_pipeline.py
 """Tests for slate/slate_training_pipeline.py — SecretScanner, dataclasses, constants."""
 import sys
-import json
-import pytest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 

@@ -3,12 +3,7 @@
 Tests for slate/slate_ai_tracing.py — inference tracing, metrics, export.
 """
 
-import json
-import os
-import pytest
-from pathlib import Path
 from unittest.mock import patch, MagicMock
-from datetime import datetime, timezone
 
 from slate.slate_ai_tracing import (
     InferenceTrace,
@@ -17,9 +12,6 @@ from slate.slate_ai_tracing import (
     SlateAITracer,
     get_gpu_snapshot,
     get_tracer,
-    TRACE_DIR,
-    METRICS_FILE,
-    _otel_available,
 )
 
 

@@ -4,9 +4,7 @@ Tests for slate/copilot_agent_bridge.py — Autonomous ↔ chat bridge task queu
 """
 
 import pytest
-import json
-import tempfile
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from pathlib import Path
 
 try:

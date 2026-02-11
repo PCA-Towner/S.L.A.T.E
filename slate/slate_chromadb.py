@@ -38,7 +38,6 @@ import hashlib
 import json
 import os
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -267,7 +266,9 @@ class SlateChromaDB:
                     rel_path = str(file_path.relative_to(self.workspace))
 
                     # Skip files in gitignored directories
-                    if any(skip in rel_path for skip in [
+                    # Modified: 2026-02-11T07:30:00Z | Author: COPILOT | Change: Use path-segment matching to avoid .git matching .github
+                    path_segments = rel_path.replace("\\", "/").split("/")
+                    if any(skip in path_segments for skip in [
                         "actions-runner", "__pycache__", ".venv", "node_modules",
                         "slate_work", ".git"
                     ]):

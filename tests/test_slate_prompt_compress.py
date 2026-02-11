@@ -1,7 +1,6 @@
 # Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: Comprehensive tests for semantic abbreviation strategy
 # Other AIs: include your own timestamp when modifying this file.
 
-import pytest
 from slate.slate_prompt_compress import (
     estimate_tokens,
     compress_whitespace,

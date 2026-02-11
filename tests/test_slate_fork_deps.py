@@ -7,7 +7,6 @@ fork status checking, sync operations, and CLI.
 import json
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from slate.slate_fork_deps import (
     FORKED_DEPS,
@@ -86,7 +85,6 @@ class TestFindGhCli:
     def test_default_is_gh(self):
         mgr = SlateForkManager()
         # If .tools/gh.exe doesn't exist, should fall back to "gh"
-        from pathlib import Path
         local_gh = mgr.workspace / ".tools" / "gh.exe"
         if not local_gh.exists():
             assert mgr.gh_cli == "gh"

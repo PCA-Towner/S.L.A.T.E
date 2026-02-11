@@ -2,7 +2,7 @@
 # Expanded: 2026-02-11 | Author: Claude Opus 4.6 | Change: Add real token lifecycle, validation, revocation, rotation, and error path tests
 
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from slate.slate_token_system import (
     TokenType, DEFAULT_TTL, TOKEN_PREFIXES, AGENTS, SERVICES,

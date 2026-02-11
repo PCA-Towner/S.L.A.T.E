@@ -17,13 +17,10 @@ Security: All responses pass through DiscordSecurityGate before reaching Discord
 """
 
 import asyncio
-import json
 import logging
 import os
 import re
 import time
-import urllib.request
-import urllib.error
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path

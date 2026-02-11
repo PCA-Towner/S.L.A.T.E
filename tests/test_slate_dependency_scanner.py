@@ -2,7 +2,6 @@
 # test_slate_dependency_scanner.py
 
 import pytest
-from pathlib import Path
 from slate.slate_dependency_scanner import DependencyScanner
 
 @pytest.fixture

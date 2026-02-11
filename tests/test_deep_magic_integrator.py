@@ -17,7 +17,6 @@ Covers:
 import sys
 import textwrap
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -32,8 +31,6 @@ from slate.dmi_patterns import (
 )
 from slate.deep_magic_integrator import (
     DeepMagicIntegrator,
-    MergeStrategy,
-    IntegrationResult,
 )
 
 

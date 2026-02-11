@@ -60,17 +60,7 @@ COPILOT_SDK_AVAILABLE = False
 COPILOT_CLI_PATH: Optional[str] = None
 
 try:
-    from copilot import CopilotClient, CopilotSession, define_tool
-    from copilot.types import (
-        CustomAgentConfig,
-        MCPLocalServerConfig,
-        SessionConfig,
-        SessionEvent,
-        SessionHooks,
-        Tool,
-        ToolInvocation,
-        ToolResult,
-    )
+    from copilot import CopilotClient
 
     COPILOT_SDK_AVAILABLE = True
 except ImportError:

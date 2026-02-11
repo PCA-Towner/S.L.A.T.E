@@ -17,8 +17,6 @@ import os
 import sys
 import unittest
 from unittest.mock import patch, MagicMock
-from io import BytesIO
-from http.client import HTTPResponse
 
 # Ensure workspace root is on path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

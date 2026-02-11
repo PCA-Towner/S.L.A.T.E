@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, fixed by Claude (wrong imports, truncated)
 """Tests for slate/benchmark_suite.py — GPU-generated skeleton."""
 
-import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import py_compile

@@ -5,7 +5,6 @@ Tests for slate/slate_copilot_sdk_bridge.py — Copilot SDK bridge
 
 import pytest
 import json
-from unittest.mock import MagicMock, patch
 from pathlib import Path
 
 try:

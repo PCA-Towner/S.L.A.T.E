@@ -5,7 +5,6 @@
 import pytest
 import json
 from unittest.mock import patch
-from pathlib import Path
 from slate.slate_brand import SLATEBrand, BrandAsset, TokenValidation, BrandReport, ANSI
 
 

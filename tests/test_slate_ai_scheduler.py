@@ -4,21 +4,16 @@ Tests for slate/slate_ai_scheduler.py — AI task scheduler
 """
 
 import pytest
-import json
 from unittest.mock import MagicMock, patch
-from pathlib import Path
 
 try:
     from slate.slate_ai_scheduler import (
         TaskStatus,
         AITask,
-        GPUState,
-        GPUHealthStatus,
         AIScheduler,
         OllamaClient,
         GPU_CONFIG,
         MODEL_VRAM,
-        TASK_MODELS,
     )
     MODULE_AVAILABLE = True
 except ImportError as e:

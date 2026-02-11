@@ -24,21 +24,16 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 from slate.dev_cycle_engine import (
-    DevCycleEngine,
     DevCycleStage,
     StageActivity,
     ActivityStatus,
     get_engine as get_dev_cycle_engine,
 )
 from slate.interactive_tutor import (
-    InteractiveTutor,
     get_tutor,
 )
 from slate.claude_feedback_layer import (
-    ClaudeFeedbackLayer,
     ToolEvent,
-    FeedbackEvent,
-    EventType,
     get_feedback_layer,
 )
 

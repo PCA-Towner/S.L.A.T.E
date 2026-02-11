@@ -130,37 +130,39 @@ CLAUDE_CMD = str(TOOLS_DIR / ("claude.cmd" if sys.platform == "win32" else "clau
 GEMINI_CMD = str(TOOLS_DIR / ("gemini.cmd" if sys.platform == "win32" else "gemini"))
 GH_CMD = os.environ.get("GH_PATH", "gh")  # gh is in system PATH
 
+# Modified: 2026-02-11T06:01:00Z | Author: COPILOT | Change: Replace gemini-2.5-pro with gemini-2.5-flash (pro returns 429 quota exceeded, 0/4 success rate)
 # Model mapping per task type (6 providers)
 TASK_MODELS = {
-    "code_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-pro", "copilot": "gpt-4o", "lmstudio": "auto"},
-    "code_review":        {"gemini": "gemini-2.5-pro", "claude_code": "opus-4.6", "ollama": "slate-coder", "lmstudio": "auto"},
-    "test_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
-    "bug_fix":            {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
-    "refactoring":        {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
+    "code_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto"},
+    "code_review":        {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-coder", "lmstudio": "auto"},
+    "test_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
+    "bug_fix":            {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
+    "refactoring":        {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
     "documentation":      {"ollama": "slate-fast",    "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto"},
-    "analysis":           {"gemini": "gemini-2.5-pro", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
-    "research":           {"gemini": "gemini-2.5-pro", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
-    "planning":           {"ollama": "slate-planner", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
+    "analysis":           {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
+    "research":           {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
+    "planning":           {"ollama": "slate-planner", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
     "classification":     {"ollama": "slate-fast", "lmstudio": "auto"},
-    "prompt_engineering": {"claude_code": "opus-4.6", "ollama": "slate-planner",  "gemini": "gemini-2.5-pro", "lmstudio": "auto"},
-    "verification":       {"gemini": "gemini-2.5-pro", "copilot": "gpt-4o",      "ollama": "slate-planner", "lmstudio": "auto"},
+    "prompt_engineering": {"claude_code": "opus-4.6", "ollama": "slate-planner",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
+    "verification":       {"gemini": "gemini-2.5-flash", "copilot": "gpt-4o",      "ollama": "slate-planner", "lmstudio": "auto"},
     "game_content":       {"ollama": "slate-fast",    "claude_code": "opus-4.6",  "lmstudio": "auto"},
 }
 
+# Modified: 2026-02-11T06:05:00Z | Author: COPILOT | Change: Default to Pattern A (Ollama-first) routing — 69% faster than Pattern B (external-first), gemini-2.5-pro was 0/4 success
 # Provider priority per task type (first = preferred, lmstudio = failover for GPU tasks)
 TASK_ROUTING = {
     "code_generation":    ["ollama", "claude_code", "gemini", "lmstudio", "foundry"],
-    "code_review":        ["gemini", "claude_code", "ollama", "lmstudio"],
+    "code_review":        ["ollama", "claude_code", "gemini", "lmstudio"],
     "test_generation":    ["ollama", "claude_code", "gemini", "lmstudio"],
-    "bug_fix":            ["claude_code", "ollama", "gemini", "lmstudio"],
-    "refactoring":        ["claude_code", "ollama", "gemini", "lmstudio"],
+    "bug_fix":            ["ollama", "claude_code", "gemini", "lmstudio"],
+    "refactoring":        ["ollama", "claude_code", "gemini", "lmstudio"],
     "documentation":      ["ollama", "gemini", "copilot", "lmstudio"],
-    "analysis":           ["gemini", "claude_code", "ollama", "lmstudio"],
-    "research":           ["gemini", "claude_code", "ollama", "lmstudio"],
+    "analysis":           ["ollama", "claude_code", "gemini", "lmstudio"],
+    "research":           ["ollama", "claude_code", "gemini", "lmstudio"],
     "planning":           ["ollama", "claude_code", "gemini", "lmstudio"],
     "classification":     ["ollama", "lmstudio"],
-    "prompt_engineering": ["claude_code", "ollama", "gemini", "lmstudio"],
-    "verification":       ["gemini", "copilot", "ollama", "lmstudio"],
+    "prompt_engineering": ["ollama", "claude_code", "gemini", "lmstudio"],
+    "verification":       ["ollama", "gemini", "copilot", "lmstudio"],
     "game_content":       ["ollama", "claude_code", "lmstudio"],
     "3d_generation":      ["trellis2"],
     "avatar_generation":  ["trellis2"],
@@ -802,7 +804,8 @@ class GeminiCliProvider:
                 error=str(e)[:100],
             )
 
-    def generate(self, prompt: str, model: str = "gemini-2.5-pro",
+    # Modified: 2026-02-11T06:01:00Z | Author: COPILOT | Change: Default to gemini-2.5-flash (pro 429s on free tier)
+    def generate(self, prompt: str, model: str = "gemini-2.5-flash",
                  max_tokens: int = 4096, temperature: float = 0.7) -> InferenceResult:
         """Generate text via Gemini CLI subprocess.
 

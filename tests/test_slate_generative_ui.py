@@ -4,7 +4,6 @@ Tests for slate/slate_generative_ui.py — Generative UI protocols
 """
 
 import pytest
-from unittest.mock import MagicMock, patch, AsyncMock
 from pathlib import Path
 
 try:

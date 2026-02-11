@@ -3,8 +3,6 @@
 # After SLI spread commit, both GPUs share all models with layer splitting.
 # Other AIs: include your own timestamp when modifying this file.
 
-import json
-import pytest
 from unittest.mock import patch, MagicMock
 
 from slate.slate_gpu_manager import (

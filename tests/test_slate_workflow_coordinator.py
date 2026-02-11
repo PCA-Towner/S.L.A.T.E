@@ -2,7 +2,6 @@
 """Tests for slate/slate_workflow_coordinator.py — WorkflowCoordinator, dataclasses, config."""
 import sys
 import json
-import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 

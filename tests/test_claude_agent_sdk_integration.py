@@ -5,9 +5,8 @@ Tests focus on tool definitions, hook classes, and agent option generation
 without requiring a live Claude Agent SDK connection.
 """
 
-import json
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import asyncio

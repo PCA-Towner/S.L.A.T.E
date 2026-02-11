@@ -18,7 +18,6 @@ Built-in workflows:
 import asyncio
 import json
 import logging
-import os
 import subprocess
 import time
 import urllib.request
@@ -26,7 +25,7 @@ import urllib.error
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, Callable, Any
+from typing import Optional, Any
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.workflows")

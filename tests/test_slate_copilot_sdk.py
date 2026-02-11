@@ -5,8 +5,6 @@ Tests focus on tool creation, hook functions, guard integration,
 and configuration generation without requiring live Copilot CLI.
 """
 
-import json
-import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys

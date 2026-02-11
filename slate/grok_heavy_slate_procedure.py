@@ -36,7 +36,6 @@ import json
 import logging
 import os
 import re
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
@@ -48,7 +47,7 @@ from typing import Optional
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from slate.action_guard import ActionGuard, ActionResult
+from slate.action_guard import ActionGuard
 from slate.pii_scanner import scan_text, redact_text, scan_k8s_manifest
 from slate.sdk_source_guard import SDKSourceGuard
 

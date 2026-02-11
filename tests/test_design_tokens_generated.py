@@ -2,7 +2,6 @@
 # Change: GPU-generated skeleton, rewritten by Claude (wrong mock usage)
 """Tests for slate/design_tokens_generated.py."""
 
-import pytest
 from pathlib import Path
 import py_compile
 

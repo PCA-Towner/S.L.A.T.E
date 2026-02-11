@@ -4,16 +4,12 @@ Tests for slate/slate_project_board.py — constants, PROJECTS mapping,
 run_gh, list_projects structure.
 """
 
-import json
-import pytest
-from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 from slate.slate_project_board import (
     PROJECTS,
     PROJECT_OWNER,
     TASKS_FILE,
-    WORKSPACE_ROOT,
     run_gh,
 )
 

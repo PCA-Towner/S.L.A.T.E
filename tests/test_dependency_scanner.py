@@ -11,10 +11,9 @@ The DependencyScanner implements the SLATE Installation Ethos:
 """
 
 import json
-import os
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 

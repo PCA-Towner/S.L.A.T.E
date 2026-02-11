@@ -34,16 +34,14 @@ Usage:
     python slate/slate_watcher.py --status
 """
 
-import asyncio
 import json
 import logging
-import os
 import sys
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger("slate.watcher")
 
@@ -53,7 +51,7 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 # ─── Watchfiles import guard ─────────────────────────────────────────────────
 
 try:
-    from watchfiles import watch, Change
+    from watchfiles import watch
     WATCHFILES_AVAILABLE = True
 except ImportError:
     WATCHFILES_AVAILABLE = False

@@ -15,23 +15,20 @@ Based on Claude Agent SDK documentation:
 https://platform.claude.com/docs/en/agent-sdk/overview
 """
 
-import asyncio
 import json
 import logging
 import os
-import shutil
-import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Callable, Optional
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from slate.action_guard import ActionGuard, ActionResult, get_guard
+from slate.action_guard import ActionGuard, get_guard
 from slate.claude_code_validator import ClaudeCodeValidator, ValidationResult
 
 # Modified: 2026-02-08T18:00:00Z | Author: Claude Opus 4.5 | Change: Import instruction loader for dynamic prompts

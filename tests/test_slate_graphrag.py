@@ -2,7 +2,6 @@
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 """Tests for slate/slate_graphrag.py — knowledge graph data classes and operations."""
 
-import pytest
 from slate.slate_graphrag import Entity, Relation, GraphQuery, KnowledgeGraph
 
 
