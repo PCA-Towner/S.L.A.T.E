@@ -464,6 +464,145 @@ Background agent delegation augments (does NOT replace) the existing escalation 
 | Full test suite | `slate` | **Background** | Coverage + reporting |
 | Git operations (push + PR) | `slate` | **Background** | Push + CI wait |
 
+## Ollama Local Subagent Dispatch (STANDARD PRACTICE)
+# Modified: 2026-02-11T01:15:00-05:00 | Author: Gemini (Antigravity) | Change: Add Ollama as dispatchable subagent protocol
+
+SLATE's local Ollama models are not just inference endpoints — they are **dispatchable subagents**.
+Any AI agent (Claude, Copilot, Antigravity) can delegate subtasks to local SLATE models running
+on Ollama. This is free, private, and runs entirely on your GPU.
+
+### Subagent Model Roster
+
+| Subagent | Model | Size | GPU | Specialization | Speed |
+|----------|-------|------|-----|----------------|-------|
+| **SLATE-Coder** | `slate-coder` | 12B | GPU 0 | Code generation, review, refactoring, architecture | ~100 tok/s |
+| **SLATE-Planner** | `slate-planner` | 7B | GPU 0 | Planning, analysis, task decomposition, research | ~150 tok/s |
+| **SLATE-Fast** | `slate-fast` | 3B | GPU 1 | Classification, summarization, quick Q&A, triage | ~308 tok/s |
+
+### When to Dispatch to Ollama Subagents
+
+| Task | Dispatch To | Why |
+|------|-------------|-----|
+| Generate boilerplate code | `slate-coder` | Free, fast, no token cost |
+| Classify a GitHub issue | `slate-fast` | 3B is instant for classification |
+| Plan a multi-file refactor | `slate-planner` | Structured planning output |
+| Review a PR diff | `slate-coder` | Deep analysis at zero cost |
+| Summarize a long log | `slate-fast` | Quick extraction |
+| Generate test cases | `slate-coder` | Test-aware code generation |
+| Route incoming tasks | `slate-fast` | Fast classification → agent dispatch |
+| Second opinion on complex code | `slate-coder` | Verify Claude/Copilot output locally |
+| Decompose a spec into tasks | `slate-planner` | Task dependency graph generation |
+| Explain an error message | `slate-fast` | Instant developer-facing explanation |
+
+### Dispatch Interface
+
+**Python (preferred — via unified AI backend):**
+
+```python
+from slate.unified_ai_backend import UnifiedAIBackend
+
+backend = UnifiedAIBackend()
+
+# Dispatch to slate-coder for code generation
+result = backend.generate(
+    task_type="code_generation",
+    prompt="Write a Python function to parse SLATE config files",
+    provider="ollama",           # Force local Ollama
+    model="slate-coder"          # Specific subagent
+)
+
+# Dispatch to slate-fast for quick classification
+result = backend.generate(
+    task_type="classification",
+    prompt=f"Classify this issue:\n{issue_body}",
+    provider="ollama",
+    model="slate-fast"
+)
+
+# Dispatch to slate-planner for task decomposition
+result = backend.generate(
+    task_type="planning",
+    prompt=f"Break this spec into implementation tasks:\n{spec_content}",
+    provider="ollama",
+    model="slate-planner"
+)
+```
+
+**CLI (direct Ollama interaction):**
+
+```bash
+# Quick classification via slate-fast
+ollama run slate-fast "Classify this issue as bug/feature/docs: {issue}"
+
+# Code generation via slate-coder
+ollama run slate-coder "Write unit tests for slate/slate_status.py"
+
+# Planning via slate-planner
+ollama run slate-planner "Create a task list for implementing dual-GPU load balancing"
+```
+
+**Via SLATE Prompt System (9 super prompts):**
+
+```bash
+# Execute a predefined prompt workflow
+python slate/slate_prompt_runner.py --prompt pr-review --input diff.patch
+python slate/slate_prompt_runner.py --prompt task-router --input "implement dark mode"
+python slate/slate_prompt_runner.py --prompt run-benchmarks
+```
+
+### Subagent Routing Rules
+
+```
+Task Classification → Model Selection:
+
+ ┌─────────────────────────────────────────────────────────┐
+ │  Incoming Task                                          │
+ │       │                                                 │
+ │       ▼                                                 │
+ │  ┌──────────┐   code/test/review   ┌──────────────┐    │
+ │  │ slate-   │ ──────────────────→  │ slate-coder  │    │
+ │  │ fast     │                      │   (12B)      │    │
+ │  │ (3B)     │   plan/analyze       ├──────────────┤    │
+ │  │ TRIAGE   │ ──────────────────→  │ slate-planner│    │
+ │  │          │                      │   (7B)       │    │
+ │  └──────────┘   simple/quick       ├──────────────┤    │
+ │       │       ──────────────────→  │ slate-fast   │    │
+ │       │                            │   (3B)       │    │
+ │       │         complex/critical   ├──────────────┤    │
+ │       └───────────────────────────→│ Escalate to  │    │
+ │                                    │ Claude/Copilot│    │
+ │                                    └──────────────┘    │
+ └─────────────────────────────────────────────────────────┘
+```
+
+### Chained Subagent Workflows
+
+Agents can chain multiple Ollama subagents in sequence:
+
+```
+Example: Autonomous PR Review Pipeline
+
+1. slate-fast    → Classify PR (bug fix? feature? docs?)     [~0.5s]
+2. slate-planner → Analyze scope and risk                    [~2s]
+3. slate-coder   → Deep code quality review                  [~5s]
+4. slate-fast    → Generate summary comment                  [~0.5s]
+                                                    Total: ~8s, $0.00
+```
+
+### Enforcement Rules
+
+1. **Prefer local subagents for routine tasks** — Classification, summarization, boilerplate
+   code, test generation, and PR triage should ALWAYS try Ollama first.
+2. **Escalate to Claude/Copilot for complex reasoning** — Multi-file architecture decisions,
+   novel algorithm design, and critical security analysis warrant cloud agents.
+3. **Chain subagents for pipelines** — For multi-step workflows, use slate-fast as triage
+   → route to slate-coder/planner → slate-fast for summary.
+4. **Zero-cost default** — If a task can be done locally at equivalent quality, USE LOCAL.
+5. **Log all subagent calls** — Token usage tracked via `slate/token_counter.py` even for
+   local inference (cost = $0.00 but usage is metered for analytics).
+6. **Health check before dispatch** — Verify Ollama is running before attempting subagent
+   dispatch: `python slate/slate_runtime.py --check-all`
+
 ## Container & Kubernetes Management (STANDARD PRACTICE)
 # Modified: 2026-02-08T19:00:00Z | Author: COPILOT | Change: Add container/K8s extension enforcement as standard practice
 

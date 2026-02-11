@@ -59,6 +59,31 @@ python slate/slate_updater.py --update         # Pull latest
 | claude, mcp, sdk | DELTA | Bridge |
 | complex, multi-step | COPILOT | Orchestration |
 
+## Ollama Subagent Dispatch
+# Modified: 2026-02-11T01:15:00-05:00 | Author: Gemini (Antigravity) | Change: Add local Ollama subagent dispatch
+
+Local SLATE models are **dispatchable subagents** — free, private, GPU-accelerated:
+
+| Subagent | Model | When to Use |
+|----------|-------|-------------|
+| `slate-coder` | 12B | Code generation, review, tests |
+| `slate-planner` | 7B | Planning, analysis, task breakdown |
+| `slate-fast` | 3B | Classification, triage, summaries |
+
+```python
+# Dispatch to local subagent
+from slate.unified_ai_backend import UnifiedAIBackend
+result = UnifiedAIBackend().generate(task_type="code_generation", prompt="...", provider="ollama", model="slate-coder")
+```
+
+```bash
+# CLI dispatch
+ollama run slate-coder "Write unit tests for slate_status.py"
+ollama run slate-fast "Classify: is this a bug or feature request?"
+```
+
+**Rule**: Try local subagents first. Escalate to Claude for complex reasoning only.
+
 ## Project Structure
 
 ```
