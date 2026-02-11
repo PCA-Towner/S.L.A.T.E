@@ -1,0 +1,288 @@
+{
+  "timestamp": "2026-02-11T14:27:05.769663+00:00",
+  "results": [
+    {
+      "pattern": "A",
+      "pattern_name": "Antigravity \u2192 Ollama subagent",
+      "ok": true,
+      "total_ms": 1264.7,
+      "steps": [
+        {
+          "name": "Ollama generate",
+          "ms": 1264.7,
+          "tok_per_sec": 220.4
+        },
+        {
+          "name": "Antigravity process",
+          "ms": 0.0
+        }
+      ],
+      "content": "```python\nimport time\nfrom collections import deque\n\nclass RateLimiter:\n    def __init__(self, max_rpm):\n        self.max_rpm = max_rpm\n        self.window_start = time.time()\n        self.queue = deque()\n\n    def allow(self):\n        current_time = time.time()\n        if len(self.queue) >= self.max_rpm:\n            return False\n\n        wait_time = (current_time - self.window_start) * 60\n        self.queue.append(current_time)\n        while len(self.queue) > self.max_rpm:\n            oldest_time = self.queue[0]\n            wait_time -= (current_time - oldest_time)\n            if wait_time <= 0:\n                self.queue.popleft()\n            else:\n                break\n\n        return True\n\n    def wait_time(self):\n        current_time = time.time()\n        window_diff = current_time - self.window_start\n        return window_diff / 60\n```",
+      "char_count": 852,
+      "word_count": 76,
+      "quality_score": 10,
+      "tokens": 192,
+      "model_chain": [
+        "slate-fast:latest"
+      ],
+      "task_id": "code_gen",
+      "task_name": "Code Generation"
+    },
+    {
+      "pattern": "B",
+      "pattern_name": "Direct Gemini API",
+      "ok": true,
+      "total_ms": 2266.1,
+      "steps": [
+        {
+          "name": "Gemini API call",
+          "ms": 2235.9,
+          "tok_per_sec": 166.4
+        }
+      ],
+      "content": "```python\nimport time\nfrom collections import deque\n\nclass RateLimiter:\n    def __init__(self, max_rpm: int):\n        self.max_rpm = max_rpm\n        self.window_seconds = 60\n        self.requests = deque()\n\n    def allow(self) -> bool:\n        current_time = time.time()\n\n        # Remove requests outside the current window\n        while self.requests and self.requests[0] <= current_time - self.window_seconds:\n            self.requests.popleft()\n\n        if len(self.requests) < self.max_rpm:\n            self.requests.append(current_time)\n            return True\n        else:\n            return False\n\n    def wait_time(self) -> float:\n        current_time = time.time()\n\n        # Remove requests outside the current window\n        while self.requests and self.requests[0] <= current_time - self.window_seconds:\n            self.requests.popleft()\n\n        if len(self.requests) < self.max_rpm:\n            return 0.0\n        else:\n            # Time until the oldest request in the window expires\n            oldest_request_time = self.requests[0]\n            return (oldest_request_time + self.window_seconds) - current_time\n\n```",
+      "char_count": 1137,
+      "word_count": 105,
+      "quality_score": 13,
+      "tokens": 372,
+      "model_chain": [
+        "gemini-2.5-flash-lite"
+      ],
+      "waited_s": 0,
+      "task_id": "code_gen",
+      "task_name": "Code Generation"
+    },
+    {
+      "pattern": "C",
+      "pattern_name": "Gemini \u2192 Ollama subagent (refine)",
+      "ok": true,
+      "total_ms": 3301.6,
+      "steps": [
+        {
+          "name": "Gemini generate",
+          "ms": 1456.5,
+          "tok_per_sec": 315.8
+        },
+        {
+          "name": "Ollama refine",
+          "ms": 1845.1,
+          "tok_per_sec": 246.2
+        },
+        {
+          "name": "Merge/select",
+          "ms": 0.0,
+          "source": "ollama_refined"
+        }
+      ],
+      "content": "```python\nimport time\nfrom collections import deque\nimport threading\n\nclass RateLimiter:\n    def __init__(self, max_rpm: int):\n        if not isinstance(max_rpm, int) or max_rpm <= 0:\n            raise ValueError(\"max_rpm must be a positive integer\")\n        self.max_rpm = max_rpm\n        self.window_size = 60  # seconds\n        self.requests = deque()\n        self.lock = threading.Lock()\n\n    def allow(self) -> bool:\n        with self.lock:\n            current_time = time.time()\n\n            while self.requests and self.requests[0] <= current_time - self.window_size:\n                self.requests.popleft()\n\n            if len(self.requests) < self.max_rpm:\n                self.requests.append(current_time)\n                return True\n            else:\n                return False\n\n    def wait_time(self) -> float:\n        with self.lock:\n            current_time = time.time()\n\n            while self.requests and self.requests[0] <= current_time - self.window_size:\n                self.requests.popleft()\n\n            if len(self.requests) < self.max_rpm:\n                return 0.0\n            else:\n                oldest_request_time = self.requests[0]\n                time_to_wait = max(0.0, (oldest_request_time + self.window_size) - current_time)\n                return time_to_wait\n\n# Example usage:\nif __name__ == \"__main__\":\n    limiter = RateLimiter(10)\n\n    def make_request():\n        if limiter.allow():\n            print(\"Request allowed\")\n        else:\n            print(\"Request denied\")\n\n    import threading\n    threads = []\n    for _ in range(20):\n        t = threading.Thread(target=make_request)\n        t.start()\n        threads.append(t)\n\n    for t in threads:\n        t.join()\n```",
+      "char_count": 1719,
+      "word_count": 149,
+      "quality_score": 13,
+      "tokens": 834,
+      "model_chain": [
+        "gemini-2.5-flash-lite",
+        "slate-fast:latest"
+      ],
+      "task_id": "code_gen",
+      "task_name": "Code Generation"
+    },
+    {
+      "pattern": "A",
+      "pattern_name": "Antigravity \u2192 Ollama subagent",
+      "ok": true,
+      "total_ms": 722.1,
+      "steps": [
+        {
+          "name": "Ollama generate",
+          "ms": 722.1,
+          "tok_per_sec": 257.2
+        },
+        {
+          "name": "Antigravity process",
+          "ms": 0.0
+        }
+      ],
+      "content": "**Code Review**\n\n### Bugs:\n\n* The function does not handle cases where the input lists are empty.\n* It does not check for `None` inputs, which could lead to errors.\n\n### Performance Issues:\n\n* The algorithm has a time complexity of O(n), which is optimal for this problem. However, it uses extra space due to the `result` list.\n* There's no handling for duplicate elements in the input lists.\n\n### Edge Cases:\n\n* If one input list is longer than the other, the function will not append any remaining elements from the longer list.\n* The function does not preserve the original order of equal elements (in case of duplicates).\n\nLGTM.",
+      "char_count": 632,
+      "word_count": 111,
+      "quality_score": 10,
+      "tokens": 137,
+      "model_chain": [
+        "slate-fast:latest"
+      ],
+      "task_id": "analysis",
+      "task_name": "Code Analysis"
+    },
+    {
+      "pattern": "B",
+      "pattern_name": "Direct Gemini API",
+      "ok": true,
+      "total_ms": 1700.6,
+      "steps": [
+        {
+          "name": "Gemini API call",
+          "ms": 1700.6,
+          "tok_per_sec": 349.9
+        }
+      ],
+      "content": "### Bugs\n\n*   **Missing elements:** The function doesn't handle the remaining elements in either list `a` or `b` after the `while` loop finishes. If one list is exhausted before the other, the rest of the elements from the longer list are not appended to `result`.\n\n### Performance Issues\n\n*   **None:** The algorithm has a time complexity of O(n + m), where n and m are the lengths of lists `a` and `b` respectively. This is optimal for merging two sorted lists. The space complexity is O(n + m) due to the creation of the `result` list.\n\n### Edge Cases\n\n*   **Empty lists:**\n    *   If both `a` and `b` are empty, the function correctly returns an empty list.\n    *   If `a` is empty and `b` is not, the loop condition `i < len(a)` will be false, and the function will return an empty list (bug).\n    *   If `b` is empty and `a` is not, the loop condition `j < len(b)` will be false, and the function will return an empty list (bug).\n*   **Lists with one element:** Works correctly.\n*   **Lists with duplicate elements:** Works correctly, maintaining the order of duplicates.\n*   **Lists with negative numbers:** Works correctly.\n*   **Lists with mixed positive and negative numbers:** Works correctly.\n\n### Recommendations\n\n1.  **Fix missing elements:** After the `while` loop, append the remaining elements from `a` and `b` to `result`.\n\n    ```python\n    def merge_sorted(a, b):\n        result = []\n        i = j = 0\n        while i < len(a) and j < len(b):\n            if a[i] <= b[j]:\n                result.append(a[i])\n                i += 1\n            else:\n                result.append(b[j])\n                j += 1\n        # Append remaining elements\n        result.extend(a[i:])\n        result.extend(b[j:])\n        return result\n    ```",
+      "char_count": 1751,
+      "word_count": 269,
+      "quality_score": 10,
+      "tokens": 595,
+      "model_chain": [
+        "gemini-2.5-flash-lite"
+      ],
+      "waited_s": 0,
+      "task_id": "analysis",
+      "task_name": "Code Analysis"
+    },
+    {
+      "pattern": "C",
+      "pattern_name": "Gemini \u2192 Ollama subagent (refine)",
+      "ok": true,
+      "total_ms": 2230.1,
+      "steps": [
+        {
+          "name": "Gemini generate",
+          "ms": 1512.3,
+          "tok_per_sec": 392.1
+        },
+        {
+          "name": "Ollama refine",
+          "ms": 717.7,
+          "tok_per_sec": 204.0
+        },
+        {
+          "name": "Merge/select",
+          "ms": 0.0,
+          "source": "gemini_original"
+        }
+      ],
+      "content": "**Bugs:**\n\n*   **Missing Remaining Elements:** The function fails to append any remaining elements from `a` or `b` after the `while` loop finishes. If one list is exhausted before the other, the rest of the elements from the longer list are lost.\n\n**Performance Issues:**\n\n*   **No significant performance issues:** The algorithm is a standard merge operation with a time complexity of O(n + m), where n and m are the lengths of lists `a` and `b` respectively. This is optimal for merging sorted lists.\n\n**Edge Cases:**\n\n*   **Empty Lists:**\n    *   If `a` is empty, the `while` loop condition `i < len(a)` will immediately be false, and the function will incorrectly return an empty list (unless `b` is also empty).\n    *   If `b` is empty, the `while` loop condition `j < len(b)` will immediately be false, and the function will incorrectly return an empty list (unless `a` is also empty).\n    *   If both `a` and `b` are empty, it correctly returns an empty list.\n*   **One List Exhausted:** As mentioned in \"Bugs,\" if one list is exhausted, the remaining elements of the other list are not appended.\n*   **Lists with Duplicate Elements:** The current logic correctly handles duplicate elements by maintaining their relative order.\n\n**Recommendations:**\n\n1.  **Append Remaining Elements:** After the `while` loop, add logic to append any remaining elements from `a` and `b` to the `result` list.\n\n    ```python\n    def merge_sorted(a, b):\n        result = []\n        i = j = 0\n        while i < len(a) and j < len(b):\n            if a[i] <= b[j]:\n                result.append(a[i])\n                i += 1\n            else:\n                result.append(b[j])\n                j += 1\n        # Append remaining elements\n        result.extend(a[i:])\n        result.extend(b[j:])\n        return result\n    ```",
+      "char_count": 1809,
+      "word_count": 268,
+      "quality_score": 10,
+      "tokens": 695,
+      "model_chain": [
+        "gemini-2.5-flash-lite",
+        "slate-fast:latest"
+      ],
+      "task_id": "analysis",
+      "task_name": "Code Analysis"
+    },
+    {
+      "pattern": "A",
+      "pattern_name": "Antigravity \u2192 Ollama subagent",
+      "ok": true,
+      "total_ms": 1157.0,
+      "steps": [
+        {
+          "name": "Ollama generate",
+          "ms": 1157.0,
+          "tok_per_sec": 257.6
+        },
+        {
+          "name": "Antigravity process",
+          "ms": 0.0
+        }
+      ],
+      "content": "**Task Queue System Design**\n\n### Components:\n\n1. **Message Broker (RabbitMQ)**: Handles task publishing, subscription, and message routing.\n2. **Task Processor**: Responsible for executing tasks, with priority scheduling and retry mechanisms.\n3. **Dead Letter Queue**: Stores failed tasks with a history of retries.\n4. **Config Store**: Stores configuration data, such as retry intervals and max concurrency.\n\n### Interactions:\n\n1. The AI agent orchestrator publishes tasks to the Message Broker.\n2. The Task Processor subscribes to the task queue and executes tasks in priority order.\n3. If a task fails, it is sent to the Dead Letter Queue with a timestamp of last attempt.\n4. The Task Processor uses the Config Store to determine retry intervals and max concurrency limits.\n5. When executing a task, the Task Processor checks for retries based on the interval and attempts to re-execute the task.\n\n### Benefits:\n\n* Priority scheduling ensures critical tasks are executed first.\n* Retry mechanism with backoff prevents overwhelming the system.\n* Dead Letter Queue captures failed tasks for analysis or debugging.\n* Config Store allows for flexible configuration of retry intervals and max concurrency.",
+      "char_count": 1204,
+      "word_count": 183,
+      "quality_score": 10,
+      "tokens": 235,
+      "model_chain": [
+        "slate-fast:latest"
+      ],
+      "task_id": "planning",
+      "task_name": "Architecture Planning"
+    },
+    {
+      "pattern": "B",
+      "pattern_name": "Direct Gemini API",
+      "ok": true,
+      "total_ms": 1350.1,
+      "steps": [
+        {
+          "name": "Gemini API call",
+          "ms": 1350.1,
+          "tok_per_sec": 205.2
+        }
+      ],
+      "content": "**Components:**\n\n1.  **Task Producer:** Submits tasks to the queue.\n2.  **Task Queue (Redis/RabbitMQ):** Stores tasks. Supports priority levels (e.g., using sorted sets or multiple queues).\n3.  **Worker Pool:** Multiple instances of AI agent processes.\n4.  **Scheduler:** Monitors the Task Queue, assigns tasks to available Workers based on priority and max concurrency limits.\n5.  **Retry Manager:** Tracks failed tasks, implements exponential backoff, and re-queues them.\n6.  **Dead Letter Queue (DLQ):** Stores tasks that repeatedly fail after retries.\n\n**Interactions:**\n\nProducers push tasks to the Task Queue. The Scheduler polls the queue, respecting priority and max concurrency, and dispatches tasks to idle Workers. Workers execute tasks. On failure, Workers report back to the Retry Manager, which schedules retries with backoff. If retries are exhausted, tasks are moved to the DLQ. The DLQ can be inspected for debugging or manual intervention.",
+      "char_count": 957,
+      "word_count": 137,
+      "quality_score": 10,
+      "tokens": 277,
+      "model_chain": [
+        "gemini-2.5-flash-lite"
+      ],
+      "waited_s": 0,
+      "task_id": "planning",
+      "task_name": "Architecture Planning"
+    },
+    {
+      "pattern": "C",
+      "pattern_name": "Gemini \u2192 Ollama subagent (refine)",
+      "ok": true,
+      "total_ms": 3674.6,
+      "steps": [
+        {
+          "name": "Gemini generate",
+          "ms": 1532.7,
+          "tok_per_sec": 219.2
+        },
+        {
+          "name": "Ollama refine",
+          "ms": 2141.9,
+          "tok_per_sec": 242.8
+        },
+        {
+          "name": "Merge/select",
+          "ms": 0.0,
+          "source": "ollama_refined"
+        }
+      ],
+      "content": "**Components:**\n\n*   **Task Queue:** A persistent, ordered data store (e.g., Redis sorted sets, Kafka partitions) holding tasks. Tasks include:\n    *   `payload`: task-specific data\n    *   `priority`: numerical priority value\n    *   `retry_count`: number of retries attempted\n    *   `status`: task lifecycle state (e.g., \"pending\", \"running\", \"failed\")\n*   **Dispatcher:** Polls the Task Queue for high-priority, ready tasks. Enforces a maximum concurrency limit per agent/worker type.\n*   **Worker Pool:** Executes tasks. Upon completion, reports status to the Orchestrator using:\n    *   `task_id`: unique task identifier\n    *   `result`: outcome of task execution (e.g., \"success\", \"failure\")\n*   **Orchestrator:** Manages task lifecycle. Receives worker status updates and updates the Task Queue accordingly. Handles retries with exponential backoff in the Task Queue, moving tasks to the Dead Letter Queue (DLQ) when max retries are exceeded.\n*   **Dead Letter Queue (DLQ):** A separate queue for tasks that fail repeatedly.\n\n**Interactions:**\n\n1.  **Task Submission:** The Orchestrator adds tasks to the Task Queue with initial priority values and `retry_count` set to 0.\n2.  **Dispatching:** The Dispatcher fetches tasks from the Task Queue, respecting priority and the maximum concurrency limit per agent/worker type.\n3.  **Execution:** The Worker Pool picks up dispatched tasks and executes them using a configurable worker implementation (e.g., thread pool).\n4.  **Completion/Failure:** Upon task completion or failure, the Worker reports its outcome to the Orchestrator using the `task_id` and `result`.\n5.  **Retry/DLQ:** If a task fails, the Orchestrator schedules retries with exponential backoff in the Task Queue. When max retries are exceeded, the Orchestrator moves the task to the DLQ.\n6.  **Success:** The task is marked complete and removed from the Task Queue.",
+      "char_count": 1886,
+      "word_count": 262,
+      "quality_score": 10,
+      "tokens": 772,
+      "model_chain": [
+        "gemini-2.5-flash-lite",
+        "slate-fast:latest"
+      ],
+      "task_id": "planning",
+      "task_name": "Architecture Planning"
+    }
+  ],
+  "summary": {
+    "A": {
+      "name": "Antigravity \u2192 Ollama subagent",
+      "avg_latency_ms": 1047.9,
+      "avg_chars": 896.0,
+      "avg_quality": 10.0,
+      "success": "3/3"
+    },
+    "B": {
+      "name": "Direct Gemini API",
+      "avg_latency_ms": 1772.3,
+      "avg_chars": 1281.7,
+      "avg_quality": 11.0,
+      "success": "3/3"
+    },
+    "C": {
+      "name": "Gemini \u2192 Ollama subagent (refine)",
+      "avg_latency_ms": 3068.8,
+      "avg_chars": 1804.7,
+      "avg_quality": 11.0,
+      "success": "3/3"
+    }
+  },
+  "winners": {
+    "Fastest": "[A] Antigravity \u2192 Ollama subagent",
+    "Most Detailed": "[C] Gemini \u2192 Ollama subagent (refine)",
+    "Highest Quality": "[B] Direct Gemini API"
+  }
+}

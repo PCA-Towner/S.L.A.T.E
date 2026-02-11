@@ -73,6 +73,7 @@ class ProjectPhoenixGame {
         // Subsystem instantiation
         this.renderer = new ProjectPhoenixRenderer(this.canvas);
         this.audio    = new ProjectPhoenixAudio();
+        this.lighting = new ProjectPhoenixLighting();
         this.systems  = new ProjectPhoenixSystems({
             onDeath:     () => this.onDeath(),
             onVictory:   () => this.onVictory(),
@@ -426,6 +427,7 @@ class ProjectPhoenixGame {
         this.chapterScreen = 'intro';
         this.audio.setChapter(1);
         this.audio.play('chapter_transition');
+        this.lighting.setChapter(1);
     }
 
     // ── Skill Unlock System ─────────────────────────────────────
@@ -637,6 +639,7 @@ class ProjectPhoenixGame {
         this.chapterScreen = 'intro';
         this.audio.setChapter(this.chapter);
         this.audio.play('chapter_transition');
+        this.lighting.setChapter(this.chapter);
     }
 
     // ── Inventory ──────────────────────────────────────────────

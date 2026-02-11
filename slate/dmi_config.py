@@ -7,7 +7,7 @@ Configuration dataclass and defaults for the Deep Magic Integrator.
 
 Thresholds, feature flags, and tiered handling policies for:
 - Deep Magic (theoretical preservation)
-- Black Magic (empirical isolation)
+- Empirical Magic (empirical isolation)
 - Heavy Wizardry (platform guardianship)
 """
 
@@ -22,7 +22,7 @@ class DMIConfig:
     Attributes:
         protect_deep_magic: When True, refuse to refactor Deep Magic without
             explicit human approval. Default True.
-        isolate_black_magic: Wrap Black Magic in isolation boundaries with
+        isolate_empirical: Wrap Empirical Magic in isolation boundaries with
             runtime warnings. Default True.
         guard_heavy_wizardry: Insert platform guards and fallback paths
             around Heavy Wizardry. Default True.
@@ -33,7 +33,7 @@ class DMIConfig:
         dry_run: When True, generate changes but don't apply them.
         enable_symbolic_verification: Use sympy for Deep Magic equivalence
             checks (requires sympy).
-        enable_fuzz_testing: Use hypothesis for Black Magic fuzz testing
+        enable_fuzz_testing: Use hypothesis for Empirical Magic fuzz testing
             (requires hypothesis).
         max_complexity_threshold: Cyclomatic complexity above which code
             is flagged for review.
@@ -45,7 +45,7 @@ class DMIConfig:
 
     # Feature flags
     protect_deep_magic: bool = True
-    isolate_black_magic: bool = True
+    isolate_empirical: bool = True
     guard_heavy_wizardry: bool = True
 
     # Thresholds
@@ -68,23 +68,23 @@ class DMIConfig:
 
     # Known classic patterns — canonical examples from The Jargon File
     known_classics: dict = field(default_factory=lambda: {
-        # Black Magic — works, but nobody fully understands why
+        # Empirical Magic — works, but nobody fully understands why
         "quake_inv_sqrt": {
-            "type": "black_magic",
+            "type": "empirical_magic",
             "pattern": "0x5f3759df",
             "description": "Quake III fast inverse square root — bit-level floating "
                            "point hack. Original attributed to John Carmack / Greg Walsh.",
             "reference": "https://en.wikipedia.org/wiki/Fast_inverse_square_root",
         },
         "duffs_device": {
-            "type": "black_magic",
+            "type": "empirical_magic",
             "pattern": "switch.*case.*do.*while",
             "description": "Duff's device — interlaced switch/loop for unrolled copying. "
                            "Tom Duff, 1983. Legal C but deeply confusing.",
             "reference": "https://en.wikipedia.org/wiki/Duff%27s_device",
         },
         "xorshift_rng": {
-            "type": "black_magic",
+            "type": "empirical_magic",
             "pattern": r"x\s*\^=\s*x\s*<<|x\s*\^=\s*x\s*>>",
             "description": "XorShift PRNG — George Marsaglia's ultra-fast pseudorandom "
                            "generator using only XOR and shifts.",
@@ -147,7 +147,7 @@ class DMIConfig:
         """Serialize config to dict for JSON/YAML output."""
         return {
             "protect_deep_magic": self.protect_deep_magic,
-            "isolate_black_magic": self.isolate_black_magic,
+            "isolate_empirical": self.isolate_empirical,
             "guard_heavy_wizardry": self.guard_heavy_wizardry,
             "classification_confidence_threshold": self.classification_confidence_threshold,
             "risk_score_block_threshold": self.risk_score_block_threshold,

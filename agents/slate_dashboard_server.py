@@ -1134,6 +1134,36 @@ async def api_integrations():
             integrations.append({"id": "gpu", "name": "GPU Compute", "description": "CUDA Acceleration", "online": False, "status": "No GPU"})
     except Exception:
         integrations.append({"id": "gpu", "name": "GPU Compute", "description": "CUDA Acceleration", "online": False, "status": "No GPU"})
+    # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: Add Google services to integrations
+    # Gemini API (free tier)
+    try:
+        from slate.slate_gemini import get_gemini_client
+        gem = get_gemini_client()
+        gem_status = gem.get_status()
+        remaining = sum(m["remaining"] for m in gem_status["models"].values()) if gem_status["available"] else 0
+        integrations.append({
+            "id": "gemini",
+            "name": "Gemini API",
+            "description": "Google AI (Free Tier)",
+            "online": gem_status["available"],
+            "status": f"{remaining} calls remaining" if gem_status["available"] else "API key not set"
+        })
+    except Exception:
+        integrations.append({"id": "gemini", "name": "Gemini API", "description": "Google AI (Free Tier)", "online": False, "status": "Module error"})
+
+    # Firestore (cross-device sync)
+    try:
+        from slate.slate_firestore_sync import get_firestore_sync
+        fs = get_firestore_sync()
+        integrations.append({
+            "id": "firestore",
+            "name": "Firestore",
+            "description": "Cross-Device Sync",
+            "online": fs.available,
+            "status": "Connected" if fs.available else "Not configured"
+        })
+    except Exception:
+        integrations.append({"id": "firestore", "name": "Firestore", "description": "Cross-Device Sync", "online": False, "status": "Module error"})
 
     return JSONResponse(content={"integrations": integrations, "total": len(integrations), "online": sum(1 for i in integrations if i["online"])})
 
@@ -2822,6 +2852,57 @@ async def api_record_tokens(request: Request):
         return JSONResponse(content={"status": "ok", "totals": data.get("totals", {})})
     except Exception as e:
         return JSONResponse(content={"error": str(e)})
+
+
+# Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add SAT traffic analytics endpoints
+@app.post("/api/analytics/sat")
+async def api_record_sat_event(request: Request):
+    """Record a SLATE Analysis Token traffic event (page_view, consent, analyze, etc.)."""
+    try:
+        from slate.slate_analytics import record_sat_event
+        body = await request.json()
+        data = record_sat_event(
+            event_type=body.get("event", "page_view"),
+            metadata=body.get("metadata"),
+        )
+        sat = data.get("sat_traffic", {})
+        return JSONResponse(content={
+            "status": "ok",
+            "page_views": sat.get("page_views", 0),
+            "analyses": sat.get("analyses_completed", 0),
+        })
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+@app.get("/api/analytics/sat")
+async def api_get_sat_traffic():
+    """Get SAT traffic summary across all days."""
+    try:
+        from slate.slate_analytics import get_sat_summary
+        loop = asyncio.get_event_loop()
+        summary = await loop.run_in_executor(None, get_sat_summary)
+        return JSONResponse(content=summary)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)})
+
+
+# Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add /api/analytics/honesty endpoint for evidence-backed codebase audit
+
+@app.get("/api/analytics/honesty")
+async def api_get_honesty_audit():
+    """Get evidence-backed codebase honesty audit.
+
+    Returns corrected productivity multiplier, code composition,
+    instruction duplication, and test health — all measured, not estimated.
+    """
+    try:
+        from slate.slate_analytics import get_honesty_audit
+        loop = asyncio.get_event_loop()
+        result = await loop.run_in_executor(None, get_honesty_audit)
+        return JSONResponse(content=result)
+    except Exception as e:
+        return JSONResponse(content={"status": "error", "error": str(e)})
 
 
 # ─── Discord Bot Integration ──────────────────────────────────────────────────

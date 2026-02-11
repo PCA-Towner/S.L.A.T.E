@@ -586,8 +586,10 @@
       "assigned_to": "workflow",
       "source": "spec-028",
       "file_paths": "docs/pages/dragon/js2/systems.js, slate/forge_content_generator.py, docs/pages/data/forge-content.json",
-      "status": "pending",
-      "created_at": "2026-02-11T00:58:34.286583+00:00"
+      "status": "completed",
+      "created_at": "2026-02-11T00:58:34.286583+00:00",
+      "completed_at": "2026-02-12T00:00:00Z",
+      "completed_by": "copilot"
     },
     {
       "id": "phoenix_skill_tree_021",
@@ -596,30 +598,35 @@
       "priority": "high",
       "assigned_to": "workflow",
       "source": "spec-028",
-      "file_paths": "docs/pages/dragon/js2/systems.js, docs/pages/dragon/js2/game.js",
-      "status": "pending",
+      "file_paths": "docs/pages/dragon/src/systems.js, docs/pages/dragon/src/game.js",
+      "status": "completed",
+      "completed_at": "2026-02-10T20:30:00Z",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
     },
     {
       "id": "phoenix_chapters_022",
       "title": "Project Phoenix: 5-Chapter Story Progression with Branching",
-      "description": "Implement 5 chapters: 1-Village Ruins (Goblin Tinker boss), 2-The Descent (Skeleton Forgemaster boss), 3-The Workshops (Clockwork Golem boss), 4-Dragons Forge (Drake Lieutenant boss), 5-The Final Chamber (Aetherwyrm boss). Each chapter must have at least 1 branching choice at transition. AI-generated narration for chapter intros.",
+      "description": "Implemented 5 chapters with CHAPTERS constant in rooms.js: Village Ruins (Goblin Tinker 40hp), Sunken Archives (Drowned Scholar 70hp), Ironhold Depths (Iron Warden 100hp), Ember Wastes (Ember Tyrant 150hp), Aetherwyrm's Crucible (Aetherwyrm 200hp). Chapter-aware dungeon generation with unique room sequences, enemies, bosses. Branching choices after each boss (2 paths). Chapter intro/branch overlay screens in renderer.js. HUD shows chapter name. Save v2 with chapter state (backward compat). Bundle: 110238 bytes.",
       "priority": "high",
       "assigned_to": "workflow",
       "source": "spec-028",
-      "file_paths": "docs/pages/dragon/js2/rooms.js, docs/pages/dragon/js2/game.js",
-      "status": "pending",
+      "file_paths": "docs/pages/dragon/src/rooms.js, docs/pages/dragon/src/game.js, docs/pages/dragon/src/renderer.js",
+      "status": "completed",
+      "completed_at": "2026-02-11T06:00:00Z",
+      "completed_by": "claude-code",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
     },
     {
       "id": "phoenix_permadeath_023",
       "title": "Project Phoenix: Permadeath System with Checksum Validation",
-      "description": "Implement permadeath: On HP=0, show death screen with AI-generated epitaph, clear localStorage save. Add checksum validation to prevent save tampering. New game after death must have different AI dialogue. Enforce save wipe on death \u2014 no recovery.",
+      "description": "Implemented permadeath: FNV-1a checksum on save v3 (rejects tampered data), death clears localStorage save immediately, death counter persists for unique AI dialogue seeds, AI epitaph via Ollama slate-fast (4s timeout, 8 static fallbacks), enhanced death screen with stats/word-wrapped epitaph/pulsing reboot prompt. Reboot clears permadeath + save. Backward compat v1/v2/v3 loads. Bundle: 117618 bytes.",
       "priority": "medium",
       "assigned_to": "workflow",
       "source": "spec-028",
-      "file_paths": "docs/pages/dragon/js2/game.js, docs/pages/dragon/js2/systems.js",
-      "status": "pending",
+      "file_paths": "docs/pages/dragon/src/game.js, docs/pages/dragon/src/systems.js",
+      "status": "completed",
+      "completed_at": "2026-02-12T06:45:00Z",
+      "completed_by": "claude-code",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
     },
     {
@@ -629,8 +636,9 @@
       "priority": "medium",
       "assigned_to": "workflow",
       "source": "spec-028",
-      "file_paths": "docs/pages/dragon/js2/renderer.js, docs/pages/dragon/js2/game.js",
-      "status": "pending",
+      "file_paths": "docs/pages/dragon/src/game.js",
+      "status": "completed",
+      "completed_at": "2026-02-12T07:00:00Z",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
     },
     {
@@ -641,12 +649,13 @@
       "assigned_to": "workflow",
       "source": "spec-028",
       "file_paths": "docs/pages/dragon/build.py, docs/pages/forge.html",
-      "status": "pending",
+      "status": "completed",
+      "completed_at": "2026-02-10T20:00:00Z",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
-  "last_cleaned": "2026-02-11T01:00:45.501869+00:00",
-  "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
-  "last_updated": "2026-02-11T01:00:45.501869+00:00"
+  "last_cleaned": "2026-02-11T14:55:40.433455+00:00",
+  "clean_reason": "Workflow cleanup: 0 removed, 0 reset",
+  "last_updated": "2026-02-11T14:55:40.433455+00:00"
 }

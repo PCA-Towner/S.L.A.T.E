@@ -138,33 +138,39 @@ MODEL_MAP = {
 # ─── Ollama Interface ────────────────────────────────────────────────────────
 
 class OllamaClient:
-    """Local inference client for Ollama."""
-    
+    """Local inference client for Ollama.
+
+    Delegates to slate_core.ollama_client.OllamaClient for actual API calls.
+    Maintains cached property interface for backward compatibility.
+    """
+
     def __init__(self, base_url: str = OLLAMA_URL):
         self.base_url = base_url
+        try:
+            from slate_core.ollama_client import OllamaClient as _SharedClient
+            self._client = _SharedClient(base_url=base_url)
+        except ImportError:
+            self._client = None
         self._available = None
         self._models = None
-    
+
     @property
     def available(self) -> bool:
         if self._available is None:
             self._check()
         return self._available
-    
+
     @property
     def models(self) -> list:
         if self._models is None:
             self._check()
         return self._models or []
-    
+
     def _check(self):
-        try:
-            req = urllib.request.Request(f"{self.base_url}/api/tags", method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                data = json.loads(resp.read())
-            self._models = [m["name"] for m in data.get("models", [])]
-            self._available = True
-        except Exception:
+        if self._client:
+            self._available = self._client.is_running()
+            self._models = self._client.list_models() if self._available else []
+        else:
             self._available = False
             self._models = []
     

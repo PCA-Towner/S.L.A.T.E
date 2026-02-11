@@ -110,6 +110,7 @@ class TestRunBenchmarks:
         assert isinstance(result["benchmarks"], list)
 
     # Modified: 2026-02-09T05:00:00Z | Author: COPILOT | Change: Update expected count from 5 to 6 after K8s benchmark addition
-    def test_six_benchmarks(self):
+    # Modified: 2026-02-11T07:15:00Z | Author: COPILOT | Change: Update expected count from 6 to 7 after honesty audit benchmark addition
+    def test_seven_benchmarks(self):
         result = run_benchmarks()
-        assert len(result["benchmarks"]) == 6
+        assert len(result["benchmarks"]) == 7

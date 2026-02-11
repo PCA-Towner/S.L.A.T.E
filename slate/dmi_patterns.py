@@ -5,12 +5,12 @@ DMI Patterns — Regex, AST, and Heuristic Libraries
 ====================================================
 Pattern definitions for classifying code into the three magic tiers:
 - Deep Magic (theoretical/mathematical)
-- Black Magic (unexplained/empirical)
+- Empirical Magic (unexplained/empirical)
 - Heavy Wizardry (hardware/platform-specific)
 
 Based on The Jargon File (catb.org/jargon) terminology:
   "Deep Magic" — code derived from arcane theoretical knowledge
-  "Black Magic" — code that works but nobody knows why
+  "Empirical Magic" — code that works but nobody knows why
   "Heavy Wizardry" — code exploiting obscure hardware/OS behavior
 """
 
@@ -30,8 +30,8 @@ COMMENT_KEYWORDS: dict[str, list[str]] = {
         "number theory", "Galois", "category theory", "group homomorphism",
         "Fourier", "spectral", "eigenvalue", "convolution theorem",
     ],
-    "black_magic": [
-        "black magic", "magic number", "hack", "voodoo", "dark arts",
+    "empirical_magic": [
+        "empirical magic", "magic number", "hack", "voodoo", "dark arts",
         "don't touch", "nobody knows why", "do not modify", "cursed",
         "here be dragons", "I have no idea", "unexplained", "witchcraft",
         "cargo cult", "duct tape", "works but", "empirical constant",
@@ -67,7 +67,7 @@ DEEP_MAGIC_IMPORTS = re.compile(
     r"networkx\.algorithms|torch\.fft|tensorflow\.signal)\b"
 )
 
-BLACK_MAGIC_IMPORTS = re.compile(
+EMPIRICAL_MAGIC_IMPORTS = re.compile(
     r"\b(?:struct\.pack|struct\.unpack|ctypes\.cast|"
     r"ctypes\.POINTER|array\.array|memoryview|mmap\.mmap|"
     r"dis\.dis|opcode|bytecode|types\.CodeType)\b"
@@ -101,7 +101,7 @@ DEEP_MAGIC_CODE_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
-BLACK_MAGIC_CODE_PATTERNS = re.compile(
+EMPIRICAL_MAGIC_CODE_PATTERNS = re.compile(
     r"|".join([
         r"0x[0-9a-fA-F]{6,}",                 # Large hex constants
         r">> \d+ & 0x",                        # Bit manipulation chains
@@ -143,7 +143,7 @@ HEAVY_WIZARDRY_CODE_PATTERNS = re.compile(
 KNOWN_SIGNATURES: list[dict] = [
     {
         "name": "Quake III Fast Inverse Square Root",
-        "type": "black_magic",
+        "type": "empirical_magic",
         "confidence": 0.99,
         "patterns": [
             re.compile(r"0x5f3759df", re.IGNORECASE),
@@ -154,7 +154,7 @@ KNOWN_SIGNATURES: list[dict] = [
     },
     {
         "name": "Duff's Device",
-        "type": "black_magic",
+        "type": "empirical_magic",
         "confidence": 0.95,
         "patterns": [
             re.compile(r"switch\s*\(.*%\s*8\).*case\s+0:.*do\s*{", re.DOTALL),
@@ -237,7 +237,7 @@ RISK_WEIGHTS: dict[str, dict[str, Any]] = {
         "description": "High base risk — theoretical invariants are fragile. "
                        "Modification penalty if refactored without proof.",
     },
-    "black_magic": {
+    "empirical_magic": {
         "base_risk": 75.0,
         "modification_penalty": 30.0,
         "description": "Highest base risk — behavior is empirical, not proven. "

@@ -1,0 +1,125 @@
+{
+  "benchmark_date": "2026-02-11T06:48:00-05:00",
+  "tokenizer": "cl100k_base (BPE)",
+  "prompts_tested": 5,
+  "total_original_tokens": 632,
+  "total_stacked_tokens": 758,
+  "averages": {
+    "synthlang_word_savings_pct": 5.0,
+    "synthlang_bpe_savings_pct": -30.0,
+    "stacked_bpe_savings_pct": -24.5,
+    "semantic_fidelity_pct": 94.3
+  },
+  "claims": {
+    "claim_1_word_savings": {
+      "status": "REFUTED",
+      "measured": 5.0,
+      "claimed": 48.6,
+      "note": "Measured 5.0% vs claimed 48.6%"
+    },
+    "claim_2_bpe_savings": {
+      "status": "REFUTED",
+      "measured": -30.0,
+      "claimed": 70,
+      "note": "Measured -30.0% BPE vs claimed ~70%"
+    },
+    "claim_3_stacked_99pct": {
+      "status": "REFUTED",
+      "measured": -24.5,
+      "claimed": 99.2,
+      "note": "Measured -24.5% stacked vs claimed 99.2%"
+    },
+    "claim_4_semantic_fidelity": {
+      "status": "CONFIRMED",
+      "measured": 94.3,
+      "claimed": 100,
+      "note": "Measured 94.3% concept retention"
+    },
+    "claim_5_cjk_density": {
+      "status": "REFUTED",
+      "measured_savings": -180.0,
+      "cjk_tokens": 28,
+      "english_tokens": 10,
+      "note": "CJK: 28 tokens vs English: 10 tokens (-180.0% savings)"
+    }
+  },
+  "immediate_wins": [],
+  "future_items": [
+    "LLMLingua 20x integration (not yet available, roadmap v3.5)",
+    "99.2% stacked claim requires LLMLingua + model-native symbols (not achievable with regex)",
+    "Quantum-linguistics AGI: pure speculation, no actionable implementation",
+    "Self-referential glyph embeddings: requires custom tokenizer training"
+  ],
+  "per_prompt": [
+    {
+      "prompt_name": "slate_agent_instruction",
+      "original_tokens": 117,
+      "original_words": 90,
+      "synthlang_tokens": 139,
+      "whitespace_tokens": 117,
+      "stacked_tokens": 125,
+      "synthlang_word_savings_pct": 2.2,
+      "synthlang_bpe_savings_pct": -18.8,
+      "stacked_bpe_savings_pct": -6.8,
+      "semantic_fidelity_pct": 100.0,
+      "original_chars": 597,
+      "stacked_chars": 432
+    },
+    {
+      "prompt_name": "mcp_tool_description",
+      "original_tokens": 134,
+      "original_words": 101,
+      "synthlang_tokens": 158,
+      "whitespace_tokens": 134,
+      "stacked_tokens": 158,
+      "synthlang_word_savings_pct": 3.0,
+      "synthlang_bpe_savings_pct": -17.9,
+      "stacked_bpe_savings_pct": -17.9,
+      "semantic_fidelity_pct": 100.0,
+      "original_chars": 732,
+      "stacked_chars": 619
+    },
+    {
+      "prompt_name": "workflow_config",
+      "original_tokens": 166,
+      "original_words": 105,
+      "synthlang_tokens": 192,
+      "whitespace_tokens": 145,
+      "stacked_tokens": 170,
+      "synthlang_word_savings_pct": 1.9,
+      "synthlang_bpe_savings_pct": -15.7,
+      "stacked_bpe_savings_pct": -2.4,
+      "semantic_fidelity_pct": 100.0,
+      "original_chars": 787,
+      "stacked_chars": 643
+    },
+    {
+      "prompt_name": "technical_analysis",
+      "original_tokens": 85,
+      "original_words": 66,
+      "synthlang_tokens": 149,
+      "whitespace_tokens": 85,
+      "stacked_tokens": 149,
+      "synthlang_word_savings_pct": 16.7,
+      "synthlang_bpe_savings_pct": -75.3,
+      "stacked_bpe_savings_pct": -75.3,
+      "semantic_fidelity_pct": 71.4,
+      "original_chars": 539,
+      "stacked_chars": 346
+    },
+    {
+      "prompt_name": "grok_mega_prompt_sample",
+      "original_tokens": 130,
+      "original_words": 91,
+      "synthlang_tokens": 159,
+      "whitespace_tokens": 130,
+      "stacked_tokens": 156,
+      "synthlang_word_savings_pct": 1.1,
+      "synthlang_bpe_savings_pct": -22.3,
+      "stacked_bpe_savings_pct": -20.0,
+      "semantic_fidelity_pct": 100.0,
+      "original_chars": 679,
+      "stacked_chars": 564
+    }
+  ]
+}

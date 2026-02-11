@@ -46,6 +46,28 @@ class DispatchResult:
     caller: str = "copilot"
 
 
+@dataclass
+class ReductionResult:
+    """Result from token-reduction middleware."""
+    original: str
+    compressed: str
+    original_tokens: int
+    compressed_tokens: int
+    reduction_ratio: float  # compressed/original (lower = more compression)
+    overhead_ms: float  # time spent on compression pass
+    skipped: bool = False  # True if output was already short enough
+
+    @property
+    def tokens_saved(self) -> int:
+        return self.original_tokens - self.compressed_tokens
+
+    @property
+    def savings_pct(self) -> float:
+        if self.original_tokens == 0:
+            return 0.0
+        return round((1 - self.reduction_ratio) * 100, 1)
+
+
 class SubagentRouter:
     """Routes tasks to specialized local Ollama subagents with full logging.
 
@@ -316,6 +338,109 @@ class SubagentRouter:
                     results[idx] = "code"  # safe fallback
         return results
 
+    # ── Token Reduction Middleware ────────────────────────────────
+
+    def reduce(self, verbose_output: str, task_type: str = "generic",
+               max_sentences: int = 3) -> "ReductionResult":
+        """Compress verbose GPU output using slate-fast before returning to Claude.
+
+        This is the core token-reduction middleware. Takes long output from
+        slate-coder (12B) and compresses it through slate-fast (3B) which
+        is ~3x faster and produces Claude-ready compressed summaries.
+
+        Returns ReductionResult with original/compressed token counts and ratio.
+        """
+        original_tokens = len(verbose_output.split())
+
+        # Skip reduction for already-short outputs
+        if original_tokens <= 50:
+            return ReductionResult(
+                original=verbose_output,
+                compressed=verbose_output,
+                original_tokens=original_tokens,
+                compressed_tokens=original_tokens,
+                reduction_ratio=1.0,
+                overhead_ms=0.0,
+                skipped=True,
+            )
+
+        reduction_prompts = {
+            "review": (
+                "Extract ONLY actionable findings from this code review. "
+                "For each finding: one line with severity (HIGH/MED/LOW), "
+                "the issue, and the fix. Skip praise and filler.\n\n"
+            ),
+            "plan": (
+                "Compress this plan into a numbered list of concrete actions. "
+                "One line per step. Remove all explanation and justification.\n\n"
+            ),
+            "code": (
+                "Extract ONLY the code from this output. Remove all explanation, "
+                "comments about what the code does, and preamble. Return raw code only.\n\n"
+            ),
+            "summarize": (
+                f"Re-summarize this in {max_sentences} sentences max. "
+                "Remove all filler words and hedging.\n\n"
+            ),
+            "generic": (
+                f"Compress this to {max_sentences} sentences. Keep only facts, "
+                "findings, and actionable items. Remove all filler.\n\n"
+            ),
+        }
+
+        prompt_prefix = reduction_prompts.get(task_type, reduction_prompts["generic"])
+        prompt = prompt_prefix + verbose_output[:3000]
+
+        start = time.perf_counter()
+        result = self._dispatch(
+            "slate-fast", prompt,
+            max_tokens=150, temperature=0.1,
+            task_type="reduce"
+        )
+        overhead_ms = (time.perf_counter() - start) * 1000
+
+        compressed = result.response if result.response else verbose_output
+        compressed_tokens = len(compressed.split())
+
+        return ReductionResult(
+            original=verbose_output,
+            compressed=compressed,
+            original_tokens=original_tokens,
+            compressed_tokens=compressed_tokens,
+            reduction_ratio=round(compressed_tokens / original_tokens, 3) if original_tokens > 0 else 1.0,
+            overhead_ms=round(overhead_ms, 1),
+            skipped=False,
+        )
+
+    def dispatch_reduced(self, task_type: str, prompt: str,
+                         max_tokens: int = 500) -> tuple["DispatchResult", "ReductionResult | None"]:
+        """Dispatch to the best model for task_type, then compress via reduce().
+
+        Returns (original_result, reduction_result). If the output is short
+        enough, reduction_result.skipped will be True.
+
+        Use this instead of generate/review/plan when you want Claude to
+        receive compressed output.
+        """
+        model_map = {
+            "code": ("slate-coder", 500),
+            "review": ("slate-coder", 400),
+            "plan": ("slate-planner", 300),
+            "summarize": ("slate-fast", 100),
+            "classify": ("slate-fast", 5),
+        }
+        model, default_max = model_map.get(task_type, ("slate-coder", 300))
+        max_tok = max_tokens if max_tokens != 500 else default_max
+
+        result = self._dispatch(model, prompt, max_tokens=max_tok,
+                                temperature=0.2, task_type=task_type)
+
+        if result.error:
+            return result, None
+
+        reduction = self.reduce(result.response, task_type=task_type)
+        return result, reduction
+
     def session_stats(self) -> dict:
         """Return session statistics."""
         stats = dict(self._session_stats)
@@ -463,6 +588,46 @@ def main():
     elif cmd == "stats":
         stats = SubagentRouter.get_log_stats()
         print(json.dumps(stats, indent=2))
+
+    elif cmd == "reduce":
+        text = sys.stdin.read() if not sys.stdin.isatty() else args
+        reduction = router.reduce(text, task_type="generic")
+        print(f"Original: {reduction.original_tokens} tokens")
+        print(f"Compressed: {reduction.compressed_tokens} tokens")
+        print(f"Savings: {reduction.savings_pct}% ({reduction.tokens_saved} tokens saved)")
+        print(f"Overhead: {reduction.overhead_ms:.0f}ms")
+        print(f"\n{reduction.compressed}")
+
+    elif cmd == "benchmark-reduce":
+        print("=== Token Reduction Benchmark ===\n")
+        # Generate verbose output, then compress it
+        test_tasks = [
+            ("review", "Review this function:\ndef calculate(data):\n    total = 0\n    for item in data:\n        if item > 0:\n            total += item * 2\n        else:\n            total -= abs(item)\n    return total"),
+            ("plan", "Design a caching layer for the SLATE dashboard API"),
+            ("code", "Write a Python function that monitors GPU memory usage"),
+        ]
+        total_saved = 0
+        total_original = 0
+        for task_type, prompt in test_tasks:
+            print(f"--- {task_type.upper()} ---")
+            result, reduction = router.dispatch_reduced(task_type, prompt)
+            if reduction and not reduction.skipped:
+                print(f"  Original:   {reduction.original_tokens} tokens")
+                print(f"  Compressed: {reduction.compressed_tokens} tokens")
+                print(f"  Savings:    {reduction.savings_pct}% ({reduction.tokens_saved} saved)")
+                print(f"  Overhead:   {reduction.overhead_ms:.0f}ms")
+                total_saved += reduction.tokens_saved
+                total_original += reduction.original_tokens
+            elif reduction and reduction.skipped:
+                print(f"  Skipped (output already short: {reduction.original_tokens} tokens)")
+                total_original += reduction.original_tokens
+            else:
+                print(f"  Error: {result.error}")
+            print()
+
+        if total_original > 0:
+            print(f"=== TOTAL: {total_saved}/{total_original} tokens saved "
+                  f"({round(total_saved/total_original*100, 1)}%) ===")
 
     else:
         print(f"Unknown command: {cmd}")

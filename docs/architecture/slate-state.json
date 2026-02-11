@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-02-11T04:04:13.916379",
+  "python_version": "3.11.9",
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "vram_total": 16303,
+      "vram_used": 6250,
+      "utilization": 7
+    },
+    {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "vram_total": 16303,
+      "vram_used": 1,
+      "utilization": 0
+    }
+  ],
+  "services": {
+    "ollama": {
+      "status": "online",
+      "port": 11434
+    },
+    "dashboard": {
+      "status": "online",
+      "port": 8080
+    },
+    "foundry": {
+      "status": "offline",
+      "port": 5272
+    },
+    "lmstudio": {
+      "status": "offline",
+      "port": 1234
+    },
+    "chromadb": {
+      "status": "offline",
+      "port": 8000
+    }
+  },
+  "ollama_models": [
+    "codellama:13b",
+    "slate-planner:latest",
+    "slate-fast:latest",
+    "slate-coder:latest",
+    "llama3.2:3b",
+    "nomic-embed-text:latest",
+    "mistral-nemo:latest",
+    "phi:latest",
+    "llama3.2:latest",
+    "llama2:latest",
+    "mistral:latest"
+  ],
+  "specs": {
+    "total": 35,
+    "full": 8,
+    "partial": 19,
+    "bare": 8
+  },
+  "modules": {
+    "total": 159,
+    "broken": 0
+  },
+  "tasks": {
+    "total": 0,
+    "by_status": {}
+  },
+  "runner": {
+    "configured": true
+  }
+}

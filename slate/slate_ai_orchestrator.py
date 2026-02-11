@@ -61,61 +61,42 @@ class AITask:
 
 
 class OllamaClient:
-    """Client for Ollama API."""
+    """Client for Ollama API.
+
+    Uses slate_core.ollama_client for API calls, with CLI fallback for warmup.
+    """
 
     def __init__(self):
         self.base_url = OLLAMA_URL
-        self.available = self._check_available()
-        self.loaded_models = set()
-
-    def _check_available(self) -> bool:
+        self.loaded_models: set = set()
         try:
-            result = subprocess.run(
-                ["ollama", "list"],
-                capture_output=True, text=True, timeout=10
-            )
-            return result.returncode == 0
-        except Exception:
-            return False
+            from slate_core.ollama_client import OllamaClient as _SharedClient
+            self._client = _SharedClient(base_url=OLLAMA_URL)
+            self.available = self._client.is_running()
+        except ImportError:
+            self._client = None
+            self.available = False
 
     def list_models(self) -> List[str]:
         """List available models."""
-        try:
-            result = subprocess.run(
-                ["ollama", "list"],
-                capture_output=True, text=True, timeout=10
-            )
-            if result.returncode == 0:
-                lines = result.stdout.strip().split('\n')[1:]  # Skip header
-                return [line.split()[0] for line in lines if line.strip()]
-        except Exception:
-            pass
+        if self.available and self._client:
+            return self._client.list_models()
         return []
 
     def generate(self, model: str, prompt: str, system: str = "", timeout: int = 120) -> str:
         """Generate response from model."""
-        if not self.available:
+        if not self.available or not self._client:
             return "[Ollama not available]"
-
-        full_prompt = f"{system}\n\n{prompt}" if system else prompt
-
-        try:
-            result = subprocess.run(
-                ["ollama", "run", model, full_prompt],
-                capture_output=True, text=True, timeout=timeout
-            )
-            if result.returncode == 0:
-                return result.stdout.strip()
-            return f"[Error: {result.stderr}]"
-        except subprocess.TimeoutExpired:
-            return "[Timeout]"
-        except Exception as e:
-            return f"[Error: {e}]"
+        result = self._client.generate(
+            prompt=prompt, model=model, system=system, timeout=timeout
+        )
+        if result.get("error"):
+            return f"[Error: {result['error']}]"
+        return result.get("response", "")
 
     def warmup(self, model: str) -> bool:
         """Warmup a model by loading it."""
         try:
-            # Simple prompt to load model into memory
             result = subprocess.run(
                 ["ollama", "run", model, "Hello"],
                 capture_output=True, text=True, timeout=60

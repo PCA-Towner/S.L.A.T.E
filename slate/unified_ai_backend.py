@@ -40,6 +40,8 @@ Usage:
     python slate/unified_ai_backend.py --route "code_generation"
 """
 
+# Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add AIScheduler import for GPU scheduling enforcement
+# Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add traffic data collection — wire TokenCounter + slate_analytics into execute()
 import argparse
 import json
 import logging
@@ -57,6 +59,48 @@ from typing import Any, Optional
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(WORKSPACE_ROOT))
+
+# ── Traffic Data Collection ──────────────────────────────────────────────────
+# Token metering (per-call JSONL ledger) + analytics (daily JSON aggregates).
+# TokenCounter records every inference call with GPU temp, energy cost, agent.
+# slate_analytics.record_tokens() maintains the daily provider-level breakdown
+# that feeds the dashboard /api/analytics endpoints.
+_token_counter = None
+_analytics_available = False
+
+def _get_token_counter():
+    """Lazy-init singleton TokenCounter to avoid circular imports."""
+    global _token_counter
+    if _token_counter is None:
+        try:
+            from slate.token_counter import TokenCounter
+            _token_counter = TokenCounter()
+        except Exception as e:
+            logging.getLogger("slate.unified_ai_backend").debug(
+                f"TokenCounter unavailable (non-critical): {e}"
+            )
+            _token_counter = False  # Sentinel: tried and failed
+    return _token_counter if _token_counter is not False else None
+
+def _record_analytics(provider: str, model: str, prompt_tokens: int,
+                      completion_tokens: int):
+    """Record to daily analytics (best-effort, non-blocking)."""
+    global _analytics_available
+    try:
+        from slate.slate_analytics import record_tokens
+        record_tokens(
+            provider=provider,
+            input_tokens=prompt_tokens,
+            output_tokens=completion_tokens,
+            model=model,
+        )
+        _analytics_available = True
+    except Exception as e:
+        if _analytics_available:
+            logging.getLogger("slate.unified_ai_backend").debug(
+                f"Analytics record_tokens failed (non-critical): {e}"
+            )
+            _analytics_available = False
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -956,7 +1000,11 @@ class CopilotCliProvider:
 class UnifiedAIBackend:
     """Routes AI tasks to the best available local provider."""
 
-    def __init__(self):
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add AIScheduler for GPU scheduling enforcement across IDEs/CLIs
+    # Local GPU providers that MUST go through the scheduler
+    LOCAL_GPU_PROVIDERS = {"ollama", "lmstudio", "foundry"}
+
+    def __init__(self, enforce_scheduling: bool = True):
         self.providers = {
             "ollama": OllamaProvider(),
             "claude_code": ClaudeCodeProvider(),
@@ -968,6 +1016,20 @@ class UnifiedAIBackend:
         self._status_cache: dict[str, ProviderStatus] = {}
         self._cache_time: float = 0
         self._cache_ttl: float = 30.0  # seconds
+        self.enforce_scheduling = enforce_scheduling
+        self._scheduler = None  # Lazy-loaded to avoid circular imports
+
+    def _get_scheduler(self):
+        """Lazy-load the AIScheduler (avoids import-time overhead when not needed)."""
+        if self._scheduler is None:
+            try:
+                from slate.slate_ai_scheduler import AIScheduler
+                self._scheduler = AIScheduler()
+                logger.info("AIScheduler loaded — GPU scheduling enforcement active")
+            except Exception as e:
+                logger.warning(f"AIScheduler unavailable, GPU scheduling bypassed: {e}")
+                self._scheduler = False  # Sentinel: tried and failed
+        return self._scheduler if self._scheduler is not False else None
 
     def get_all_status(self) -> dict[str, ProviderStatus]:
         """Get status of all providers (cached)."""
@@ -1027,10 +1089,18 @@ class UnifiedAIBackend:
         }
         return models.get(provider, defaults.get(provider, "slate-fast"))
 
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Enforce GPU scheduling for local providers via AIScheduler file-locked queue
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add task_type parameter to execute() for accurate traffic recording
     def execute(self, task: str, provider_override: Optional[str] = None,
                 model_override: Optional[str] = None,
-                max_tokens: int = 2048, temperature: float = 0.7) -> InferenceResult:
+                max_tokens: int = 2048, temperature: float = 0.7,
+                task_type: Optional[str] = None) -> InferenceResult:
         """Execute an AI task with automatic provider selection and failover.
+
+        GPU scheduling enforcement:
+            When the selected provider is a local GPU provider (ollama, lmstudio, foundry),
+            the task is registered with AIScheduler's file-locked queue. This ensures
+            concurrent IDEs/CLIs coordinate GPU access instead of flooding VRAM.
 
         Args:
             task: The task/prompt to execute
@@ -1038,12 +1108,17 @@ class UnifiedAIBackend:
             model_override: Force a specific model
             max_tokens: Max tokens to generate
             temperature: Sampling temperature
+            task_type: Explicit task type override. When provided, skips
+                auto-classification so traffic recording reflects the caller's
+                intent (e.g. "classification", "code_generation") rather than
+                the scheduler's auto-classified type.
 
         Returns:
             InferenceResult with the response
         """
-        # Classify task
-        task_type = self.classify_task(task)
+        # Classify task — use caller's explicit type if provided
+        if task_type is None:
+            task_type = self.classify_task(task)
 
         # Get provider list
         if provider_override:
@@ -1066,19 +1141,91 @@ class UnifiedAIBackend:
                 continue
 
             model = model_override or self.get_model_for_task(task_type, provider_name)
+
+            # ── GPU Scheduling Gate ──────────────────────────────────────────
+            # For local GPU providers, check scheduler before executing.
+            # This provides cross-process coordination via file-locked queue.
+            if self.enforce_scheduling and provider_name in self.LOCAL_GPU_PROVIDERS:
+                scheduler = self._get_scheduler()
+                if scheduler:
+                    # Check GPU health — reject if all GPUs are thermal/memory throttled
+                    if not scheduler.can_accept_task():
+                        logger.warning(
+                            f"Scheduler: GPU health check FAILED for {provider_name}. "
+                            f"All GPUs throttled/paused. Trying next provider."
+                        )
+                        continue
+
+                    # Register task in scheduler queue for visibility + coordination
+                    sched_task = scheduler.add_task(
+                        task_type=task_type,
+                        description=task[:200],  # Truncate for queue readability
+                        payload={
+                            "provider": provider_name,
+                            "model": model,
+                            "source": "unified_ai_backend",
+                            "max_tokens": max_tokens,
+                        },
+                    )
+                    logger.info(
+                        f"Scheduler: Registered {sched_task.task_id} "
+                        f"({task_type} → {model} on {provider_name})"
+                    )
+            # ── End Scheduling Gate ──────────────────────────────────────────
+
             logger.info(f"Executing on {provider_name} with model {model} (task_type={task_type})")
 
-            result = provider.generate(
-                prompt=task,
-                model=model,
-                max_tokens=max_tokens,
-                temperature=temperature,
-            )
+            # Acquire GPU concurrency slot for local providers
+            gpu_slot_acquired = False
+            if self.enforce_scheduling and provider_name in self.LOCAL_GPU_PROVIDERS:
+                scheduler = self._get_scheduler()
+                if scheduler:
+                    gpu_slot_acquired = scheduler.acquire_gpu_slot(timeout=30.0)
+                    if not gpu_slot_acquired:
+                        logger.warning(
+                            f"Scheduler: GPU concurrency limit reached "
+                            f"(max {scheduler.MAX_CONCURRENT_GPU_TASKS if hasattr(scheduler, 'MAX_CONCURRENT_GPU_TASKS') else 3}). "
+                            f"Trying next provider."
+                        )
+                        continue
+
+            try:
+                result = provider.generate(
+                    prompt=task,
+                    model=model,
+                    max_tokens=max_tokens,
+                    temperature=temperature,
+                )
+            finally:
+                # Always release GPU slot
+                if gpu_slot_acquired:
+                    scheduler = self._get_scheduler()
+                    if scheduler:
+                        scheduler.release_gpu_slot()
 
             if result.success:
+                # ── Traffic Data Recording ──────────────────────────────────
+                # Record every successful inference call to both:
+                # 1. TokenCounter (per-call JSONL ledger with GPU temp, energy)
+                # 2. slate_analytics (daily JSON aggregate for dashboard)
+                self._record_traffic(
+                    provider_name=provider_name,
+                    model=model,
+                    result=result,
+                    task_type=task_type,
+                )
+                # ── End Traffic Data Recording ──────────────────────────────
+
+                # Mark scheduler task completed if we registered one
+                if (self.enforce_scheduling and provider_name in self.LOCAL_GPU_PROVIDERS):
+                    self._mark_scheduler_task_complete(task_type, model, success=True)
                 return result
             else:
                 logger.warning(f"Provider {provider_name} failed: {result.error}")
+                # Mark scheduler task failed
+                if (self.enforce_scheduling and provider_name in self.LOCAL_GPU_PROVIDERS):
+                    self._mark_scheduler_task_complete(task_type, model, success=False,
+                                                       error=result.error)
 
         # All providers failed
         return InferenceResult(
@@ -1089,6 +1236,87 @@ class UnifiedAIBackend:
             error=f"All providers failed for task type '{task_type}'. "
                   f"Tried: {', '.join(provider_list)}",
         )
+
+    # Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add _record_traffic for per-call metering + daily analytics
+    def _record_traffic(self, provider_name: str, model: str,
+                        result: 'InferenceResult', task_type: str = "unknown"):
+        """Record inference traffic to TokenCounter (JSONL) and slate_analytics (daily JSON).
+
+        This is best-effort — analytics failures never block inference.
+        Both systems are append-only and thread-safe.
+        """
+        # Estimate prompt vs completion token split
+        # InferenceResult only has total `tokens`; split heuristically
+        total_tokens = result.tokens or 0
+        duration_ms = result.duration_ms or 0
+
+        # Heuristic: prompt ≈ 30% of total, completion ≈ 70% for generative tasks
+        # This is imprecise but better than 0. Providers with real counts
+        # (like Ollama API response) will override via record_from_ollama_response.
+        prompt_tokens = int(total_tokens * 0.3)
+        completion_tokens = total_tokens - prompt_tokens
+
+        # ── 1. TokenCounter (per-call JSONL ledger) ────────────────────────
+        counter = _get_token_counter()
+        if counter:
+            try:
+                from slate.token_counter import InferenceEvent
+                # Determine GPU ID from provider config (best effort)
+                gpu_id = 0
+                if provider_name == "ollama":
+                    # slate-fast runs on GPU 1, everything else GPU 0
+                    if "fast" in model:
+                        gpu_id = 1
+
+                event = InferenceEvent(
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    agent="unified_ai_backend",
+                    model=model,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    duration_ms=int(duration_ms),
+                    gpu_id=gpu_id,
+                    context=f"task_type={task_type},provider={provider_name}",
+                )
+                counter.record(event)
+                logger.debug(
+                    f"Traffic: Recorded {total_tokens} tokens "
+                    f"({model} on {provider_name}, {duration_ms:.0f}ms)"
+                )
+            except Exception as e:
+                logger.debug(f"TokenCounter record failed (non-critical): {e}")
+
+        # ── 2. slate_analytics (daily JSON aggregate) ─────────────────────
+        _record_analytics(
+            provider=provider_name,
+            model=model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+        )
+
+    def _mark_scheduler_task_complete(self, task_type: str, model: str,
+                                       success: bool, error: str = ""):
+        """Update the scheduler queue to mark the most recent matching task as complete/failed."""
+        scheduler = self._get_scheduler()
+        if not scheduler:
+            return
+        try:
+            # Find the most recent pending task from unified_ai_backend
+            for task in reversed(scheduler.completed_tasks + scheduler.task_queue):
+                if (task.task_type == task_type
+                        and task.payload.get("source") == "unified_ai_backend"
+                        and task.status.value in ("pending", "running")):
+                    from slate.slate_ai_scheduler import TaskStatus
+                    task.status = TaskStatus.COMPLETED if success else TaskStatus.FAILED
+                    task.completed_at = datetime.now(timezone.utc).isoformat()
+                    if not success:
+                        task.error = error
+                    if task not in scheduler.completed_tasks:
+                        scheduler.completed_tasks.append(task)
+                    scheduler._save_queue()
+                    break
+        except Exception as e:
+            logger.debug(f"Scheduler task completion update failed (non-critical): {e}")
 
     # Modified: 2026-02-10T18:00:00Z | Author: COPILOT | Change: Add cross-verification pipeline
     def verify(self, content: str, task_type: str = "verification",

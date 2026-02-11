@@ -231,60 +231,26 @@ class GPUHealthStatus:
 # OLLAMA CLIENT
 # ═══════════════════════════════════════════════════════════════════════
 
-class OllamaClient:
-    """Client for Ollama API."""
-
-    def __init__(self):
-        self.base_url = OLLAMA_URL
-
-    def _request(self, path: str, data: dict | None = None, timeout: int = 120) -> dict:
-        url = f"{self.base_url}{path}"
-        if data:
-            body = json.dumps(data).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-        else:
-            req = urllib.request.Request(url)
-        resp = urllib.request.urlopen(req, timeout=timeout)
-        return json.loads(resp.read().decode("utf-8"))
-
-    def is_running(self) -> bool:
-        try:
-            self._request("/api/tags", timeout=3)
-            return True
-        except Exception:
-            return False
-
-    def list_models(self) -> list[str]:
-        try:
-            data = self._request("/api/tags", timeout=5)
-            return [m.get("name", "") for m in data.get("models", [])]
-        except Exception:
-            return []
-
-    def running_models(self) -> list[dict]:
-        try:
-            data = self._request("/api/ps", timeout=5)
-            return data.get("models", [])
-        except Exception:
-            return []
-
-    def generate(self, model: str, prompt: str, system: str = "",
-                 temperature: float = 0.7, max_tokens: int = 2048) -> dict:
-        data = {
-            "model": model,
-            "prompt": prompt,
-            "stream": False,
-            "keep_alive": "24h",
-            "options": {"temperature": temperature, "num_predict": max_tokens, "num_gpu": 999},
-        }
-        if system:
-            data["system"] = system
-        return self._request("/api/generate", data, timeout=300)
+try:
+    from slate_core.ollama_client import OllamaClient
+except ImportError:
+    # Fallback: minimal OllamaClient if slate_core not available
+    class OllamaClient:  # type: ignore[no-redef]
+        """Fallback Ollama client."""
+        def __init__(self, **kwargs): self.base_url = OLLAMA_URL
+        def is_running(self) -> bool: return False
+        def list_models(self) -> list[str]: return []
+        def running_models(self) -> list[dict]: return []
+        def generate(self, prompt: str, **kwargs) -> dict: return {"response": "", "error": "no client"}
 
 
 # ═══════════════════════════════════════════════════════════════════════
 # AI SCHEDULER
 # ═══════════════════════════════════════════════════════════════════════
+
+# Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add GPU execution semaphore file for cross-process concurrency control
+GPU_EXEC_LOCK_FILE = WORKSPACE_ROOT / ".slate_gpu_exec.lock"
+MAX_CONCURRENT_GPU_TASKS = 3  # Max simultaneous GPU inference calls across all processes
 
 class AIScheduler:
     """Intelligent scheduler for AI tasks."""
@@ -445,6 +411,78 @@ class AIScheduler:
         if not health:
             return True  # No GPU info available, allow task
         return any(status.can_accept_task for status in health.values())
+
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add GPU execution concurrency gate for cross-process coordination
+    def acquire_gpu_slot(self, timeout: float = 30.0) -> bool:
+        """Acquire a GPU execution slot using file-based semaphore.
+
+        Multiple IDEs/CLIs (VS Code Copilot, Claude Code, Gemini CLI, etc.)
+        all share the same GPU. This ensures no more than MAX_CONCURRENT_GPU_TASKS
+        simultaneous inference calls.
+
+        Returns True if slot acquired, False if timed out.
+        """
+        from slate_core.file_lock import FileLock
+        lock = FileLock(GPU_EXEC_LOCK_FILE, timeout=timeout)
+        try:
+            with lock.acquire():
+                # Read current active count
+                active = self._read_active_count()
+                if active >= MAX_CONCURRENT_GPU_TASKS:
+                    return False
+                # Increment
+                self._write_active_count(active + 1)
+            return True
+        except TimeoutError:
+            return False
+        except Exception:
+            return True  # Fail open — don't block on lock errors
+
+    def release_gpu_slot(self):
+        """Release a GPU execution slot."""
+        from slate_core.file_lock import FileLock
+        lock = FileLock(GPU_EXEC_LOCK_FILE, timeout=5.0)
+        try:
+            with lock.acquire():
+                active = self._read_active_count()
+                self._write_active_count(max(0, active - 1))
+        except Exception:
+            pass  # Best-effort release
+
+    def _read_active_count(self) -> int:
+        """Read the active GPU task count from the semaphore file."""
+        try:
+            if GPU_EXEC_LOCK_FILE.with_suffix('.count').exists():
+                data = json.loads(GPU_EXEC_LOCK_FILE.with_suffix('.count').read_text(encoding='utf-8'))
+                # Expire stale entries (>5 min old = probably crashed)
+                updated = data.get('updated_at', '')
+                if updated:
+                    from datetime import datetime, timezone
+                    try:
+                        ts = datetime.fromisoformat(updated)
+                        age = (datetime.now(timezone.utc) - ts).total_seconds()
+                        if age > 300:  # 5 minutes stale → reset
+                            return 0
+                    except Exception:
+                        pass
+                return data.get('active', 0)
+        except Exception:
+            pass
+        return 0
+
+    def _write_active_count(self, count: int):
+        """Write the active GPU task count to the semaphore file."""
+        try:
+            data = {
+                'active': count,
+                'updated_at': datetime.now(timezone.utc).isoformat(),
+                'max': MAX_CONCURRENT_GPU_TASKS,
+            }
+            GPU_EXEC_LOCK_FILE.with_suffix('.count').write_text(
+                json.dumps(data, indent=2), encoding='utf-8'
+            )
+        except Exception:
+            pass
 
     def add_task(self, task_type: str, description: str, payload: dict = None,
                  dependencies: list = None) -> AITask:

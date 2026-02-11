@@ -1,3 +1,4 @@
+# Modified: 2026-02-11T10:00:00Z | Author: Claude Opus 4.6 | Change: Fix validate_action to delegate file_write to validate_file_write (was disconnected)
 # Modified: 2026-02-09T12:00:00Z | Author: COPILOT | Change: Add PROTECTED_PATHS and validate_file_write to prevent AI overwriting production files
 # Modified: 2026-02-07T09:00:00Z | Author: COPILOT | Change: Add Kubernetes security patterns and container validation
 """
@@ -293,6 +294,11 @@ class ActionGuard:
         Returns:
             ActionResult with allowed status and reason
         """
+        # Delegate file_write to the dedicated file write validator
+        # which enforces PROTECTED_PATHS and AI_WRITABLE_DIRS
+        if action_type == "file_write":
+            return self.validate_file_write(content)
+
         # Check blocked patterns
         for pattern in self._compiled_patterns:
             if pattern.search(content):

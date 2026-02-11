@@ -1,4 +1,5 @@
 # Modified: 2026-02-11T03:25:00-05:00 | Author: Gemini (Antigravity)
+# Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Fix isolate_black_magic → isolate_empirical to match DMIConfig dataclass
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 """Tests for slate/dmi_config.py — DMI configuration dataclass."""
 
@@ -12,7 +13,7 @@ class TestDMIConfigDefaults:
     def test_feature_flags_defaults(self):
         cfg = DMIConfig()
         assert cfg.protect_deep_magic is True
-        assert cfg.isolate_black_magic is True
+        assert cfg.isolate_empirical is True
         assert cfg.guard_heavy_wizardry is True
 
     def test_threshold_defaults(self):
@@ -41,10 +42,10 @@ class TestDMIConfigDefaults:
 class TestDMIConfigKnownClassics:
     """Test known classics dictionary."""
 
-    def test_has_black_magic(self):
+    def test_has_empirical_magic(self):
         cfg = DMIConfig()
         assert "quake_inv_sqrt" in cfg.known_classics
-        assert cfg.known_classics["quake_inv_sqrt"]["type"] == "black_magic"
+        assert cfg.known_classics["quake_inv_sqrt"]["type"] == "empirical_magic"
 
     def test_has_deep_magic(self):
         cfg = DMIConfig()
@@ -76,7 +77,7 @@ class TestDMIConfigToDict:
         cfg = DMIConfig()
         d = cfg.to_dict()
         required = [
-            "protect_deep_magic", "isolate_black_magic", "guard_heavy_wizardry",
+            "protect_deep_magic", "isolate_empirical", "guard_heavy_wizardry",
             "classification_confidence_threshold", "risk_score_block_threshold",
             "max_complexity_threshold", "dry_run", "known_classics_count",
         ]

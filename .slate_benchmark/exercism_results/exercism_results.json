@@ -1,0 +1,230 @@
+{
+  "timestamp": "2026-02-11T07:41:15",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "elapsed_s": 30.6,
+  "results": [
+    {
+      "name": "two-fer",
+      "passed": true,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 3,
+      "time_s": 2.695,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "resistor-color",
+      "passed": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 4,
+      "time_s": 3.176,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "leap",
+      "passed": true,
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 9,
+      "time_s": 3.199,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "isogram",
+      "passed": true,
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 14,
+      "time_s": 3.781,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "pangram",
+      "passed": true,
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 12,
+      "time_s": 1.195,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "difference-of-squares",
+      "passed": true,
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 9,
+      "time_s": 3.606,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "grains",
+      "passed": true,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 11,
+      "time_s": 0.575,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "reverse-string",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 7,
+      "time_s": 0.558,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "acronym",
+      "passed": true,
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 9,
+      "time_s": 0.538,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "matrix",
+      "passed": true,
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 8,
+      "time_s": 0.473,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "robot-name",
+      "passed": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 4,
+      "time_s": 0.493,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "series",
+      "passed": true,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 11,
+      "time_s": 0.529,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "pythagorean-triplet",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 7,
+      "time_s": 4.662,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "perfect-numbers",
+      "passed": true,
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 13,
+      "time_s": 2.006,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "phone-number",
+      "passed": true,
+      "tests_passed": 21,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 21,
+      "time_s": 0.503,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "luhn",
+      "passed": true,
+      "tests_passed": 23,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 23,
+      "time_s": 0.504,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "binary-search",
+      "passed": true,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 11,
+      "time_s": 0.554,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "linked-list",
+      "passed": true,
+      "tests_passed": 24,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 24,
+      "time_s": 0.477,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "circular-buffer",
+      "passed": true,
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 14,
+      "time_s": 0.459,
+      "error": null,
+      "output": null
+    },
+    {
+      "name": "rational-numbers",
+      "passed": true,
+      "tests_passed": 43,
+      "tests_failed": 0,
+      "tests_error": 0,
+      "tests_total": 43,
+      "time_s": 0.507,
+      "error": null,
+      "output": null
+    }
+  ]
+}

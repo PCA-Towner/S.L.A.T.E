@@ -41,41 +41,33 @@ class TestAITask:
 
 
 class TestOllamaClient:
-    """Tests for the OllamaClient subprocess wrapper."""
+    """Tests for the OllamaClient (delegates to slate_core shared client)."""
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_list_models_success(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0,
-            stdout="NAME                ID         SIZE    MODIFIED\nslate-fast:latest   abc123   2.0 GB  2 hours ago\nslate-coder:latest  def456   8.0 GB  1 hour ago\n",
-        )
+    @patch("slate_core.ollama_client.OllamaClient.list_models", return_value=["slate-fast:latest", "slate-coder:latest"])
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=True)
+    def test_list_models_success(self, mock_running, mock_list):
         client = OllamaClient()
         models = client.list_models()
         assert isinstance(models, list)
         assert len(models) == 2
         assert "slate-fast:latest" in models
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_list_models_offline(self, mock_run):
-        mock_run.side_effect = FileNotFoundError("ollama not found")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_list_models_offline(self, mock_running):
         client = OllamaClient()
         models = client.list_models()
         assert isinstance(models, list)
         assert len(models) == 0
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_generate_success(self, mock_run):
-        mock_run.side_effect = [
-            MagicMock(returncode=0, stdout="NAME\nslate-fast"),  # _check_available
-            MagicMock(returncode=0, stdout="Analysis complete: no issues found."),  # generate
-        ]
+    @patch("slate_core.ollama_client.OllamaClient.generate", return_value={"response": "Analysis complete: no issues found."})
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=True)
+    def test_generate_success(self, mock_running, mock_gen):
         client = OllamaClient()
         result = client.generate("slate-fast", "Analyze this code")
         assert isinstance(result, str)
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_generate_offline(self, mock_run):
-        mock_run.side_effect = FileNotFoundError("ollama not found")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_generate_offline(self, mock_running):
         client = OllamaClient()
         result = client.generate("slate-fast", "Test prompt")
         assert isinstance(result, str)
@@ -85,9 +77,8 @@ class TestOllamaClient:
 class TestCodebaseAnalyzer:
     """Tests for the CodebaseAnalyzer."""
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_get_python_files(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_get_python_files(self, mock_running):
         ollama = OllamaClient()
         analyzer = CodebaseAnalyzer(ollama)
         files = analyzer.get_python_files()
@@ -97,9 +88,8 @@ class TestCodebaseAnalyzer:
 class TestTrainingScheduler:
     """Tests for the TrainingScheduler."""
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_collect_training_data(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_collect_training_data(self, mock_running):
         ollama = OllamaClient()
         scheduler = TrainingScheduler(ollama)
         data = scheduler.collect_training_data()
@@ -109,15 +99,13 @@ class TestTrainingScheduler:
 class TestAIOrchestrator:
     """Tests for the main AIOrchestrator facade."""
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_initialization(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_initialization(self, mock_running):
         orch = AIOrchestrator()
         assert orch is not None
 
-    @patch("slate.slate_ai_orchestrator.subprocess.run")
-    def test_print_status(self, mock_run, capsys):
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
+    @patch("slate_core.ollama_client.OllamaClient.is_running", return_value=False)
+    def test_print_status(self, mock_running, capsys):
         orch = AIOrchestrator()
         orch.print_status()
         captured = capsys.readouterr()

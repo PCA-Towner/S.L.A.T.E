@@ -242,6 +242,142 @@ def save_daily(data: dict[str, Any]) -> None:
     DAILY_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
+# Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add SAT traffic analytics — page_view, consent, analyze, copy events
+def record_sat_event(
+    event_type: str,
+    metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Record a SLATE Analysis Token (SAT) traffic event.
+
+    Events: page_view, consent, decline, analyze, copy_token, copy_report, restart
+    All data stays local. No telemetry leaves the system.
+    """
+    data = load_daily()
+
+    if "sat_traffic" not in data:
+        data["sat_traffic"] = {
+            "page_views": 0,
+            "consents": 0,
+            "declines": 0,
+            "analyses_completed": 0,
+            "tokens_copied": 0,
+            "reports_copied": 0,
+            "restarts": 0,
+            "events": [],
+            "scores": {
+                "user_avg": [],
+                "slate_avg": [],
+            },
+        }
+
+    sat = data["sat_traffic"]
+    timestamp = datetime.now(timezone.utc).isoformat()
+
+    event_map = {
+        "page_view": "page_views",
+        "consent": "consents",
+        "decline": "declines",
+        "analyze": "analyses_completed",
+        "copy_token": "tokens_copied",
+        "copy_report": "reports_copied",
+        "restart": "restarts",
+    }
+
+    counter_key = event_map.get(event_type)
+    if counter_key:
+        sat[counter_key] = sat.get(counter_key, 0) + 1
+
+    # Record score data from analysis completions
+    if event_type == "analyze" and metadata:
+        user_score = metadata.get("user_score")
+        slate_score = metadata.get("slate_score")
+        if user_score is not None:
+            sat["scores"]["user_avg"].append(user_score)
+        if slate_score is not None:
+            sat["scores"]["slate_avg"].append(slate_score)
+
+    # Append event to log (keep last 100 events per day)
+    event_entry = {
+        "type": event_type,
+        "timestamp": timestamp,
+    }
+    if metadata:
+        event_entry["metadata"] = metadata
+    sat["events"] = sat.get("events", [])[-99:] + [event_entry]
+
+    save_daily(data)
+    return data
+
+
+def get_sat_summary() -> dict[str, Any]:
+    """Get SAT traffic summary across all days."""
+    ANALYTICS_DIR.mkdir(parents=True, exist_ok=True)
+    all_days = sorted(ANALYTICS_DIR.glob("analytics_*.json"))
+
+    summary = {
+        "total_page_views": 0,
+        "total_consents": 0,
+        "total_declines": 0,
+        "total_analyses": 0,
+        "total_tokens_copied": 0,
+        "total_reports_copied": 0,
+        "consent_rate_pct": 0.0,
+        "completion_rate_pct": 0.0,
+        "avg_user_score": 0.0,
+        "avg_slate_score": 0.0,
+        "daily_views": [],
+    }
+
+    all_user_scores = []
+    all_slate_scores = []
+
+    for f in all_days:
+        try:
+            day = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        sat = day.get("sat_traffic", {})
+        if not sat:
+            continue
+
+        pv = sat.get("page_views", 0)
+        summary["total_page_views"] += pv
+        summary["total_consents"] += sat.get("consents", 0)
+        summary["total_declines"] += sat.get("declines", 0)
+        summary["total_analyses"] += sat.get("analyses_completed", 0)
+        summary["total_tokens_copied"] += sat.get("tokens_copied", 0)
+        summary["total_reports_copied"] += sat.get("reports_copied", 0)
+
+        scores = sat.get("scores", {})
+        all_user_scores.extend(scores.get("user_avg", []))
+        all_slate_scores.extend(scores.get("slate_avg", []))
+
+        if pv > 0:
+            summary["daily_views"].append({
+                "date": day.get("date", ""),
+                "views": pv,
+                "analyses": sat.get("analyses_completed", 0),
+            })
+
+    # Compute rates
+    total_interactions = summary["total_consents"] + summary["total_declines"]
+    if total_interactions > 0:
+        summary["consent_rate_pct"] = round(
+            summary["total_consents"] / total_interactions * 100, 1
+        )
+    if summary["total_consents"] > 0:
+        summary["completion_rate_pct"] = round(
+            summary["total_analyses"] / summary["total_consents"] * 100, 1
+        )
+    if all_user_scores:
+        summary["avg_user_score"] = round(sum(all_user_scores) / len(all_user_scores), 1)
+    if all_slate_scores:
+        summary["avg_slate_score"] = round(sum(all_slate_scores) / len(all_slate_scores), 1)
+
+    return summary
+
+
 def record_tokens(
     provider: str,
     input_tokens: int,
@@ -465,7 +601,309 @@ def get_analytics_data() -> dict[str, Any]:
         "summary": get_summary(),
         "system": get_system_specs(),
         "cost_rates": COST_RATES,
+        "sat_traffic": get_sat_summary(),
+        "compression": get_compression_stats(),
     }
+
+
+# Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: Compression analytics tracking
+# Other AIs: include your own timestamp when modifying this file.
+
+def record_compression(
+    original_tokens: int,
+    compressed_tokens: int,
+    strategy: str,
+    reduction_pct: float,
+) -> None:
+    """Record prompt compression savings.
+
+    Called from the inference path whenever a prompt is compressed
+    before being sent to an LLM.
+    """
+    data = load_daily()
+
+    if "compression" not in data:
+        data["compression"] = {
+            "total_compressions": 0,
+            "total_original_tokens": 0,
+            "total_compressed_tokens": 0,
+            "total_tokens_saved": 0,
+            "avg_reduction_pct": 0.0,
+            "strategies_used": {},
+        }
+
+    c = data["compression"]
+    tokens_saved = original_tokens - compressed_tokens
+    c["total_compressions"] += 1
+    c["total_original_tokens"] += original_tokens
+    c["total_compressed_tokens"] += compressed_tokens
+    c["total_tokens_saved"] += tokens_saved
+
+    # Running average reduction
+    n = c["total_compressions"]
+    c["avg_reduction_pct"] = round(
+        ((c["avg_reduction_pct"] * (n - 1)) + reduction_pct) / n, 1
+    )
+
+    # Strategy usage counts
+    c["strategies_used"][strategy] = c["strategies_used"].get(strategy, 0) + 1
+
+    save_daily(data)
+
+
+def get_compression_stats() -> dict[str, Any]:
+    """Get compression stats from today's analytics."""
+    data = load_daily()
+    return data.get("compression", {
+        "total_compressions": 0,
+        "total_tokens_saved": 0,
+        "avg_reduction_pct": 0.0,
+    })
+
+
+# Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add honesty audit integration to analytics — evidence-backed codebase metrics
+
+def get_honesty_audit() -> dict[str, Any]:
+    """Get evidence-backed codebase honesty audit metrics.
+
+    Returns corrected productivity multiplier, code composition breakdown,
+    instruction duplication measurements, and test health — all with
+    measured evidence rather than inflated COCOMO fantasies.
+
+    This function is the authoritative source for codebase size and
+    productivity claims. Any public-facing metric should reference
+    this data, not ad-hoc estimates.
+    """
+    try:
+        from slate.codebase_honesty_audit import run_full_audit
+        audit = run_full_audit()
+        return {
+            "status": "ok",
+            "audit": audit,
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "audit": None,
+        }
+
+
+def print_honesty_audit() -> None:
+    """Pretty-print the codebase honesty audit."""
+    result = get_honesty_audit()
+    if result["status"] != "ok" or not result["audit"]:
+        print(f"\n  ✗ Honesty audit failed: {result.get('error', 'unknown')}")
+        return
+
+    # Modified: 2026-02-11T14:00:00Z | Author: COPILOT | Change: Fix key mappings to match run_full_audit() return structure
+    audit = result["audit"]
+    comp = audit.get("composition", {})
+    mult = audit.get("corrected_multiplier", {})
+    dedup = audit.get("instruction_duplication", {})
+    tests = audit.get("test_quality", {})
+
+    # Extract nested values from corrected_multiplier structure
+    raw = mult.get("raw_totals", {})
+    eff = mult.get("effective_lines", {})
+    prod = mult.get("productivity", {})
+    discounts = mult.get("honesty_discounts", {})
+
+    gross = raw.get("gross_lines", comp.get("total_lines", 0))
+    effective = eff.get("total", 0)
+    ratio = effective / gross if gross > 0 else 0
+
+    print()
+    print("  ╔═══════════════════════════════════════════════════════════╗")
+    print("  ║   CODEBASE HONESTY AUDIT — Evidence-Backed Metrics       ║")
+    print("  ╚═══════════════════════════════════════════════════════════╝")
+    print()
+
+    print("  ── Code Composition ────────────────────────────────────────")
+    print(f"  Gross Lines:       {gross:>12,}")
+    print(f"  Effective Lines:   {effective:>12,}")
+    print(f"  Honesty Ratio:     {ratio:>11.1%}")
+    for key, cat in comp.get("categories", {}).items():
+        if isinstance(cat, dict):
+            print(f"    {cat.get('type', key):<30s} {cat.get('lines', 0):>10,} lines  [{cat.get('files', 0)} files]")
+    print()
+
+    print("  ── Instruction Duplication ─────────────────────────────────")
+    print(f"  Files Measured:    {dedup.get('instruction_files', 0)}")
+    print(f"  Total Lines:       {dedup.get('total_instruction_lines', 0):>12,}")
+    print(f"  Avg Duplication:   {dedup.get('duplication_ratio', 0):.1f}x")
+    print()
+
+    print("  ── Test Health ────────────────────────────────────────────")
+    pass_rate = tests.get('pass_rate_pct', 0) / 100
+    print(f"  Pass Rate:         {pass_rate:>10.1%}")
+    print(f"  Tests Passed:      {tests.get('passed', 0):>12,}")
+    print(f"  Tests Failed:      {tests.get('failed', 0):>12,}")
+    print()
+
+    multiplier = prod.get("corrected_multiplier", 0)
+    dev_days = prod.get("trad_dev_days_equivalent", 0)
+    person_years = round(dev_days / 260, 1) if dev_days else 0
+    market_value = int(dev_days * 750)  # ~$750/dev-day blended rate
+    active = prod.get("active_days", 0)
+
+    print("  ── Corrected Multiplier ──────────────────────────────────")
+    print(f"  Multiplier:        {multiplier:>12.0f}x")
+    print(f"  Equiv Dev-Days:    {dev_days:>12,.0f}")
+    print(f"  Equiv Person-Years:{person_years:>12.1f}")
+    print(f"  Equiv Market Value:${market_value:>11,}")
+    print(f"  Active Dev Days:   {active:>12}")
+    print(f"  Method:            Evidence-backed (not COCOMO)")
+    print()
+    print(f"  {mult.get('verdict', '')}")
+    print()
+
+
+# Modified: 2026-02-11T06:40:00Z | Author: COPILOT | Change: Add --traffic and --leaderboard CLI commands for per-model throughput analysis from token ledger
+
+def get_traffic_stats() -> dict[str, Any]:
+    """Read the token ledger (JSONL) and compute per-model traffic stats.
+
+    Returns per-model breakdown with:
+      - Request count, total tokens, prompt tokens, completion tokens
+      - Average tok/s, min/max tok/s, total duration
+      - GPU assignment, last-seen timestamp
+    """
+    ledger_file = ANALYTICS_DIR / "token_ledger.jsonl"
+    if not ledger_file.exists():
+        return {"models": {}, "totals": {"requests": 0, "total_tokens": 0, "total_duration_s": 0}}
+
+    models: dict[str, dict[str, Any]] = {}
+    total_requests = 0
+    total_tokens = 0
+    total_duration_ms = 0
+
+    for line in ledger_file.read_text(encoding="utf-8").strip().split("\n"):
+        if not line.strip():
+            continue
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+        model = entry.get("model", "unknown")
+        prompt_tok = entry.get("prompt_tok", 0)
+        completion_tok = entry.get("completion_tok", 0)
+        dur_ms = entry.get("dur_ms", 0)
+        gpu = entry.get("gpu", 0)
+        ts = entry.get("ts", "")
+
+        tok_total = prompt_tok + completion_tok
+        tok_s = (completion_tok / dur_ms * 1000.0) if dur_ms > 0 else 0.0
+
+        if model not in models:
+            models[model] = {
+                "requests": 0,
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0,
+                "total_duration_ms": 0,
+                "gpu_id": gpu,
+                "tok_s_values": [],
+                "first_seen": ts,
+                "last_seen": ts,
+            }
+
+        m = models[model]
+        m["requests"] += 1
+        m["prompt_tokens"] += prompt_tok
+        m["completion_tokens"] += completion_tok
+        m["total_tokens"] += tok_total
+        m["total_duration_ms"] += dur_ms
+        m["tok_s_values"].append(tok_s)
+        m["last_seen"] = ts
+        if ts and (not m["first_seen"] or ts < m["first_seen"]):
+            m["first_seen"] = ts
+
+        total_requests += 1
+        total_tokens += tok_total
+        total_duration_ms += dur_ms
+
+    # Compute aggregates per model
+    for m in models.values():
+        vals = m.pop("tok_s_values")
+        m["avg_tok_s"] = round(sum(vals) / len(vals), 1) if vals else 0.0
+        m["min_tok_s"] = round(min(vals), 1) if vals else 0.0
+        m["max_tok_s"] = round(max(vals), 1) if vals else 0.0
+        m["total_duration_s"] = round(m["total_duration_ms"] / 1000, 2)
+
+    return {
+        "models": models,
+        "totals": {
+            "requests": total_requests,
+            "total_tokens": total_tokens,
+            "total_duration_s": round(total_duration_ms / 1000, 2),
+        },
+    }
+
+
+def print_traffic_stats() -> None:
+    """Pretty-print traffic stats from the token ledger."""
+    stats = get_traffic_stats()
+    models = stats["models"]
+    totals = stats["totals"]
+
+    print()
+    print("  ╔═══════════════════════════════════════════════════════════════════════╗")
+    print("  ║        S.L.A.T.E. TRAFFIC ANALYSIS (Token Ledger)                    ║")
+    print("  ╚═══════════════════════════════════════════════════════════════════════╝")
+    print()
+
+    if not models:
+        print("  No traffic data recorded yet.")
+        return
+
+    # Sort by request count descending
+    sorted_models = sorted(models.items(), key=lambda x: x[1]["requests"], reverse=True)
+
+    print(f"  {'Model':<22s} {'Reqs':>5s} {'Tokens':>8s} {'Prompt':>8s} {'Compl':>8s} {'Avg tok/s':>10s} {'GPU':>4s} {'Duration':>10s}")
+    print(f"  {'─' * 22} {'─' * 5} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 10} {'─' * 4} {'─' * 10}")
+
+    for name, m in sorted_models:
+        print(
+            f"  {name:<22s} {m['requests']:>5d} {m['total_tokens']:>8,} "
+            f"{m['prompt_tokens']:>8,} {m['completion_tokens']:>8,} "
+            f"{m['avg_tok_s']:>10.1f} {m['gpu_id']:>4d} {m['total_duration_s']:>9.1f}s"
+        )
+
+    print()
+    print(f"  Total:  {totals['requests']} requests  |  {totals['total_tokens']:,} tokens  |  {totals['total_duration_s']:.1f}s compute time")
+    print()
+
+
+def print_leaderboard() -> None:
+    """Pretty-print model speed leaderboard from the token ledger."""
+    stats = get_traffic_stats()
+    models = stats["models"]
+
+    print()
+    print("  ╔═══════════════════════════════════════════════════════════════════════╗")
+    print("  ║        S.L.A.T.E. MODEL SPEED LEADERBOARD                            ║")
+    print("  ╚═══════════════════════════════════════════════════════════════════════╝")
+    print()
+
+    if not models:
+        print("  No traffic data recorded yet.")
+        return
+
+    # Sort by avg tok/s descending
+    sorted_models = sorted(models.items(), key=lambda x: x[1]["avg_tok_s"], reverse=True)
+
+    rank = 1
+    for name, m in sorted_models:
+        bar_len = int(m["avg_tok_s"] / 5)  # 5 tok/s per block
+        bar = "█" * min(bar_len, 40)
+        medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"  {rank}."
+        print(f"  {medal} {name:<22s} {m['avg_tok_s']:>7.1f} tok/s  {bar}")
+        print(f"       {m['requests']:>5} calls  |  min {m['min_tok_s']:.0f}  |  max {m['max_tok_s']:.0f}  |  GPU {m['gpu_id']}")
+        rank += 1
+
+    print()
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
@@ -559,7 +997,11 @@ def main():
     parser = argparse.ArgumentParser(description="SLATE Analytics & Cost Transparency (Spec 026)")
     parser.add_argument("--summary", action="store_true", help="Analytics summary")
     parser.add_argument("--costs", action="store_true", help="Cost breakdown")
+    parser.add_argument("--traffic", action="store_true", help="Per-model traffic stats from token ledger")
+    parser.add_argument("--leaderboard", action="store_true", help="Model speed leaderboard")
     parser.add_argument("--system-specs", action="store_true", help="Development system specs")
+    # Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add --honesty CLI flag for evidence-backed codebase audit
+    parser.add_argument("--honesty", action="store_true", help="Evidence-backed codebase honesty audit")
     parser.add_argument("--record-tokens", nargs=3, metavar=("PROVIDER", "INPUT", "OUTPUT"),
                         help="Record token usage: provider input_tokens output_tokens")
     parser.add_argument("--model", default="unknown", help="Model name for token recording")
@@ -586,6 +1028,13 @@ def main():
             print_system_specs()
         return
 
+    if args.honesty:
+        if args.json:
+            print(json.dumps(get_honesty_audit(), indent=2, default=str))
+        else:
+            print_honesty_audit()
+        return
+
     if args.costs:
         s = get_summary()
         if args.json:
@@ -597,6 +1046,26 @@ def main():
             }, indent=2))
         else:
             print_summary()
+        return
+
+    if args.traffic:
+        if args.json:
+            print(json.dumps(get_traffic_stats(), indent=2))
+        else:
+            print_traffic_stats()
+        return
+
+    if args.leaderboard:
+        if args.json:
+            stats = get_traffic_stats()
+            leaderboard = sorted(
+                stats["models"].items(),
+                key=lambda x: x[1]["avg_tok_s"],
+                reverse=True,
+            )
+            print(json.dumps([{"model": n, **m} for n, m in leaderboard], indent=2))
+        else:
+            print_leaderboard()
         return
 
     # Default: summary

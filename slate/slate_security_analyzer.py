@@ -13,7 +13,7 @@ Scans for:
 - Dependency vulnerabilities
 - Path traversal risks
 
-Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: Initial implementation
+Modified: 2026-02-11T10:00:00Z | Author: Claude Opus 4.6 | Change: Fix Unicode crash on full codebase scan + add string-context filtering to reduce false positives
 """
 
 import argparse
@@ -214,6 +214,36 @@ class SecurityAnalyzer:
         self.workspace_root = workspace_root or WORKSPACE_ROOT
         self.report = SecurityReport()
 
+    @staticmethod
+    def _is_pattern_definition(line: str, pattern: str) -> bool:
+        """Check if a line is a security pattern definition rather than actual vulnerable code.
+
+        Reduces false positives by detecting when a match occurs inside:
+        - re.compile() calls (pattern definitions)
+        - String literals in lists/tuples (block lists)
+        - Test assertion strings
+        - Documentation/docstring content
+        - Comments that weren't caught by the # check (inline comments)
+        """
+        line_lower = line.lower()
+        # Line is defining a regex pattern (security scanners defining their own rules)
+        if "re.compile(" in line or "PATTERN" in line.upper():
+            return True
+        # Line is in a blocked/dangerous patterns list (e.g., BLOCKED_PACKAGES, TYPOSQUAT_PATTERNS)
+        if any(kw in line_lower for kw in ["blocked", "banned", "dangerous", "malicious", "typosquat"]):
+            return True
+        # Line is an assertion in a test
+        if line_lower.startswith("assert") or "expected=" in line_lower:
+            return True
+        # Line is a docstring or triple-quoted string content
+        if line.startswith('"""') or line.startswith("'''") or line.startswith('"'):
+            if any(kw in line_lower for kw in ["example", "e.g.", "usage", "fix:", "description"]):
+                return True
+        # Line contains "Blocked pattern:" indicating an ActionGuard definition
+        if "blocked pattern" in line_lower or "block list" in line_lower:
+            return True
+        return False
+
     def scan_file(self, file_path: Path) -> list[SecurityIssue]:
         """Scan a single file for security issues."""
         issues = []
@@ -257,6 +287,12 @@ class SecurityAnalyzer:
                         continue
 
                     if re.search(pattern, line, re.IGNORECASE):
+                        # Context-aware filtering: skip patterns in string
+                        # literals that are clearly security definitions
+                        # (e.g., ActionGuard's own block list, test assertions)
+                        if self._is_pattern_definition(stripped, pattern):
+                            continue
+
                         # Determine severity
                         severity = default_severity
                         if "secret" in issue_type or "password" in issue_type:
@@ -429,10 +465,15 @@ def main():
     output = analyzer.generate_report(args.format)
 
     if args.output:
-        args.output.write_text(output)
+        args.output.write_text(output, encoding="utf-8")
         print(f"Report written to: {args.output}")
     else:
-        print(output)
+        # Handle Unicode characters in output on Windows (cp1252 can't encode all chars)
+        try:
+            print(output)
+        except UnicodeEncodeError:
+            sys.stdout.buffer.write(output.encode("utf-8", errors="replace"))
+            sys.stdout.buffer.write(b"\n")
 
     # CI mode
     if args.ci:

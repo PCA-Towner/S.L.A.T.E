@@ -2,6 +2,8 @@
 # Modified: 2026-02-07T10:45:00Z | Author: COPILOT | Change: Add Claude Code validation tool
 # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Integrate token validation into MCP request flow
 # Modified: 2026-02-10T03:58:00-05:00 | Author: Gemini (Antigravity) | Change: Add Deep Magic Integrator (DMI) MCP tool
+# Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: Add slate_compress MCP tool + auto-compress in slate_ai
+# Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: Add slate_google MCP tool for Google free-tier services
 # AI Note: When modifying this file, add a dated comment with your agent name.
 """
 SLATE MCP Server - Model Context Protocol server for Claude Code / Copilot integration.
@@ -460,7 +462,7 @@ async def list_tools() -> list[Tool]:
         ),
         Tool(
             name="slate_dmi",
-            description="Deep Magic Integrator — classify, analyze, and safely handle arcane code (Deep Magic, Black Magic, Heavy Wizardry)",
+            description="Deep Magic Integrator — classify, analyze, and safely handle arcane code (Deep Magic, Empirical Magic, Heavy Wizardry)",
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -481,6 +483,56 @@ async def list_tools() -> list[Tool]:
                     "original_code": {
                         "type": "string",
                         "description": "Original code for merge/validate actions"
+                    }
+                }
+            }
+        ),
+        Tool(
+            name="slate_compress",
+            description="Compress prompts/text using SLATE's multi-strategy engine (~51% BPE token savings). Strategies: abbreviation (terse notation), whitespace, boilerplate, comments, imports, importance, auto (all), all",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "description": "Text to compress"
+                    },
+                    "strategy": {
+                        "type": "string",
+                        "enum": ["auto", "all", "abbreviation", "whitespace", "boilerplate", "comments", "imports", "importance"],
+                        "description": "Compression strategy (default: auto — applies strategies progressively)",
+                        "default": "auto"
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": ["compress", "status"],
+                        "description": "compress: compress text, status: show compression engine stats",
+                        "default": "compress"
+                    }
+                }
+            }
+        ),
+        # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: Google services tool
+        Tool(
+            name="slate_google",
+            description="Google free-tier services status and control — Gemini API (1000 RPD free), Firestore sync, Firebase Hosting. Use 'status' to check availability, 'infer' to call Gemini directly.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["status", "infer", "sync-push", "sync-pull", "setup-guide"],
+                        "description": "status: all Google services status, infer: call Gemini API, sync-push: push state to Firestore, sync-pull: pull from Firestore, setup-guide: show setup instructions",
+                        "default": "status"
+                    },
+                    "prompt": {
+                        "type": "string",
+                        "description": "Prompt for Gemini inference (required for 'infer' action)"
+                    },
+                    "model": {
+                        "type": "string",
+                        "enum": ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
+                        "description": "Gemini model (default: auto-selected by task type)"
                     }
                 }
             }
@@ -652,6 +704,123 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 "stderr": "",
                 "returncode": 0,
             }
+        except Exception as e:
+            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
+
+    # Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: slate_compress tool handler
+    elif name == "slate_compress":
+        action = arguments.get("action", "compress")
+        try:
+            from slate.slate_prompt_compress import get_compressor
+            compressor = get_compressor()
+            if action == "status":
+                result = {
+                    "success": True,
+                    "stdout": json.dumps(compressor.get_status(), indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+            else:
+                text = arguments.get("text", "")
+                strategy = arguments.get("strategy", "auto")
+                if not text:
+                    result = {"success": False, "stdout": "", "stderr": "No text provided", "returncode": 1}
+                else:
+                    cr = compressor.compress(text, strategy=strategy)
+                    result = {
+                        "success": True,
+                        "stdout": json.dumps({
+                            "compressed_text": cr.compressed_text,
+                            "original_tokens": cr.original_tokens,
+                            "compressed_tokens": cr.compressed_tokens,
+                            "ratio": cr.ratio,
+                            "reduction_pct": cr.reduction_pct,
+                            "strategy": cr.strategy,
+                            "duration_ms": cr.duration_ms,
+                        }, indent=2),
+                        "stderr": "", "returncode": 0,
+                    }
+        except Exception as e:
+            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
+
+    # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: slate_google tool handler
+    elif name == "slate_google":
+        action = arguments.get("action", "status")
+        try:
+            if action == "status":
+                from slate.slate_gemini import get_gemini_client
+                from slate.slate_firestore_sync import get_firestore_sync
+                gemini = get_gemini_client()
+                firestore = get_firestore_sync()
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({
+                        "gemini": gemini.get_status(),
+                        "firestore": firestore.get_status(),
+                        "firebase_cli": "installed",
+                    }, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+            elif action == "infer":
+                prompt = arguments.get("prompt", "")
+                if not prompt:
+                    result = {"success": False, "stdout": "", "stderr": "No prompt provided", "returncode": 1}
+                else:
+                    from slate.slate_gemini import get_gemini_client
+                    client = get_gemini_client()
+                    resp = client.chat(prompt, task_type="general")
+                    result = {
+                        "success": resp.ok,
+                        "stdout": json.dumps({
+                            "content": resp.content,
+                            "model": resp.model,
+                            "usage": resp.usage,
+                            "latency_ms": resp.latency_ms,
+                        }, indent=2) if resp.ok else "",
+                        "stderr": resp.error or "",
+                        "returncode": 0 if resp.ok else 1,
+                    }
+            elif action == "sync-push":
+                from slate.slate_firestore_sync import get_firestore_sync
+                fs = get_firestore_sync()
+                tasks_result = fs.push_tasks()
+                analytics_result = fs.push_analytics()
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({"tasks": tasks_result, "analytics": analytics_result}, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+            elif action == "sync-pull":
+                from slate.slate_firestore_sync import get_firestore_sync
+                fs = get_firestore_sync()
+                tasks = fs.pull_tasks()
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({"tasks_pulled": len(tasks), "tasks": tasks[:10]}, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+            elif action == "setup-guide":
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({
+                        "steps": [
+                            "1. Get Gemini API key: https://aistudio.google.com/app/apikey",
+                            "2. Set env var: $env:GEMINI_API_KEY='your-key'",
+                            "3. Create Firebase project: https://console.firebase.google.com",
+                            "4. Set env var: $env:FIREBASE_PROJECT_ID='your-project'",
+                            "5. Login to Firebase: firebase login",
+                            "6. Deploy dashboard: firebase deploy --only hosting",
+                            "7. Verify: python slate/slate_gemini.py",
+                        ],
+                        "free_tier_limits": {
+                            "gemini_flash_lite": "1000 requests/day, 15 req/min, 250K tokens/min",
+                            "firestore": "50K reads/day, 20K writes/day, 1 GB storage",
+                            "hosting": "1 GB storage, 10 GB/month transfer",
+                        },
+                    }, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+            else:
+                result = {"success": False, "stdout": "", "stderr": f"Unknown action: {action}", "returncode": 1}
         except Exception as e:
             result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
 

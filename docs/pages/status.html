@@ -11,12 +11,14 @@
     <link rel="stylesheet" href="assets/slate-tokens.css">
     <meta name="description"
         content="Explore the capabilities of S.L.A.T.E. — a local-first AI agent orchestration framework. Multi-agent coordination, GPU inference, autonomous workflows, and more.">
-    <meta name="keywords" content="ai capabilities, multi-agent orchestration, gpu inference, autonomous workflows, kubernetes, local ai, free ai tools, vscode extension">
+    <meta name="keywords"
+        content="ai capabilities, multi-agent orchestration, gpu inference, autonomous workflows, kubernetes, local ai, free ai tools, vscode extension">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="S.L.A.T.E. Capabilities — What It Can Do">
-    <meta property="og:description" content="Multi-agent orchestration, local GPU inference, autonomous workflows, Kubernetes native deployment, and more. All free and open source.">
+    <meta property="og:description"
+        content="Multi-agent orchestration, local GPU inference, autonomous workflows, Kubernetes native deployment, and more. All free and open source.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/status.html">
     <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
@@ -27,7 +29,8 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="S.L.A.T.E. Capabilities">
-    <meta name="twitter:description" content="Multi-agent orchestration, GPU inference, autonomous workflows — all local, all free.">
+    <meta name="twitter:description"
+        content="Multi-agent orchestration, GPU inference, autonomous workflows — all local, all free.">
     <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
 
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
@@ -124,7 +127,13 @@
             z-index: 0;
         }
 
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
 
         .header {
             padding: 16px 24px;
@@ -139,15 +148,50 @@
             z-index: 10;
         }
 
-        .header-left { display: flex; align-items: center; gap: 12px; }
-        .header-left img { width: 28px; height: 28px; }
-        .header-title { font-size: 1rem; font-weight: 700; color: var(--copper-primary); letter-spacing: 0.04em; }
-        .header-subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--on-surface-dim); }
-        .header-right { display: flex; align-items: center; gap: 12px; }
-        .nav-link { color: var(--on-surface-dim); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
-        .nav-link:hover { color: var(--copper-light); }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
 
-        .main { padding: 40px 0 80px 0; }
+        .header-left img {
+            width: 28px;
+            height: 28px;
+        }
+
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--copper-primary);
+            letter-spacing: 0.04em;
+        }
+
+        .header-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--on-surface-dim);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: var(--on-surface-dim);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--copper-light);
+        }
+
+        .main {
+            padding: 40px 0 80px 0;
+        }
 
         .page-title {
             font-size: 2rem;
@@ -215,9 +259,23 @@
             pointer-events: none;
         }
 
-        .cap-icon { font-size: 1.5rem; margin-bottom: 12px; }
-        .cap-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: var(--on-surface); }
-        .cap-desc { font-size: 0.82rem; color: var(--on-surface-variant); line-height: 1.5; }
+        .cap-icon {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .cap-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--on-surface);
+        }
+
+        .cap-desc {
+            font-size: 0.82rem;
+            color: var(--on-surface-variant);
+            line-height: 1.5;
+        }
 
         .agent-grid {
             display: grid;
@@ -242,11 +300,42 @@
             pointer-events: none;
         }
 
-        .agent-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; position: relative; }
-        .agent-avatar { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-        .agent-name { font-size: 1rem; font-weight: 700; }
-        .agent-role { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; }
-        .agent-desc { font-size: 0.8rem; color: var(--on-surface-variant); line-height: 1.5; position: relative; }
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .agent-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .agent-name {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .agent-role {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .agent-desc {
+            font-size: 0.8rem;
+            color: var(--on-surface-variant);
+            line-height: 1.5;
+            position: relative;
+        }
 
         .req-grid {
             display: grid;
@@ -263,7 +352,13 @@
             overflow: hidden;
         }
 
-        .req-card::before { content: ''; position: absolute; inset: 0; background: var(--polish); pointer-events: none; }
+        .req-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--polish);
+            pointer-events: none;
+        }
 
         .req-label {
             font-family: var(--font-mono);
@@ -274,8 +369,18 @@
             margin-bottom: 6px;
         }
 
-        .req-value { font-size: 1.4rem; font-weight: 700; color: var(--on-surface); line-height: 1; }
-        .req-detail { font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 6px; }
+        .req-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            line-height: 1;
+        }
+
+        .req-detail {
+            font-size: 0.75rem;
+            color: var(--on-surface-variant);
+            margin-top: 6px;
+        }
 
         .cta-banner {
             background: linear-gradient(135deg, var(--blueprint-bg), rgba(184, 115, 51, 0.08));
@@ -295,7 +400,14 @@
             background-clip: text;
         }
 
-        .cta-banner p { font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto; }
+        .cta-banner p {
+            font-size: 0.85rem;
+            color: var(--on-surface-variant);
+            margin-bottom: 20px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
 
         .cta-btn {
             display: inline-block;
@@ -310,9 +422,19 @@
             margin: 0 6px;
         }
 
-        .cta-btn:hover { background: var(--copper-light); }
-        .cta-btn.secondary { background: transparent; border: 1px solid var(--copper-primary); color: var(--copper-light); }
-        .cta-btn.secondary:hover { background: rgba(184, 115, 51, 0.1); }
+        .cta-btn:hover {
+            background: var(--copper-light);
+        }
+
+        .cta-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--copper-primary);
+            color: var(--copper-light);
+        }
+
+        .cta-btn.secondary:hover {
+            background: rgba(184, 115, 51, 0.1);
+        }
 
         .cost-grid {
             display: grid;
@@ -327,10 +449,35 @@
             padding: 20px;
         }
 
-        .cost-card::before { content: ''; position: absolute; inset: 0; background: var(--polish); pointer-events: none; }
-        .cost-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; color: var(--on-surface-dim); text-transform: uppercase; margin-bottom: 6px; }
-        .cost-value { font-size: 1.6rem; font-weight: 700; color: var(--on-surface); line-height: 1; }
-        .cost-detail { font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 6px; }
+        .cost-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--polish);
+            pointer-events: none;
+        }
+
+        .cost-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--on-surface-dim);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .cost-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            line-height: 1;
+        }
+
+        .cost-detail {
+            font-size: 0.75rem;
+            color: var(--on-surface-variant);
+            margin-top: 6px;
+        }
 
         .footer {
             border-top: 1px solid rgba(184, 115, 51, 0.1);
@@ -341,11 +488,20 @@
             text-align: center;
         }
 
-        .footer a { color: var(--copper-light); text-decoration: none; }
+        .footer a {
+            color: var(--copper-light);
+            text-decoration: none;
+        }
 
         @media (max-width: 768px) {
-            .header { flex-direction: column; gap: 8px; }
-            .cta-banner { padding: 24px 16px; }
+            .header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .cta-banner {
+                padding: 24px 16px;
+            }
         }
     </style>
 </head>
@@ -364,21 +520,32 @@
             <a href="how-it-works.html" class="nav-link">How It Works</a>
             <a href="tech-tree.html" class="nav-link">Tech Tree</a>
             <a href="components.html" class="nav-link">Showcase</a>
-            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="nav-link" target="_blank">GitHub &#x2197;</a>
+            <a href="learn/index.html" class="nav-link">Learn</a>
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="nav-link"
+                target="_blank">GitHub &#x2197;</a>
         </div>
     </header>
 
     <div class="container">
         <div class="main">
             <!-- Experimental / Vibe Coded Warning -->
-            <div style="background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(184,115,51,0.08)); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid #EF4444; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; font-size: 13px; line-height: 1.6; color: var(--on-surface-variant);">
-                <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);">⚠ Experimental</span>
-                <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(139,92,246,0.2);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);">🎨 Vibe Coded</span>
-                <strong style="color:#FCA5A5;">This project is experimental software</strong> — entirely built and maintained by AI agents through <strong style="color:#C4B5FD;">vibe coding</strong>. Breaking changes expected.
+            <div
+                style="background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(184,115,51,0.08)); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid #EF4444; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; font-size: 13px; line-height: 1.6; color: var(--on-surface-variant);">
+                <span
+                    style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);">⚠
+                    Experimental</span>
+                <span
+                    style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(139,92,246,0.2);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);">🎨
+                    Vibe Coded</span>
+                <strong style="color:#FCA5A5;">This project is experimental software</strong> — entirely built and
+                maintained by AI agents through <strong style="color:#C4B5FD;">vibe coding</strong>. Breaking changes
+                expected.
             </div>
 
             <h1 class="page-title">What SLATE Can Do</h1>
-            <p class="page-desc">S.L.A.T.E. is a local-first AI agent orchestration framework. It coordinates multiple AI coding agents, manages GPU inference, and runs autonomous development workflows &mdash; all on your own hardware with zero cloud dependency.</p>
+            <p class="page-desc">S.L.A.T.E. is a local-first AI agent orchestration framework. It coordinates multiple
+                AI coding agents, manages GPU inference, and runs autonomous development workflows &mdash; all on your
+                own hardware with zero cloud dependency.</p>
 
             <!-- Core Capabilities -->
             <div class="section-label">&#x2699; Core Capabilities</div>
@@ -386,47 +553,56 @@
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F916;</div>
                     <div class="cap-title">Multi-Agent Orchestration</div>
-                    <div class="cap-desc">Coordinate Claude Code, GitHub Copilot, and Google Gemini agents working together on the same codebase with intelligent task routing.</div>
+                    <div class="cap-desc">Coordinate Claude Code, GitHub Copilot, and Google Gemini agents working
+                        together on the same codebase with intelligent task routing.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F9E0;</div>
                     <div class="cap-title">Local GPU Inference</div>
-                    <div class="cap-desc">Run custom AI models locally via Ollama with GPU acceleration. Custom models for code generation, planning, and fast classification.</div>
+                    <div class="cap-desc">Run custom AI models locally via Ollama with GPU acceleration. Custom models
+                        for code generation, planning, and fast classification.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F504;</div>
                     <div class="cap-title">Autonomous Workflows</div>
-                    <div class="cap-desc">Self-healing task loop that discovers, classifies, and executes development tasks autonomously &mdash; 24/7 with no human intervention required.</div>
+                    <div class="cap-desc">Self-healing task loop that discovers, classifies, and executes development
+                        tasks autonomously &mdash; 24/7 with no human intervention required.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x2699;</div>
                     <div class="cap-title">CI/CD Integration</div>
-                    <div class="cap-desc">Self-hosted GitHub Actions runners with GPU-aware scheduling. Automated linting, testing, security scanning, and deployment pipelines.</div>
+                    <div class="cap-desc">Self-hosted GitHub Actions runners with GPU-aware scheduling. Automated
+                        linting, testing, security scanning, and deployment pipelines.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F4CA;</div>
                     <div class="cap-title">Semantic Code Memory</div>
-                    <div class="cap-desc">ChromaDB-powered vector store indexes your entire codebase for semantic search. Agents use embedded context for smarter code generation.</div>
+                    <div class="cap-desc">ChromaDB-powered vector store indexes your entire codebase for semantic
+                        search. Agents use embedded context for smarter code generation.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x2638;</div>
                     <div class="cap-title">Kubernetes Native</div>
-                    <div class="cap-desc">Deploy as a local cloud with K8s. Auto-scaling, pod disruption budgets, CronJobs for indexing & benchmarks, and full Helm chart support.</div>
+                    <div class="cap-desc">Deploy as a local cloud with K8s. Auto-scaling, pod disruption budgets,
+                        CronJobs for indexing & benchmarks, and full Helm chart support.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F6E1;</div>
                     <div class="cap-title">Security First</div>
-                    <div class="cap-desc">ActionGuard validates every command. PII scanner blocks credential leaks. SDK Source Guard ensures only trusted packages. All traffic stays local.</div>
+                    <div class="cap-desc">ActionGuard validates every command. PII scanner blocks credential leaks. SDK
+                        Source Guard ensures only trusted packages. All traffic stays local.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F4BB;</div>
                     <div class="cap-title">VS Code Extension</div>
-                    <div class="cap-desc">The @slate chat participant brings full system control into your editor. 30 tools for status, deployment, GPU management, and agent coordination.</div>
+                    <div class="cap-desc">The @slate chat participant brings full system control into your editor. 30
+                        tools for status, deployment, GPU management, and agent coordination.</div>
                 </div>
                 <div class="cap-card">
                     <div class="cap-icon">&#x1F433;</div>
                     <div class="cap-title">Container Ready</div>
-                    <div class="cap-desc">GPU-accelerated Docker images with CUDA support. Docker Compose for quick starts, Kubernetes for production-grade deployments.</div>
+                    <div class="cap-desc">GPU-accelerated Docker images with CUDA support. Docker Compose for quick
+                        starts, Kubernetes for production-grade deployments.</div>
                 </div>
             </div>
 
@@ -435,43 +611,53 @@
             <div class="agent-grid">
                 <div class="agent-card" style="border-color: rgba(184,115,51,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, var(--copper-primary), var(--copper-dark));">&#x1F300;</div>
+                        <div class="agent-avatar"
+                            style="background: linear-gradient(135deg, var(--copper-primary), var(--copper-dark));">
+                            &#x1F300;</div>
                         <div>
                             <div class="agent-name">Google Gemini</div>
-                            <div class="agent-role" style="color: var(--copper-primary);">Architecture &bull; Planning</div>
+                            <div class="agent-role" style="color: var(--copper-primary);">Architecture &bull; Planning
+                            </div>
                         </div>
                     </div>
-                    <div class="agent-desc">High-level system architecture, multi-file refactoring, and strategic planning via the Antigravity agent integration.</div>
+                    <div class="agent-desc">High-level system architecture, multi-file refactoring, and strategic
+                        planning via the Antigravity agent integration.</div>
                 </div>
                 <div class="agent-card" style="border-color: rgba(126,87,194,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, #7E57C2, #4A148C);">&#x1F4A0;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #7E57C2, #4A148C);">
+                            &#x1F4A0;</div>
                         <div>
                             <div class="agent-name">Claude Code</div>
                             <div class="agent-role" style="color: #B39DDB;">Inference &bull; Reasoning</div>
                         </div>
                     </div>
-                    <div class="agent-desc">Complex code generation, debugging, and multi-step reasoning via MCP bridge integration with Anthropic's models.</div>
+                    <div class="agent-desc">Complex code generation, debugging, and multi-step reasoning via MCP bridge
+                        integration with Anthropic's models.</div>
                 </div>
                 <div class="agent-card" style="border-color: rgba(33,150,243,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, #2196F3, #0D47A1);">&#x1F4BB;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #2196F3, #0D47A1);">
+                            &#x1F4BB;</div>
                         <div>
                             <div class="agent-name">GitHub Copilot</div>
                             <div class="agent-role" style="color: #42A5F5;">IDE Extension &bull; Completions</div>
                         </div>
                     </div>
-                    <div class="agent-desc">Real-time inline completions, chat participant, and VS Code integration for interactive development workflows.</div>
+                    <div class="agent-desc">Real-time inline completions, chat participant, and VS Code integration for
+                        interactive development workflows.</div>
                 </div>
                 <div class="agent-card" style="border-color: rgba(30,136,229,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, #1E88E5, #0D47A1);">&#x1F9E0;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #1E88E5, #0D47A1);">
+                            &#x1F9E0;</div>
                         <div>
                             <div class="agent-name">Ollama (Local)</div>
                             <div class="agent-role" style="color: #42A5F5;">Local Inference &bull; Zero Cost</div>
                         </div>
                     </div>
-                    <div class="agent-desc">Run custom SLATE models locally with GPU acceleration. Code generation, classification, and planning &mdash; free, private, and fast.</div>
+                    <div class="agent-desc">Run custom SLATE models locally with GPU acceleration. Code generation,
+                        classification, and planning &mdash; free, private, and fast.</div>
                 </div>
             </div>
 
@@ -486,7 +672,7 @@
                 <div class="req-card">
                     <div class="req-label">GPU (Recommended)</div>
                     <div class="req-value" style="font-size: 1.1rem;">8+ GB VRAM</div>
-                    <div class="req-detail">NVIDIA RTX 3060+ with CUDA support</div>
+                    <div class="req-detail">CUDA-capable GPU recommended</div>
                 </div>
                 <div class="req-card">
                     <div class="req-label">RAM</div>
@@ -525,7 +711,8 @@
                 </div>
                 <div class="cost-card">
                     <div class="cost-label">GitHub Copilot</div>
-                    <div class="cost-value">$10&ndash;39<span style="font-size: 0.7rem; color: var(--on-surface-dim);"> / mo</span></div>
+                    <div class="cost-value">$10&ndash;39<span style="font-size: 0.7rem; color: var(--on-surface-dim);">
+                            / mo</span></div>
                     <div class="cost-detail">Individual $10 &bull; Business $19 &bull; Enterprise $39</div>
                 </div>
                 <div class="cost-card">
@@ -538,8 +725,10 @@
             <!-- CTA -->
             <div class="cta-banner">
                 <h2>Get Started with SLATE</h2>
-                <p>Clone the repo, run the installer, and start orchestrating AI agents on your own hardware in minutes.</p>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="cta-btn">Get Started &mdash; It's Free</a>
+                <p>Clone the repo, run the installer, and start orchestrating AI agents on your own hardware in minutes.
+                </p>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="cta-btn">Get Started
+                    &mdash; It's Free</a>
                 <a href="how-it-works.html" class="cta-btn secondary">How It Works</a>
             </div>
         </div>
@@ -550,7 +739,8 @@
             <a href="how-it-works.html">Architecture</a> &bull;
             <a href="tech-tree.html">Tech Tree</a> &bull;
             <a href="components.html">Showcase</a>
-            <br><span style="color:#FCA5A5;">⚠️ Experimental Software — AI-built &amp; AI-maintained through vibe coding. Use at your own risk.</span>
+            <br><span style="color:#FCA5A5;">⚠️ Experimental Software — AI-built &amp; AI-maintained through vibe
+                coding. Use at your own risk.</span>
             <br>Open Source &mdash; Apache 2.0 License
         </footer>
     </div>

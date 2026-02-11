@@ -16,6 +16,7 @@ Modules:
 from .file_lock import FileLock, file_lock
 from .gpu_scheduler import GPUScheduler, get_available_gpu
 from .memory import ConstitutionMemory, get_constitution
+from .ollama_client import OllamaClient
 
 __all__ = [
     "FileLock",
@@ -24,6 +25,7 @@ __all__ = [
     "get_available_gpu",
     "ConstitutionMemory",
     "get_constitution",
+    "OllamaClient",
     "plugins",
 ]
 

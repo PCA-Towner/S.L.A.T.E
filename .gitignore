@@ -240,3 +240,6 @@ dev_scratch/
 .slate_dev_state.json
 .slate_promote_queue.json
 
+
+# Benchmark scratch data
+.slate_benchmark/

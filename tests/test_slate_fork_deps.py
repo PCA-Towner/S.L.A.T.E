@@ -12,7 +12,8 @@ import pytest
 from slate.slate_fork_deps import (
     FORKED_DEPS,
     WORKSPACE_ROOT,
-    SlateForkManager,
+    ForkDependencyManager,
+    SlateForkManager,  # backward-compat alias
 )
 
 

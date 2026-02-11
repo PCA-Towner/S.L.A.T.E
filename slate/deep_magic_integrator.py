@@ -11,9 +11,9 @@ from The Jargon File (catb.org/jargon):
                     Galois field arithmetic, provably-correct optimizations).
                     Strategy: PRESERVE invariants, verify equivalence with sympy.
 
-    Black Magic   — Code that works but nobody fully understands why (Quake fast
-                    inverse sqrt 0x5f3759df, Duff's device, empirical constants).
-                    Strategy: ISOLATE, fuzz-test, add warnings, never refactor.
+    Empirical Magic — Code that works but nobody fully understands why (Quake fast
+                      inverse sqrt 0x5f3759df, Duff's device, empirical constants).
+                      Strategy: ISOLATE, fuzz-test, add warnings, never refactor.
 
     Heavy Wizardry — Code exploiting obscure hardware/OS behavior (x86 intrinsics,
                      inline asm, undocumented Win32 APIs, cache-line tricks).
@@ -77,8 +77,8 @@ from slate.dmi_patterns import (  # noqa: E402
     COMMENT_PATTERNS,
     DEEP_MAGIC_CODE_PATTERNS,
     DEEP_MAGIC_IMPORTS,
-    BLACK_MAGIC_CODE_PATTERNS,
-    BLACK_MAGIC_IMPORTS,
+    EMPIRICAL_MAGIC_CODE_PATTERNS,
+    EMPIRICAL_MAGIC_IMPORTS,
     HEAVY_WIZARDRY_CODE_PATTERNS,
     HEAVY_WIZARDRY_IMPORTS,
     KNOWN_SIGNATURES,
@@ -106,7 +106,7 @@ class MagicClassification:
       - Cyclomatic complexity (high complexity + math = Deep Magic)
     """
 
-    type: str  # "deep_magic" | "black_magic" | "heavy_wizardry" | "mundane"
+    type: str  # "deep_magic" | "empirical_magic" | "heavy_wizardry" | "mundane"
     confidence: float  # 0.0 to 1.0
     rationale: str  # Human-readable explanation
     suggestions: list[str]  # Recommended actions
@@ -176,11 +176,11 @@ class DeepMagicIntegrator:
     Example:
         >>> dmi = DeepMagicIntegrator()
         >>> result = dmi.classify_magic_type('''
-        ...     # Black magic: fast inverse square root
+        ...     # Empirical magic: fast inverse square root
         ...     i = 0x5f3759df - (i >> 1)  # what the fuck?
         ... ''')
         >>> result.type
-        'black_magic'
+        'empirical_magic'
         >>> result.confidence > 0.9
         True
     """
@@ -214,7 +214,7 @@ class DeepMagicIntegrator:
         scoring approach:
 
         1. **Comment/docstring keywords** (weight 0.30) — Does the developer
-           explicitly call this "deep magic", "black magic", "wizardry", etc.?
+           explicitly call this "deep magic", "empirical magic", "wizardry", etc.?
 
         2. **Import patterns** (weight 0.20) — Does it import sympy, ctypes,
            platform-specific modules?
@@ -240,7 +240,7 @@ class DeepMagicIntegrator:
             >>> dmi = DeepMagicIntegrator()
             >>> r = dmi.classify_magic_type("x = 0x5f3759df - (x >> 1)")
             >>> r.type
-            'black_magic'
+            'empirical_magic'
         """
         context = context or {}
         snippet_hash = hashlib.sha256(code_snippet.encode("utf-8")).hexdigest()[:16]
@@ -252,7 +252,7 @@ class DeepMagicIntegrator:
 
         # Collect signals
         signals: dict[str, dict | list] = {}
-        scores: dict[str, float] = {"deep_magic": 0.0, "black_magic": 0.0, "heavy_wizardry": 0.0}
+        scores: dict[str, float] = {"deep_magic": 0.0, "empirical_magic": 0.0, "heavy_wizardry": 0.0}
         known_classic_name: Optional[str] = None
 
         # ── Signal 1: Known classic signatures (highest weight) ──
@@ -286,7 +286,7 @@ class DeepMagicIntegrator:
         import_hits: dict[str, list[str]] = {}
         for name, pattern, magic_type in [
             ("deep_magic", DEEP_MAGIC_IMPORTS, "deep_magic"),
-            ("black_magic", BLACK_MAGIC_IMPORTS, "black_magic"),
+            ("empirical_magic", EMPIRICAL_MAGIC_IMPORTS, "empirical_magic"),
             ("heavy_wizardry", HEAVY_WIZARDRY_IMPORTS, "heavy_wizardry"),
         ]:
             matches = pattern.findall(code_snippet)
@@ -300,7 +300,7 @@ class DeepMagicIntegrator:
         code_hits: dict[str, list[str]] = {}
         for name, pattern, magic_type in [
             ("deep_magic", DEEP_MAGIC_CODE_PATTERNS, "deep_magic"),
-            ("black_magic", BLACK_MAGIC_CODE_PATTERNS, "black_magic"),
+            ("empirical_magic", EMPIRICAL_MAGIC_CODE_PATTERNS, "empirical_magic"),
             ("heavy_wizardry", HEAVY_WIZARDRY_CODE_PATTERNS, "heavy_wizardry"),
         ]:
             matches = pattern.findall(code_snippet)
@@ -317,9 +317,9 @@ class DeepMagicIntegrator:
             # High complexity + math signals → boost Deep Magic score
             if scores["deep_magic"] > 0:
                 scores["deep_magic"] += SCORING_WEIGHTS["complexity"]["weight"]
-            # High complexity alone → slight Black Magic boost
-            elif scores["black_magic"] == 0 and scores["heavy_wizardry"] == 0:
-                scores["black_magic"] += SCORING_WEIGHTS["complexity"]["weight"] * 0.5
+            # High complexity alone → slight Empirical Magic boost
+            elif scores["empirical_magic"] == 0 and scores["heavy_wizardry"] == 0:
+                scores["empirical_magic"] += SCORING_WEIGHTS["complexity"]["weight"] * 0.5
 
         # ── Signal 6: File path heuristics ──
         if file_path:
@@ -329,8 +329,8 @@ class DeepMagicIntegrator:
                 scores["deep_magic"] += 0.05
                 path_signals.append("path suggests deep magic (crypto/math)")
             if any(kw in path_lower for kw in ["hack", "compat", "workaround", "quirk"]):
-                scores["black_magic"] += 0.05
-                path_signals.append("path suggests black magic (hack/workaround)")
+                scores["empirical_magic"] += 0.05
+                path_signals.append("path suggests empirical magic (hack/workaround)")
             if any(kw in path_lower for kw in ["platform", "arch", "asm", "hw", "driver"]):
                 scores["heavy_wizardry"] += 0.05
                 path_signals.append("path suggests heavy wizardry (platform/hw)")
@@ -407,7 +407,7 @@ class DeepMagicIntegrator:
         start = time.monotonic()
         magic_map: dict[str, list[dict]] = {
             "deep_magic": [],
-            "black_magic": [],
+            "empirical_magic": [],
             "heavy_wizardry": [],
         }
         file_count = 0
@@ -467,7 +467,7 @@ class DeepMagicIntegrator:
             "duration_ms": duration_ms,
             "hotspots": {
                 "deep_magic_count": len(magic_map["deep_magic"]),
-                "black_magic_count": len(magic_map["black_magic"]),
+                "empirical_magic_count": len(magic_map["empirical_magic"]),
                 "heavy_wizardry_count": len(magic_map["heavy_wizardry"]),
             },
             "magic_map": magic_map,
@@ -493,7 +493,7 @@ class DeepMagicIntegrator:
           the mathematical kernel. Wrap changes in adapters/facades. Verify
           equivalence symbolically if possible.
 
-        - **Black Magic**: NEVER modify the magic itself. Isolate it behind a
+        - **Empirical Magic**: NEVER modify the magic itself. Isolate it behind a
           clean interface. Add runtime warnings if the magic is being invoked
           in a new context. Add fuzz test recommendations.
 
@@ -513,14 +513,14 @@ class DeepMagicIntegrator:
         new_class = self.classify_magic_type(new_code, file_path)
 
         # Determine the highest magic tier involved
-        magic_priority = {"mundane": 0, "heavy_wizardry": 1, "deep_magic": 2, "black_magic": 3}
+        magic_priority = {"mundane": 0, "heavy_wizardry": 1, "deep_magic": 2, "empirical_magic": 3}
         dominant = orig_class if magic_priority.get(orig_class.type, 0) >= magic_priority.get(new_class.type, 0) else new_class
         dominant_type = dominant.type
 
         if dominant_type == "deep_magic":
             return self._merge_deep_magic(original_code, new_code, orig_class, new_class, file_path)
-        elif dominant_type == "black_magic":
-            return self._merge_black_magic(original_code, new_code, orig_class, new_class, file_path)
+        elif dominant_type == "empirical_magic":
+            return self._merge_empirical(original_code, new_code, orig_class, new_class, file_path)
         elif dominant_type == "heavy_wizardry":
             return self._merge_heavy_wizardry(original_code, new_code, orig_class, new_class, file_path)
         else:
@@ -548,7 +548,7 @@ class DeepMagicIntegrator:
 
         Rules enforced:
         - Deep Magic: No naive simplification of mathematical kernels.
-        - Black Magic: No modification of empirical constants or unexplained logic.
+        - Empirical Magic: No modification of empirical constants or unexplained logic.
         - Heavy Wizardry: No removal of platform guards without replacement.
 
         Args:
@@ -578,14 +578,14 @@ class DeepMagicIntegrator:
                     f"This may destroy provably-correct optimizations."
                 )
 
-            # Rule: Black Magic constants must not change
-            if orig_class.type == "black_magic" and self.config.isolate_black_magic:
+            # Rule: Empirical Magic constants must not change
+            if orig_class.type == "empirical_magic" and self.config.isolate_empirical:
                 orig_hex = set(re.findall(r"0x[0-9a-fA-F]+", original_code))
                 new_hex = set(re.findall(r"0x[0-9a-fA-F]+", proposed_changes))
                 removed_hex = orig_hex - new_hex
                 if removed_hex:
                     violations.append(
-                        f"VIOLATION: Black Magic constants removed: {removed_hex}. "
+                        f"VIOLATION: Empirical Magic constants removed: {removed_hex}. "
                         f"These empirical values may be critical to correct behavior."
                     )
 
@@ -631,7 +631,7 @@ class DeepMagicIntegrator:
 
         - **Deep Magic**: Property-based tests (sympy verification, numeric
           equivalence checks, mathematical invariant assertions).
-        - **Black Magic**: Fuzz testing (hypothesis), edge-case sweeps,
+        - **Empirical Magic**: Fuzz testing (hypothesis), edge-case sweeps,
           bit-level boundary checks, comparison against naive implementations.
         - **Heavy Wizardry**: Platform-conditional tests (skipIf), mock hardware,
           QEMU simulation hints, architecture detection.
@@ -652,8 +652,8 @@ class DeepMagicIntegrator:
 
         if magic_type == "deep_magic":
             return self._test_strategy_deep_magic(code_snippet, classification)
-        elif magic_type == "black_magic":
-            return self._test_strategy_black_magic(code_snippet, classification)
+        elif magic_type == "empirical_magic":
+            return self._test_strategy_empirical(code_snippet, classification)
         elif magic_type == "heavy_wizardry":
             return self._test_strategy_heavy_wizardry(code_snippet, classification)
         else:
@@ -690,13 +690,13 @@ class DeepMagicIntegrator:
         """Assess the risk of changing code that may contain magic.
 
         Produces a weighted risk score (0-100) with tier-specific factors:
-        - Black Magic has the highest base risk (75) — empirical, unproven
+        - Empirical Magic has the highest base risk (75) — empirical, unproven
         - Heavy Wizardry is high (65) — platform-dependent, hard to test
         - Deep Magic is high (60) — theoretical invariants are fragile
         - Mundane is low (10) — standard engineering
 
         If is_modification is True, applies a modification penalty
-        (higher for Black Magic since changes may break the "spell").
+        (higher for Empirical Magic since changes may break the "spell").
 
         Args:
             code_snippet: The code being changed.
@@ -915,7 +915,7 @@ class DeepMagicIntegrator:
         """Generate a tier-aware rollback plan.
 
         - Deep Magic: Restore from known-good version, verify invariants.
-        - Black Magic: Full revert — partial rollback may corrupt the magic.
+        - Empirical Magic: Full revert — partial rollback may corrupt the magic.
         - Heavy Wizardry: Activate fallback path, keep platform guards.
 
         Returns:
@@ -1146,7 +1146,7 @@ class DeepMagicIntegrator:
         parts = []
         type_labels = {
             "deep_magic": "Deep Magic (theoretical/mathematical)",
-            "black_magic": "Black Magic (empirical/unexplained)",
+            "empirical_magic": "Empirical Magic (empirical/unexplained)",
             "heavy_wizardry": "Heavy Wizardry (platform/hardware-specific)",
         }
         parts.append(f"Classified as {type_labels.get(magic_type, magic_type)}.")
@@ -1190,7 +1190,7 @@ class DeepMagicIntegrator:
                 "DOCUMENT: Add references to the theoretical foundation (papers, proofs).",
                 "TEST: Property-based tests asserting mathematical invariants.",
             ])
-        elif magic_type == "black_magic":
+        elif magic_type == "empirical_magic":
             suggestions.extend([
                 "ISOLATE: Wrap in a clean interface. Do NOT modify the magic itself.",
                 "FUZZ: Add hypothesis-based fuzz testing for edge cases.",
@@ -1221,7 +1221,7 @@ class DeepMagicIntegrator:
         """Build risk mitigations based on magic tier."""
         mitigations: list[str] = []
 
-        if magic_type == "black_magic":
+        if magic_type == "empirical_magic":
             mitigations.extend([
                 "Add comprehensive fuzz testing (hypothesis) before and after change.",
                 "Preserve all empirical constants exactly.",
@@ -1258,7 +1258,7 @@ class DeepMagicIntegrator:
         """Build a descriptive commit message noting magic handling."""
         type_labels = {
             "deep_magic": "Deep Magic",
-            "black_magic": "Black Magic",
+            "empirical_magic": "Empirical Magic",
             "heavy_wizardry": "Heavy Wizardry",
         }
         type_strs = [type_labels.get(t, t) or t for t in magic_types]
@@ -1289,10 +1289,10 @@ class DeepMagicIntegrator:
 
         steps: list[str] = [f"git revert --no-commit HEAD  # Revert DMI changes for {task_id}"]
 
-        if "black_magic" in magic_types:
+        if "empirical_magic" in magic_types:
             steps.extend([
-                "CRITICAL: Full revert required — partial rollback may corrupt Black Magic.",
-                "Re-run fuzz tests to confirm Black Magic behavior is restored.",
+                "CRITICAL: Full revert required — partial rollback may corrupt Empirical Magic.",
+                "Re-run fuzz tests to confirm Empirical Magic behavior is restored.",
                 "Verify all empirical constants match pre-change values.",
             ])
         if "deep_magic" in magic_types:
@@ -1311,7 +1311,7 @@ class DeepMagicIntegrator:
             "task_id": task_id,
             "steps": steps,
             "magic_types_affected": list(magic_types),
-            "priority": "critical" if "black_magic" in magic_types else "high",
+            "priority": "critical" if "empirical_magic" in magic_types else "high",
         }
 
     # ── Merge strategy helpers ──
@@ -1333,21 +1333,21 @@ class DeepMagicIntegrator:
             ),
         )
 
-    def _merge_black_magic(self, orig: str, new: str, orig_c: MagicClassification,
+    def _merge_empirical(self, orig: str, new: str, orig_c: MagicClassification,
                            new_c: MagicClassification, fp: Optional[str]) -> MergeStrategy:
-        """Black Magic merge: isolate, warn, never modify the magic."""
+        """Empirical Magic merge: isolate, warn, never modify the magic."""
         classic_note = ""
         if orig_c.known_classic:
             classic_note = f" Known classic: {orig_c.known_classic}."
         return MergeStrategy(
             action="isolate",
-            magic_type="black_magic",
+            magic_type="empirical_magic",
             original_preserved=True,
             wrapper_added=True,
             fallback_path=None,
             verification_method="fuzz",
             diff_summary=(
-                f"Black Magic detected ({orig_c.rationale[:60]}).{classic_note} "
+                f"Empirical Magic detected ({orig_c.rationale[:60]}).{classic_note} "
                 f"Strategy: NEVER modify magic code. Isolate behind clean interface. "
                 f"Add runtime warning if invoked in new context. Fuzz-test boundaries."
             ),
@@ -1418,19 +1418,19 @@ class DeepMagicIntegrator:
             ),
         }
 
-    def _test_strategy_black_magic(self, code: str, c: MagicClassification) -> dict:
+    def _test_strategy_empirical(self, code: str, c: MagicClassification) -> dict:
         return {
-            "strategy": "black_magic_fuzzing",
-            "magic_type": "black_magic",
+            "strategy": "empirical_fuzzing",
+            "magic_type": "empirical_magic",
             "recommended_tools": ["pytest", "hypothesis", "struct"],
             "test_template": textwrap.dedent("""\
                 import pytest
                 from hypothesis import given, strategies as st, settings
 
-                class TestBlackMagicIsolation:
-                    \"\"\"Fuzz-test Black Magic code.
+                class TestEmpiricalIsolation:
+                    \"\"\"Fuzz-test Empirical Magic code.
 
-                    Black Magic works empirically — we can't prove WHY it works,
+                    Empirical Magic works empirically — we can't prove WHY it works,
                     but we can verify THAT it works across a wide input range.
                     \"\"\"
 
@@ -1438,7 +1438,7 @@ class DeepMagicIntegrator:
                     @settings(max_examples=10000)
                     def test_fuzz_inputs(self, x):
                         \"\"\"Fuzz with hypothesis — find inputs that break the magic.\"\"\"
-                        result = black_magic_function(x)
+                        result = empirical_magic_function(x)
                         assert result is not None
                         # Compare against naive reference if available
                         # assert abs(result - naive_reference(x)) < tolerance
@@ -1450,17 +1450,17 @@ class DeepMagicIntegrator:
                             # (input, expected_output),
                         ]
                         for inp, expected in known_pairs:
-                            assert black_magic_function(inp) == expected
+                            assert empirical_magic_function(inp) == expected
 
                     def test_bit_boundaries(self):
                         \"\"\"Test at bit-level boundaries (powers of 2, sign flips).\"\"\"
                         boundaries = [0, 1, -1, 2**31 - 1, -(2**31), 2**63 - 1]
                         for b in boundaries:
                             # Should not crash; behavior may be undefined but not UB
-                            black_magic_function(b)
+                            empirical_magic_function(b)
             """),
             "notes": (
-                f"Black Magic classification: {c.rationale[:80]}. "
+                f"Empirical Magic classification: {c.rationale[:80]}. "
                 f"{'Known classic: ' + c.known_classic + '. ' if c.known_classic else ''}"
                 "NEVER modify the magic — test it extensively to characterize behavior. "
                 "Capture known-good input/output pairs as regression anchors."
@@ -1554,7 +1554,7 @@ MCP_TOOL_SCHEMA = {
     "name": "deep_magic_integrator",
     "description": (
         "Deep Magic Integrator — classifies, protects, and handles integrations "
-        "involving arcane code: Deep Magic (theoretical), Black Magic (empirical), "
+        "involving arcane code: Deep Magic (theoretical), Empirical Magic (empirical), "
         "and Heavy Wizardry (platform-specific). Based on The Jargon File taxonomy."
     ),
     "parameters": {
@@ -1627,7 +1627,7 @@ def main():
         epilog=textwrap.dedent("""\
             Magic Tiers (The Jargon File):
               Deep Magic     — Esoteric theoretical knowledge (FFT, Galois fields, proofs)
-              Black Magic    — Works but nobody knows why (0x5f3759df, Duff's device)
+              Empirical Magic    — Works but nobody knows why (0x5f3759df, Duff's device)
               Heavy Wizardry — Obscure hardware/OS tricks (x86 intrinsics, inline asm)
 
             Examples:
@@ -1760,7 +1760,7 @@ def main():
                 print(f"  Classics Found: {', '.join(classics)}")
             cfg = status.get("config", {})
             print(f"  Protect Deep Magic: {cfg.get('protect_deep_magic', '?')}")
-            print(f"  Isolate Black Magic: {cfg.get('isolate_black_magic', '?')}")
+            print(f"  Isolate Empirical Magic: {cfg.get('isolate_empirical', '?')}")
             print(f"  Guard Heavy Wizardry: {cfg.get('guard_heavy_wizardry', '?')}")
 
     else:
@@ -1771,7 +1771,7 @@ def _print_classification(c: MagicClassification) -> None:
     """Pretty-print a classification result."""
     icons = {
         "deep_magic": "🔮",
-        "black_magic": "🖤",
+        "empirical_magic": "🖤",
         "heavy_wizardry": "⚡",
         "mundane": "📄",
     }
@@ -1808,14 +1808,14 @@ def _print_scan_summary(summary: dict) -> None:
     print()
     print("  Magic Hotspots:")
     print(f"    🔮 Deep Magic:     {hs.get('deep_magic_count', 0)} files")
-    print(f"    🖤 Black Magic:    {hs.get('black_magic_count', 0)} files")
+    print(f"    🖤 Empirical Magic:    {hs.get('empirical_magic_count', 0)} files")
     print(f"    ⚡ Heavy Wizardry: {hs.get('heavy_wizardry_count', 0)} files")
     print()
 
     mm = summary.get("magic_map", {})
     for tier, entries in mm.items():
         if entries:
-            icon = {"deep_magic": "🔮", "black_magic": "🖤", "heavy_wizardry": "⚡"}.get(tier, "?")
+            icon = {"deep_magic": "🔮", "empirical_magic": "🖤", "heavy_wizardry": "⚡"}.get(tier, "?")
             print(f"  {icon} {tier.replace('_', ' ').title()} Files:")
             for entry in entries[:10]:
                 conf = entry.get("confidence", 0)

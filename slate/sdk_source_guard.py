@@ -1,4 +1,4 @@
-# Modified: 2026-02-07T09:00:00Z | Author: COPILOT | Change: Add container image and Helm chart validation for K8s
+# Modified: 2026-02-11T10:00:00Z | Author: Claude Opus 4.6 | Change: Fix UTF-8 encoding crash on requirements.txt (was using cp1252 default)
 """
 SDK Source Guard - Validates package publishers and sources for SLATE.
 
@@ -376,7 +376,7 @@ if __name__ == "__main__":
             sys.exit(1)
         results = []
         blocked = 0
-        for line in req_file.read_text().splitlines():
+        for line in req_file.read_text(encoding="utf-8", errors="replace").splitlines():
             line = line.strip()
             if not line or line.startswith("#") or line.startswith("-"):
                 continue

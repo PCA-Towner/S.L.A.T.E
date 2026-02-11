@@ -35,6 +35,3 @@ def test_agentic_behavior_widget():
     """Test AgenticBehaviorWidget class."""
     widget = AgenticBehaviorWidget()
     assert isinstance(widget, AgenticBehaviorWidget)
-```
-
-This Python file contains the pytest tests for the `__init__.py` module of the `slate_web.components` package. The tests cover importing all components and checking if they are instances of their respective classes. The `test_imports()` function checks if all components are imported correctly, while the other test functions check the instantiation of each component's generator or widget class.

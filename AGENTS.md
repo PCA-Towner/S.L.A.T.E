@@ -92,7 +92,7 @@ manages the three magic tiers defined in The Jargon File (catb.org):
 | Tier | Description | Strategy | Risk |
 |------|-------------|----------|------|
 | **Deep Magic** | Esoteric theoretical code (FFT, crypto, number theory) | PRESERVE invariants, verify with sympy | High |
-| **Black Magic** | Empirical hacks (Quake 0x5f3759df, bit tricks) | ISOLATE with facades, add warnings | Critical |
+| **Empirical Magic** | Empirical hacks (Quake 0x5f3759df, bit tricks) | ISOLATE with facades, add warnings | Critical |
 | **Heavy Wizardry** | Platform-specific (ctypes, SSE, inline asm, Win32) | GUARD with shims + fallbacks | High |
 | **Mundane** | Normal code | Standard merge | Low |
 

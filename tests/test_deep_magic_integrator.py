@@ -64,18 +64,18 @@ def dmi_strict():
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# CLASSIFICATION: BLACK MAGIC
+# CLASSIFICATION: EMPIRICAL MAGIC
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-class TestBlackMagicClassification:
-    """Test classification of Black Magic (empirical/unexplained) code."""
+class TestEmpiricalClassification:
+    """Test classification of Empirical Magic (empirical/unexplained) code."""
 
     def test_quake_inv_sqrt(self, dmi):
-        """The Quake III fast inverse square root — quintessential Black Magic."""
+        """The Quake III fast inverse square root — quintessential Empirical Magic."""
         code = textwrap.dedent("""\
             def fast_inv_sqrt(number):
-                # Black magic: fast inverse square root
+                # Empirical magic: fast inverse square root
                 import struct
                 threehalfs = 1.5
                 x2 = number * 0.5
@@ -89,15 +89,15 @@ class TestBlackMagicClassification:
                 return y
         """)
         result = dmi.classify_magic_type(code)
-        assert result.type == "black_magic"
+        assert result.type == "empirical_magic"
         assert result.confidence > 0.8
         assert result.known_classic is not None
         assert "quake" in result.known_classic.lower() or "inv" in result.known_classic.lower()
 
     def test_duffs_device(self, dmi):
-        """Duff's Device — another Black Magic classic."""
+        """Duff's Device — another Empirical Magic classic."""
         code = textwrap.dedent("""\
-            # Black magic: Duff's device for loop unrolling
+            # Empirical magic: Duff's device for loop unrolling
             def duffs_device(dest, src, count):
                 n = (count + 7) // 8
                 switch = count % 8
@@ -112,11 +112,11 @@ class TestBlackMagicClassification:
                 if switch <= 1: dest[n] = src[n]; n -= 1
         """)
         result = dmi.classify_magic_type(code)
-        assert result.type == "black_magic"
+        assert result.type == "empirical_magic"
         assert result.confidence >= 0.5
 
     def test_xorshift_rng(self, dmi):
-        """XOR-shift RNG with empirical constants — Black Magic."""
+        """XOR-shift RNG with empirical constants — Empirical Magic."""
         code = textwrap.dedent("""\
             # Nobody knows why these specific shift values work well
             def xorshift64(state):
@@ -127,7 +127,7 @@ class TestBlackMagicClassification:
         """)
         result = dmi.classify_magic_type(code)
         # Should detect black magic via bit manipulation + comment hint
-        assert result.type in ("black_magic", "deep_magic")  # May resolve either way
+        assert result.type in ("empirical_magic", "deep_magic")  # May resolve either way
         assert result.confidence > 0.3
 
     def test_empirical_constant_detection(self, dmi):
@@ -140,7 +140,7 @@ class TestBlackMagicClassification:
                 return ((a ^ HASH_SEED) + b * MAGIC_CONSTANT) & 0xFFFFFFFF
         """)
         result = dmi.classify_magic_type(code)
-        assert result.type == "black_magic"
+        assert result.type == "empirical_magic"
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -357,13 +357,13 @@ class TestMundaneClassification:
 class TestRiskAssessment:
     """Test risk scoring across magic tiers."""
 
-    def test_black_magic_modification_highest_risk(self, dmi):
-        """Modifying Black Magic should produce highest risk."""
+    def test_empirical_magic_modification_highest_risk(self, dmi):
+        """Modifying Empirical Magic should produce highest risk."""
         code = "i = 0x5f3759df - (i >> 1)  # what the fuck?"
         risk = dmi.assess_risk(code, is_modification=True)
         assert risk.overall_score >= 60
         assert risk.tier in ("high", "critical")
-        assert risk.magic_type == "black_magic"
+        assert risk.magic_type == "empirical_magic"
 
     def test_mundane_code_low_risk(self, dmi):
         """Modifying mundane code should be low risk."""
@@ -402,7 +402,7 @@ class TestRiskAssessment:
         )
         dmi = DeepMagicIntegrator(config)
         code = textwrap.dedent("""\
-            # Black magic: do not modify
+            # Empirical magic: do not modify
             i = 0x5f3759df - (i >> 1)  # empirical constant
         """)
         risk = dmi.assess_risk(code, is_modification=True)
@@ -439,8 +439,8 @@ class TestArchitectureValidation:
         assert result["valid"] is False
         assert len(result["violations"]) > 0
 
-    def test_black_magic_constants_protected(self, dmi):
-        """Removing Black Magic hex constants should violate."""
+    def test_empirical_magic_constants_protected(self, dmi):
+        """Removing Empirical Magic hex constants should violate."""
         original = "x = 0x5f3759df - (x >> 1)  # don't touch"
         replacement = "x = int(x ** -0.5)  # simplified"
         result = dmi.validate_architecture("inv_sqrt.py", replacement, original)
@@ -479,13 +479,13 @@ class TestMergeStrategy:
         assert strategy.original_preserved is True
         assert strategy.verification_method == "symbolic"
 
-    def test_black_magic_isolate_strategy(self, dmi):
-        """Black Magic should use 'isolate' strategy."""
-        original = "i = 0x5f3759df - (i >> 1)  # black magic"
+    def test_empirical_magic_isolate_strategy(self, dmi):
+        """Empirical Magic should use 'isolate' strategy."""
+        original = "i = 0x5f3759df - (i >> 1)  # empirical magic"
         new = "i = 42  # changed"
         strategy = dmi.semantic_merge(original, new, "hack.py")
         assert strategy.action == "isolate"
-        assert strategy.magic_type == "black_magic"
+        assert strategy.magic_type == "empirical_magic"
         assert strategy.verification_method == "fuzz"
 
     def test_heavy_wizardry_guard_strategy(self, dmi):
@@ -530,11 +530,11 @@ class TestTestSynthesis:
         assert "sympy" in result["recommended_tools"] or "numpy" in result["recommended_tools"]
         assert "test_template" in result
 
-    def test_black_magic_fuzzing_strategy(self, dmi):
-        """Black Magic should recommend fuzz testing."""
-        code = "i = 0x5f3759df - (i >> 1)  # black magic"
+    def test_empirical_magic_fuzzing_strategy(self, dmi):
+        """Empirical Magic should recommend fuzz testing."""
+        code = "i = 0x5f3759df - (i >> 1)  # empirical magic"
         result = dmi.synthesize_tests(code)
-        assert result["strategy"] == "black_magic_fuzzing"
+        assert result["strategy"] == "empirical_fuzzing"
         assert "hypothesis" in result["recommended_tools"]
 
     def test_heavy_wizardry_platform_strategy(self, dmi):
@@ -614,11 +614,11 @@ class TestMCPInterface:
     def test_classify_action(self, dmi):
         """MCP classify action should return classification."""
         result = dmi.handle_tool_call("classify", {
-            "code": "i = 0x5f3759df - (i >> 1)  # black magic"
+            "code": "i = 0x5f3759df - (i >> 1)  # empirical magic"
         })
         assert "type" in result
         assert "confidence" in result
-        assert result["type"] == "black_magic"
+        assert result["type"] == "empirical_magic"
 
     def test_status_action(self, dmi):
         """MCP status action should return inventory."""
@@ -669,7 +669,7 @@ class TestConfigAndPatterns:
         """Default config should have all flags enabled."""
         config = DMIConfig()
         assert config.protect_deep_magic is True
-        assert config.isolate_black_magic is True
+        assert config.isolate_empirical is True
         assert config.guard_heavy_wizardry is True
         assert config.dry_run is False
 
@@ -687,7 +687,7 @@ class TestConfigAndPatterns:
             assert "type" in sig
             assert "patterns" in sig
             assert len(sig["patterns"]) > 0
-            assert sig["type"] in ("deep_magic", "black_magic", "heavy_wizardry")
+            assert sig["type"] in ("deep_magic", "empirical_magic", "heavy_wizardry")
 
     def test_scoring_weights_sum(self):
         """Scoring weights should be reasonable."""
@@ -697,7 +697,7 @@ class TestConfigAndPatterns:
     def test_risk_weights_all_tiers(self):
         """Risk weights should cover all magic tiers."""
         assert "deep_magic" in RISK_WEIGHTS
-        assert "black_magic" in RISK_WEIGHTS
+        assert "empirical_magic" in RISK_WEIGHTS
         assert "heavy_wizardry" in RISK_WEIGHTS
         assert "mundane" in RISK_WEIGHTS
 
@@ -731,13 +731,13 @@ class TestEdgeCases:
         code = textwrap.dedent("""\
             import ctypes       # Heavy wizardry signal
             import cmath        # Deep magic signal
-            # Black magic: empirical constant
+            # Empirical magic: empirical constant
             x = 0xDEADBEEF
             y = cmath.exp(1j * x)
             ctypes.sizeof(ctypes.c_int)
         """)
         result = dmi.classify_magic_type(code)
-        assert result.type in ("deep_magic", "black_magic", "heavy_wizardry")
+        assert result.type in ("deep_magic", "empirical_magic", "heavy_wizardry")
         assert result.confidence > 0.3
 
     def test_file_path_heuristic(self, dmi):

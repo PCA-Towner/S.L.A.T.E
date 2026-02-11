@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Create Docker daemon manager for SLATE container lifecycle
+# Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Create Docker service manager for SLATE container lifecycle
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: slate_docker_daemon [python]
 # Author: COPILOT | Created: 2026-02-07T12:00:00Z
-# Purpose: Docker daemon manager — container lifecycle, compose, builds, health
+# Purpose: Docker service manager — container lifecycle, compose, builds, health
 # ═══════════════════════════════════════════════════════════════════════════════
 """
-SLATE Docker Daemon
+SLATE Docker Service
 ====================
 Manages Docker container lifecycle for the SLATE system.
 
 Features:
-- Docker Desktop / daemon detection and health monitoring
+- Docker Desktop / engine detection and health monitoring
 - Compose-based service orchestration (dev/prod/default profiles)
 - Container build, start, stop, restart, logs, status
 - GPU passthrough validation (NVIDIA Container Toolkit)
@@ -131,9 +131,9 @@ def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool
         return False, 0, str(e)
 
 
-# ─── Docker Daemon Manager ───────────────────────────────────────────────────
+# ─── Docker Service Manager ──────────────────────────────────────────────────
 
-class SlateDockerDaemon:
+class SlateDockerService:
     """Manages Docker containers and services for SLATE."""
 
     def __init__(self):
@@ -170,11 +170,11 @@ class SlateDockerDaemon:
         return None
 
     def detect(self) -> Dict[str, Any]:
-        """Detect Docker installation and daemon status."""
+        """Detect Docker installation and engine status."""
         info = {
             "installed": False,
             "version": None,
-            "daemon_running": False,
+            "engine_running": False,
             "compose_available": False,
             "compose_version": None,
             "gpu_runtime": False,
@@ -196,10 +196,10 @@ class SlateDockerDaemon:
                 if len(parts) > 1:
                     info["version"] = parts[1].strip().split(",")[0].strip()
 
-        # Daemon running
+        # Docker engine running
         result = _run([self._docker_cmd, "info", "--format", "{{.ServerVersion}}"], timeout=10)
         if result.returncode == 0 and result.stdout.strip():
-            info["daemon_running"] = True
+            info["engine_running"] = True
             info["server_version"] = result.stdout.strip()
 
         # Compose
@@ -210,7 +210,7 @@ class SlateDockerDaemon:
                 info["compose_version"] = result.stdout.strip()
 
         # GPU runtime (NVIDIA Container Toolkit)
-        if info["daemon_running"]:
+        if info["engine_running"]:
             result = _run([self._docker_cmd, "info", "--format", "{{.Runtimes}}"], timeout=10)
             if result.returncode == 0 and "nvidia" in result.stdout.lower():
                 info["gpu_runtime"] = True
@@ -575,8 +575,8 @@ class SlateDockerDaemon:
             return {"available": False, "error": "Docker not available"}
 
         info = self.detect()
-        if not info["daemon_running"]:
-            return {"available": False, "error": "Docker daemon not running"}
+        if not info["engine_running"]:
+            return {"available": False, "error": "Docker engine not running"}
 
         result_info = {
             "gpu_runtime_installed": info["gpu_runtime"],
@@ -762,7 +762,7 @@ class SlateDockerDaemon:
     # ── State Management ──────────────────────────────────────────────────
 
     def _save_state(self, profile: str, status: str):
-        """Persist daemon state to disk."""
+        """Persist service state to disk."""
         state = {
             "profile": profile,
             "status": status,
@@ -774,7 +774,7 @@ class SlateDockerDaemon:
             pass
 
     def _load_state(self) -> Dict[str, Any]:
-        """Load persisted daemon state."""
+        """Load persisted service state."""
         if STATE_FILE.exists():
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -785,7 +785,7 @@ class SlateDockerDaemon:
     # ── Full Status ───────────────────────────────────────────────────────
 
     def full_status(self) -> Dict[str, Any]:
-        """Get comprehensive Docker daemon status."""
+        """Get comprehensive Docker service status."""
         detection = self.detect()
         state = self._load_state()
 
@@ -800,7 +800,7 @@ class SlateDockerDaemon:
             "health": {},
         }
 
-        if detection["daemon_running"]:
+        if detection["engine_running"]:
             status["containers"] = self.list_containers()
             status["images"] = self.list_images()
             status["volumes"] = self.list_volumes()
@@ -816,13 +816,13 @@ class SlateDockerDaemon:
         return status
 
     def print_status(self):
-        """Print formatted Docker daemon status."""
+        """Print formatted Docker service status."""
         status = self.full_status()
         docker = status["docker"]
 
         print()
         print("=" * 60)
-        print("  SLATE Docker Daemon Status")
+        print("  SLATE Docker Service Status")
         print("=" * 60)
         print()
 
@@ -837,11 +837,11 @@ class SlateDockerDaemon:
             print()
             return
 
-        # Daemon
-        if docker["daemon_running"]:
-            print(f"  Daemon:        Running (server {docker.get('server_version', 'unknown')})")
+        # Docker engine
+        if docker["engine_running"]:
+            print(f"  Docker Engine: Running (server {docker.get('server_version', 'unknown')})")
         else:
-            print("  Daemon:        STOPPED")
+            print("  Docker Engine: STOPPED")
             print()
             print("  Start Docker Desktop or run: dockerd")
             print()
@@ -1022,9 +1022,9 @@ class SlateDockerDaemon:
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
 def main():
-    """CLI entry point for SLATE Docker Daemon."""
+    """CLI entry point for SLATE Docker Service."""
     parser = argparse.ArgumentParser(
-        description="SLATE Docker Daemon — Container lifecycle management"
+        description="SLATE Docker Service — Container lifecycle management"
     )
 
     # Actions
@@ -1063,18 +1063,18 @@ def main():
                 args.stats, args.images, args.volumes]):
         args.status = True
 
-    daemon = SlateDockerDaemon()
+    service = SlateDockerService()
 
     # ── Status ────────────────────────────────────────────────────────
     if args.status:
         if args.json:
-            print(json.dumps(daemon.full_status(), indent=2))
+            print(json.dumps(service.full_status(), indent=2))
         else:
-            daemon.print_status()
+            service.print_status()
 
     # ── Up ────────────────────────────────────────────────────────────
     elif args.up:
-        result = daemon.up(profile=args.profile, build=args.force_build)
+        result = service.up(profile=args.profile, build=args.force_build)
         if args.json:
             print(json.dumps(result, indent=2))
         elif result["success"]:
@@ -1088,7 +1088,7 @@ def main():
 
     # ── Down ──────────────────────────────────────────────────────────
     elif args.down:
-        result = daemon.down(profile=args.profile, volumes=args.remove_volumes)
+        result = service.down(profile=args.profile, volumes=args.remove_volumes)
         if args.json:
             print(json.dumps(result, indent=2))
         elif result["success"]:
@@ -1099,7 +1099,7 @@ def main():
 
     # ── Restart ───────────────────────────────────────────────────────
     elif args.restart:
-        result = daemon.restart(profile=args.profile)
+        result = service.restart(profile=args.profile)
         if args.json:
             print(json.dumps(result, indent=2))
         elif result["success"]:
@@ -1110,7 +1110,7 @@ def main():
 
     # ── Build ─────────────────────────────────────────────────────────
     elif args.build:
-        result = daemon.build_images(targets=args.target)
+        result = service.build_images(targets=args.target)
         if args.json:
             print(json.dumps(result, indent=2))
         else:
@@ -1124,7 +1124,7 @@ def main():
 
     # ── Pull ──────────────────────────────────────────────────────────
     elif args.pull:
-        result = daemon.pull(profile=args.profile)
+        result = service.pull(profile=args.profile)
         if args.json:
             print(json.dumps(result, indent=2))
         elif result["success"]:
@@ -1135,7 +1135,7 @@ def main():
         container = args.container
         if not container:
             # Show logs for all SLATE containers
-            containers = daemon.list_containers()
+            containers = service.list_containers()
             running = [c for c in containers if c["state"].lower() == "running"]
             if not running:
                 print("  No running SLATE containers")
@@ -1143,7 +1143,7 @@ def main():
             # Show first running container logs
             container = running[0]["name"]
 
-        logs = daemon.container_logs(container, lines=args.lines)
+        logs = service.container_logs(container, lines=args.lines)
         if args.json:
             print(json.dumps({"container": container, "logs": logs}))
         else:
@@ -1153,20 +1153,20 @@ def main():
     # ── Health ────────────────────────────────────────────────────────
     elif args.health:
         if args.json:
-            print(json.dumps(daemon.health_check(), indent=2))
+            print(json.dumps(service.health_check(), indent=2))
         else:
-            daemon.print_health()
+            service.print_health()
 
     # ── GPU Check ─────────────────────────────────────────────────────
     elif args.gpu_check:
         if args.json:
-            print(json.dumps(daemon.gpu_check(), indent=2))
+            print(json.dumps(service.gpu_check(), indent=2))
         else:
-            daemon.print_gpu_check()
+            service.print_gpu_check()
 
     # ── Prune ─────────────────────────────────────────────────────────
     elif args.prune:
-        result = daemon.prune(images=True, volumes=args.remove_volumes)
+        result = service.prune(images=True, volumes=args.remove_volumes)
         if args.json:
             print(json.dumps(result, indent=2))
         else:
@@ -1177,7 +1177,7 @@ def main():
 
     # ── Stats ─────────────────────────────────────────────────────────
     elif args.stats:
-        stats = daemon.container_stats()
+        stats = service.container_stats()
         if args.json:
             print(json.dumps(stats, indent=2))
         elif stats:
@@ -1192,7 +1192,7 @@ def main():
 
     # ── Images ────────────────────────────────────────────────────────
     elif args.images:
-        images = daemon.list_images()
+        images = service.list_images()
         if args.json:
             print(json.dumps(images, indent=2))
         elif images:
@@ -1207,7 +1207,7 @@ def main():
 
     # ── Volumes ───────────────────────────────────────────────────────
     elif args.volumes:
-        volumes = daemon.list_volumes()
+        volumes = service.list_volumes()
         if args.json:
             print(json.dumps(volumes, indent=2))
         elif volumes:

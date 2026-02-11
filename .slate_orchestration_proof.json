@@ -1,0 +1,112 @@
+{
+  "timestamp": "2026-02-11T14:31:51.391119+00:00",
+  "proof": "SLATE orchestrates Gemini API + Ollama as cooperative subagents",
+  "patterns": [
+    {
+      "pattern": "P1",
+      "name": "Cloud Brain \u2192 Local Hands",
+      "ok": true,
+      "total_ms": 3541.4,
+      "steps": [
+        {
+          "agent": "Gemini (cloud)",
+          "role": "Architect",
+          "ms": 2100.0
+        },
+        {
+          "agent": "Ollama (local)",
+          "role": "Developer",
+          "ms": 1424.0
+        }
+      ],
+      "plan_chars": 795,
+      "code_chars": 937,
+      "has_code": true,
+      "plan_preview": "1.  **Data Structures:**\n    *   `collections.OrderedDict`: To maintain insertion order and allow efficient O(1) removal from both ends.\n    *   `dict`: To store key-value pairs for O(1) lookup.\n\n2.  ",
+      "code_preview": "```python\nfrom collections import OrderedDict, defaultdict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n        self.coun"
+    },
+    {
+      "pattern": "P3",
+      "name": "Parallel Split \u2192 Merge",
+      "ok": false,
+      "total_ms": 899.6,
+      "steps": [
+        {
+          "agent": "Gemini \u2225 Ollama",
+          "role": "Parallel workers",
+          "ms": 898.1
+        },
+        {
+          "agent": "SLATE",
+          "role": "Merger",
+          "ms": 0.0
+        }
+      ],
+      "gemini_ms": 77.2,
+      "ollama_ms": 898.1,
+      "sequential_would_be": 975.3,
+      "parallel_speedup": 1.09,
+      "merged_chars": 751,
+      "merged_preview": "## API Endpoints (by Gemini)\n\n\n\n## Data Models (by Ollama)\n\n```python\nfrom pydantic import BaseModel, Field\nfrom datetime import datetime\n\nclass Task(BaseModel):\n    id: int = Field(..., alias=\"_id\")\n    title: str\n    description: str = \"\"\n    assigned_to: int = None\n    status: str = \"pending\"\n   "
+    },
+    {
+      "pattern": "P4",
+      "name": "Chain of Thought \u2192 Validation",
+      "ok": true,
+      "total_ms": 4530.6,
+      "steps": [
+        {
+          "agent": "Gemini",
+          "role": "Reasoner",
+          "ms": 2633.6
+        },
+        {
+          "agent": "Ollama",
+          "role": "Validator",
+          "ms": 1897.0
+        }
+      ],
+      "reasoning_chars": 2397,
+      "validation_chars": 1991,
+      "ollama_added_value": true,
+      "reasoning_preview": "Let's analyze the claim that \"Using a global mutex for database connection pooling is fine because it prevents race conditions.\" as a concurrency expert.\n\n## Step-by-Step Analysis:\n\n**1. Understanding",
+      "validation_preview": "## Analysis of Global Mutex for Database Connection Pooling\n\n**Disagreement with the Claim:**\n\nThe proposed solution of using a global mutex for database connection pooling is overly simplistic and ca"
+    },
+    {
+      "pattern": "P5",
+      "name": "Multi-Model Consensus",
+      "ok": true,
+      "total_ms": 406.6,
+      "steps": [
+        {
+          "agent": "Gemini \u2225 Ollama",
+          "role": "Solvers (parallel)",
+          "ms": 405.6
+        },
+        {
+          "agent": "SLATE",
+          "role": "Evaluator",
+          "ms": 0.0
+        }
+      ],
+      "gemini_score": {
+        "score": 0,
+        "reasons": []
+      },
+      "ollama_score": {
+        "score": 10,
+        "reasons": [
+          "+3 has function",
+          "+2 recursive",
+          "+2 type checking",
+          "+1 docstring",
+          "+2 good length (11L)"
+        ]
+      },
+      "winner": "Ollama (local)",
+      "winner_preview": "```python\ndef flatten(nested_list):\n    \"\"\"Flattens arbitrarily nested lists.\"\"\"\n    flat_list = []\n    for item in nested_list:\n        if isinstance(item, list):\n            flat_list.extend(flatten"
+    }
+  ],
+  "all_passed": false,
+  "total_execution_ms": 9378.2
+}

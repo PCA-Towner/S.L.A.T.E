@@ -99,90 +99,56 @@ GPU_STRATEGY = {
 }
 
 
-class OllamaClient:
-    """Client for interacting with local Ollama instance."""
+try:
+    from slate_core.ollama_client import OllamaClient as _BaseOllamaClient
+except ImportError:
+    _BaseOllamaClient = None  # type: ignore[assignment,misc]
 
-    # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: Ollama API client
+
+class OllamaClient:
+    """Client for interacting with local Ollama instance.
+
+    Delegates to slate_core.ollama_client.OllamaClient for all API calls.
+    Preserves ml_orchestrator's method signatures for backward compatibility.
+    """
+
     def __init__(self, base_url: str = OLLAMA_BASE):
+        if _BaseOllamaClient:
+            self._client = _BaseOllamaClient(base_url=base_url)
+        else:
+            self._client = None
         self.base_url = base_url
 
-    def _request(self, path: str, data: dict | None = None, timeout: int = 120) -> dict:
-        """Make a request to Ollama API."""
-        url = f"{self.base_url}{path}"
-        if data:
-            body = json.dumps(data).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-        else:
-            req = urllib.request.Request(url)
-        resp = urllib.request.urlopen(req, timeout=timeout)
-        return json.loads(resp.read().decode("utf-8"))
-
     def is_running(self) -> bool:
-        """Check if Ollama is running."""
-        try:
-            self._request("/api/tags", timeout=3)
-            return True
-        except Exception:
-            return False
+        return self._client.is_running() if self._client else False
 
     def list_models(self) -> list[dict]:
-        """List available models."""
-        try:
-            data = self._request("/api/tags", timeout=5)
-            return data.get("models", [])
-        except Exception:
-            return []
+        """List available models (full metadata)."""
+        return self._client.list_models_full() if self._client else []
 
     def running_models(self) -> list[dict]:
-        """List currently loaded models."""
-        try:
-            data = self._request("/api/ps", timeout=5)
-            return data.get("models", [])
-        except Exception:
-            return []
+        return self._client.running_models() if self._client else []
 
     def generate(self, model: str, prompt: str, system: str = "",
                  temperature: float = 0.7, max_tokens: int = 2048,
                  stream: bool = False, keep_alive: str = "24h") -> dict:
-        """Generate text with a model."""
-        # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add num_gpu 999 to force all layers to GPU VRAM, never CPU
-        # num_ctx caps context window to fit in 16GB VRAM (models like mistral-nemo default to 1M which OOMs)
-        data = {
-            "model": model,
-            "prompt": prompt,
-            "stream": stream,
-            "keep_alive": keep_alive,
-            "options": {
-                "temperature": temperature,
-                "num_predict": max_tokens,
-                "num_gpu": 999,
-                "num_ctx": 8192,
-            },
-        }
-        if system:
-            data["system"] = system
-        # Modified: 2026-02-09T09:15:00Z | Author: COPILOT | Change: Increase timeout from 300s to 600s for large spec analysis
-        return self._request("/api/generate", data, timeout=600)
+        if not self._client:
+            return {"response": "", "error": "no client"}
+        return self._client.generate(
+            prompt=prompt, model=model, system=system,
+            temperature=temperature, max_tokens=max_tokens,
+            stream=stream, keep_alive=keep_alive, timeout=600,
+        )
 
     def embed(self, model: str, text: str) -> list[float]:
-        """Generate embeddings for text."""
-        # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add num_gpu 999 to force embedding layers to GPU VRAM
-        data = {"model": model, "input": text, "keep_alive": "24h", "options": {"num_gpu": 999}}
-        result = self._request("/api/embed", data, timeout=60)
-        embeddings = result.get("embeddings", [[]])
-        return embeddings[0] if embeddings else []
+        return self._client.embed(text=text, model=model) if self._client else []
 
     def chat(self, model: str, messages: list[dict], temperature: float = 0.7) -> dict:
-        """Chat completion."""
-        # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add num_gpu 999 to force chat layers to GPU VRAM
-        data = {
-            "model": model,
-            "messages": messages,
-            "stream": False,
-            "options": {"temperature": temperature, "num_gpu": 999},
-        }
-        # Modified: 2026-02-09T09:15:00Z | Author: COPILOT | Change: Increase chat timeout from 300s to 600s
-        return self._request("/api/chat", data, timeout=600)
+        if not self._client:
+            return {"message": {"content": ""}, "error": "no client"}
+        return self._client.chat(
+            messages=messages, model=model, temperature=temperature, timeout=600,
+        )
 
 
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LMStudioClient for fallback inference when Ollama is unavailable

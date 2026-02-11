@@ -223,6 +223,35 @@ jobs:
           }
         continue-on-error: true
 
+  # Modified: 2026-02-11T14:15:00Z | Author: COPILOT | Change: Add codebase honesty audit CI job — verifies multiplier stays within evidence-backed bounds
+  honesty-audit:
+    name: Codebase Honesty Audit
+    runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Run honesty audit
+        run: |
+          python -c @"
+          import json, sys
+          from slate.codebase_honesty_audit import run_full_audit
+          audit = run_full_audit(run_tests=False)
+          mult = audit['corrected_multiplier']['productivity']
+          m = mult['corrected_multiplier']
+          eff = audit['corrected_multiplier']['effective_lines']['total']
+          gross = audit['corrected_multiplier']['raw_totals']['gross_lines']
+          ratio = round(eff / gross * 100, 1) if gross > 0 else 0
+          print(f'Gross lines:     {gross:>10,}')
+          print(f'Effective lines: {eff:>10,}')
+          print(f'Honesty ratio:   {ratio:>9.1f}%')
+          print(f'Multiplier:      {m:>10.0f}x')
+          if m < 10 or m > 500:
+              print(f'FAIL: Multiplier {m}x is outside evidence-backed bounds [10x, 500x]')
+              sys.exit(1)
+          print('PASS: Multiplier is within evidence-backed bounds')
+          "@
+
   ai-code-review:
     name: AI Code Review
     runs-on: [self-hosted, Windows, slate]

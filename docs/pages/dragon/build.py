@@ -11,11 +11,12 @@ if not JS_DIR.exists():
 BUNDLE = HERE.parent / "js" / "forge.bundle.js"
 
 # Order matters — dependencies first
-# Modified: 2026-02-12T07:30:00Z | Author: COPILOT | Change: Add audio.js to build pipeline
+# Modified: 2026-02-12T07:50:00Z | Author: COPILOT | Change: Add lighting.js to build pipeline
 FILES = [
     JS_DIR / "renderer.js",    # No deps
     JS_DIR / "systems.js",     # No deps
     JS_DIR / "audio.js",       # Web Audio API synthesizer (no deps)
+    JS_DIR / "lighting.js",    # Offscreen lightmap dynamic lighting (no deps)
     JS_DIR / "rooms.js",       # Uses DungeonRoom (standalone)
     JS_DIR / "combat.js",      # References systems
     JS_DIR / "map.js",         # DungeonMap — depends on DungeonSystem from rooms.js

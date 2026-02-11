@@ -76,8 +76,12 @@ FORKED_DEPS = {
 }
 
 
-class SlateForkManager:
-    """Manages SLATE's forked dependencies."""
+class ForkDependencyManager:
+    """Manages SLATE's forked vendor dependencies (not user workspace forks).
+
+    Renamed from SlateForkManager to avoid collision with
+    slate_fork_manager.py which manages user workspace forks.
+    """
 
     def __init__(self):
         self.workspace = WORKSPACE_ROOT
@@ -164,6 +168,10 @@ class SlateForkManager:
         print("=" * 60)
 
 
+# Backward-compat alias
+SlateForkManager = ForkDependencyManager
+
+
 def main():
     parser = argparse.ArgumentParser(description="SLATE Fork Manager")
     parser.add_argument("--status", action="store_true", help="Show fork status")
@@ -172,7 +180,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="List forks")
 
     args = parser.parse_args()
-    manager = SlateForkManager()
+    manager = ForkDependencyManager()
 
     if args.list:
         for name, dep in FORKED_DEPS.items():

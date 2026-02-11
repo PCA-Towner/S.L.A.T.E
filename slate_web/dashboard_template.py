@@ -1782,6 +1782,75 @@ def build_template() -> str:
             to {{ opacity: 1; transform: translateY(0); }}
         }}
 
+        /* ═══ Phase 6: Entrance Animations (Spec 042) ═══════════════════ */
+        /* Modified: 2026-02-11T09:37:00-05:00 | Author: Gemini (Antigravity) | Change: Staggered panel entrance + loading shimmer */
+        /* Other AIs: Add date+time+marker comments to any changes you make below */
+
+        @keyframes slideUpFade {{
+            from {{ opacity: 0; transform: translateY(24px); }}
+            to {{ opacity: 1; transform: translateY(0); }}
+        }}
+        @keyframes copperReveal {{
+            0% {{ opacity: 0; transform: translateY(16px); border-color: transparent; }}
+            60% {{ border-color: rgba(184,115,51,0.3); }}
+            100% {{ opacity: 1; transform: translateY(0); border-color: var(--sl-border); }}
+        }}
+        @keyframes shimmerLoad {{
+            0% {{ background-position: -200% 0; }}
+            100% {{ background-position: 200% 0; }}
+        }}
+
+        /* Staggered entrance for grid children */
+        .entrance-stagger > * {{
+            opacity: 0;
+            animation: slideUpFade 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+        }}
+        .entrance-stagger > *:nth-child(1) {{ animation-delay: 0.05s; }}
+        .entrance-stagger > *:nth-child(2) {{ animation-delay: 0.1s; }}
+        .entrance-stagger > *:nth-child(3) {{ animation-delay: 0.15s; }}
+        .entrance-stagger > *:nth-child(4) {{ animation-delay: 0.2s; }}
+        .entrance-stagger > *:nth-child(5) {{ animation-delay: 0.25s; }}
+        .entrance-stagger > *:nth-child(6) {{ animation-delay: 0.3s; }}
+        .entrance-stagger > *:nth-child(7) {{ animation-delay: 0.35s; }}
+        .entrance-stagger > *:nth-child(8) {{ animation-delay: 0.4s; }}
+
+        /* Copper reveal for important cards */
+        .entrance-copper {{
+            animation: copperReveal 0.6s cubic-bezier(0, 0, 0.2, 1) forwards;
+        }}
+
+        /* Loading skeleton shimmer */
+        .skeleton {{
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0.03) 0%,
+                rgba(255,255,255,0.06) 45%,
+                rgba(255,255,255,0.03) 100%
+            );
+            background-size: 200% 100%;
+            animation: shimmerLoad 1.5s ease-in-out infinite;
+            border-radius: var(--sl-radius-sm);
+        }}
+        .skeleton-text {{ height: 12px; margin-bottom: 8px; width: 80%; }}
+        .skeleton-text.short {{ width: 40%; }}
+        .skeleton-metric {{ height: 32px; width: 60px; }}
+        .skeleton-bar {{ height: 8px; width: 100%; }}
+
+        /* Top-level fade-in for whole shell */
+        .shell {{
+            animation: slideUpFade 0.4s cubic-bezier(0, 0, 0.2, 1) forwards;
+        }}
+
+        @media (prefers-reduced-motion: reduce) {{
+            .entrance-stagger > *,
+            .entrance-copper,
+            .skeleton,
+            .shell {{
+                animation: none !important;
+                opacity: 1 !important;
+            }}
+        }}
+
         /* ─── Pipeline Visualization ───────────────────────────────── */
         .pipeline {{
             display: flex;
