@@ -1,6 +1,7 @@
 /**
  * Project Phoenix — Renderer
  * Modified: 2026-02-16T03:00:00Z | Author: COPILOT | Change: Extract renderer.js source file from forge.bundle.js, add drawRoom/drawCombatOverlay/drawHUD/drawTransition methods
+ * Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Add drawChapterIntro, drawBranchChoice overlays for 5-chapter story; update HUD with chapter info
  *
  * Handles Canvas 2.5D rendering with "Blueprint" aesthetic.
  * Uses SLATE Design Tokens for color scheme.
@@ -383,7 +384,8 @@ class ProjectPhoenixRenderer {
 
     // ─── HUD ────────────────────────────────────────────────
 
-    drawHUD(player) {
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Show chapter name + number in HUD
+    drawHUD(player, chapter, chapterData) {
         if (!player) return;
         const ctx = this.ctx;
         const barW = 150, barH = 10;
@@ -405,6 +407,12 @@ class ProjectPhoenixRenderer {
         ctx.textAlign = 'right';
         ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, this.width - 20, hpY + barH + 16);
         if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, this.width - 20, hpY + barH + 32);
+
+        // Chapter indicator
+        if (chapter && chapterData) {
+            ctx.fillStyle = this.col.gold;
+            ctx.fillText(`Ch.${chapter}: ${chapterData.name}`, this.width - 20, hpY + barH + 48);
+        }
         ctx.textAlign = 'left';
     }
 
@@ -450,6 +458,110 @@ class ProjectPhoenixRenderer {
         ctx.font = '12px monospace';
         ctx.textAlign = 'center';
         ctx.fillText('Press I to close | Number keys to use item', w / 2, h - 40);
+        ctx.textAlign = 'left';
+    }
+
+    // ─── Chapter Intro Overlay ────────────────────────────────
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Full-screen chapter intro with name, intro text, and continue prompt
+
+    drawChapterIntro(chapterNum, chapterData) {
+        if (!chapterData) return;
+        const ctx = this.ctx;
+        const w = this.width, h = this.height;
+
+        // Full backdrop
+        ctx.fillStyle = chapterData.bg || 'rgba(13, 27, 42, 0.95)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, w, h);
+
+        // Chapter number
+        ctx.textAlign = 'center';
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '14px monospace';
+        ctx.fillText(`— CHAPTER ${chapterNum} —`, w / 2, h / 2 - 80);
+
+        // Chapter name
+        ctx.fillStyle = '#E0FBFC';
+        ctx.font = '28px monospace';
+        ctx.fillText(chapterData.name, w / 2, h / 2 - 45);
+
+        // Intro text (word-wrapped)
+        ctx.fillStyle = this.col.node;
+        ctx.font = '14px monospace';
+        const maxLineW = w - 160;
+        const words = (chapterData.intro || '').split(' ');
+        let line = '';
+        let lineY = h / 2;
+        for (const word of words) {
+            const test = line + word + ' ';
+            if (ctx.measureText(test).width > maxLineW && line) {
+                ctx.fillText(line.trim(), w / 2, lineY);
+                line = word + ' ';
+                lineY += 22;
+            } else {
+                line = test;
+            }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), w / 2, lineY);
+
+        // Continue prompt (pulsing)
+        const pulse = Math.sin(Date.now() / 400) * 0.3 + 0.7;
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '16px monospace';
+        ctx.fillText('Press SPACE to enter', w / 2, h - 60);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = 'left';
+    }
+
+    // ─── Branch Choice Overlay ──────────────────────────────
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Branching path choice screen between chapters
+
+    drawBranchChoice(branch) {
+        if (!branch) return;
+        const ctx = this.ctx;
+        const w = this.width, h = this.height;
+
+        // Dim backdrop
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.92)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.textAlign = 'center';
+
+        // Title
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '22px monospace';
+        ctx.fillText('THE PATH DIVIDES', w / 2, h / 2 - 80);
+
+        // Branch text (word-wrapped)
+        ctx.fillStyle = this.col.node;
+        ctx.font = '14px monospace';
+        const maxLineW = w - 160;
+        const words = (branch.text || '').split(' ');
+        let line = '';
+        let lineY = h / 2 - 40;
+        for (const word of words) {
+            const test = line + word + ' ';
+            if (ctx.measureText(test).width > maxLineW && line) {
+                ctx.fillText(line.trim(), w / 2, lineY);
+                line = word + ' ';
+                lineY += 22;
+            } else {
+                line = test;
+            }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), w / 2, lineY);
+
+        // Options
+        const options = branch.options || [];
+        for (let i = 0; i < options.length; i++) {
+            const optY = h / 2 + 40 + i * 35;
+            ctx.fillStyle = this.col.gold;
+            ctx.font = '18px monospace';
+            ctx.fillText(`[${i + 1}] ${options[i]}`, w / 2, optY);
+        }
+
         ctx.textAlign = 'left';
     }
 

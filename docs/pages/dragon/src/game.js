@@ -2,6 +2,7 @@
  * Project Phoenix — Game Initialization & Main Loop
  * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
  * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add AI NPC dialogue system — Ollama REST API + pre-baked fallback
+ * Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Add 5-chapter story progression with branching choices, boss defeat tracking, chapter intro/branch screens
  *
  * Connects all subsystems: renderer, systems, dungeon, combat, map.
  * Manages game screens (loading → title → playing → permadeath/victory).
@@ -103,6 +104,12 @@ class ProjectPhoenixGame {
         };
         this._forgeContentCache = null;
 
+        // Chapter progression state
+        // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Add chapter tracking for 5-chapter story arc
+        this.chapter = 1;
+        this.chapterScreen = null; // null | 'intro' | 'branch'
+        this.branchOptions = null; // { text, options[] } from CHAPTERS[n].branch
+
         this.setupInput();
         this.init();
     }
@@ -163,6 +170,26 @@ class ProjectPhoenixGame {
 
             if (this.screen !== 'playing') return;
 
+            // Chapter intro screen — press SPACE to start chapter
+            // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Chapter intro/branch screen input handling
+            if (this.chapterScreen === 'intro') {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    this.chapterScreen = null;
+                }
+                return;
+            }
+
+            // Chapter branch screen — pick path with number keys
+            if (this.chapterScreen === 'branch') {
+                if (this.branchOptions && e.code >= 'Digit1' && e.code <= 'Digit9') {
+                    const idx = parseInt(e.code.replace('Digit', '')) - 1;
+                    if (idx < this.branchOptions.options.length) {
+                        this.advanceChapter();
+                    }
+                }
+                return;
+            }
+
             // NPC dialogue input — intercepts all other gameplay input
             // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add dialogue keyboard controls
             if (this.dialogue.active) {
@@ -215,12 +242,15 @@ class ProjectPhoenixGame {
     }
 
     // ── Start Game ──────────────────────────────────────────────
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Start at chapter 1 with intro screen
     startGame() {
         this.systems.startGame();
-        this.dungeon.generate(1);
+        this.chapter = 1;
+        this.dungeon.generate(this.chapter);
         this.systems.state.player.xp = 0;
         this.systems.state.player.skills = { survival: true };
         this.screen = 'playing';
+        this.chapterScreen = 'intro';
     }
 
     // ── Skill Unlock System ─────────────────────────────────────
@@ -393,6 +423,41 @@ class ProjectPhoenixGame {
         this.dialogue.loading = false;
     }
 
+    // ── Chapter Progression ─────────────────────────────────────
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Boss defeat → branch screen → next chapter
+
+    onBossDefeated() {
+        const chapterData = this.dungeon.getChapterData();
+        if (!chapterData) return;
+
+        if (chapterData.branch) {
+            // Show branching choice screen
+            this.branchOptions = chapterData.branch;
+            this.chapterScreen = 'branch';
+        } else {
+            // Final chapter — victory
+            this.onVictory();
+        }
+    }
+
+    advanceChapter() {
+        this.chapter++;
+        this.branchOptions = null;
+        this.chapterScreen = null;
+
+        if (this.chapter > 5) {
+            this.onVictory();
+            return;
+        }
+
+        // Generate next chapter dungeon
+        this.dungeon.generate(this.chapter);
+        this.systems.state.player.x = 60;
+
+        // Show chapter intro
+        this.chapterScreen = 'intro';
+    }
+
     // ── Inventory ──────────────────────────────────────────────
     addToInventory(type, value) {
         const inv = this.systems.state.inventory;
@@ -426,11 +491,13 @@ class ProjectPhoenixGame {
     }
 
     // ── Save / Load (localStorage) ─────────────────────────────
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Save/load chapter state
     saveGame() {
         const p = this.systems.state.player;
         const save = {
-            version: 1,
+            version: 2,
             timestamp: Date.now(),
+            chapter: this.chapter,
             player: {
                 xp: p.xp,
                 hp: p.stats.hp,
@@ -450,15 +517,16 @@ class ProjectPhoenixGame {
             }
         };
         localStorage.setItem('project_phoenix_save', JSON.stringify(save));
-        console.log('Game saved');
+        console.log('Game saved (chapter ' + this.chapter + ')');
     }
 
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Load chapter state, support v1 → v2 migration
     loadGame() {
         const raw = localStorage.getItem('project_phoenix_save');
         if (!raw) return false;
         try {
             const save = JSON.parse(raw);
-            if (save.version !== 1) return false;
+            if (save.version !== 1 && save.version !== 2) return false;
 
             // Restore player state
             this.systems.startGame();
@@ -474,8 +542,9 @@ class ProjectPhoenixGame {
             this.systems.state.inventory = save.inventory || [];
             this.systems.state.gold = save.gold || 0;
 
-            // Restore dungeon
-            this.dungeon.generate(1);
+            // Restore chapter + dungeon
+            this.chapter = save.chapter || 1;
+            this.dungeon.generate(this.chapter);
             if (this.dungeon.rooms.has(save.dungeon.currentRoomId)) {
                 this.dungeon.currentRoomId = save.dungeon.currentRoomId;
             }
@@ -485,7 +554,8 @@ class ProjectPhoenixGame {
             }
 
             this.screen = 'playing';
-            console.log('Game loaded');
+            this.chapterScreen = null;
+            console.log('Game loaded (chapter ' + this.chapter + ')');
             return true;
         } catch (e) {
             console.warn('Failed to load save:', e);
@@ -516,14 +586,21 @@ class ProjectPhoenixGame {
             this.systems.update(dt);
             this.dungeon.update(dt);
 
-            // After combat victory, check for skill unlocks
+            // After combat victory, check for skill unlocks + boss defeat
             if (this.combat.active && this.combat.turnPhase === 'victory') {
                 this.combat.victoryTimer -= dt;
                 if (this.combat.victoryTimer <= 0) {
+                    // Check if defeated enemy was the chapter boss
+                    const wasBoss = this.combat.currentEnemy &&
+                        this.dungeon.getCurrentRoom()?.type === 'boss';
                     this.combat.finalizeCombat();
                     const newSkills = this.checkSkillUnlocks();
                     if (newSkills.length > 0) {
                         console.log('Skills unlocked:', newSkills.map(k => SKILL_TREE[k].label));
+                    }
+                    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Trigger chapter progression on boss defeat
+                    if (wasBoss) {
+                        this.onBossDefeated();
                     }
                 }
             }
@@ -537,7 +614,7 @@ class ProjectPhoenixGame {
             const room = this.dungeon.getCurrentRoom();
             if (room) this.renderer.drawRoom(room, this.systems.state);
 
-            this.renderer.drawHUD(this.systems.state.player);
+            this.renderer.drawHUD(this.systems.state.player, this.chapter, this.dungeon.getChapterData());
 
             // Dungeon map (minimap + full overlay)
             this.map.render(this.renderer.width, this.renderer.height);
@@ -547,6 +624,16 @@ class ProjectPhoenixGame {
             if (this.inventoryOpen) this.renderer.drawInventory(this.systems.state.inventory, this.systems.state.gold);
             // NPC dialogue overlay
             if (this.dialogue.active) this.renderer.drawDialogueOverlay(this.dialogue);
+
+            // Chapter intro / branching overlay
+            // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Render chapter intro and branch choice screens
+            if (this.chapterScreen === 'intro') {
+                const chData = this.dungeon.getChapterData();
+                if (chData) this.renderer.drawChapterIntro(this.chapter, chData);
+            }
+            if (this.chapterScreen === 'branch' && this.branchOptions) {
+                this.renderer.drawBranchChoice(this.branchOptions);
+            }
         }
 
         // Overlay screens
@@ -599,6 +686,7 @@ class ProjectPhoenixGame {
         ctx.textAlign = 'left';
     }
 
+    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Update victory text for Aetherwyrm final boss
     drawVictory() {
         const ctx = this.renderer.ctx;
         const w = this.renderer.width, h = this.renderer.height;
@@ -607,10 +695,15 @@ class ProjectPhoenixGame {
         ctx.textAlign = 'center';
 
         ctx.fillStyle = '#FFD700'; ctx.font = '30px monospace';
-        ctx.fillText('MISSION COMPLETE', w / 2, h / 2 - 20);
+        ctx.fillText('THE FORGE IS YOURS', w / 2, h / 2 - 40);
 
         ctx.fillStyle = '#E0FBFC'; ctx.font = '16px monospace';
-        ctx.fillText('The Dragon has been slain.', w / 2, h / 2 + 20);
+        ctx.fillText('The Aetherwyrm has been vanquished.', w / 2, h / 2);
+        ctx.fillText('The Forge of SLATE burns eternal.', w / 2, h / 2 + 24);
+
+        const p = this.systems.state.player;
+        ctx.fillStyle = this.renderer.col.gold; ctx.font = '14px monospace';
+        ctx.fillText(`Final XP: ${p.xp || 0} | Skills: ${Object.keys(p.skills || {}).length} | Chapter: ${this.chapter}/5`, w / 2, h / 2 + 60);
 
         ctx.textAlign = 'left';
     }
