@@ -1,6 +1,7 @@
 /**
  * Project Phoenix — Gameplay Systems
  * Modified: 2026-02-10T20:15:00-05:00 | Author: Claude Opus 4.6 | Change: Expand player.skills to 30 flags matching SKILL_TREE, add sprint/stealth movement modifiers
+ * Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add checksum validation, death count tracking, AI epitaph fetch, enhanced permadeath
  *
  * Handles game state, physics, input, permadeath, and particle effects.
  * Central state object consumed by renderer, combat, dungeon, and map subsystems.
@@ -108,6 +109,41 @@ class ProjectPhoenixSystems {
         });
     }
 
+    // ─── Checksum Utilities ────────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add FNV-1a checksum for save integrity
+
+    static computeChecksum(data) {
+        // FNV-1a 32-bit hash — fast, deterministic, no crypto dependency
+        const str = JSON.stringify(data);
+        let hash = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+            hash ^= str.charCodeAt(i);
+            hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0).toString(16).padStart(8, '0');
+    }
+
+    static validateChecksum(saveObj) {
+        if (!saveObj || !saveObj.checksum) return false;
+        const stored = saveObj.checksum;
+        const copy = { ...saveObj };
+        delete copy.checksum;
+        return ProjectPhoenixSystems.computeChecksum(copy) === stored;
+    }
+
+    // ─── Death Count Tracking ──────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Track death count across permadeaths for unique dialogue seeds
+
+    getDeathCount() {
+        return parseInt(localStorage.getItem('project_phoenix_deaths') || '0', 10);
+    }
+
+    incrementDeathCount() {
+        const count = this.getDeathCount() + 1;
+        localStorage.setItem('project_phoenix_deaths', String(count));
+        return count;
+    }
+
     // ─── Permadeath ─────────────────────────────────────────
 
     checkPermadeath() {
@@ -157,8 +193,11 @@ class ProjectPhoenixSystems {
         // Death particles
         this.spawnParticles(this.state.player.x, this.state.player.y, 40, 'glitch');
 
-        // PERMADEATH: Save death state
+        // PERMADEATH: Wipe save, mark dead, track death count
+        // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Clear save on death, increment death counter
+        localStorage.removeItem('project_phoenix_save');
         localStorage.setItem('project_phoenix_dead', 'true');
+        this.incrementDeathCount();
 
         if (this.callbacks.onDeath) this.callbacks.onDeath();
     }
@@ -175,7 +214,48 @@ class ProjectPhoenixSystems {
     reboot() {
         console.log('Systems: SYSTEM REBOOT. Clearing Permadeath state.');
         localStorage.removeItem('project_phoenix_dead');
+        localStorage.removeItem('project_phoenix_save');
         this.resetPlayer();
+    }
+
+    // ─── AI Epitaph ─────────────────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Fetch AI-generated death epitaph via Ollama REST
+
+    async fetchEpitaph(chapter, xp, deathCount) {
+        const fallbacks = [
+            'Another soul claimed by the Forge. The embers remember.',
+            'They ventured too deep. The darkness was patient.',
+            'The gears ground on. One more name lost to the machine.',
+            'Ash to ash. The Forge does not mourn.',
+            'So ends the chronicle. The flame flickers, but does not die.',
+            'Brave, foolish, or both — the Forge cares not.',
+            'The echoes of their footsteps fade. The dungeon remembers.',
+            'Neither sword nor spell could save them. The Forge endures.'
+        ];
+
+        try {
+            const prompt = `Write a 1-2 sentence dark fantasy epitaph for a dungeon explorer who died in chapter ${chapter} of the Forge of SLATE with ${xp} XP. Death #${deathCount}. Be poetic and ominous. No quotes.`;
+            const resp = await fetch('http://127.0.0.1:11434/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'slate-fast',
+                    prompt: prompt,
+                    stream: false,
+                    options: { temperature: 0.9, num_predict: 80 }
+                }),
+                signal: AbortSignal.timeout(4000)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.response && data.response.trim().length > 10) {
+                    return data.response.trim().replace(/"/g, '');
+                }
+            }
+        } catch (_) { /* Ollama unavailable — use fallback */ }
+
+        // Deterministic fallback selection using death count
+        return fallbacks[(deathCount - 1) % fallbacks.length];
     }
 
     // ─── Update Loop ────────────────────────────────────────

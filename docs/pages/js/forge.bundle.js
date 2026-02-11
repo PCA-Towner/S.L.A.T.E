@@ -673,6 +673,7 @@ class ProjectPhoenixRenderer {
 /**
  * Project Phoenix — Gameplay Systems
  * Modified: 2026-02-10T20:15:00-05:00 | Author: Claude Opus 4.6 | Change: Expand player.skills to 30 flags matching SKILL_TREE, add sprint/stealth movement modifiers
+ * Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add checksum validation, death count tracking, AI epitaph fetch, enhanced permadeath
  *
  * Handles game state, physics, input, permadeath, and particle effects.
  * Central state object consumed by renderer, combat, dungeon, and map subsystems.
@@ -780,6 +781,41 @@ class ProjectPhoenixSystems {
         });
     }
 
+    // ─── Checksum Utilities ────────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add FNV-1a checksum for save integrity
+
+    static computeChecksum(data) {
+        // FNV-1a 32-bit hash — fast, deterministic, no crypto dependency
+        const str = JSON.stringify(data);
+        let hash = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+            hash ^= str.charCodeAt(i);
+            hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0).toString(16).padStart(8, '0');
+    }
+
+    static validateChecksum(saveObj) {
+        if (!saveObj || !saveObj.checksum) return false;
+        const stored = saveObj.checksum;
+        const copy = { ...saveObj };
+        delete copy.checksum;
+        return ProjectPhoenixSystems.computeChecksum(copy) === stored;
+    }
+
+    // ─── Death Count Tracking ──────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Track death count across permadeaths for unique dialogue seeds
+
+    getDeathCount() {
+        return parseInt(localStorage.getItem('project_phoenix_deaths') || '0', 10);
+    }
+
+    incrementDeathCount() {
+        const count = this.getDeathCount() + 1;
+        localStorage.setItem('project_phoenix_deaths', String(count));
+        return count;
+    }
+
     // ─── Permadeath ─────────────────────────────────────────
 
     checkPermadeath() {
@@ -829,8 +865,11 @@ class ProjectPhoenixSystems {
         // Death particles
         this.spawnParticles(this.state.player.x, this.state.player.y, 40, 'glitch');
 
-        // PERMADEATH: Save death state
+        // PERMADEATH: Wipe save, mark dead, track death count
+        // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Clear save on death, increment death counter
+        localStorage.removeItem('project_phoenix_save');
         localStorage.setItem('project_phoenix_dead', 'true');
+        this.incrementDeathCount();
 
         if (this.callbacks.onDeath) this.callbacks.onDeath();
     }
@@ -847,7 +886,48 @@ class ProjectPhoenixSystems {
     reboot() {
         console.log('Systems: SYSTEM REBOOT. Clearing Permadeath state.');
         localStorage.removeItem('project_phoenix_dead');
+        localStorage.removeItem('project_phoenix_save');
         this.resetPlayer();
+    }
+
+    // ─── AI Epitaph ─────────────────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Fetch AI-generated death epitaph via Ollama REST
+
+    async fetchEpitaph(chapter, xp, deathCount) {
+        const fallbacks = [
+            'Another soul claimed by the Forge. The embers remember.',
+            'They ventured too deep. The darkness was patient.',
+            'The gears ground on. One more name lost to the machine.',
+            'Ash to ash. The Forge does not mourn.',
+            'So ends the chronicle. The flame flickers, but does not die.',
+            'Brave, foolish, or both — the Forge cares not.',
+            'The echoes of their footsteps fade. The dungeon remembers.',
+            'Neither sword nor spell could save them. The Forge endures.'
+        ];
+
+        try {
+            const prompt = `Write a 1-2 sentence dark fantasy epitaph for a dungeon explorer who died in chapter ${chapter} of the Forge of SLATE with ${xp} XP. Death #${deathCount}. Be poetic and ominous. No quotes.`;
+            const resp = await fetch('http://127.0.0.1:11434/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'slate-fast',
+                    prompt: prompt,
+                    stream: false,
+                    options: { temperature: 0.9, num_predict: 80 }
+                }),
+                signal: AbortSignal.timeout(4000)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.response && data.response.trim().length > 10) {
+                    return data.response.trim().replace(/"/g, '');
+                }
+            }
+        } catch (_) { /* Ollama unavailable — use fallback */ }
+
+        // Deterministic fallback selection using death count
+        return fallbacks[(deathCount - 1) % fallbacks.length];
     }
 
     // ─── Update Loop ────────────────────────────────────────
@@ -2033,6 +2113,7 @@ class DungeonMap {
  * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
  * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add AI NPC dialogue system — Ollama REST API + pre-baked fallback
  * Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Add 5-chapter story progression with branching choices, boss defeat tracking, chapter intro/branch screens
+ * Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add permadeath with AI epitaph, checksum save validation, death counter
  *
  * Connects all subsystems: renderer, systems, dungeon, combat, map.
  * Manages game screens (loading → title → playing → permadeath/victory).
@@ -2139,6 +2220,11 @@ class ProjectPhoenixGame {
         this.chapter = 1;
         this.chapterScreen = null; // null | 'intro' | 'branch'
         this.branchOptions = null; // { text, options[] } from CHAPTERS[n].branch
+
+        // Permadeath state
+        // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Track epitaph and death stats for permadeath screen
+        this.deathEpitaph = null;
+        this.deathStats = null;
 
         this.setupInput();
         this.init();
@@ -2521,11 +2607,11 @@ class ProjectPhoenixGame {
     }
 
     // ── Save / Load (localStorage) ─────────────────────────────
-    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Save/load chapter state
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Add FNV-1a checksum to save data, validate on load
     saveGame() {
         const p = this.systems.state.player;
         const save = {
-            version: 2,
+            version: 3,
             timestamp: Date.now(),
             chapter: this.chapter,
             player: {
@@ -2546,17 +2632,28 @@ class ProjectPhoenixGame {
                     .map(([id]) => id)
             }
         };
+        // Add integrity checksum
+        save.checksum = ProjectPhoenixSystems.computeChecksum(save);
         localStorage.setItem('project_phoenix_save', JSON.stringify(save));
-        console.log('Game saved (chapter ' + this.chapter + ')');
+        console.log('Game saved (chapter ' + this.chapter + ', checksum: ' + save.checksum + ')');
     }
 
-    // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Load chapter state, support v1 → v2 migration
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Validate checksum on load, reject tampered saves
     loadGame() {
         const raw = localStorage.getItem('project_phoenix_save');
         if (!raw) return false;
         try {
             const save = JSON.parse(raw);
-            if (save.version !== 1 && save.version !== 2) return false;
+
+            // Version gate: accept v1, v2, v3
+            if (![1, 2, 3].includes(save.version)) return false;
+
+            // Checksum validation for v3+ saves
+            if (save.version >= 3 && !ProjectPhoenixSystems.validateChecksum(save)) {
+                console.warn('Save checksum mismatch — possible tampering. Save rejected.');
+                localStorage.removeItem('project_phoenix_save');
+                return false;
+            }
 
             // Restore player state
             this.systems.startGame();
@@ -2598,7 +2695,21 @@ class ProjectPhoenixGame {
     }
 
     // ── State Transitions ───────────────────────────────────────
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Enhanced death with AI epitaph, death stats capture
     onDeath() {
+        // Capture death stats before transition
+        const p = this.systems.state.player;
+        this.deathStats = {
+            chapter: this.chapter,
+            xp: p.xp || 0,
+            deathCount: this.systems.getDeathCount()
+        };
+
+        // Fetch AI epitaph (async — will update when ready)
+        this.deathEpitaph = 'The Forge claims another...';
+        this.systems.fetchEpitaph(this.chapter, p.xp || 0, this.deathStats.deathCount)
+            .then(epitaph => { this.deathEpitaph = epitaph; });
+
         this.screen = 'dead';
         setTimeout(() => { this.screen = 'permadeath'; }, 3000);
     }
@@ -2702,16 +2813,62 @@ class ProjectPhoenixGame {
         ctx.textAlign = 'left';
     }
 
+    // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Enhanced permadeath screen with AI epitaph, death stats, reboot hint
     drawPermadeath() {
         const ctx = this.renderer.ctx;
         const w = this.renderer.width, h = this.renderer.height;
+
+        // Full backdrop
+        ctx.fillStyle = 'rgba(13,10,10,0.95)';
+        ctx.fillRect(0, 0, w, h);
+
         ctx.textAlign = 'center';
 
-        ctx.fillStyle = '#FF4B4B'; ctx.font = '30px monospace';
-        ctx.fillText('SUBJECT TERMINATED', w / 2, h / 2 - 20);
+        // Header
+        ctx.fillStyle = '#FF4B4B'; ctx.font = 'bold 30px monospace';
+        ctx.fillText('SUBJECT TERMINATED', w / 2, h / 2 - 80);
 
-        ctx.fillStyle = '#98C1D9'; ctx.font = '14px monospace';
-        ctx.fillText('Permadeath enforced. Press R to reboot.', w / 2, h / 2 + 20);
+        // Death stats
+        if (this.deathStats) {
+            ctx.fillStyle = '#98C1D9'; ctx.font = '14px monospace';
+            ctx.fillText(`Chapter ${this.deathStats.chapter} | XP: ${this.deathStats.xp} | Deaths: ${this.deathStats.deathCount}`, w / 2, h / 2 - 50);
+        }
+
+        // Separator
+        ctx.strokeStyle = '#FF4B4B';
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - 120, h / 2 - 35);
+        ctx.lineTo(w / 2 + 120, h / 2 - 35);
+        ctx.stroke();
+
+        // AI Epitaph (word-wrapped)
+        if (this.deathEpitaph) {
+            ctx.fillStyle = '#E0FBFC'; ctx.font = 'italic 15px monospace';
+            const words = this.deathEpitaph.split(' ');
+            let line = '';
+            let y = h / 2 - 10;
+            for (const word of words) {
+                const test = line + (line ? ' ' : '') + word;
+                if (ctx.measureText(test).width > w - 120) {
+                    ctx.fillText(line, w / 2, y);
+                    line = word;
+                    y += 22;
+                } else {
+                    line = test;
+                }
+            }
+            if (line) ctx.fillText(line, w / 2, y);
+        }
+
+        // Permadeath notice
+        ctx.fillStyle = '#FF4B4B'; ctx.font = '12px monospace';
+        ctx.fillText('Save data destroyed. Permadeath enforced.', w / 2, h / 2 + 50);
+
+        // Reboot hint (pulsing)
+        const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 400);
+        ctx.fillStyle = `rgba(152,193,217,${pulse})`;
+        ctx.font = '14px monospace';
+        ctx.fillText('Press R to reboot the Forge', w / 2, h / 2 + 80);
 
         ctx.textAlign = 'left';
     }
