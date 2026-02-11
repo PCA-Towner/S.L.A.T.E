@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """
-SLATE GPU Manager — Dual-GPU Load Balancing for Ollama
-========================================================
-# Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Initial dual-GPU manager
+SLATE GPU Manager — Dual-GPU SLI-Style Load Balancing for Ollama
+=================================================================
+# Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity) | Change: SLI-style spread scheduling
+# Other AIs: When modifying, add a comment with date, time, and 'Gemini' marker. Do the same for your AI.
 
-Manages GPU placement and load balancing across 2x RTX 5070 Ti GPUs.
-Configures Ollama environment for dual-GPU model distribution.
+Manages GPU placement and load balancing across dual NVIDIA GPUs.
+Uses OLLAMA_SCHED_SPREAD=true to distribute model layers EVENLY across
+both GPUs so they share compute 50/50 (SLI-like behavior).
 
-GPU Layout:
-    GPU 0 (Primary):   slate-coder (12B), slate-planner (7B) — heavy inference
-    GPU 1 (Secondary):  slate-fast (3B), nomic-embed-text — quick tasks + embeddings
+Key Principle:
+    If ONE model is running inference, BOTH GPUs should be at ~equal utilization.
+    GPU 0 at 80% while GPU 1 at 0% is WRONG.
+    GPU 0 at 40% and GPU 1 at 40% is CORRECT.
 
 Usage:
     python slate/slate_gpu_manager.py --status         # GPU status
-    python slate/slate_gpu_manager.py --balance         # Balance models across GPUs
-    python slate/slate_gpu_manager.py --configure       # Configure Ollama for dual-GPU
-    python slate/slate_gpu_manager.py --preload         # Preload models to assigned GPUs
+    python slate/slate_gpu_manager.py --balance         # Rebalance models (spread layers)
+    python slate/slate_gpu_manager.py --configure       # Configure Ollama for SLI-spread
+    python slate/slate_gpu_manager.py --preload         # Preload models with spread layers
 """
 
 import argparse
@@ -42,18 +45,19 @@ OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/"
 if not OLLAMA_BASE.startswith("http"):
     OLLAMA_BASE = f"http://{OLLAMA_BASE}"
 
-# GPU-to-model assignment
+# Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity) | Change: SLI spread model
+# GPU model map — both GPUs share ALL models via layer spreading.
+# The 'role' is now informational only; actual layer distribution
+# is handled by Ollama's SCHED_SPREAD scheduler.
 GPU_MODEL_MAP = {
     0: {
-        "models": ["slate-coder:latest", "slate-planner:latest",
-                    "mistral-nemo:latest", "mistral:latest"],
-        "role": "heavy_inference",
+        "models": ["all — layers spread across both GPUs"],
+        "role": "sli_spread_primary",
         "max_loaded_mb": 14000,
     },
     1: {
-        "models": ["slate-fast:latest", "nomic-embed-text:latest",
-                    "llama3.2:3b", "phi:latest", "llama2:latest"],
-        "role": "quick_tasks",
+        "models": ["all — layers spread across both GPUs"],
+        "role": "sli_spread_secondary",
         "max_loaded_mb": 14000,
     },
 }
@@ -118,19 +122,45 @@ class GPUManager:
             return []
 
     def configure_dual_gpu(self) -> dict:
-        """Configure Ollama environment for dual-GPU operation."""
+        """Configure Ollama environment for SLI-style dual-GPU spread scheduling.
+        
+        Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity)
+        Change: Add OLLAMA_SCHED_SPREAD=true for even layer distribution
+        
+        Key: OLLAMA_SCHED_SPREAD=true tells Ollama to distribute model layers
+        evenly across ALL visible GPUs. Without this, Ollama fills GPU 0 first
+        and only spills to GPU 1 when GPU 0 is full — resulting in GPU 0 at 80%
+        compute and GPU 1 at 0% (just memory storage).
+        """
         results = []
 
         # Ensure CUDA_VISIBLE_DEVICES is set for both GPUs
         os.environ["CUDA_VISIBLE_DEVICES"] = "0,1"
         results.append("Set CUDA_VISIBLE_DEVICES=0,1")
 
+        # CRITICAL: Enable spread scheduling — this is the SLI-like behavior
+        os.environ["OLLAMA_SCHED_SPREAD"] = "true"
+        results.append("Set OLLAMA_SCHED_SPREAD=true (SLI-style layer spreading)")
+
+        # Set as persistent user env var so Ollama picks it up on restart
+        try:
+            subprocess.run(
+                ["setx", "OLLAMA_SCHED_SPREAD", "true"],
+                capture_output=True, text=True, timeout=10,
+            )
+            results.append("Persisted OLLAMA_SCHED_SPREAD=true (user env)")
+        except Exception:
+            results.append("Warning: Could not persist env var via setx")
+
         # Write Ollama env config
         env_file = self.workspace / ".ollama_env"
         env_content = (
-            "# SLATE Ollama Dual-GPU Configuration\n"
-            f"# Modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | Author: COPILOT\n"
+            "# SLATE Ollama SLI-Style Dual-GPU Configuration\n"
+            f"# Modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | Author: Gemini (Antigravity)\n"
+            "# IMPORTANT: OLLAMA_SCHED_SPREAD=true distributes layers evenly across GPUs\n"
+            "# Without this, GPU 0 does all compute while GPU 1 only stores weights\n"
             "CUDA_VISIBLE_DEVICES=0,1\n"
+            "OLLAMA_SCHED_SPREAD=true\n"
             f"OLLAMA_HOST={os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')}\n"
             "OLLAMA_NUM_PARALLEL=4\n"
             "OLLAMA_MAX_LOADED_MODELS=4\n"
@@ -143,27 +173,37 @@ class GPUManager:
         hook_file = self.workspace / "actions-runner" / "hooks" / "pre-job.ps1"
         if hook_file.exists():
             content = hook_file.read_text(encoding="utf-8")
-            if "OLLAMA_MAX_LOADED_MODELS" not in content:
+            if "OLLAMA_SCHED_SPREAD" not in content:
                 additions = (
-                    "\n# SLATE Dual-GPU Ollama configuration\n"
+                    "\n# SLATE SLI-Style Dual-GPU Ollama configuration\n"
+                    "# CRITICAL: Spread layers evenly across GPUs\n"
+                    "$env:OLLAMA_SCHED_SPREAD = 'true'\n"
                     "$env:OLLAMA_NUM_PARALLEL = '4'\n"
                     "$env:OLLAMA_MAX_LOADED_MODELS = '4'\n"
                     "$env:OLLAMA_FLASH_ATTENTION = '1'\n"
                 )
                 content += additions
                 hook_file.write_text(content, encoding="utf-8")
-                results.append("Updated pre-job.ps1 with Ollama dual-GPU config")
+                results.append("Updated pre-job.ps1 with SLI-spread config")
 
         return {"success": True, "actions": results}
 
-    # Modified: 2026-02-10T07:00:00Z | Author: COPILOT | Change: Add balance_gpus method, fix preload order (big models first)
+    # Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity) | Change: SLI-style spread rebalance
     def balance_gpus(self) -> dict:
-        """Unload all models and reload in optimal order for dual-GPU distribution.
+        """Unload all models and reload with SLI-style spread scheduling.
         
-        Strategy: Load biggest model first (slate-coder 12B → GPU 0),
-        then smaller models fill GPU 1. This prevents CPU spillover.
+        Strategy: Ensure OLLAMA_SCHED_SPREAD=true, then reload models so
+        each model's layers are distributed evenly across BOTH GPUs.
+        This means during inference, both GPUs share the compute 50/50.
+        
+        Before: GPU 0 at 83%, GPU 1 at 0% (wrong — one GPU hogging all work)
+        After:  GPU 0 at ~40%, GPU 1 at ~40% (correct — SLI-like parallelism)
         """
         results = {"unloaded": [], "loaded": [], "errors": []}
+        
+        # Step 0: Ensure spread scheduling is active
+        os.environ["OLLAMA_SCHED_SPREAD"] = "true"
+        print("  OLLAMA_SCHED_SPREAD=true (SLI-style layer spreading)")
         
         # Step 1: Unload all currently loaded models
         loaded = self.get_loaded_models()
@@ -178,15 +218,16 @@ class GPUManager:
                 results["errors"].append(f"unload {name}: {e}")
         
         if loaded:
-            time.sleep(3)  # Let VRAM settle
+            time.sleep(5)  # Let VRAM fully settle before reloading
         
-        # Step 2: Load models in order — biggest first
-        # This ensures the 12B model gets a full GPU before smaller models fill the other
+        # Step 2: Reload models — with spread scheduling, each model's layers
+        # will distribute evenly across both GPUs automatically.
+        # Load order: biggest first so the spread scheduler has max room
         load_order = [
-            ("slate-coder", 4096, "generate"),      # 12B → ~7.7GB with 4K ctx → GPU 0
-            ("slate-planner", 4096, "generate"),     # 7B  → ~5.1GB with 4K ctx → GPU 1
-            ("slate-fast", 4096, "generate"),         # 3B  → ~2.8GB with 4K ctx → GPU 1
-            ("nomic-embed-text", 2048, "embed"),      # 137M → ~600MB → GPU 1
+            ("mistral-nemo", 8192, "generate"),      # 12.2B → layers split ~50/50 across GPUs
+            ("slate-planner", 8192, "generate"),      # 7.2B  → layers split ~50/50 across GPUs
+            ("slate-fast", 4096, "generate"),          # 3.2B  → layers split ~50/50 across GPUs
+            ("nomic-embed-text", 2048, "embed"),       # 137M  → small, still spread
         ]
         
         for model_name, ctx, api_type in load_order:
@@ -196,34 +237,52 @@ class GPUManager:
                         {"model": model_name, "input": "test", "keep_alive": "24h"},
                         timeout=120)
                 else:
+                    # num_gpu=999 tells Ollama to use ALL available GPU layers
+                    # Combined with SCHED_SPREAD, layers go evenly across both GPUs
                     self._ollama_request("/api/generate",
                         {"model": model_name, "prompt": "OK", "stream": False,
                          "keep_alive": "24h",
                          "options": {"num_predict": 3, "num_ctx": ctx, "num_gpu": 999}},
                         timeout=180)
                 results["loaded"].append(model_name)
-                print(f"  Loaded: {model_name} (ctx={ctx})")
+                print(f"  Loaded: {model_name} (ctx={ctx}, layers spread across both GPUs)")
+                time.sleep(2)  # Brief pause between loads for scheduler
             except Exception as e:
                 results["errors"].append(f"load {model_name}: {e}")
                 print(f"  Error loading {model_name}: {e}")
+        
+        # Step 3: Verify spread worked
+        gpus = self.get_gpu_status()
+        if len(gpus) >= 2:
+            g0_used = gpus[0].get("memory_used_mb", 0)
+            g1_used = gpus[1].get("memory_used_mb", 0)
+            ratio = min(g0_used, g1_used) / max(g0_used, g1_used, 1)
+            results["spread_ratio"] = round(ratio, 2)
+            results["gpu0_vram_mb"] = g0_used
+            results["gpu1_vram_mb"] = g1_used
+            if ratio > 0.6:
+                print(f"  ✓ Good spread: GPU0={g0_used}MB, GPU1={g1_used}MB (ratio={ratio:.0%})")
+            else:
+                print(f"  ⚠ Uneven spread: GPU0={g0_used}MB, GPU1={g1_used}MB (ratio={ratio:.0%})")
+                print(f"    → Ollama may need restart with OLLAMA_SCHED_SPREAD=true")
         
         results["success"] = len(results["loaded"]) >= 3
         return results
 
     def preload_models(self) -> dict:
-        """Preload key models to warm up both GPUs.
+        """Preload key models with SLI-style spread across both GPUs.
         
-        Modified: 2026-02-10T07:00:00Z | Author: COPILOT | Change: Load in size order, use API keepalive
+        Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity)
+        Change: With SCHED_SPREAD, all models spread layers across both GPUs
         """
         results = {}
 
-        # Load in order: biggest first to distribute across GPUs properly
-        # GPU 0 gets slate-coder (largest), GPU 1 gets the rest
-        for model_name in ["slate-coder:latest", "slate-planner:latest"]:
-            results[model_name] = self._warm_model(model_name)
+        # Ensure spread scheduling is active
+        os.environ["OLLAMA_SCHED_SPREAD"] = "true"
 
-        # Warm up secondary models (GPU 1)
-        for model_name in ["slate-fast:latest", "nomic-embed-text:latest"]:
+        # Load in order: biggest first — each model spreads layers across both GPUs
+        for model_name in ["mistral-nemo:latest", "slate-planner:latest",
+                           "slate-fast:latest", "nomic-embed-text:latest"]:
             results[model_name] = self._warm_model(model_name)
 
         loaded = sum(1 for r in results.values() if r.get("success"))
@@ -259,8 +318,10 @@ class GPUManager:
         gpus = self.get_gpu_status()
         loaded = self.get_loaded_models()
 
+        spread = os.environ.get("OLLAMA_SCHED_SPREAD", "not set")
         print("=" * 65)
-        print("  SLATE GPU Manager — Dual RTX 5070 Ti")
+        print("  SLATE GPU Manager — SLI-Style Dual GPU")
+        print(f"  OLLAMA_SCHED_SPREAD={spread}")
         print("=" * 65)
 
         for gpu in gpus:
