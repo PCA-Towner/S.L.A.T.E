@@ -56,9 +56,10 @@ PRELOAD_MODELS = [
 ]
 
 # Ollama environment configuration for dual-GPU persistence
+# Modified: 2026-02-11T00:25:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env instead of hardcoding, prevents overwriting alternate port
 OLLAMA_ENV_CONFIG = {
     "CUDA_VISIBLE_DEVICES": "0,1",
-    "OLLAMA_HOST": "127.0.0.1:11434",
+    "OLLAMA_HOST": os.environ.get("OLLAMA_HOST", "127.0.0.1:11434"),
     "OLLAMA_NUM_PARALLEL": "4",
     "OLLAMA_MAX_LOADED_MODELS": "6",
     "OLLAMA_FLASH_ATTENTION": "1",
