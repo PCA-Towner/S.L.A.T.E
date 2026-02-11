@@ -1,5 +1,5 @@
 // forge.bundle.js — auto-generated, do not edit directly
-// Built from docs/pages/phoenix/js/*.js — Project Phoenix
+// Built from docs/pages/dragon/js/*.js — Project Phoenix
 'use strict';
 
 // ── renderer.js ─────────────────────────────────────────────────
@@ -191,6 +191,46 @@ class ProjectPhoenixRenderer {
             ctx.fillText(item.type === 'potion' ? '+' : '$', x + 2, y + 10);
         }
 
+        // NPCs — friendly characters with icon + name label
+        // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC rendering in room
+        for (const npc of (room.npcs || [])) {
+            const x = this.applyCamera(npc.x, state);
+            const y = this.height - 100;
+
+            // NPC body (friendly diamond shape)
+            ctx.fillStyle = '#44AAFF';
+            ctx.strokeStyle = '#88CCFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 35);
+            ctx.lineTo(x - 12, y - 15);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + 12, y - 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // NPC icon above
+            ctx.fillStyle = this.col.node;
+            ctx.font = '16px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(npc.icon, x, y - 42);
+
+            // NPC name below
+            ctx.fillStyle = '#88CCFF';
+            ctx.font = '9px monospace';
+            ctx.fillText(npc.name, x, y + 12);
+
+            // "Talk" prompt if player is nearby
+            const px = state.player ? state.player.x : 0;
+            if (Math.abs(px - npc.x) < 50) {
+                ctx.fillStyle = this.col.gold;
+                ctx.font = '11px monospace';
+                ctx.fillText('[E] Talk', x, y - 55);
+            }
+            ctx.textAlign = 'left';
+        }
+
         // Enemies
         ctx.strokeStyle = this.col.alert;
         ctx.lineWidth = 2;
@@ -210,6 +250,80 @@ class ProjectPhoenixRenderer {
             ctx.fillText(e.name, x, y - 35);
             ctx.textAlign = 'left';
         }
+    }
+
+    // ─── NPC Dialogue Overlay ───────────────────────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add dialogue box overlay for NPC conversations
+
+    drawDialogueOverlay(dialogueState) {
+        if (!dialogueState || !dialogueState.active) return;
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+
+        // Semi-transparent backdrop (bottom third)
+        const boxH = 160;
+        const boxY = h - boxH - 20;
+        const boxX = 40;
+        const boxW = w - 80;
+
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.92)';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = '#44AAFF';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        // NPC icon + name header
+        ctx.fillStyle = '#88CCFF';
+        ctx.font = '18px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${dialogueState.npcIcon} ${dialogueState.npcName}`, boxX + 12, boxY + 28);
+
+        // Tier badge
+        ctx.fillStyle = this.col.accent;
+        ctx.font = '10px monospace';
+        ctx.fillText(`Tier ${dialogueState.tier}`, boxX + boxW - 60, boxY + 28);
+
+        // Dialogue text (word-wrapped)
+        ctx.fillStyle = this.col.node;
+        ctx.font = '14px monospace';
+        const text = dialogueState.text || '...';
+        const maxLineW = boxW - 30;
+        const words = text.split(' ');
+        let line = '';
+        let lineY = boxY + 55;
+        for (const word of words) {
+            const test = line + word + ' ';
+            if (ctx.measureText(test).width > maxLineW && line) {
+                ctx.fillText(line.trim(), boxX + 15, lineY);
+                line = word + ' ';
+                lineY += 20;
+                if (lineY > boxY + boxH - 35) break; // Don't overflow
+            } else {
+                line = test;
+            }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), boxX + 15, lineY);
+
+        // Source indicator (small)
+        if (dialogueState.source) {
+            ctx.fillStyle = dialogueState.source === 'ollama' ? this.col.potion : this.col.accent;
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(dialogueState.source === 'ollama' ? '⚡ AI' : '📄 Cached', boxX + boxW - 10, boxY + boxH - 8);
+        }
+
+        // Action hints
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        const topics = dialogueState.topics || [];
+        let hintX = w / 2 - (topics.length * 60) / 2;
+        for (let i = 0; i < topics.length; i++) {
+            ctx.fillText(`[${i + 1}] ${topics[i]}`, hintX + i * 70, boxY + boxH - 10);
+        }
+        ctx.fillText('[ESC] Close', w / 2 + topics.length * 35 + 30, boxY + boxH - 10);
+        ctx.textAlign = 'left';
     }
 
     // ─── Combat Overlay ─────────────────────────────────────
@@ -296,6 +410,51 @@ class ProjectPhoenixRenderer {
         ctx.textAlign = 'right';
         ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, this.width - 20, hpY + barH + 16);
         if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, this.width - 20, hpY + barH + 32);
+        ctx.textAlign = 'left';
+    }
+
+    // ─── Inventory Overlay ──────────────────────────────────
+
+    drawInventory(inventory, gold) {
+        const ctx = this.ctx;
+        const w = this.width, h = this.height;
+
+        // Semi-transparent backdrop
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.9)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = this.col.node;
+        ctx.font = '24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('INVENTORY', w / 2, 50);
+
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '16px monospace';
+        ctx.fillText(`Gold: ${gold || 0}`, w / 2, 80);
+
+        ctx.textAlign = 'left';
+        ctx.font = '14px monospace';
+
+        if (!inventory || inventory.length === 0) {
+            ctx.fillStyle = this.col.accent;
+            ctx.fillText('Empty — explore to find items', w / 2 - 140, 120);
+        } else {
+            for (let i = 0; i < inventory.length; i++) {
+                const item = inventory[i];
+                const y = 120 + i * 28;
+                ctx.fillStyle = this.col.gold;
+                ctx.fillText(`[${i + 1}]`, w / 2 - 160, y);
+                ctx.fillStyle = item.type === 'potion' ? this.col.potion : this.col.node;
+                ctx.fillText(`${item.name} x${item.count}`, w / 2 - 120, y);
+                ctx.fillStyle = this.col.accent;
+                ctx.fillText(`(${item.value})`, w / 2 + 60, y);
+            }
+        }
+
+        ctx.fillStyle = this.col.accent;
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Press I to close | Number keys to use item', w / 2, h - 40);
         ctx.textAlign = 'left';
     }
 
@@ -724,9 +883,19 @@ class ProjectPhoenixSystems {
 // ── rooms.js ────────────────────────────────────────────────────
 /**
  * Project Phoenix - Dungeon Room System
- * Procedural rooms with platforms, hazards, enemies, items, and door transitions.
+ * Procedural rooms with platforms, hazards, enemies, items, NPC spawns, and door transitions.
  * Generated with assistance from slate-coder (Ollama local), fixed by Claude Opus 4.6.
+ * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC spawn system — 5 NPC types mapped to room types and SLATE tiers
  */
+
+// ── NPC Definitions (mapped to SLATE permission tiers) ──────────
+const NPC_DEFS = {
+    sage:            { name: 'The Sage',               icon: '🧙', tier: 0, rooms: ['start'],    topics: ['help', 'lore', 'warning'] },
+    alchemist:       { name: 'The Alchemist',          icon: '⚗️', tier: 1, rooms: ['corridor'],  topics: ['help', 'trade', 'lore'] },
+    blacksmith:      { name: 'The Blacksmith',         icon: '⚒️', tier: 2, rooms: ['chamber'],   topics: ['help', 'trade', 'lore'] },
+    architect:       { name: 'The Architect',          icon: '📐', tier: 4, rooms: ['treasure'],  topics: ['help', 'lore'] },
+    aetherwyrm_echo: { name: 'Echo of the Aetherwyrm', icon: '🐉', tier: 5, rooms: ['boss'],     topics: ['warning', 'taunt'] },
+};
 
 class DungeonRoom {
     constructor(id, type, config = {}) {
@@ -742,7 +911,27 @@ class DungeonRoom {
         this.hazards = [];
         this.enemies = [];
         this.items = [];
+        this.npcs = [];       // { key, name, icon, tier, x, y, topics, talked }
         this.background = config.background || '#0D1B2A';
+    }
+
+    generateNPCs() {
+        // Spawn NPCs that match this room type
+        for (const [key, def] of Object.entries(NPC_DEFS)) {
+            if (!def.rooms.includes(this.type)) continue;
+            // 80% chance to spawn in matching room (always for start/boss)
+            if (this.type !== 'start' && this.type !== 'boss' && Math.random() > 0.8) continue;
+            this.npcs.push({
+                key,
+                name: def.name,
+                icon: def.icon,
+                tier: def.tier,
+                x: Math.floor(Math.random() * (this.width - 200)) + 100,
+                y: 0,
+                topics: [...def.topics],
+                talked: false,
+            });
+        }
     }
 
     generatePlatforms() {
@@ -845,6 +1034,7 @@ class DungeonSystem {
             room.generateHazards(floorNumber);
             room.generateEnemies(floorNumber);
             room.generateItems(type);
+            room.generateNPCs();
 
             if (i > 0) {
                 room.doors.push({ side: 'left', targetRoom: i - 1, x: 0, y: 0, w: 30, h: 60 });
@@ -1635,6 +1825,7 @@ class DungeonMap {
 /**
  * Project Phoenix — Game Initialization & Main Loop
  * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
+ * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add AI NPC dialogue system — Ollama REST API + pre-baked fallback
  *
  * Connects all subsystems: renderer, systems, dungeon, combat, map.
  * Manages game screens (loading → title → playing → permadeath/victory).
@@ -1720,6 +1911,22 @@ class ProjectPhoenixGame {
         this.lastTime      = 0;
         this.inventoryOpen = false;
 
+        // NPC dialogue state
+        // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC dialogue state tracking
+        this.dialogue = {
+            active: false,
+            npcName: '',
+            npcIcon: '',
+            tier: 0,
+            text: '',
+            source: '',
+            topics: [],
+            topicIndex: 0,
+            npcKey: '',
+            loading: false
+        };
+        this._forgeContentCache = null;
+
         this.setupInput();
         this.init();
     }
@@ -1779,6 +1986,21 @@ class ProjectPhoenixGame {
             }
 
             if (this.screen !== 'playing') return;
+
+            // NPC dialogue input — intercepts all other gameplay input
+            // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add dialogue keyboard controls
+            if (this.dialogue.active) {
+                if (e.code === 'Escape') {
+                    this.closeDialogue();
+                } else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
+                    const topicIdx = parseInt(e.code.replace('Digit', '')) - 1;
+                    if (topicIdx < this.dialogue.topics.length) {
+                        this.dialogue.topicIndex = topicIdx;
+                        this.fetchNPCDialogue(this.dialogue.npcKey, this.dialogue.topics[topicIdx]);
+                    }
+                }
+                return;
+            }
 
             // Combat input (attack / flee / use potion)
             if (this.combat.active) {
@@ -1850,7 +2072,8 @@ class ProjectPhoenixGame {
         return unlocked;
     }
 
-    // ── Interaction: doors, enemies, items ──────────────────────
+    // ── Interaction: doors, NPCs, enemies, items ─────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC interaction before enemies
     tryInteract() {
         const room = this.dungeon.getCurrentRoom();
         if (!room) return;
@@ -1864,6 +2087,14 @@ class ProjectPhoenixGame {
                 if (target) {
                     this.systems.state.player.x = door.side === 'right' ? 60 : target.width - 60;
                 }
+                return;
+            }
+        }
+
+        // NPCs — open dialogue (before enemies so friendly NPCs take priority)
+        for (const npc of (room.npcs || [])) {
+            if (Math.abs(px - npc.x) < 50) {
+                this.tryTalkToNPC(npc);
                 return;
             }
         }
@@ -1889,6 +2120,101 @@ class ProjectPhoenixGame {
                 }
             }
         }
+    }
+
+    // ── NPC Dialogue System ─────────────────────────────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: NPC talk + REST API fetch with offline fallback
+
+    tryTalkToNPC(npc) {
+        this.dialogue.active = true;
+        this.dialogue.npcName = npc.name;
+        this.dialogue.npcIcon = npc.icon;
+        this.dialogue.npcKey = npc.key;
+        this.dialogue.tier = npc.tier;
+        this.dialogue.topics = npc.topics || ['help', 'lore'];
+        this.dialogue.topicIndex = 0;
+        this.dialogue.text = `${npc.name} turns to you...`;
+        this.dialogue.source = '';
+
+        // Mark NPC as talked to (for quest tracking)
+        npc.talked = true;
+
+        // Fetch initial greeting
+        this.fetchNPCDialogue(npc.key, 'help');
+    }
+
+    async fetchNPCDialogue(npcKey, topic) {
+        this.dialogue.loading = true;
+        this.dialogue.text = '...';
+
+        const p = this.systems.state.player;
+        const body = {
+            npc_name: npcKey,
+            context: topic,
+            player_state: {
+                xp: p.xp || 0,
+                hp: p.stats.hp,
+                floor: this.dungeon.currentRoomId || 'room_0',
+                skills_unlocked: Object.keys(p.skills || {}).length
+            }
+        };
+
+        try {
+            // Try SLATE dashboard API (Ollama-backed)
+            const resp = await fetch('http://127.0.0.1:8080/api/forge/dialogue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal: AbortSignal.timeout(8000)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                this.dialogue.text = data.dialogue || 'I have nothing to say.';
+                this.dialogue.source = data.source || 'ollama';
+                this.dialogue.loading = false;
+                return;
+            }
+        } catch (_) { /* Fall through to offline fallback */ }
+
+        // Offline fallback — load pre-baked content
+        try {
+            if (!this._forgeContentCache) {
+                const resp = await fetch('data/forge-content.json');
+                if (resp.ok) this._forgeContentCache = await resp.json();
+            }
+            if (this._forgeContentCache) {
+                const npcData = this._forgeContentCache.npcs?.[npcKey];
+                if (npcData) {
+                    const lines = npcData.dialogue?.[topic];
+                    if (lines && lines.length) {
+                        this.dialogue.text = lines[Math.floor(Math.random() * lines.length)];
+                    } else if (npcData.greetings?.length) {
+                        this.dialogue.text = npcData.greetings[Math.floor(Math.random() * npcData.greetings.length)];
+                    }
+                    this.dialogue.source = 'fallback';
+                    this.dialogue.loading = false;
+                    return;
+                }
+            }
+        } catch (_) { /* Final static fallback */ }
+
+        // Ultimate static fallback
+        const fallbacks = [
+            'The ancient one regards you silently.',
+            'A cryptic gesture. Perhaps you are not ready.',
+            'Come closer, traveler. Or perhaps not.',
+            'The forge burns eternal. As do I.'
+        ];
+        this.dialogue.text = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+        this.dialogue.source = 'static';
+        this.dialogue.loading = false;
+    }
+
+    closeDialogue() {
+        this.dialogue.active = false;
+        this.dialogue.text = '';
+        this.dialogue.npcKey = '';
+        this.dialogue.loading = false;
     }
 
     // ── Inventory ──────────────────────────────────────────────
@@ -2043,6 +2369,8 @@ class ProjectPhoenixGame {
             if (this.combat.active) this.renderer.drawCombatOverlay(this.combat);
             if (this.dungeon.transitioning) this.renderer.drawTransition(this.dungeon.transitionAlpha);
             if (this.inventoryOpen) this.renderer.drawInventory(this.systems.state.inventory, this.systems.state.gold);
+            // NPC dialogue overlay
+            if (this.dialogue.active) this.renderer.drawDialogueOverlay(this.dialogue);
         }
 
         // Overlay screens

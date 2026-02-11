@@ -1511,6 +1511,153 @@ async def slate_benchmark():
     return JSONResponse(content=result)
 
 
+# ─── Forge NPC Dialogue Endpoint ──────────────────────────────────────────────
+# Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add POST /api/forge/dialogue for AI NPC dialogue via Ollama
+
+# NPC persona prompts for real-time Ollama calls
+_FORGE_NPC_PROMPTS = {
+    "sage": "You are The Sage, an ancient wizard in the Forge of Slate dungeon. Speak in riddles and metaphors. Give cryptic hints about Chemistry and Engineering skills. Under 50 words.",
+    "alchemist": "You are The Alchemist, an eccentric potion-maker. Be enthusiastic and quirky. Talk about potions, combustion, and the Chemistry skill branch. Under 50 words.",
+    "blacksmith": "You are The Blacksmith, a gruff weapon-maker. Speak in short, blunt sentences. Talk about weapons, armor, and the Engineering skill branch. Under 40 words.",
+    "architect": "You are The Architect, an analytical scholar. Speak precisely using measurements. Give tactical advice about traps, boss patterns, and room layouts. Under 50 words.",
+    "aetherwyrm_echo": "You are the Echo of the Aetherwyrm, the final boss projection. Be imperious and threatening. Mock the player and warn of your five combat phases. Under 50 words.",
+}
+
+# Pre-loaded fallback content (loaded once at startup)
+_forge_fallback_content = None
+
+def _load_forge_fallback():
+    """Load pre-baked forge-content.json for offline fallback."""
+    global _forge_fallback_content
+    content_path = WORKSPACE_ROOT / "docs" / "pages" / "data" / "forge-content.json"
+    if content_path.exists():
+        try:
+            with open(content_path, "r", encoding="utf-8") as f:
+                _forge_fallback_content = json.load(f)
+        except Exception:
+            _forge_fallback_content = None
+    return _forge_fallback_content
+
+@app.post("/api/forge/dialogue")
+async def forge_dialogue(request: Request):
+    """Generate NPC dialogue via Ollama (slate-fast) with pre-baked fallback.
+
+    Request body:
+        npc_tier: int (0-5) — maps to NPC type
+        npc_name: str — NPC identifier (sage, alchemist, blacksmith, architect, aetherwyrm_echo)
+        context: str — dialogue topic (help, lore, warning, trade, taunt, greeting)
+        player_state: dict (optional) — {xp, hp, skills, floor}
+
+    Response:
+        dialogue: str — NPC dialogue line
+        npc_name: str — display name
+        npc_icon: str — emoji icon
+        tier: int — NPC tier
+        source: str — 'ollama' or 'fallback'
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"error": "Invalid JSON body"})
+
+    npc_name = body.get("npc_name", "sage")
+    context = body.get("context", "greeting")
+    player_state = body.get("player_state", {})
+
+    # Resolve NPC prompt
+    system_prompt = _FORGE_NPC_PROMPTS.get(npc_name, _FORGE_NPC_PROMPTS["sage"])
+
+    # Build context-aware prompt
+    player_info = ""
+    if player_state:
+        xp = player_state.get("xp", 0)
+        hp = player_state.get("hp", 50)
+        floor = player_state.get("floor", 1)
+        player_info = f" The player has {xp} XP, {hp} HP, and is on floor {floor}."
+
+    topic_map = {
+        "greeting": "Greet the player who just approached you.",
+        "help": "Give a gameplay hint or advice about the dungeon, skills, or combat.",
+        "lore": "Share lore about the Forge of Slate's history.",
+        "warning": "Warn about a danger — a boss, trap, or enemy.",
+        "trade": "Offer to sell or trade an item. Mention a price in gold.",
+        "taunt": "Taunt and mock the player.",
+    }
+    topic_text = topic_map.get(context, topic_map["greeting"])
+
+    full_prompt = f"{system_prompt}{player_info}\n\n{topic_text}"
+
+    # Try Ollama first
+    try:
+        import urllib.request
+        import urllib.error
+
+        url = "http://127.0.0.1:11434/api/generate"
+        payload = json.dumps({
+            "model": "slate-fast",
+            "prompt": full_prompt,
+            "stream": False,
+            "options": {"temperature": 0.9, "num_predict": 80},
+        }).encode("utf-8")
+
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            dialogue = data.get("response", "").strip().strip('"\'').split('\n')[0][:200]
+
+            if dialogue:
+                # NPC display info
+                npc_display = {
+                    "sage": ("The Sage", "🧙", 0),
+                    "alchemist": ("The Alchemist", "⚗️", 1),
+                    "blacksmith": ("The Blacksmith", "⚒️", 2),
+                    "architect": ("The Architect", "📐", 4),
+                    "aetherwyrm_echo": ("Echo of the Aetherwyrm", "🐉", 5),
+                }
+                display = npc_display.get(npc_name, ("Unknown", "❓", 0))
+                return JSONResponse(content={
+                    "dialogue": dialogue,
+                    "npc_name": display[0],
+                    "npc_icon": display[1],
+                    "tier": display[2],
+                    "source": "ollama",
+                })
+    except Exception:
+        pass  # Fall through to pre-baked fallback
+
+    # Fallback to pre-baked content
+    fallback = _forge_fallback_content or _load_forge_fallback()
+    if fallback and npc_name in fallback.get("npcs", {}):
+        npc_data = fallback["npcs"][npc_name]
+        import random
+
+        if context == "greeting":
+            lines = npc_data.get("greetings", [])
+        else:
+            lines = npc_data.get("dialogue", {}).get(context, [])
+
+        if not lines:
+            lines = fallback.get("fallback_responses", ["..."])
+
+        dialogue = random.choice(lines)
+        return JSONResponse(content={
+            "dialogue": dialogue,
+            "npc_name": npc_data.get("name", npc_name),
+            "npc_icon": npc_data.get("icon", "❓"),
+            "tier": npc_data.get("tier", 0),
+            "source": "fallback",
+        })
+
+    # Ultimate fallback
+    return JSONResponse(content={
+        "dialogue": "The forge grows quiet. Perhaps another time.",
+        "npc_name": "Unknown",
+        "npc_icon": "❓",
+        "tier": 0,
+        "source": "static",
+    })
+
+
 # ─── Agentic AI Intelligence Endpoints ────────────────────────────────────────
 # Modified: 2026-02-07T10:45:00Z | Author: COPILOT | Change: Add AI-powered control intelligence
 

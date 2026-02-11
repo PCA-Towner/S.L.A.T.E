@@ -1,6 +1,7 @@
 /**
  * Project Phoenix — Game Initialization & Main Loop
  * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
+ * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add AI NPC dialogue system — Ollama REST API + pre-baked fallback
  *
  * Connects all subsystems: renderer, systems, dungeon, combat, map.
  * Manages game screens (loading → title → playing → permadeath/victory).
@@ -86,6 +87,22 @@ class ProjectPhoenixGame {
         this.lastTime      = 0;
         this.inventoryOpen = false;
 
+        // NPC dialogue state
+        // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC dialogue state tracking
+        this.dialogue = {
+            active: false,
+            npcName: '',
+            npcIcon: '',
+            tier: 0,
+            text: '',
+            source: '',
+            topics: [],
+            topicIndex: 0,
+            npcKey: '',
+            loading: false
+        };
+        this._forgeContentCache = null;
+
         this.setupInput();
         this.init();
     }
@@ -145,6 +162,21 @@ class ProjectPhoenixGame {
             }
 
             if (this.screen !== 'playing') return;
+
+            // NPC dialogue input — intercepts all other gameplay input
+            // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add dialogue keyboard controls
+            if (this.dialogue.active) {
+                if (e.code === 'Escape') {
+                    this.closeDialogue();
+                } else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
+                    const topicIdx = parseInt(e.code.replace('Digit', '')) - 1;
+                    if (topicIdx < this.dialogue.topics.length) {
+                        this.dialogue.topicIndex = topicIdx;
+                        this.fetchNPCDialogue(this.dialogue.npcKey, this.dialogue.topics[topicIdx]);
+                    }
+                }
+                return;
+            }
 
             // Combat input (attack / flee / use potion)
             if (this.combat.active) {
@@ -216,7 +248,8 @@ class ProjectPhoenixGame {
         return unlocked;
     }
 
-    // ── Interaction: doors, enemies, items ──────────────────────
+    // ── Interaction: doors, NPCs, enemies, items ─────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC interaction before enemies
     tryInteract() {
         const room = this.dungeon.getCurrentRoom();
         if (!room) return;
@@ -230,6 +263,14 @@ class ProjectPhoenixGame {
                 if (target) {
                     this.systems.state.player.x = door.side === 'right' ? 60 : target.width - 60;
                 }
+                return;
+            }
+        }
+
+        // NPCs — open dialogue (before enemies so friendly NPCs take priority)
+        for (const npc of (room.npcs || [])) {
+            if (Math.abs(px - npc.x) < 50) {
+                this.tryTalkToNPC(npc);
                 return;
             }
         }
@@ -255,6 +296,101 @@ class ProjectPhoenixGame {
                 }
             }
         }
+    }
+
+    // ── NPC Dialogue System ─────────────────────────────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: NPC talk + REST API fetch with offline fallback
+
+    tryTalkToNPC(npc) {
+        this.dialogue.active = true;
+        this.dialogue.npcName = npc.name;
+        this.dialogue.npcIcon = npc.icon;
+        this.dialogue.npcKey = npc.key;
+        this.dialogue.tier = npc.tier;
+        this.dialogue.topics = npc.topics || ['help', 'lore'];
+        this.dialogue.topicIndex = 0;
+        this.dialogue.text = `${npc.name} turns to you...`;
+        this.dialogue.source = '';
+
+        // Mark NPC as talked to (for quest tracking)
+        npc.talked = true;
+
+        // Fetch initial greeting
+        this.fetchNPCDialogue(npc.key, 'help');
+    }
+
+    async fetchNPCDialogue(npcKey, topic) {
+        this.dialogue.loading = true;
+        this.dialogue.text = '...';
+
+        const p = this.systems.state.player;
+        const body = {
+            npc_name: npcKey,
+            context: topic,
+            player_state: {
+                xp: p.xp || 0,
+                hp: p.stats.hp,
+                floor: this.dungeon.currentRoomId || 'room_0',
+                skills_unlocked: Object.keys(p.skills || {}).length
+            }
+        };
+
+        try {
+            // Try SLATE dashboard API (Ollama-backed)
+            const resp = await fetch('http://127.0.0.1:8080/api/forge/dialogue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal: AbortSignal.timeout(8000)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                this.dialogue.text = data.dialogue || 'I have nothing to say.';
+                this.dialogue.source = data.source || 'ollama';
+                this.dialogue.loading = false;
+                return;
+            }
+        } catch (_) { /* Fall through to offline fallback */ }
+
+        // Offline fallback — load pre-baked content
+        try {
+            if (!this._forgeContentCache) {
+                const resp = await fetch('data/forge-content.json');
+                if (resp.ok) this._forgeContentCache = await resp.json();
+            }
+            if (this._forgeContentCache) {
+                const npcData = this._forgeContentCache.npcs?.[npcKey];
+                if (npcData) {
+                    const lines = npcData.dialogue?.[topic];
+                    if (lines && lines.length) {
+                        this.dialogue.text = lines[Math.floor(Math.random() * lines.length)];
+                    } else if (npcData.greetings?.length) {
+                        this.dialogue.text = npcData.greetings[Math.floor(Math.random() * npcData.greetings.length)];
+                    }
+                    this.dialogue.source = 'fallback';
+                    this.dialogue.loading = false;
+                    return;
+                }
+            }
+        } catch (_) { /* Final static fallback */ }
+
+        // Ultimate static fallback
+        const fallbacks = [
+            'The ancient one regards you silently.',
+            'A cryptic gesture. Perhaps you are not ready.',
+            'Come closer, traveler. Or perhaps not.',
+            'The forge burns eternal. As do I.'
+        ];
+        this.dialogue.text = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+        this.dialogue.source = 'static';
+        this.dialogue.loading = false;
+    }
+
+    closeDialogue() {
+        this.dialogue.active = false;
+        this.dialogue.text = '';
+        this.dialogue.npcKey = '';
+        this.dialogue.loading = false;
     }
 
     // ── Inventory ──────────────────────────────────────────────
@@ -409,6 +545,8 @@ class ProjectPhoenixGame {
             if (this.combat.active) this.renderer.drawCombatOverlay(this.combat);
             if (this.dungeon.transitioning) this.renderer.drawTransition(this.dungeon.transitionAlpha);
             if (this.inventoryOpen) this.renderer.drawInventory(this.systems.state.inventory, this.systems.state.gold);
+            // NPC dialogue overlay
+            if (this.dialogue.active) this.renderer.drawDialogueOverlay(this.dialogue);
         }
 
         // Overlay screens

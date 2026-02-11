@@ -1,8 +1,18 @@
 /**
  * Project Phoenix - Dungeon Room System
- * Procedural rooms with platforms, hazards, enemies, items, and door transitions.
+ * Procedural rooms with platforms, hazards, enemies, items, NPC spawns, and door transitions.
  * Generated with assistance from slate-coder (Ollama local), fixed by Claude Opus 4.6.
+ * Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC spawn system — 5 NPC types mapped to room types and SLATE tiers
  */
+
+// ── NPC Definitions (mapped to SLATE permission tiers) ──────────
+const NPC_DEFS = {
+    sage:            { name: 'The Sage',               icon: '🧙', tier: 0, rooms: ['start'],    topics: ['help', 'lore', 'warning'] },
+    alchemist:       { name: 'The Alchemist',          icon: '⚗️', tier: 1, rooms: ['corridor'],  topics: ['help', 'trade', 'lore'] },
+    blacksmith:      { name: 'The Blacksmith',         icon: '⚒️', tier: 2, rooms: ['chamber'],   topics: ['help', 'trade', 'lore'] },
+    architect:       { name: 'The Architect',          icon: '📐', tier: 4, rooms: ['treasure'],  topics: ['help', 'lore'] },
+    aetherwyrm_echo: { name: 'Echo of the Aetherwyrm', icon: '🐉', tier: 5, rooms: ['boss'],     topics: ['warning', 'taunt'] },
+};
 
 class DungeonRoom {
     constructor(id, type, config = {}) {
@@ -18,7 +28,27 @@ class DungeonRoom {
         this.hazards = [];
         this.enemies = [];
         this.items = [];
+        this.npcs = [];       // { key, name, icon, tier, x, y, topics, talked }
         this.background = config.background || '#0D1B2A';
+    }
+
+    generateNPCs() {
+        // Spawn NPCs that match this room type
+        for (const [key, def] of Object.entries(NPC_DEFS)) {
+            if (!def.rooms.includes(this.type)) continue;
+            // 80% chance to spawn in matching room (always for start/boss)
+            if (this.type !== 'start' && this.type !== 'boss' && Math.random() > 0.8) continue;
+            this.npcs.push({
+                key,
+                name: def.name,
+                icon: def.icon,
+                tier: def.tier,
+                x: Math.floor(Math.random() * (this.width - 200)) + 100,
+                y: 0,
+                topics: [...def.topics],
+                talked: false,
+            });
+        }
     }
 
     generatePlatforms() {
@@ -121,6 +151,7 @@ class DungeonSystem {
             room.generateHazards(floorNumber);
             room.generateEnemies(floorNumber);
             room.generateItems(type);
+            room.generateNPCs();
 
             if (i > 0) {
                 room.doors.push({ side: 'left', targetRoom: i - 1, x: 0, y: 0, w: 30, h: 60 });

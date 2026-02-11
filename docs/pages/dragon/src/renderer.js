@@ -186,6 +186,46 @@ class ProjectPhoenixRenderer {
             ctx.fillText(item.type === 'potion' ? '+' : '$', x + 2, y + 10);
         }
 
+        // NPCs — friendly characters with icon + name label
+        // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add NPC rendering in room
+        for (const npc of (room.npcs || [])) {
+            const x = this.applyCamera(npc.x, state);
+            const y = this.height - 100;
+
+            // NPC body (friendly diamond shape)
+            ctx.fillStyle = '#44AAFF';
+            ctx.strokeStyle = '#88CCFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 35);
+            ctx.lineTo(x - 12, y - 15);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + 12, y - 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // NPC icon above
+            ctx.fillStyle = this.col.node;
+            ctx.font = '16px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(npc.icon, x, y - 42);
+
+            // NPC name below
+            ctx.fillStyle = '#88CCFF';
+            ctx.font = '9px monospace';
+            ctx.fillText(npc.name, x, y + 12);
+
+            // "Talk" prompt if player is nearby
+            const px = state.player ? state.player.x : 0;
+            if (Math.abs(px - npc.x) < 50) {
+                ctx.fillStyle = this.col.gold;
+                ctx.font = '11px monospace';
+                ctx.fillText('[E] Talk', x, y - 55);
+            }
+            ctx.textAlign = 'left';
+        }
+
         // Enemies
         ctx.strokeStyle = this.col.alert;
         ctx.lineWidth = 2;
@@ -205,6 +245,80 @@ class ProjectPhoenixRenderer {
             ctx.fillText(e.name, x, y - 35);
             ctx.textAlign = 'left';
         }
+    }
+
+    // ─── NPC Dialogue Overlay ───────────────────────────────
+    // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add dialogue box overlay for NPC conversations
+
+    drawDialogueOverlay(dialogueState) {
+        if (!dialogueState || !dialogueState.active) return;
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+
+        // Semi-transparent backdrop (bottom third)
+        const boxH = 160;
+        const boxY = h - boxH - 20;
+        const boxX = 40;
+        const boxW = w - 80;
+
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.92)';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = '#44AAFF';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        // NPC icon + name header
+        ctx.fillStyle = '#88CCFF';
+        ctx.font = '18px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${dialogueState.npcIcon} ${dialogueState.npcName}`, boxX + 12, boxY + 28);
+
+        // Tier badge
+        ctx.fillStyle = this.col.accent;
+        ctx.font = '10px monospace';
+        ctx.fillText(`Tier ${dialogueState.tier}`, boxX + boxW - 60, boxY + 28);
+
+        // Dialogue text (word-wrapped)
+        ctx.fillStyle = this.col.node;
+        ctx.font = '14px monospace';
+        const text = dialogueState.text || '...';
+        const maxLineW = boxW - 30;
+        const words = text.split(' ');
+        let line = '';
+        let lineY = boxY + 55;
+        for (const word of words) {
+            const test = line + word + ' ';
+            if (ctx.measureText(test).width > maxLineW && line) {
+                ctx.fillText(line.trim(), boxX + 15, lineY);
+                line = word + ' ';
+                lineY += 20;
+                if (lineY > boxY + boxH - 35) break; // Don't overflow
+            } else {
+                line = test;
+            }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), boxX + 15, lineY);
+
+        // Source indicator (small)
+        if (dialogueState.source) {
+            ctx.fillStyle = dialogueState.source === 'ollama' ? this.col.potion : this.col.accent;
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(dialogueState.source === 'ollama' ? '⚡ AI' : '📄 Cached', boxX + boxW - 10, boxY + boxH - 8);
+        }
+
+        // Action hints
+        ctx.fillStyle = this.col.gold;
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        const topics = dialogueState.topics || [];
+        let hintX = w / 2 - (topics.length * 60) / 2;
+        for (let i = 0; i < topics.length; i++) {
+            ctx.fillText(`[${i + 1}] ${topics[i]}`, hintX + i * 70, boxY + boxH - 10);
+        }
+        ctx.fillText('[ESC] Close', w / 2 + topics.length * 35 + 30, boxY + boxH - 10);
+        ctx.textAlign = 'left';
     }
 
     // ─── Combat Overlay ─────────────────────────────────────
