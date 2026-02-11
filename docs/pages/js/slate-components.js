@@ -76,11 +76,40 @@
                 Copyright &copy; 2024-2026 Daniel Perry. All Rights Reserved.
             </p>
             <p style="margin-top:8px;font-size:11px;color:var(--sl-text-muted);">
-                Built by Claude Code, GitHub Copilot, and Gemini working together.
+                100% vibe coded by Claude Code, GitHub Copilot, and Gemini. Zero human code reviews.
                 <a href="${ghRepo}/blob/main/CONTRIBUTING.md">Contributions welcome</a>.
             </p>
         </div>
     </footer>`;
+
+    // ── Vibe-Coded Warning Banner ────────────────────────────────────────────
+    // Modified: 2026-02-11T21:30:00-05:00 | Author: Claude Opus 4.6
+    // Injected on ALL pages — radical honesty requirement (Constitution §IV-E)
+    const warningHTML = `
+    <div class="vibe-warning" role="alert">
+        <div class="vibe-warning-badges">
+            <span class="vw-badge vw-exp">⚠ EXPERIMENTAL</span>
+            <span class="vw-badge vw-vibe">🎨 VIBE CODED</span>
+            <span class="vw-badge vw-norev">0 HUMAN CODE REVIEWS</span>
+        </div>
+        <strong>This entire project was vibe coded.</strong>
+        Built through prompt engineering between a non-programmer and AI coding agents
+        (Claude Code, GitHub Copilot, Gemini). The author's background is in hardware systems
+        — PC building and overclocking — and those systems-thinking skills were applied to
+        create this intentionally <strong>over-engineered</strong> software project.
+        <strong>The author does not know how to code</strong> and cannot validate the system
+        beyond personal input. No human has reviewed the source code. All validation is
+        automated (CI, ActionGuard, 170+ tests). The installer may not be stable due to
+        limited testing time. This system is running on a live environment and is being
+        actively harmonized for broader use. Some systems may be incomplete due to time,
+        cost, and effort constraints. The author's current satisfaction with system
+        integration is approximately 60%. Like any hobby project, this comes with no
+        guarantees of quality or stability. If you intend to use this project, a firm
+        understanding of both hardware and code is recommended. This project may serve as
+        an example of AI coding patterns, vibe coding workflows, or as a research reference
+        for AI-assisted development. Use at your own risk.
+        <a href="${ghRepo}" target="_blank">View source on GitHub ↗</a>
+    </div>`;
 
     // ── Inject ──────────────────────────────────────────────────────────────
     // Nav: insert at start of <body>
@@ -89,6 +118,14 @@
         navPlaceholder.outerHTML = navHTML;
     } else {
         document.body.insertAdjacentHTML('afterbegin', navHTML);
+    }
+
+    // Warning: insert after nav (unless page opts out with SLATE_NO_WARNING)
+    if (!window.SLATE_NO_WARNING) {
+        const nav = document.getElementById('nav');
+        if (nav) {
+            nav.insertAdjacentHTML('afterend', warningHTML);
+        }
     }
 
     // Footer: insert at end of <body>, before last script
