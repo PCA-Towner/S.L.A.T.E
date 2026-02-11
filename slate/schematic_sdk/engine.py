@@ -18,10 +18,9 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 from .components import (
     Component, Connection, SchematicConfig, Annotation,
     ServiceNode, DatabaseNode, GPUNode, AINode, APINode,
-    QueueNode, ExternalNode, FlowConnector, DashedConnector,
-    ComponentStatus, ComponentType
+    QueueNode, ExternalNode, FlowConnector, ComponentStatus
 )
-from .layout import LayoutEngine, HierarchicalLayout, ForceDirectedLayout, GridLayout, get_layout_engine
+from .layout import get_layout_engine
 from .theme import ThemeManager
 from .svg_renderer import SVGRenderer
 

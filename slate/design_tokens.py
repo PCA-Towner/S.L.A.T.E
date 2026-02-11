@@ -14,7 +14,6 @@ and are used by the dashboard server for consistent styling.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 from pathlib import Path
 import json
 

@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════════════════
    S.L.A.T.E. DESIGN SYSTEM v7.1 — Shared Foundation
    Created: 2026-02-11T10:23:00-05:00 | Author: Gemini (Antigravity)
-   Modified: 2026-02-11T12:00:00-05:00 | Author: Claude Opus 4.6 | Change: Unify tokens with design-tokens.json — #B85A3C primary, #98C1D9 accent
+   Modified: 2026-02-11T18:00:00-05:00 | Author: Claude Opus 4.6 | Change: v3.2.0 tokens — warm dark surfaces, blueprint/agent vars, circuit effects
 
    Single source of truth for brand tokens, layout primitives,
    navigation, footer, glassmorphism cards, buttons, and code blocks.
@@ -11,7 +11,7 @@
 
 /* ─── Design Tokens ──────────────────────────────────────────────────────── */
 :root {
-    /* Brand Colors — Warm Rust + Blueprint (per design-tokens.json v3.1.0) */
+    /* Brand Colors — Warm Rust (design-tokens.json v3.2.0) */
     --sl-copper: #B85A3C;
     --sl-copper-light: #D4785A;
     --sl-copper-glow: #E8A84C;
@@ -19,20 +19,26 @@
     --sl-accent: #98C1D9;
     --sl-accent-dim: #7BA8C4;
 
-    /* Agent Brand Colors */
+    /* Agent Brand Colors (design-tokens.json) */
     --agent-claude: #D4A27A;
     --agent-copilot: #6CC644;
     --agent-antigravity: #4285F4;
     --agent-ollama: #1E88E5;
 
-    /* Surfaces */
-    --sl-bg: #050505;
-    --sl-surface: #0A0A0A;
-    --sl-surface-card: rgba(22, 22, 22, 0.7);
-    --sl-surface-glass: rgba(30, 30, 30, 0.45);
+    /* Blueprint / Engineering (design-tokens.json) */
+    --sl-blueprint-bg: #0D1B2A;
+    --sl-blueprint-grid: #1B3A4B;
+    --sl-blueprint-accent: #98C1D9;
+
+    /* Surfaces — Warm Dark (design-tokens.json dark mode) */
+    --sl-bg: #0F0D0C;
+    --sl-surface: #1A1816;
+    --sl-surface-elevated: #221F1D;
+    --sl-surface-card: rgba(26, 24, 22, 0.7);
+    --sl-surface-glass: rgba(34, 31, 29, 0.45);
     --sl-text: #E8E2DE;
-    --sl-text-dim: #9CA3AF;
-    --sl-text-muted: #6B7280;
+    --sl-text-dim: #CAC4BF;
+    --sl-text-muted: #4D4845;
     --sl-border: rgba(255, 255, 255, 0.06);
     --sl-border-hover: rgba(184, 90, 60, 0.35);
 
@@ -113,6 +119,44 @@ body {
     filter: blur(80px);
 }
 
+/* Circuit Board Trace Layer — blueprint engineering aesthetic */
+.bg-circuit {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    overflow: hidden;
+}
+.bg-circuit svg { width: 100%; height: 100%; opacity: 0.05; }
+.circuit-path { fill: none; stroke: var(--sl-copper); stroke-width: 1; }
+.circuit-pulse {
+    fill: none;
+    stroke: var(--sl-copper-glow);
+    stroke-width: 1.5;
+    stroke-dasharray: 80 400;
+    animation: circuit-flow 8s linear infinite;
+}
+.circuit-node { fill: var(--sl-copper); opacity: 0.3; }
+
+@keyframes circuit-flow {
+    0% { stroke-dashoffset: 480; opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0.6; }
+}
+
+/* Copper glow accent behind hero */
+.bg-glow-accent {
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse, rgba(232, 168, 76, 0.04) 0%, transparent 70%);
+    filter: blur(100px);
+}
+
 /* ─── Container ──────────────────────────────────────────────────────────── */
 .container {
     width: min(100% - 48px, 1100px);
@@ -127,7 +171,7 @@ body {
     right: 0;
     z-index: 1000;
     padding: 14px 24px;
-    background: rgba(5, 5, 5, 0.85);
+    background: rgba(15, 13, 12, 0.88);
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     border-bottom: 1px solid var(--sl-border);
@@ -302,7 +346,7 @@ body {
 .glass-card:hover {
     border-color: var(--sl-border-hover);
     transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(184, 90, 60, 0.08);
 }
 
 .glass-card:hover::before {
@@ -554,6 +598,10 @@ body {
         opacity: 1;
         transform: none;
         transition: none;
+    }
+
+    .circuit-pulse {
+        animation: none;
     }
 
     * {

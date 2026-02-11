@@ -54,7 +54,6 @@ Security:
 """
 # Modified: 2026-02-09T21:00:00Z | Author: Claude Opus 4.6 | Change: Create full Discord onboarding system
 
-import asyncio
 import json
 import logging
 import re
@@ -70,7 +69,7 @@ logger = logging.getLogger("slate.discord_onboarding")
 # Attempt to import discord.py
 try:
     import discord
-    from discord import PermissionOverwrite, Permissions
+    from discord import PermissionOverwrite
     DISCORD_AVAILABLE = True
 except ImportError:
     DISCORD_AVAILABLE = False

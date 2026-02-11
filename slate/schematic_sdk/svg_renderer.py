@@ -5,7 +5,6 @@ Generates GitHub-compatible SVG output with inline styles.
 Part of SLATE Generative UI protocols.
 """
 
-from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 import html
 
@@ -13,7 +12,7 @@ from .components import (
     Component, Connection, SchematicConfig,
     ComponentType, ConnectionStyle, Annotation
 )
-from .theme import ThemeManager, SchematicTheme
+from .theme import ThemeManager
 
 
 class SVGRenderer:

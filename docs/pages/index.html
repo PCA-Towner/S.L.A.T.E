@@ -69,12 +69,13 @@
 
     <style>
         /* ════════════════════════════════════════════════════════════════════════════
-           S.L.A.T.E. DESIGN SYSTEM v7.0 — Neuroscience-Driven (Spec 032)
-           Modified: 2026-02-11 | Author: Gemini (Antigravity)
+           S.L.A.T.E. DESIGN SYSTEM v7.1 — Canonical Token Alignment + Blueprint Effects
+           Modified: 2026-02-11T18:00:00-05:00 | Author: Claude Opus 4.6
+           Change: Align all vars with design-tokens.json v3.2.0, circuit traces, metallic shimmer, warm dark surfaces
         ════════════════════════════════════════════════════════════════════════════ */
 
         :root {
-            /* Brand Colors — Copper + Slate */
+            /* Brand Colors — Warm Rust (design-tokens.json v3.2.0) */
             --sl-copper: #B85A3C;
             --sl-copper-light: #D4785A;
             --sl-copper-glow: #E8A84C;
@@ -82,19 +83,26 @@
             --sl-accent: #98C1D9;
             --sl-accent-dim: #7BA8C4;
 
-            /* Agent Brand Colors */
+            /* Agent Brand Colors (design-tokens.json) */
             --agent-claude: #D4A27A;
             --agent-copilot: #6CC644;
             --agent-antigravity: #4285F4;
+            --agent-ollama: #1E88E5;
 
-            /* Surfaces */
-            --sl-bg: #050505;
-            --sl-surface: #0A0A0A;
-            --sl-surface-card: rgba(22, 22, 22, 0.7);
-            --sl-surface-glass: rgba(30, 30, 30, 0.45);
+            /* Blueprint / Engineering (design-tokens.json) */
+            --sl-blueprint-bg: #0D1B2A;
+            --sl-blueprint-grid: #1B3A4B;
+            --sl-blueprint-accent: #98C1D9;
+
+            /* Surfaces — Warm Dark (design-tokens.json dark mode) */
+            --sl-bg: #0F0D0C;
+            --sl-surface: #1A1816;
+            --sl-surface-elevated: #221F1D;
+            --sl-surface-card: rgba(26, 24, 22, 0.7);
+            --sl-surface-glass: rgba(34, 31, 29, 0.45);
             --sl-text: #E8E2DE;
-            --sl-text-dim: #9CA3AF;
-            --sl-text-muted: #6B7280;
+            --sl-text-dim: #CAC4BF;
+            --sl-text-muted: #4D4845;
             --sl-border: rgba(255, 255, 255, 0.06);
             --sl-border-hover: rgba(184, 90, 60, 0.35);
 
@@ -150,16 +158,41 @@
             overflow-x: hidden;
         }
 
-        /* ─── Animated Background ─────────────────────────────────────────────────── */
+        /* ─── Animated Blueprint Background ─────────────────────────────────────── */
         .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(184, 90, 60, 0.02) 1px, transparent 1px),
+                linear-gradient(rgba(184, 90, 60, 0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        .bg-circuit {
             position: fixed;
             inset: 0;
             z-index: -2;
             pointer-events: none;
-            background:
-                linear-gradient(90deg, rgba(184, 90, 60, 0.015) 1px, transparent 1px),
-                linear-gradient(rgba(184, 90, 60, 0.015) 1px, transparent 1px);
-            background-size: 48px 48px;
+            overflow: hidden;
+        }
+
+        .bg-circuit svg { width: 100%; height: 100%; opacity: 0.05; }
+        .circuit-path { fill: none; stroke: var(--sl-copper); stroke-width: 1; }
+        .circuit-pulse {
+            fill: none;
+            stroke: var(--sl-copper-glow);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-dasharray: 6 120;
+            animation: circuit-flow 8s linear infinite;
+        }
+        .circuit-node { fill: var(--sl-copper); opacity: 0.3; }
+
+        @keyframes circuit-flow {
+            0% { stroke-dashoffset: 126; }
+            100% { stroke-dashoffset: 0; }
         }
 
         .bg-glow {
@@ -171,8 +204,20 @@
             height: 600px;
             z-index: -1;
             pointer-events: none;
-            background: radial-gradient(ellipse, rgba(184, 90, 60, 0.06) 0%, transparent 70%);
+            background: radial-gradient(ellipse, rgba(184, 90, 60, 0.08) 0%, transparent 70%);
             filter: blur(80px);
+        }
+
+        .bg-glow-accent {
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 600px;
+            height: 400px;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(ellipse, rgba(152, 193, 217, 0.04) 0%, transparent 70%);
+            filter: blur(60px);
         }
 
         /* ─── Container ───────────────────────────────────────────────────────────── */
@@ -391,10 +436,17 @@
         }
 
         .hero .gradient {
-            background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow), var(--sl-accent));
+            background: linear-gradient(90deg, var(--sl-copper-light), var(--sl-copper-glow), var(--sl-accent), var(--sl-copper-glow), var(--sl-copper-light));
+            background-size: 200% 100%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            animation: metallic-shimmer 6s ease-in-out infinite;
+        }
+
+        @keyframes metallic-shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
 
         .hero-sub {
@@ -535,7 +587,7 @@
         .feature-card:hover {
             border-color: var(--sl-border-hover);
             transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(184, 90, 60, 0.08);
         }
 
         .feature-card:hover::before {
@@ -935,7 +987,9 @@
         @media (prefers-reduced-motion: reduce) {
 
             .hero-constellation svg,
-            .conn-pulse {
+            .conn-pulse,
+            .circuit-pulse,
+            .hero .gradient {
                 animation: none;
             }
 
@@ -954,7 +1008,34 @@
 
 <body>
     <div class="bg-grid"></div>
+    <!-- Circuit trace layer -->
+    <div class="bg-circuit">
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <path class="circuit-path" d="M0,200 H400 L440,240 H800 L840,200 H1200 L1240,240 H1920" />
+            <path class="circuit-path" d="M0,500 H300 L340,460 H700 L740,500 H1100 L1140,460 H1500 L1540,500 H1920" />
+            <path class="circuit-path" d="M0,800 H500 L540,840 H900 L940,800 H1400 L1440,840 H1920" />
+            <path class="circuit-path" d="M400,0 V300 L440,340 V600 L400,640 V1080" />
+            <path class="circuit-path" d="M960,0 V200 L1000,240 V500 L960,540 V800 L1000,840 V1080" />
+            <path class="circuit-path" d="M1500,0 V400 L1540,440 V700 L1500,740 V1080" />
+            <path class="circuit-pulse" d="M0,200 H400 L440,240 H800 L840,200 H1200 L1240,240 H1920" style="animation-delay:0s" />
+            <path class="circuit-pulse" d="M0,500 H300 L340,460 H700 L740,500 H1100 L1140,460 H1500 L1540,500 H1920" style="animation-delay:-3s" />
+            <path class="circuit-pulse" d="M0,800 H500 L540,840 H900 L940,800 H1400 L1440,840 H1920" style="animation-delay:-5s" />
+            <path class="circuit-pulse" d="M400,0 V300 L440,340 V600 L400,640 V1080" style="animation-delay:-2s" />
+            <path class="circuit-pulse" d="M960,0 V200 L1000,240 V500 L960,540 V800 L1000,840 V1080" style="animation-delay:-4s" />
+            <circle class="circuit-node" cx="400" cy="200" r="3" />
+            <circle class="circuit-node" cx="840" cy="200" r="3" />
+            <circle class="circuit-node" cx="1240" cy="240" r="3" />
+            <circle class="circuit-node" cx="340" cy="460" r="3" />
+            <circle class="circuit-node" cx="740" cy="500" r="3" />
+            <circle class="circuit-node" cx="1140" cy="460" r="3" />
+            <circle class="circuit-node" cx="540" cy="840" r="3" />
+            <circle class="circuit-node" cx="940" cy="800" r="3" />
+            <circle class="circuit-node" cx="960" cy="540" r="3" />
+            <circle class="circuit-node" cx="400" cy="640" r="3" />
+        </svg>
+    </div>
     <div class="bg-glow"></div>
+    <div class="bg-glow-accent"></div>
 
     <!-- Nav injected by slate-components.js -->
     <div id="slate-nav"></div>

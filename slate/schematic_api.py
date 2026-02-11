@@ -10,7 +10,7 @@ visualization in the SLATE dashboard. Part of Generative UI protocols.
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -45,7 +45,6 @@ from slate.schematic_sdk.library import (
 )
 from slate.schematic_sdk.exporters import (
     Base64Exporter,
-    HTMLExporter,
     JSONExporter,
 )
 

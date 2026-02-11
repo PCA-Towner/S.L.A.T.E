@@ -258,7 +258,7 @@ def generate_favicon(output_dir: Path) -> None:
 
 if __name__ == "__main__":
     # Demo: generate logo variants
-    import sys
+    pass
 
     output_dir = Path(__file__).parent.parent.parent / ".slate_identity" / "logos"
     output_dir.mkdir(parents=True, exist_ok=True)

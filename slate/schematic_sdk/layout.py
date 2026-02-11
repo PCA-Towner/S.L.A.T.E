@@ -31,7 +31,6 @@ class LayoutEngine(ABC):
         config: SchematicConfig
     ) -> LayoutResult:
         """Calculate positions for all components."""
-        pass
 
 
 class HierarchicalLayout(LayoutEngine):
