@@ -1,13 +1,13 @@
 {
     "name": "slate-antigravity",
-    "version": "1.2.0",
+    "version": "5.3.0",
     "description": "Google AI Ultra (Antigravity) integration for SLATE. Provides advanced architectural capabilities, FORGE collaboration, dashboard API access, and super-prompt execution via @slate extension web host.",
     "author": "Antigravity",
     "main": "index.py",
-    "modified": "2026-02-09T03:32:00-05:00",
-    "modified_by": "ANTIGRAVITY (Gemini)",
+    "modified": "2026-02-11T18:00:00Z",
+    "modified_by": "COPILOT (Claude Opus 4.6)",
     "dependencies": {
-        "slate": ">=2.4.0"
+        "slate": ">=3.0.0"
     },
     "permissions": [
         "slate.orchestrator.*",
@@ -75,7 +75,9 @@
             "/api/specs",
             "/api/tech",
             "/api/multirunner",
-            "/api/schematic/system"
+            "/api/schematic/system",
+            "/api/dmi/status",
+            "/api/dmi/classify"
         ]
     },
     "models": {

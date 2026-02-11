@@ -52,8 +52,8 @@ export function activate(context: vscode.ExtensionContext) {
 	registerSlateParticipant(context);
 	registerAgentSdkHooks(context);
 
-	// ─── K8s/Docker Runtime Backend (v5.1.0) ────────────────────────────────
-	// Modified: 2026-02-10T08:00:00Z | Author: COPILOT | Change: Add auto-start SLATE systems after runtime detection
+	// ─── K8s/Docker Runtime Backend (v5.3.0) ────────────────────────────────
+	// Modified: 2026-02-11T18:00:00Z | Author: COPILOT | Change: Update version comment to v5.3.0
 	// Container-first execution: auto-detects K8s → Docker backends (no local)
 	activateSlateRuntime(context).then(async (runtime) => {
 		const status = runtime.status;

@@ -33,13 +33,14 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 # ─── Plugin Metadata ────────────────────────────────────────────────────────
 
 PLUGIN_NAME = "slate-antigravity"
-PLUGIN_VERSION = "1.2.0"
+# Modified: 2026-02-11T18:00:00Z | Author: COPILOT | Change: Align PLUGIN_VERSION with package.json v5.3.0
+PLUGIN_VERSION = "5.3.0"
 AGENT_NAME = "ANTIGRAVITY"
 AGENT_TYPE = "architect"
 
 # ─── Web Host Configuration ─────────────────────────────────────────────────
 
-# The @slate extension v5.1.0 connects via K8s (copilot-bridge-svc:8083)
+# The @slate extension v5.3.0 connects via K8s (copilot-bridge-svc:8083)
 # or Docker (container: slate). This plugin registers endpoints that the
 # Copilot Bridge routes to when tasks are classified as ANTIGRAVITY.
 
