@@ -348,6 +348,8 @@
       display: none;
     }
   </style>
+  <!-- Modified: 2026-02-10T20:53:00-05:00 | Author: Antigravity (Grok artifact) | Change: html2canvas for screenshot capture -->
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js" defer></script>
 </head>
 
 <body>
@@ -484,10 +486,18 @@
       </div>
 
       <!-- Grok-Heavy Metrics -->
+      <!-- Modified: 2026-02-10T20:53:00-05:00 | Author: Antigravity (Grok artifact) | Change: Add Foundry test + screenshot -->
       <div class="card">
         <div class="card-head">
           Grok-Heavy Metrics
-          <button onclick="fetchGrokMetrics()" style="font-size:11px;padding:3px 8px">Refresh</button>
+          <div class="row" style="gap:4px;margin:0">
+            <button onclick="liveFoundryTest()" style="font-size:11px;padding:3px 8px"
+              title="Test Foundry Local on port 5272">Foundry</button>
+            <button onclick="captureScreenshot()"
+              style="font-size:11px;padding:3px 8px;background:var(--accent);color:var(--bg)"
+              title="Save dashboard screenshot">📸 Screenshot</button>
+            <button onclick="fetchGrokMetrics()" style="font-size:11px;padding:3px 8px">Refresh</button>
+          </div>
         </div>
         <div class="card-body" id="grokMetricsBody">
           <p style="color:var(--text-dim)">Run live tests or check .slate_grok_analysis.jsonl</p>
@@ -797,6 +807,7 @@
         { name: 'MCP /tools', url: `${MCP()}/tools` },
         { name: 'MCP /tool/status', url: `${MCP()}/tool/status` },
         { name: 'Ollama /api/tags', url: 'http://127.0.0.1:11434/api/tags' },
+        { name: 'Foundry /health', url: 'http://127.0.0.1:5272/health' },
       ];
 
       let passCount = 0;
@@ -889,6 +900,44 @@
       } catch (e) {
         out.textContent = `Error: ${e.message}\n\nTip: Make sure the dashboard is running on port ${document.getElementById('dashPort').value}`;
         log(`Protocol failed: ${e.message}`, 'err');
+      }
+    }
+
+    // ── Foundry Local Test ─────────────────────────────────────────────
+    // Modified: 2026-02-10T20:53:00-05:00 | Author: Antigravity (Grok artifact)
+
+    async function liveFoundryTest() {
+      const logEl = document.getElementById('mcpLog');
+      logEl.innerHTML += `<p class="ts">[foundry] Testing Foundry Local on port 5272...</p>`;
+      try {
+        const res = await fetch('http://127.0.0.1:5272/health', { signal: AbortSignal.timeout(5000) });
+        const txt = await res.text();
+        logEl.innerHTML += `<p class="ok">[foundry] Foundry 5272: HTTP ${res.status} — ${esc(txt.substring(0, 200))}</p>`;
+        log('Foundry Local 5272: PASS', 'ok');
+      } catch (e) {
+        logEl.innerHTML += `<p class="err">[foundry] Foundry 5272: ${esc(e.message)}</p>`;
+        log('Foundry Local 5272: DOWN — run start_foundry_local.sh', 'err');
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // ── Screenshot Capture ────────────────────────────────────────────
+
+    async function captureScreenshot() {
+      log('Capturing dashboard screenshot...');
+      try {
+        if (typeof html2canvas === 'undefined') {
+          log('html2canvas not loaded — screenshot unavailable', 'err');
+          return;
+        }
+        const canvas = await html2canvas(document.body, { backgroundColor: '#0D1B2A' });
+        const link = document.createElement('a');
+        link.download = `slate-dashboard-${Date.now()}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+        log('Screenshot saved', 'ok');
+      } catch (e) {
+        log(`Screenshot failed: ${e.message}`, 'err');
       }
     }
 
