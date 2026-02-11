@@ -141,12 +141,13 @@ class UnifiedAutonomousLoop:
                     "general": "general",
                 }
                 role = role_map.get(task_type, "general")
+                # Modified: 2026-02-11T00:05:00Z | Author: COPILOT | Change: Fix ChatResponse attribute — use usage dict instead of .tokens
                 resp = gh.chat(prompt, role=role, system=system,
                                max_tokens=max_tokens, temperature=temperature)
                 return {
                     "response": resp.content,
                     "model": resp.model,
-                    "tokens": resp.tokens,
+                    "tokens": resp.usage.get("completion_tokens", 0),
                     "tok_per_sec": 0,
                     "source": "github_models",
                 }
