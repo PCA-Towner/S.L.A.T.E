@@ -80,11 +80,18 @@ class SystemProfile:
     recommended_quant: str = "q4_K_M"
     max_model_size_b: float = 0.0
     gpu_assignment: dict = field(default_factory=dict)
-    
+
+    # Modified: 2026-02-10T19:15:00-05:00 | Author: Claude Opus 4.6 | Change: Add mode + runner_benchmark for schema parity with hardware_optimizer
+    # Mode (consumed by orchestrator, installer)
+    mode: str = "cpu"  # "gpu" or "cpu"
+
+    # Runner benchmark data (consumed by multi_runner)
+    runner_benchmark: dict = field(default_factory=dict)
+
     # Benchmark scores (populated by step_benchmark)
     benchmark_score: float = 0.0
     benchmark_timestamp: str = ""
-    
+
     # Capabilities
     capabilities: list = field(default_factory=list)
 
@@ -249,6 +256,9 @@ def compute_recommendations(profile: SystemProfile) -> None:
         }
     else:
         profile.gpu_assignment = {"strategy": "cpu_only"}
+
+    # Mode: consumed by orchestrator and installer
+    profile.mode = "gpu" if gpu_count > 0 else "cpu"
     
     # CUDA recommendation
     if profile.gpus:

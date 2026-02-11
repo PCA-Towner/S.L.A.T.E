@@ -1469,6 +1469,7 @@ def step_benchmark(tracker, args):
 
 
 # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: New step_system_profile for profile persistence
+# Modified: 2026-02-10T19:15:00-05:00 | Author: Claude Opus 4.6 | Change: Use system_profile.py as canonical generator (fixes schema divergence with hardware_optimizer)
 # AI contributors: Add date/time + marker when modifying this function.
 def step_system_profile(tracker, args):
     """Step: Generate and persist .slate_config/system_profile.json.
@@ -1476,20 +1477,32 @@ def step_system_profile(tracker, args):
     This runs immediately after benchmark and gpu_detect so all subsequent
     install steps and downstream services (orchestrator, multi-runner) can
     use the canonical system profile instead of re-detecting hardware.
+
+    Uses slate/system_profile.py as the canonical generator (unified schema).
+    Falls back to slate/slate_hardware_optimizer.py if unavailable.
     """
     tracker.start_step("system_profile")
     tracker.update_progress("system_profile", 10, "Generating system profile")
 
     python_exe = _get_python_exe()
+    profile_script = WORKSPACE_ROOT / "slate" / "system_profile.py"
     hw_script = WORKSPACE_ROOT / "slate" / "slate_hardware_optimizer.py"
 
-    if not python_exe.exists() or not hw_script.exists():
-        tracker.skip_step("system_profile", "Hardware optimizer not available")
+    if not python_exe.exists():
+        tracker.skip_step("system_profile", "Python venv not available")
         return True
 
     tracker.update_progress("system_profile", 30, "Detecting GPU + CPU + RAM + runner capacity")
     try:
-        result = _run_cmd([python_exe, str(hw_script), "--generate-profile"], timeout=120)
+        # Prefer system_profile.py (unified schema with all consumer fields)
+        if profile_script.exists():
+            result = _run_cmd([python_exe, str(profile_script), "--json"], timeout=120)
+        elif hw_script.exists():
+            result = _run_cmd([python_exe, str(hw_script), "--generate-profile"], timeout=120)
+        else:
+            tracker.skip_step("system_profile", "No profile generator available")
+            return True
+
         if result.returncode == 0:
             profile_path = WORKSPACE_ROOT / ".slate_config" / "system_profile.json"
             if profile_path.exists():
