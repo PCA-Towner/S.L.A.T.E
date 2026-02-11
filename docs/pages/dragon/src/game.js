@@ -72,6 +72,7 @@ class ProjectPhoenixGame {
 
         // Subsystem instantiation
         this.renderer = new ProjectPhoenixRenderer(this.canvas);
+        this.audio    = new ProjectPhoenixAudio();
         this.systems  = new ProjectPhoenixSystems({
             onDeath:     () => this.onDeath(),
             onVictory:   () => this.onVictory(),
@@ -230,7 +231,7 @@ class ProjectPhoenixGame {
 
             // Combat input (attack / flee / use potion)
             if (this.combat.active) {
-                if (e.code === 'KeyA' || e.code === 'Enter') this.combat.playerAttack();
+                if (e.code === 'KeyA' || e.code === 'Enter') { this.audio.play('attack_swing'); this.combat.playerAttack(); }
                 else if (e.code === 'KeyF') this.combat.finalizeCombat();
                 else if (e.code === 'KeyP') {
                     // Use first potion in inventory during combat
@@ -242,6 +243,7 @@ class ProjectPhoenixGame {
 
             // Toggle inventory overlay
             if (e.code === 'KeyI') {
+                this.audio.play('menu_select');
                 this.inventoryOpen = !this.inventoryOpen;
                 return;
             }
@@ -413,6 +415,8 @@ class ProjectPhoenixGame {
     // ── Start Game ──────────────────────────────────────────────
     // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Start at chapter 1 with intro screen
     startGame() {
+        this.audio.init();    // Must be in user-gesture handler
+        this.audio.resume();
         this.systems.startGame();
         this.chapter = 1;
         this.dungeon.generate(this.chapter);
@@ -420,6 +424,8 @@ class ProjectPhoenixGame {
         this.systems.state.player.skills = { survival: true };
         this.screen = 'playing';
         this.chapterScreen = 'intro';
+        this.audio.setChapter(1);
+        this.audio.play('chapter_transition');
     }
 
     // ── Skill Unlock System ─────────────────────────────────────
@@ -457,6 +463,7 @@ class ProjectPhoenixGame {
         // Doors — transition to connected room
         for (const door of room.doors) {
             if (Math.abs(px - door.x - door.w / 2) < 40) {
+                this.audio.play('door_open');
                 this.dungeon.transitionToRoom(door.targetRoom);
                 const target = this.dungeon.rooms.get(door.targetRoom);
                 if (target) {
@@ -486,6 +493,7 @@ class ProjectPhoenixGame {
         for (const item of room.items) {
             if (!item.collected && Math.abs(px - item.x) < 30) {
                 item.collected = true;
+                this.audio.play('item_pickup');
                 if (item.type === 'gold') {
                     this.systems.state.gold += item.value;
                     this.systems.state.player.xp = (this.systems.state.player.xp || 0) + Math.floor(item.value / 2);
@@ -501,6 +509,7 @@ class ProjectPhoenixGame {
     // Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: NPC talk + REST API fetch with offline fallback
 
     tryTalkToNPC(npc) {
+        this.audio.play('npc_talk');
         this.dialogue.active = true;
         this.dialogue.npcName = npc.name;
         this.dialogue.npcIcon = npc.icon;
@@ -596,6 +605,7 @@ class ProjectPhoenixGame {
     // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Boss defeat → branch screen → next chapter
 
     onBossDefeated() {
+        this.audio.play('boss_roar');
         const chapterData = this.dungeon.getChapterData();
         if (!chapterData) return;
 
@@ -625,6 +635,8 @@ class ProjectPhoenixGame {
 
         // Show chapter intro
         this.chapterScreen = 'intro';
+        this.audio.setChapter(this.chapter);
+        this.audio.play('chapter_transition');
     }
 
     // ── Inventory ──────────────────────────────────────────────
@@ -645,6 +657,7 @@ class ProjectPhoenixGame {
         const p = this.systems.state.player;
 
         if (item.type === 'potion') {
+            this.audio.play('potion_use');
             const healed = Math.min(item.value, p.stats.maxHp - p.stats.hp);
             p.stats.hp += healed;
             if (this.combat.active) this.combat.log(`💚 Used potion: +${healed} HP`);
@@ -688,6 +701,7 @@ class ProjectPhoenixGame {
         // Add integrity checksum
         save.checksum = ProjectPhoenixSystems.computeChecksum(save);
         localStorage.setItem('project_phoenix_save', JSON.stringify(save));
+        this.audio.play('save_game');
         console.log('Game saved (chapter ' + this.chapter + ', checksum: ' + save.checksum + ')');
     }
 
@@ -750,6 +764,8 @@ class ProjectPhoenixGame {
     // ── State Transitions ───────────────────────────────────────
     // Modified: 2026-02-12T06:30:00Z | Author: COPILOT | Change: Enhanced death with AI epitaph, death stats capture
     onDeath() {
+        this.audio.play('death');
+        this.audio._stopAmbient();
         // Capture death stats before transition
         const p = this.systems.state.player;
         this.deathStats = {
@@ -767,7 +783,7 @@ class ProjectPhoenixGame {
         setTimeout(() => { this.screen = 'permadeath'; }, 3000);
     }
 
-    onVictory()    { this.screen = 'victory'; }
+    onVictory()    { this.audio.play('level_up'); this.audio._stopAmbient(); this.screen = 'victory'; }
     showPermadeath() { this.screen = 'permadeath'; }
 
     // ── Game Loop ───────────────────────────────────────────────
@@ -780,6 +796,12 @@ class ProjectPhoenixGame {
             this.systems.update(dt);
             this.dungeon.update(dt);
 
+            // Audio feedback for combat damage flashes
+            if (this.combat.active) {
+                if (this.combat.damageFlash > 0.9) this.audio.play('hit_enemy');
+                if (this.combat.playerDamageFlash > 0.9) this.audio.play('take_damage');
+            }
+
             // After combat victory, check for skill unlocks + boss defeat
             if (this.combat.active && this.combat.turnPhase === 'victory') {
                 this.combat.victoryTimer -= dt;
@@ -790,6 +812,7 @@ class ProjectPhoenixGame {
                     this.combat.finalizeCombat();
                     const newSkills = this.checkSkillUnlocks();
                     if (newSkills.length > 0) {
+                        this.audio.play('skill_unlock');
                         console.log('Skills unlocked:', newSkills.map(k => SKILL_TREE[k].label));
                     }
                     // Modified: 2026-02-12T00:20:00Z | Author: COPILOT | Change: Trigger chapter progression on boss defeat
