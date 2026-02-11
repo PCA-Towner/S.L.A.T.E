@@ -133,7 +133,7 @@
     <text x="200" y="190" text-anchor="end">Local AI</text>
     <text x="200" y="210" text-anchor="end" fill="#B85A3C" font-size="10">Ollama • Claude • Foundry</text>
     <text x="200" y="260" text-anchor="end">Dual GPU</text>
-    <text x="200" y="280" text-anchor="end" fill="#B85A3C" font-size="10">2x RTX 5070 Ti</text>
+    <text x="200" y="280" text-anchor="end" fill="#B85A3C" font-size="10">Dual NVIDIA GPUs</text>
 
     <!-- Right nodes -->
     <text x="760" y="190">Kubernetes</text>

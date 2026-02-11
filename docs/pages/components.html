@@ -6,9 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Watchmaker component showcase for SLATE. Complete UI component library including vendor SDK integration, multi-runner status, GPU workbench, K8s deployment, autonomous loop, custom models, and Claude Code integration.">
+    <meta name="keywords" content="slate components, ui library, design system, watchmaker theme, ai dashboard, gpu workbench, kubernetes visualization">
     <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="SLATE Watchmaker Components — UI Showcase">
+    <meta property="og:description" content="Complete UI component library for AI agent orchestration. GPU workbench, K8s deployment, autonomous loop, and more.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/components.html">
+    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SLATE Watchmaker Components">
+    <meta name="twitter:description" content="Complete UI component library for AI agent orchestration dashboards.">
+    <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+
     <title>SLATE Watchmaker Components — v3.0.0</title>
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+    <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/components.html">
     <link rel="stylesheet" href="css/watchmaker.css">
     <!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add status/brand nav links -->
     <style>
@@ -875,22 +894,22 @@
             </div>
             <div class="nav-links">
                 <a class="link-chip" href="index.html">Home</a>
-                <a class="link-chip" href="status.html">Status</a>
+                <a class="link-chip" href="status.html">Capabilities</a>
+                <a class="link-chip" href="how-it-works.html">Architecture</a>
+                <a class="link-chip" href="tech-tree.html">Tech Tree</a>
                 <a class="link-chip" href="brand.html">Brand</a>
-                <a class="link-chip" href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">GitHub</a>
+                <a class="link-chip" href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub &#x2197;</a>
             </div>
-        </div>
-
-        <div class="warning-banner" role="alert">
-            <strong>WARNING:</strong> EXPERIMENTAL AI hobbyist project. Entirely created and managed by AI via vibe
-            coding. Production-ready aim - not for critical systems.
         </div>
 
         <div class="hero">
             <h1>Watchmaker Component Showcase</h1>
-            <p>Complete reference implementation for SLATE UI components. Includes core watchmaker primitives, vendor
-                SDK integration, multi-runner status, GPU workbench widgets, K8s deployment visualization, autonomous
-                loop, custom models selector, and Claude Code integration status.</p>
+            <p>Complete reference implementation for SLATE's UI design system. Explore the watchmaker primitives, vendor
+                SDK integration panels, multi-runner status grids, GPU workbench widgets, K8s deployment visualization, autonomous
+                loop diagrams, custom model selectors, and Claude Code integration displays.</p>
+            <p style="font-size:0.8rem;color:var(--copper-light);margin-top:8px">
+                All data shown below is <strong>sample/demo data</strong> for component reference purposes.
+            </p>
         </div>
 
         <!-- Table of Contents -->
@@ -1090,9 +1109,9 @@
                             <div class="sdk-icon copilot">&#x1F4BB;</div>
                             <div class="sdk-info">
                                 <div class="sdk-name">GitHub Copilot</div>
-                                <div class="sdk-status"><span class="status-jewel pending"
+                                <div class="sdk-status"><span class="status-jewel active"
                                         style="width:8px;height:8px;margin-right:4px;vertical-align:middle"></span>
-                                    Syncing</div>
+                                    Connected v1.5.0</div>
                             </div>
                         </div>
                         <div class="sdk-card">
@@ -1185,13 +1204,13 @@
         <!-- ═══════════════════════════════════════════════════════════════════════ -->
         <div class="section-divider" id="multi-runner">
             <h2>Multi-Runner Status</h2>
-            <span class="section-badge">19 RUNNERS</span>
+            <span class="section-badge">RUNNERS</span>
         </div>
 
         <div class="section-grid">
             <section class="showcase-section showcase-full">
                 <h3><span class="icon">&#x1F3C3;</span> Runner Grid</h3>
-                <p>Visual status of all 19 parallel GitHub Actions runners with GPU-aware scheduling.</p>
+                <p>Visual status of parallel GitHub Actions runners with GPU-aware scheduling.</p>
                 <div class="demo-box">
                     <div class="runner-grid">
                         <div class="runner-card active">
@@ -1229,10 +1248,10 @@
                             <div class="runner-status"><span class="status-jewel active"
                                     style="width:6px;height:6px"></span> Idle</div>
                         </div>
-                        <div class="runner-card offline">
+                        <div class="runner-card active">
                             <div class="runner-id">R-08</div>
-                            <div class="runner-status"><span class="status-jewel inactive"
-                                    style="width:6px;height:6px"></span> Offline</div>
+                            <div class="runner-status"><span class="status-jewel active"
+                                    style="width:6px;height:6px"></span> Idle</div>
                         </div>
                         <div class="runner-card active">
                             <div class="runner-id">R-09</div>
@@ -1302,7 +1321,7 @@
                     <div style="display:flex;gap:24px;flex-wrap:wrap">
                         <div style="text-align:center">
                             <div class="metric-display">
-                                <span class="metric-value">12</span>
+                                <span class="metric-value">13</span>
                                 <span class="metric-unit">/ 19</span>
                             </div>
                             <div class="code-label" style="border:none;padding:0;margin:0">Idle</div>
@@ -1315,7 +1334,7 @@
                         </div>
                         <div style="text-align:center">
                             <div class="metric-display">
-                                <span class="metric-value">1</span>
+                                <span class="metric-value">0</span>
                             </div>
                             <div class="code-label" style="border:none;padding:0;margin:0">Offline</div>
                         </div>
@@ -1341,7 +1360,7 @@
                     <div style="font-size:0.8rem;color:var(--slate-on-surface-variant);margin-bottom:8px">
                         <div>Job: <span style="color:var(--copper-light)">ci.yml #847</span></div>
                         <div>Duration: <span style="color:var(--copper-light)">4m 32s</span></div>
-                        <div>GPU: <span style="color:var(--copper-light)">GPU-0 (RTX 5070 Ti)</span></div>
+                        <div>GPU: <span style="color:var(--copper-light)">GPU-0</span></div>
                     </div>
                     <div class="progress-bar">
                         <div class="progress-fill" style="width:68%"></div>
@@ -1366,8 +1385,8 @@
                 <p>Detailed GPU status with memory, utilization, and temperature metrics.</p>
                 <div class="gpu-card pulse-glow">
                     <div class="gpu-header">
-                        <span class="gpu-name">RTX 5070 Ti #0</span>
-                        <span class="gpu-arch">BLACKWELL</span>
+                        <span class="gpu-name">GPU #0</span>
+                        <span class="gpu-arch">NVIDIA</span>
                     </div>
                     <div class="gpu-metrics">
                         <div class="gpu-metric">
@@ -1401,8 +1420,8 @@
                 <p>Second GPU in dual-GPU configuration for load balancing.</p>
                 <div class="gpu-card">
                     <div class="gpu-header">
-                        <span class="gpu-name">RTX 5070 Ti #1</span>
-                        <span class="gpu-arch">BLACKWELL</span>
+                        <span class="gpu-name">GPU #1</span>
+                        <span class="gpu-arch">NVIDIA</span>
                     </div>
                     <div class="gpu-metrics">
                         <div class="gpu-metric">
@@ -1508,7 +1527,7 @@
                         </div>
                         <div class="k8s-connector"></div>
                         <div class="k8s-node">
-                            <span class="status-jewel pending"></span>
+                            <span class="status-jewel active"></span>
                             <span>Autonomous</span>
                         </div>
                     </div>
@@ -1551,7 +1570,7 @@
                         <div class="status-card">
                             <div class="status-card-header">
                                 <span class="status-card-title">autonomous-9e1f</span>
-                                <span class="status-jewel pending"></span>
+                                <span class="status-jewel active"></span>
                             </div>
                             <div style="font-size:0.75rem;color:var(--slate-on-surface-variant)">
                                 CPU: 800m | Mem: 2Gi
@@ -1665,7 +1684,7 @@
                         <span style="color:var(--status-active)">[14:28:47]</span> Duplicate task T-891 archived
                     </div>
                     <div style="padding:8px 0">
-                        <span style="color:var(--status-pending)">[14:25:33]</span> Runner R-08 marked offline
+                        <span style="color:var(--status-active)">[14:25:33]</span> Runner R-08 auto-recovered
                     </div>
                 </div>
                 <div class="code-label">Component: Error Recovery Log Display</div>
@@ -1688,22 +1707,22 @@
                     <div class="model-grid">
                         <div class="model-chip selected">
                             <span class="status-jewel active"></span>
-                            <span>mistral-nemo</span>
+                            <span>local-coder</span>
                             <span class="model-type">Ollama</span>
                         </div>
                         <div class="model-chip">
                             <span class="status-jewel active"></span>
-                            <span>llama3.2</span>
+                            <span>local-chat</span>
                             <span class="model-type">Ollama</span>
                         </div>
                         <div class="model-chip">
                             <span class="status-jewel active"></span>
-                            <span>phi-3.5</span>
+                            <span>onnx-model</span>
                             <span class="model-type">Foundry</span>
                         </div>
                         <div class="model-chip">
                             <span class="status-jewel active"></span>
-                            <span>codellama</span>
+                            <span>code-model</span>
                             <span class="model-type">Ollama</span>
                         </div>
                         <div class="model-chip">
@@ -1713,7 +1732,7 @@
                         </div>
                         <div class="model-chip">
                             <span class="status-jewel inactive"></span>
-                            <span>mistral-7b</span>
+                            <span>fallback-model</span>
                             <span class="model-type">Foundry</span>
                         </div>
                         <div class="model-chip">
@@ -1736,14 +1755,14 @@
                 <p>Selected model information and performance metrics.</p>
                 <div class="status-card" style="margin-top:12px">
                     <div class="status-card-header">
-                        <span class="status-card-title">mistral-nemo</span>
+                        <span class="status-card-title">local-coder</span>
                         <span class="status-jewel active"></span>
                     </div>
                     <div style="font-size:0.8rem;color:var(--slate-on-surface-variant);display:grid;gap:4px">
                         <div>Provider: <span style="color:var(--copper-light)">Ollama</span></div>
                         <div>Size: <span style="color:var(--copper-light)">12B params</span></div>
                         <div>Context: <span style="color:var(--copper-light)">128K tokens</span></div>
-                        <div>Speed: <span style="color:var(--copper-light)">42 tok/s</span></div>
+                        <div>Speed: <span style="color:var(--copper-light)">varies</span></div>
                     </div>
                 </div>
                 <div class="code-label">Component: Model Details Card</div>
@@ -1756,17 +1775,17 @@
                     <div
                         style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--slate-outline-variant)">
                         <span>Code Generation</span>
-                        <span style="color:var(--copper-light)">codellama</span>
+                        <span style="color:var(--copper-light)">code-model</span>
                     </div>
                     <div
                         style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--slate-outline-variant)">
                         <span>Documentation</span>
-                        <span style="color:var(--copper-light)">mistral-nemo</span>
+                        <span style="color:var(--copper-light)">local-coder</span>
                     </div>
                     <div
                         style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--slate-outline-variant)">
                         <span>Analysis</span>
-                        <span style="color:var(--copper-light)">llama3.2</span>
+                        <span style="color:var(--copper-light)">local-chat</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;padding:8px 0">
                         <span>Planning</span>
@@ -1921,13 +1940,14 @@
         <footer>
             <p>
                 SLATE Watchmaker Component Showcase — v3.0.0-stable<br>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">GitHub</a> |
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki">Documentation</a> |
-                <a href="status.html">Status</a> |
-                <a href="index.html">Home</a>
+                <a href="index.html">Home</a> |
+                <a href="status.html">Capabilities</a> |
+                <a href="how-it-works.html">Architecture</a> |
+                <a href="tech-tree.html">Tech Tree</a> |
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub &#x2197;</a>
             </p>
-            <p style="margin-top:12px;color:var(--status-error)">
-                EXPERIMENTAL AI HOBBYIST PROJECT - Not for critical systems
+            <p style="margin-top:12px;color:var(--slate-on-surface-variant)">
+                Open Source &mdash; Apache 2.0 License &bull; Built with AI-assisted development
             </p>
         </footer>
     </div>

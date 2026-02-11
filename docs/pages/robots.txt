@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/sitemap.xml

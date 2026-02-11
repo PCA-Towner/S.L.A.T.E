@@ -1,17 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-10T21:38:00-05:00 | Author: Gemini (Antigravity) | Change: SECURITY - Remove internal ports, hardware details, API paths from public page -->
-<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, or API endpoints. -->
-<!-- Other AIs: DO NOT re-add port numbers, hardware specifics, or API paths to this file. -->
+<!-- Modified: 2026-02-10T22:30:00Z | Author: COPILOT | Change: SECURITY - Complete rewrite to capabilities page, remove ALL internal system details, benchmarks, service architecture, agent tiers, hardware specs -->
+<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, API endpoints, benchmark scores, agent tiers, token budgets, runner counts, embedding counts, or internal service names. -->
+<!-- Other AIs: DO NOT re-add internal system details to this file. This is a BROCHURE page, not a monitoring dashboard. -->
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S.L.A.T.E. — System Status</title>
+    <title>S.L.A.T.E. — Capabilities</title>
     <meta name="description"
-        content="Live system status dashboard for SLATE AI orchestration framework. GPU, services, agents, and benchmark metrics.">
+        content="Explore the capabilities of S.L.A.T.E. — a local-first AI agent orchestration framework. Multi-agent coordination, GPU inference, autonomous workflows, and more.">
+    <meta name="keywords" content="ai capabilities, multi-agent orchestration, gpu inference, autonomous workflows, kubernetes, local ai, free ai tools, vscode extension">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="S.L.A.T.E. Capabilities — What It Can Do">
+    <meta property="og:description" content="Multi-agent orchestration, local GPU inference, autonomous workflows, Kubernetes native deployment, and more. All free and open source.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/status.html">
+    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="S.L.A.T.E. Capabilities">
+    <meta name="twitter:description" content="Multi-agent orchestration, GPU inference, autonomous workflows — all local, all free.">
+    <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/status.html">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "S.L.A.T.E. Capabilities",
+        "description": "Multi-agent orchestration, local GPU inference, autonomous workflows, Kubernetes deployment, VS Code extension — all free and open source.",
+        "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/status.html",
+        "isPartOf": {
+            "@type": "WebSite",
+            "name": "S.L.A.T.E.",
+            "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/"
+        },
+        "about": {
+            "@type": "SoftwareApplication",
+            "name": "S.L.A.T.E.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows, Linux, macOS",
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "featureList": [
+                "Multi-agent AI orchestration",
+                "Local GPU inference with Ollama",
+                "Kubernetes-native deployment",
+                "VS Code extension with 30+ tools",
+                "Claude Code MCP integration",
+                "Autonomous task execution",
+                "Dual GPU load balancing",
+                "ChromaDB semantic search",
+                "GitHub Actions CI/CD",
+                "ActionGuard security system"
+            ]
+        }
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
@@ -26,48 +85,32 @@
         }
 
         :root {
-            /* Primary copper/rust palette */
             --copper-primary: #B87333;
             --copper-light: #C9956B;
             --copper-dark: #8B4530;
-
-            /* Surface */
             --surface: #0A0A0A;
             --surface-variant: #161616;
             --surface-elevated: #1A1A1A;
             --on-surface: #E7E0D8;
             --on-surface-variant: #A8A29E;
             --on-surface-dim: #78716C;
-
-            /* Blueprint */
             --blueprint-bg: #0D1B2A;
             --blueprint-grid: #1B3A4B;
             --blueprint-accent: #98C1D9;
-
-            /* Status */
             --status-active: #22C55E;
-            --status-pending: #F59E0B;
-            --status-error: #EF4444;
             --status-info: #3B82F6;
-            --status-disabled: #6B7280;
-
-            /* Fonts */
             --font-sans: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
             --font-mono: 'IBM Plex Mono', 'Cascadia Code', monospace;
-
-            /* Polish */
             --polish: radial-gradient(ellipse at 30% 20%, rgba(184, 115, 51, 0.04) 0%, transparent 50%);
         }
 
         body {
             font-family: var(--font-sans);
-            background:
-                linear-gradient(180deg, var(--blueprint-bg) 0%, var(--surface) 30%, var(--surface) 100%);
+            background: linear-gradient(180deg, var(--blueprint-bg) 0%, var(--surface) 30%, var(--surface) 100%);
             color: var(--on-surface);
             min-height: 100vh;
         }
 
-        /* Blueprint grid overlay */
         body::before {
             content: '';
             position: fixed;
@@ -80,15 +123,8 @@
             z-index: 0;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-            position: relative;
-            z-index: 1;
-        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 
-        /* Header */
         .header {
             padding: 16px 24px;
             display: flex;
@@ -102,92 +138,15 @@
             z-index: 10;
         }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-left img { width: 28px; height: 28px; }
+        .header-title { font-size: 1rem; font-weight: 700; color: var(--copper-primary); letter-spacing: 0.04em; }
+        .header-subtitle { font-family: var(--font-mono); font-size: 0.65rem; color: var(--on-surface-dim); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .nav-link { color: var(--on-surface-dim); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
+        .nav-link:hover { color: var(--copper-light); }
 
-        .header-left img {
-            width: 28px;
-            height: 28px;
-        }
-
-        .header-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--copper-primary);
-            letter-spacing: 0.04em;
-        }
-
-        .header-subtitle {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            color: var(--on-surface-dim);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .back-link {
-            color: var(--on-surface-dim);
-            text-decoration: none;
-            font-size: 0.8rem;
-            transition: color 0.2s;
-        }
-
-        .back-link:hover {
-            color: var(--copper-light);
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 14px;
-            border-radius: 999px;
-            font-family: var(--font-mono);
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-        }
-
-        .status-pill.operational {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
-            color: var(--status-active);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--status-active);
-            box-shadow: 0 0 8px var(--status-active);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-                box-shadow: 0 0 8px var(--status-active);
-            }
-
-            50% {
-                opacity: 0.5;
-                box-shadow: 0 0 4px var(--status-active);
-            }
-        }
-
-        /* Main content */
-        .main {
-            padding: 40px 0 80px 0;
-        }
+        .main { padding: 40px 0 80px 0; }
 
         .page-title {
             font-size: 2rem;
@@ -199,19 +158,19 @@
             margin-bottom: 8px;
         }
 
-        .page-timestamp {
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--on-surface-dim);
-            margin-bottom: 32px;
+        .page-desc {
+            font-size: 0.9rem;
+            color: var(--on-surface-variant);
+            margin-bottom: 40px;
+            max-width: 700px;
+            line-height: 1.6;
         }
 
-        /* Section headers */
         .section-label {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin: 40px 0 16px 0;
+            margin: 48px 0 16px 0;
             font-family: var(--font-mono);
             font-size: 0.7rem;
             letter-spacing: 0.12em;
@@ -226,29 +185,28 @@
             background: linear-gradient(90deg, rgba(184, 115, 51, 0.3), transparent);
         }
 
-        /* Metric cards grid */
-        .metrics-grid {
+        .capabilities-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 16px;
         }
 
-        .metric-card {
+        .cap-card {
             background: var(--surface-variant);
             border: 1px solid rgba(184, 115, 51, 0.12);
             border-radius: 12px;
-            padding: 20px;
+            padding: 24px;
             position: relative;
             overflow: hidden;
             transition: transform 0.2s, border-color 0.2s;
         }
 
-        .metric-card:hover {
+        .cap-card:hover {
             transform: translateY(-2px);
             border-color: rgba(184, 115, 51, 0.3);
         }
 
-        .metric-card::before {
+        .cap-card::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -256,101 +214,13 @@
             pointer-events: none;
         }
 
-        .metric-icon {
-            font-size: 1.3rem;
-            margin-bottom: 10px;
-        }
+        .cap-icon { font-size: 1.5rem; margin-bottom: 12px; }
+        .cap-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: var(--on-surface); }
+        .cap-desc { font-size: 0.82rem; color: var(--on-surface-variant); line-height: 1.5; }
 
-        .metric-label {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            letter-spacing: 0.1em;
-            color: var(--on-surface-dim);
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .metric-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--on-surface);
-            line-height: 1;
-        }
-
-        .metric-detail {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--on-surface-variant);
-            margin-top: 6px;
-        }
-
-        /* Service status grid */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 12px;
-        }
-
-        .service-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--surface-variant);
-            border: 1px solid rgba(184, 115, 51, 0.08);
-            border-radius: 10px;
-            padding: 14px 18px;
-            transition: border-color 0.2s;
-        }
-
-        .service-row:hover {
-            border-color: rgba(184, 115, 51, 0.2);
-        }
-
-        .service-jewel {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            box-shadow: 0 0 6px currentColor;
-        }
-
-        .service-jewel.active {
-            background: var(--status-active);
-            color: var(--status-active);
-        }
-
-        .service-jewel.pending {
-            background: var(--status-pending);
-            color: var(--status-pending);
-        }
-
-        .service-jewel.error {
-            background: var(--status-error);
-            color: var(--status-error);
-        }
-
-        .service-jewel.info {
-            background: var(--status-info);
-            color: var(--status-info);
-        }
-
-        .service-name {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--on-surface);
-            flex: 1;
-        }
-
-        .service-detail {
-            font-family: var(--font-mono);
-            font-size: 0.7rem;
-            color: var(--on-surface-dim);
-        }
-
-        /* Agent cards */
         .agent-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 16px;
         }
 
@@ -371,153 +241,96 @@
             pointer-events: none;
         }
 
-        .agent-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            position: relative;
+        .agent-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; position: relative; }
+        .agent-avatar { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .agent-name { font-size: 1rem; font-weight: 700; }
+        .agent-role { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; }
+        .agent-desc { font-size: 0.8rem; color: var(--on-surface-variant); line-height: 1.5; position: relative; }
+
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
         }
 
-        .agent-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
-
-        .agent-name {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .agent-role {
-            font-family: var(--font-mono);
-            font-size: 0.6rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-        }
-
-        .agent-stats {
-            display: flex;
-            gap: 12px;
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--on-surface-variant);
-            position: relative;
-        }
-
-        .agent-stat-value {
-            font-weight: 700;
-            color: var(--copper-light);
-        }
-
-        /* Benchmark banner */
-        .benchmark-banner {
-            background: linear-gradient(135deg, var(--blueprint-bg), rgba(184, 115, 51, 0.05));
-            border: 1px solid rgba(152, 193, 217, 0.15);
-            border-radius: 14px;
-            padding: 28px;
-            display: flex;
-            align-items: center;
-            gap: 28px;
+        .req-card {
+            background: var(--surface-variant);
+            border: 1px solid rgba(184, 115, 51, 0.12);
+            border-radius: 12px;
+            padding: 20px;
             position: relative;
             overflow: hidden;
         }
 
-        .benchmark-banner::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--polish);
-            pointer-events: none;
-        }
+        .req-card::before { content: ''; position: absolute; inset: 0; background: var(--polish); pointer-events: none; }
 
-        .benchmark-score {
-            text-align: center;
-            position: relative;
-        }
-
-        .benchmark-score .number {
-            font-size: 3rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--copper-primary), var(--copper-light));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1;
-        }
-
-        .benchmark-score .label {
+        .req-label {
             font-family: var(--font-mono);
             font-size: 0.65rem;
-            color: var(--on-surface-dim);
             letter-spacing: 0.1em;
+            color: var(--on-surface-dim);
             text-transform: uppercase;
-            margin-top: 2px;
+            margin-bottom: 6px;
         }
 
-        .benchmark-details {
-            flex: 1;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 8px;
-            position: relative;
+        .req-value { font-size: 1.4rem; font-weight: 700; color: var(--on-surface); line-height: 1; }
+        .req-detail { font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 6px; }
+
+        .cta-banner {
+            background: linear-gradient(135deg, var(--blueprint-bg), rgba(184, 115, 51, 0.08));
+            border: 1px solid rgba(152, 193, 217, 0.2);
+            border-radius: 14px;
+            padding: 32px;
+            text-align: center;
+            margin-top: 48px;
         }
 
-        .bench-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            padding: 4px 0;
-            border-bottom: 1px solid rgba(152, 193, 217, 0.06);
+        .cta-banner h2 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--copper-primary), var(--copper-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        .bench-item .name {
-            color: var(--on-surface-variant);
-        }
+        .cta-banner p { font-size: 0.85rem; color: var(--on-surface-variant); margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto; }
 
-        .bench-item .score {
-            color: var(--blueprint-accent);
+        .cta-btn {
+            display: inline-block;
+            padding: 10px 28px;
+            background: var(--copper-primary);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
             font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+            margin: 0 6px;
         }
 
-        .bench-item .score.perfect {
-            color: var(--status-active);
-        }
+        .cta-btn:hover { background: var(--copper-light); }
+        .cta-btn.secondary { background: transparent; border: 1px solid var(--copper-primary); color: var(--copper-light); }
+        .cta-btn.secondary:hover { background: rgba(184, 115, 51, 0.1); }
 
-        /* Docker section */
-        .docker-banner {
-            background: var(--surface-variant);
-            border: 1px solid rgba(184, 115, 51, 0.12);
-            border-radius: 12px;
-            padding: 20px 24px;
-            display: flex;
-            align-items: center;
+        .cost-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
         }
 
-        .docker-tag {
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            color: var(--blueprint-accent);
-            background: rgba(152, 193, 217, 0.08);
-            padding: 6px 14px;
-            border-radius: 6px;
-            border: 1px solid rgba(152, 193, 217, 0.15);
+        .cost-card {
+            background: var(--surface-variant);
+            border: 1px solid rgba(184, 115, 51, 0.12);
+            border-radius: 12px;
+            padding: 20px;
         }
 
-        .docker-label {
-            font-size: 0.85rem;
-            color: var(--on-surface-variant);
-        }
+        .cost-card::before { content: ''; position: absolute; inset: 0; background: var(--polish); pointer-events: none; }
+        .cost-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; color: var(--on-surface-dim); text-transform: uppercase; margin-bottom: 6px; }
+        .cost-value { font-size: 1.6rem; font-weight: 700; color: var(--on-surface); line-height: 1; }
+        .cost-detail { font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 6px; }
 
-        /* Footer */
         .footer {
             border-top: 1px solid rgba(184, 115, 51, 0.1);
             padding: 24px 0;
@@ -527,27 +340,11 @@
             text-align: center;
         }
 
-        .footer a {
-            color: var(--copper-light);
-            text-decoration: none;
-        }
+        .footer a { color: var(--copper-light); text-decoration: none; }
 
-        /* Responsive */
         @media (max-width: 768px) {
-            .header {
-                flex-direction: column;
-                gap: 8px;
-            }
-
-            .benchmark-banner {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .docker-banner {
-                flex-direction: column;
-                text-align: center;
-            }
+            .header { flex-direction: column; gap: 8px; }
+            .cta-banner { padding: 24px 16px; }
         }
     </style>
 </head>
@@ -557,369 +354,197 @@
         <div class="header-left">
             <img src="assets/slate-logo-v2.svg" alt="SLATE">
             <div>
-                <div class="header-title">System Status</div>
+                <div class="header-title">Capabilities</div>
                 <div class="header-subtitle">v3.0.0-stable</div>
             </div>
         </div>
         <div class="header-right">
-            <span class="status-pill operational">
-                <span class="status-dot"></span>
-                OPERATIONAL
-            </span>
-            <a href="./" class="back-link">&larr; Home</a>
+            <a href="./" class="nav-link">Home</a>
+            <a href="how-it-works.html" class="nav-link">How It Works</a>
+            <a href="tech-tree.html" class="nav-link">Tech Tree</a>
+            <a href="components.html" class="nav-link">Showcase</a>
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="nav-link" target="_blank">GitHub &#x2197;</a>
         </div>
     </header>
 
     <div class="container">
         <div class="main">
-            <h1 class="page-title">S.L.A.T.E. System Status</h1>
-            <p class="page-timestamp">Last updated: <span id="timestamp">2026-02-09 21:12 UTC</span> &bull;
-                Auto-refreshes every 60s</p>
+            <h1 class="page-title">What SLATE Can Do</h1>
+            <p class="page-desc">S.L.A.T.E. is a local-first AI agent orchestration framework. It coordinates multiple AI coding agents, manages GPU inference, and runs autonomous development workflows &mdash; all on your own hardware with zero cloud dependency.</p>
 
-            <!-- Core Metrics -->
-            <div class="section-label">&#x2699; Core Metrics</div>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F9E0;</div>
-                    <div class="metric-label">AI Models</div>
-                    <div class="metric-value">11</div>
-                    <div class="metric-detail">3 custom (3B/7B/12B) + 8 foundation</div>
+            <!-- Core Capabilities -->
+            <div class="section-label">&#x2699; Core Capabilities</div>
+            <div class="capabilities-grid">
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F916;</div>
+                    <div class="cap-title">Multi-Agent Orchestration</div>
+                    <div class="cap-desc">Coordinate Claude Code, GitHub Copilot, and Google Gemini agents working together on the same codebase with intelligent task routing.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F4BB;</div>
-                    <div class="metric-label">GPU Compute</div>
-                    <div class="metric-value">32 GB</div>
-                    <div class="metric-detail">2&times; RTX 5070 Ti (Blackwell)</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F9E0;</div>
+                    <div class="cap-title">Local GPU Inference</div>
+                    <div class="cap-desc">Run custom AI models locally via Ollama with GPU acceleration. Custom models for code generation, planning, and fast classification.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x2699;</div>
-                    <div class="metric-label">Workflows</div>
-                    <div class="metric-value">34</div>
-                    <div class="metric-detail">GitHub Actions pipelines</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F504;</div>
+                    <div class="cap-title">Autonomous Workflows</div>
+                    <div class="cap-desc">Self-healing task loop that discovers, classifies, and executes development tasks autonomously &mdash; 24/7 with no human intervention required.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F916;</div>
-                    <div class="metric-label">AI Agents</div>
-                    <div class="metric-value">3</div>
-                    <div class="metric-detail">Antigravity &bull; Claude Code &bull; Copilot</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x2699;</div>
+                    <div class="cap-title">CI/CD Integration</div>
+                    <div class="cap-desc">Self-hosted GitHub Actions runners with GPU-aware scheduling. Automated linting, testing, security scanning, and deployment pipelines.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F4E6;</div>
-                    <div class="metric-label">Modules</div>
-                    <div class="metric-value">100+</div>
-                    <div class="metric-detail">Python modules in slate/</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F4CA;</div>
+                    <div class="cap-title">Semantic Code Memory</div>
+                    <div class="cap-desc">ChromaDB-powered vector store indexes your entire codebase for semantic search. Agents use embedded context for smarter code generation.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F3C3;</div>
-                    <div class="metric-label">Runners</div>
-                    <div class="metric-value">19</div>
-                    <div class="metric-detail">Self-hosted (GPU + CPU)</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x2638;</div>
+                    <div class="cap-title">Kubernetes Native</div>
+                    <div class="cap-desc">Deploy as a local cloud with K8s. Auto-scaling, pod disruption budgets, CronJobs for indexing & benchmarks, and full Helm chart support.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x1F4CA;</div>
-                    <div class="metric-label">Embeddings</div>
-                    <div class="metric-value">10K+</div>
-                    <div class="metric-detail">ChromaDB vector store</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F6E1;</div>
+                    <div class="cap-title">Security First</div>
+                    <div class="cap-desc">ActionGuard validates every command. PII scanner blocks credential leaks. SDK Source Guard ensures only trusted packages. All traffic stays local.</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-icon">&#x23F0;</div>
-                    <div class="metric-label">Automation</div>
-                    <div class="metric-value">24/7</div>
-                    <div class="metric-detail">Autonomous task loop</div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F4BB;</div>
+                    <div class="cap-title">VS Code Extension</div>
+                    <div class="cap-desc">The @slate chat participant brings full system control into your editor. 30 tools for status, deployment, GPU management, and agent coordination.</div>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">&#x1F433;</div>
+                    <div class="cap-title">Container Ready</div>
+                    <div class="cap-desc">GPU-accelerated Docker images with CUDA support. Docker Compose for quick starts, Kubernetes for production-grade deployments.</div>
                 </div>
             </div>
 
-            <!-- Benchmark Score -->
-            <div class="section-label">&#x1F4C8; Benchmark (Spec 025)</div>
-            <div class="benchmark-banner">
-                <div class="benchmark-score">
-                    <div class="number">86.1</div>
-                    <div class="label">Overall Score</div>
-                    <div
-                        style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--status-active); margin-top: 4px; position: relative;">
-                        &#x1F3C6; Workstation</div>
-                </div>
-                <div class="benchmark-details">
-                    <div class="bench-item"><span class="name">GPU VRAM</span><span class="score perfect">100</span>
-                    </div>
-                    <div class="bench-item"><span class="name">CPU Single</span><span class="score perfect">100</span>
-                    </div>
-                    <div class="bench-item"><span class="name">CPU Multi (24c)</span><span
-                            class="score perfect">100</span></div>
-                    <div class="bench-item"><span class="name">Memory BW</span><span class="score perfect">100</span>
-                    </div>
-                    <div class="bench-item"><span class="name">Network</span><span class="score">95</span></div>
-                    <div class="bench-item"><span class="name">Storage Seq</span><span class="score">51</span></div>
-                    <div class="bench-item"><span class="name">Storage IOPS</span><span class="score">26</span></div>
-                </div>
-            </div>
-
-            <!-- Services -->
-            <div class="section-label">&#x1F6E0; Services</div>
-            <div class="services-grid">
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Dashboard</span>
-                    <span class="service-detail">Web UI</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Ollama LLM</span>
-                    <span class="service-detail">Local inference</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">ChromaDB</span>
-                    <span class="service-detail">Vector store</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Agent Router</span>
-                    <span class="service-detail">MCP bridge</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Autonomous Loop</span>
-                    <span class="service-detail">Task executor</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Copilot Bridge</span>
-                    <span class="service-detail">IDE integration</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Workflow Manager</span>
-                    <span class="service-detail">CI/CD orchestration</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Instruction Controller</span>
-                    <span class="service-detail">Agent coordination</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel active"></span>
-                    <span class="service-name">Metrics</span>
-                    <span class="service-detail">Prometheus + Grafana</span>
-                </div>
-            </div>
-
-            <!-- Active Agents -->
-            <div class="section-label">&#x1F916; Active AI Agents</div>
+            <!-- Supported AI Agents -->
+            <div class="section-label">&#x1F916; Supported AI Agents</div>
             <div class="agent-grid">
                 <div class="agent-card" style="border-color: rgba(184,115,51,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar"
-                            style="background: linear-gradient(135deg, var(--copper-primary), var(--copper-dark));">
-                            &#x1F300;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, var(--copper-primary), var(--copper-dark));">&#x1F300;</div>
                         <div>
-                            <div class="agent-name">Antigravity</div>
-                            <div class="agent-role" style="color: var(--copper-primary);">Primary Architect &bull;
-                                Google Gemini</div>
+                            <div class="agent-name">Google Gemini</div>
+                            <div class="agent-role" style="color: var(--copper-primary);">Architecture &bull; Planning</div>
                         </div>
-                        <span class="service-jewel active" style="margin-left: auto;"></span>
                     </div>
-                    <div class="agent-stats">
-                        <span>Tier <span class="agent-stat-value">4</span></span>
-                        <span>Budget <span class="agent-stat-value">500K</span> tok/h</span>
-                        <span>Permissions <span class="agent-stat-value">ARCHITECT</span></span>
-                    </div>
+                    <div class="agent-desc">High-level system architecture, multi-file refactoring, and strategic planning via the Antigravity agent integration.</div>
                 </div>
                 <div class="agent-card" style="border-color: rgba(126,87,194,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, #7E57C2, #4A148C);">
-                            &#x1F4A0;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #7E57C2, #4A148C);">&#x1F4A0;</div>
                         <div>
                             <div class="agent-name">Claude Code</div>
-                            <div class="agent-role" style="color: #B39DDB;">Inference Engine &bull; Anthropic Opus</div>
+                            <div class="agent-role" style="color: #B39DDB;">Inference &bull; Reasoning</div>
                         </div>
-                        <span class="service-jewel active" style="margin-left: auto;"></span>
                     </div>
-                    <div class="agent-stats">
-                        <span>Tier <span class="agent-stat-value">3</span></span>
-                        <span>Budget <span class="agent-stat-value">200K</span> tok/h</span>
-                        <span>Permissions <span class="agent-stat-value">DEVELOPER</span></span>
-                    </div>
+                    <div class="agent-desc">Complex code generation, debugging, and multi-step reasoning via MCP bridge integration with Anthropic's models.</div>
                 </div>
                 <div class="agent-card" style="border-color: rgba(33,150,243,0.3);">
                     <div class="agent-header">
-                        <div class="agent-avatar" style="background: linear-gradient(135deg, #2196F3, #0D47A1);">
-                            &#x1F4BB;</div>
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #2196F3, #0D47A1);">&#x1F4BB;</div>
                         <div>
                             <div class="agent-name">GitHub Copilot</div>
-                            <div class="agent-role" style="color: #42A5F5;">VSCode Extension &bull; Microsoft</div>
+                            <div class="agent-role" style="color: #42A5F5;">IDE Extension &bull; Completions</div>
                         </div>
-                        <span class="service-jewel active" style="margin-left: auto;"></span>
                     </div>
-                    <div class="agent-stats">
-                        <span>Tier <span class="agent-stat-value">3</span></span>
-                        <span>Budget <span class="agent-stat-value">300K</span> tok/h</span>
-                        <span>Permissions <span class="agent-stat-value">DEVELOPER</span></span>
+                    <div class="agent-desc">Real-time inline completions, chat participant, and VS Code integration for interactive development workflows.</div>
+                </div>
+                <div class="agent-card" style="border-color: rgba(30,136,229,0.3);">
+                    <div class="agent-header">
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #1E88E5, #0D47A1);">&#x1F9E0;</div>
+                        <div>
+                            <div class="agent-name">Ollama (Local)</div>
+                            <div class="agent-role" style="color: #42A5F5;">Local Inference &bull; Zero Cost</div>
+                        </div>
                     </div>
+                    <div class="agent-desc">Run custom SLATE models locally with GPU acceleration. Code generation, classification, and planning &mdash; free, private, and fast.</div>
                 </div>
             </div>
 
-            <!-- Docker Image -->
-            <div class="section-label">&#x1F433; Docker Image</div>
-            <div class="docker-banner">
-                <span style="font-size: 1.8rem;">&#x1F433;</span>
-                <div style="flex: 1;">
-                    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">Stable Release Available</div>
-                    <div class="docker-label">ghcr.io/synchronizedlivingarchitecture/slate</div>
+            <!-- System Requirements -->
+            <div class="section-label">&#x1F4BB; System Requirements</div>
+            <div class="req-grid">
+                <div class="req-card">
+                    <div class="req-label">CPU</div>
+                    <div class="req-value" style="font-size: 1.1rem;">8+ cores</div>
+                    <div class="req-detail">Intel 12th+ / AMD Ryzen 5000+</div>
                 </div>
-                <span class="docker-tag">:stable</span>
-                <span class="docker-tag" style="opacity: 0.5;">:stable-cpu</span>
-            </div>
-
-            <!-- Integrations -->
-            <div class="section-label">&#x1F517; Runtime Integrations (11)</div>
-            <div class="services-grid">
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">Python
-                        3.11.9</span><span class="service-detail">Active</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">Virtual
-                        Env</span><span class="service-detail">.venv</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">NVIDIA
-                        GPU</span><span class="service-detail">2&times; Blackwell</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">PyTorch
-                        2.10</span><span class="service-detail">CPU local / CUDA in Docker</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span
-                        class="service-name">Transformers 5.1</span><span class="service-detail">Active</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span
-                        class="service-name">Ollama</span><span class="service-detail">11 models, 4 loaded</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">ChromaDB
-                        1.4</span><span class="service-detail">10,398 embeddings</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">Copilot
-                        SDK</span><span class="service-detail">Protocol v2</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">Semantic
-                        Kernel 1.39</span><span class="service-detail">Ollama connected</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span class="service-name">GitHub
-                        Models</span><span class="service-detail">11 models</span></div>
-                <div class="service-row"><span class="service-jewel active"></span><span
-                        class="service-name">Kubernetes</span><span class="service-detail">9/9 deployments</span></div>
-            </div>
-
-            <!-- Development Reference System -->
-            <div class="section-label">&#x1F4BB; Recommended System Requirements</div>
-            <div
-                style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
-                Minimum and recommended specs for running SLATE
-            </div>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-label">CPU</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">8+ cores</div>
-                    <div class="metric-sub">Modern x86_64 — Intel 12th+ or AMD Ryzen 5000+</div>
+                <div class="req-card">
+                    <div class="req-label">GPU (Recommended)</div>
+                    <div class="req-value" style="font-size: 1.1rem;">8+ GB VRAM</div>
+                    <div class="req-detail">NVIDIA RTX 3060+ with CUDA support</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">GPU (Recommended)</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">8+ GB VRAM</div>
-                    <div class="metric-sub">NVIDIA RTX 3060+ or AMD equivalent — CUDA/ROCm support</div>
+                <div class="req-card">
+                    <div class="req-label">RAM</div>
+                    <div class="req-value">32+ GB</div>
+                    <div class="req-detail">64 GB recommended for multi-model</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">RAM</div>
-                    <div class="metric-value">32+ GB</div>
-                    <div class="metric-sub">DDR4 or DDR5 — 64 GB recommended for multi-model</div>
+                <div class="req-card">
+                    <div class="req-label">Storage</div>
+                    <div class="req-value" style="font-size: 1.1rem;">NVMe SSD</div>
+                    <div class="req-detail">50+ GB free for models &amp; data</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">Storage</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">NVMe SSD</div>
-                    <div class="metric-sub">50+ GB free — fast storage for model loading</div>
+                <div class="req-card">
+                    <div class="req-label">OS</div>
+                    <div class="req-value" style="font-size: 1.1rem;">Win / Linux / Mac</div>
+                    <div class="req-detail">Windows 11, Ubuntu 22.04+, macOS 14+</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">OS</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">Win / Linux / macOS</div>
-                    <div class="metric-sub">Windows 11, Ubuntu 22.04+, or macOS 14+</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Python</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">3.11+</div>
-                    <div class="metric-sub">Required — handles all SLATE SDK operations</div>
+                <div class="req-card">
+                    <div class="req-label">Python</div>
+                    <div class="req-value" style="font-size: 1.1rem;">3.11+</div>
+                    <div class="req-detail">Required for all SDK operations</div>
                 </div>
             </div>
 
-            <!-- Cost & Analytics Transparency -->
+            <!-- Cost Transparency -->
             <div class="section-label">&#x1F4B0; Cost Transparency</div>
-            <div
-                style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
-                Estimated costs for AI agent usage — local inference is always free
-            </div>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-label">Local Inference (Ollama)</div>
-                    <div class="metric-value" style="color: #22C55E;">$0.00</div>
-                    <div class="metric-sub">Multiple models — GPU-accelerated — Zero API cost</div>
+            <div class="cost-grid">
+                <div class="cost-card">
+                    <div class="cost-label">Local Inference (Ollama)</div>
+                    <div class="cost-value" style="color: #22C55E;">$0.00</div>
+                    <div class="cost-detail">GPU-accelerated &mdash; runs on your hardware</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">Cloud AI Agents</div>
-                    <div class="metric-value">BYOK</div>
-                    <div class="metric-sub">Bring your own API keys — Claude, Copilot, etc.</div>
+                <div class="cost-card">
+                    <div class="cost-label">Cloud AI Agents</div>
+                    <div class="cost-value">BYOK</div>
+                    <div class="cost-detail">Bring your own API keys</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">GitHub Copilot</div>
-                    <div class="metric-value">$10–39 <span style="font-size: 0.7rem; color: var(--on-surface-dim);"> /
-                            month</span></div>
-                    <div class="metric-sub">Individual $10 — Business $19 — Enterprise $39</div>
+                <div class="cost-card">
+                    <div class="cost-label">GitHub Copilot</div>
+                    <div class="cost-value">$10&ndash;39<span style="font-size: 0.7rem; color: var(--on-surface-dim);"> / mo</span></div>
+                    <div class="cost-detail">Individual $10 &bull; Business $19 &bull; Enterprise $39</div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-label">Infrastructure</div>
-                    <div class="metric-value">Your hardware</div>
-                    <div class="metric-sub">Runs on your machine — no cloud compute costs</div>
+                <div class="cost-card">
+                    <div class="cost-label">Infrastructure</div>
+                    <div class="cost-value">Your HW</div>
+                    <div class="cost-detail">No cloud compute costs &mdash; 100% local</div>
                 </div>
             </div>
 
-            <!-- Alignment Metrics -->
-            <div class="section-label">&#x1F3AF; Alignment Metrics</div>
-            <div
-                style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
-                Objective consistency scores between codebase, Docker image, and GitHub stable release
-            </div>
-            <div class="metrics-grid">
-                <div class="metric-card" id="alignment-composite">
-                    <div class="metric-label">Composite Alignment</div>
-                    <div class="metric-value" id="alignment-composite-score" style="color: #22C55E;">—</div>
-                    <div class="metric-sub" id="alignment-composite-grade">Grade: —</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Version Consistency</div>
-                    <div class="metric-value" id="alignment-version-score">—</div>
-                    <div class="metric-sub">Weight: 40%</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">File Completeness</div>
-                    <div class="metric-value" id="alignment-file-score">—</div>
-                    <div class="metric-sub">Weight: 20%</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Docker Alignment</div>
-                    <div class="metric-value" id="alignment-docker-score">—</div>
-                    <div class="metric-sub">Weight: 40%</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Morph Distance</div>
-                    <div class="metric-value" id="alignment-morph-level" style="font-size: 1.1rem;">MODERATE</div>
-                    <div class="metric-sub" id="alignment-morph-desc">Source modifications tracked</div>
-                </div>
+            <!-- CTA -->
+            <div class="cta-banner">
+                <h2>Get Started with SLATE</h2>
+                <p>Clone the repo, run the installer, and start orchestrating AI agents on your own hardware in minutes.</p>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="cta-btn">Get Started &mdash; It's Free</a>
+                <a href="how-it-works.html" class="cta-btn secondary">How It Works</a>
             </div>
         </div>
 
         <footer class="footer">
             <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">S.L.A.T.E.</a> v3.0.0-stable &bull;
-            Created by Daniel Perry &bull; AI-Generated &amp; Vibe Coded &bull;
-            Recommended: Claude Opus 4.6 for professional systems development
+            <a href="./">Home</a> &bull;
+            <a href="how-it-works.html">Architecture</a> &bull;
+            <a href="tech-tree.html">Tech Tree</a> &bull;
+            <a href="components.html">Showcase</a>
+            <br>Open Source &mdash; Apache 2.0 License &bull; Built with AI-assisted development
         </footer>
     </div>
-
-    <script>
-        // Auto-update timestamp
-        function updateTimestamp() {
-            const el = document.getElementById('timestamp');
-            if (el) {
-                const now = new Date();
-                el.textContent = now.toISOString().replace('T', ' ').substring(0, 16) + ' UTC';
-            }
-        }
-        setInterval(updateTimestamp, 60000);
-    </script>
 </body>
 
 </html>

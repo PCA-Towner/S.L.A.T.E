@@ -7,10 +7,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="How SLATE interfaces with Claude Code, GitHub Copilot, and Antigravity (Gemini) to create a unified AI development environment.">
-    <title>How SLATE Works - AI Agent Integration</title>
+        content="How SLATE interfaces with Claude Code, GitHub Copilot, and Antigravity (Gemini) to create a unified AI development environment. Local-first, zero cloud costs.">
+    <meta name="keywords" content="ai orchestration, claude code, github copilot, antigravity, gemini, local ai, agent routing, mcp tools, ollama">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="How SLATE Works — AI Agent Integration">
+    <meta property="og:description" content="See how SLATE coordinates Claude Code, Copilot, and Antigravity into a unified local AI development system.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/how-it-works.html">
+    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How SLATE Works — AI Agent Integration">
+    <meta name="twitter:description" content="See how SLATE coordinates Claude Code, Copilot, and Antigravity into a unified local AI system.">
+    <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+
+    <title>How SLATE Works — AI Agent Integration</title>
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/how-it-works.html">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "How SLATE Works — AI Agent Integration",
+        "description": "Learn how SLATE coordinates Claude Code, GitHub Copilot, and Antigravity into a unified local AI development system with agent routing, MCP tools, and GPU inference.",
+        "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/how-it-works.html",
+        "author": {
+            "@type": "Person",
+            "name": "Daniel Perry"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Synchronized Living Architecture"
+        },
+        "isPartOf": {
+            "@type": "WebSite",
+            "name": "S.L.A.T.E.",
+            "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/"
+        },
+        "about": {
+            "@type": "SoftwareApplication",
+            "name": "S.L.A.T.E.",
+            "applicationCategory": "DeveloperApplication"
+        }
+    }
+    </script>
 
     <style>
         :root {
@@ -349,12 +397,18 @@
 
 <body>
     <header class="header">
-        <div class="header-inner">
+        <div class="header-inner" style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
             <a href="index.html" class="logo">
                 <img src="assets/slate-logo-v2.svg" alt="">
                 <span>S.L.A.T.E.</span>
             </a>
-            <a href="index.html">← Back to Home</a>
+            <nav style="display: flex; gap: 24px; align-items: center;">
+                <a href="index.html" style="color: var(--sl-on-surface-variant); text-decoration: none; font-size: 14px;">Home</a>
+                <a href="status.html" style="color: var(--sl-on-surface-variant); text-decoration: none; font-size: 14px;">Capabilities</a>
+                <a href="tech-tree.html" style="color: var(--sl-on-surface-variant); text-decoration: none; font-size: 14px;">Tech Tree</a>
+                <a href="components.html" style="color: var(--sl-on-surface-variant); text-decoration: none; font-size: 14px;">Showcase</a>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank" style="color: var(--sl-on-surface-variant); text-decoration: none; font-size: 14px;">GitHub ↗</a>
+            </nav>
         </div>
     </header>
 
@@ -483,13 +537,13 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
                 <tr>
                     <td><strong>Ollama</strong></td>
                     <td><code>Local LLM</code></td>
-                    <td>Primary inference (mistral-nemo, llama3.2, phi)</td>
+                    <td>Primary inference (open-source LLMs)</td>
                     <td>FREE</td>
                 </tr>
                 <tr>
                     <td><strong>Foundry Local</strong></td>
                     <td><code>ONNX Runtime</code></td>
-                    <td>ONNX-optimized fallback (Phi-3, Mistral-7B)</td>
+                    <td>ONNX-optimized fallback models</td>
                     <td>FREE</td>
                 </tr>
                 <tr>
@@ -590,9 +644,9 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
 │   │    <span class="local">Ollama</span>     │    │ <span class="local">Foundry Local</span> │    │   <span class="local">ChromaDB</span>   │                   │
 │   │  Local LLM   │    │  ONNX Runtime │    │  Vector Store │                   │
 │   │               │    │               │    │               │                   │
-│   │ mistral-nemo  │    │ Phi-3 (ONNX)  │    │ RAG Memory    │                   │
-│   │ llama3.2      │    │ Mistral-7B    │    │ Codebase ctx  │                   │
-│   │ phi           │    │               │    │               │                   │
+│   │ Open-source   │    │ ONNX Models   │    │ RAG Memory    │                   │
+│   │ LLMs          │    │               │    │ Codebase ctx  │                   │
+│   │               │    │               │    │               │                   │
 │   └───────────────┘    └───────────────┘    └───────────────┘                   │
 │                                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────┘
@@ -632,26 +686,31 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
         <div class="callout">
             <h4>Built by AI, For AI-Assisted Development</h4>
             <p>
-                SLATE itself is being developed by Claude Code, Copilot, and Antigravity. The codebase
+                SLATE itself is developed by Claude Code, Copilot, and Gemini working together. The codebase
                 evolves continuously as these AI agents implement features, refactor systems, and
-                improve the architecture. Expect instability—this is experimental software.
+                improve the architecture — showcasing what multi-agent AI development can achieve.
             </p>
+        </div>
+
+        <div style="text-align: center; margin-top: 48px; padding: 32px; background: rgba(184, 115, 51, 0.08); border: 1px solid rgba(184, 115, 51, 0.2); border-radius: 12px;">
+            <h2 style="color: var(--sl-primary-light); margin-bottom: 12px;">Ready to Try SLATE?</h2>
+            <p style="max-width: 500px; margin: 0 auto 20px;">Clone the repo, run the installer, and start orchestrating AI agents on your own hardware in minutes.</p>
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank" style="display: inline-block; padding: 10px 28px; background: var(--sl-primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; margin-right: 8px;">Get Started — It's Free</a>
+            <a href="status.html" style="display: inline-block; padding: 10px 28px; background: transparent; color: var(--sl-primary-light); text-decoration: none; border-radius: 8px; font-weight: 600; border: 1px solid var(--sl-primary);">View Capabilities</a>
         </div>
     </main>
 
     <footer class="footer">
         <p>
             <a href="index.html">S.L.A.T.E.</a> — Synchronized Living Architecture for Transformation and Evolution<br>
-            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">GitHub</a> •
-            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki">Wiki</a> •
-            <a href="status.html">Status</a>
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub</a> •
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki" target="_blank">Wiki</a> •
+            <a href="status.html">Capabilities</a> •
+            <a href="tech-tree.html">Tech Tree</a>
         </p>
-        <p
-            style="margin-top: 16px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 600px; margin-left: auto; margin-right: auto;">
-            <strong>AI Attribution Notice:</strong> This project is developed by AI agents.
-            If you identify any unattributed code from external sources, please
-            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/issues">open an issue</a>
-            for proper attribution.
+        <p style="margin-top: 12px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 600px; margin-left: auto; margin-right: auto;">
+            Built with AI-assisted development — Claude Code, GitHub Copilot, and Gemini.
+            Open Source — Apache 2.0 License.
         </p>
     </footer>
 </body>

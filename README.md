@@ -35,7 +35,7 @@ All inference runs locally on your hardware via Ollama and Foundry Local. No clo
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Status-EXPERIMENTAL-red.svg" alt="Status: EXPERIMENTAL"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Built_With-AI_%2F_Vibe_Coding-blueviolet.svg" alt="Built With: AI / Vibe Coding"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Experimental-orange.svg" alt="License: Experimental"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11+-blue.svg" alt="Python 3.11+"></a>
   <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-2.7+-ee4c2c.svg" alt="PyTorch 2.7+"></a>
   <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/actions"><img src="https://img.shields.io/badge/build-passing-B87333.svg" alt="Build Status"></a>
@@ -1139,11 +1139,12 @@ See the [LICENSE](LICENSE) file for complete terms and conditions.
 </p>
 
 The SLATE feature page includes:
-- **System Architecture** — Interactive diagrams of the local AI operations center
-- **Feature Showcase** — All 24+ specifications with live status
-- **AI Provider Matrix** — 3 FREE local inference providers (Ollama, Claude Code, Foundry Local)
-- **Watchmaker Dashboard** — Preview of the D3.js-powered 3D dashboard
-- **Technology Stack** — Full vendor integration map across 24 forked dependencies
+- **AI Agent Orchestration** — Coordinate Claude Code, GitHub Copilot, and Antigravity in one framework
+- **Capabilities** — Multi-agent orchestration, GPU inference, autonomous workflows, Kubernetes native
+- **Interactive Tech Tree** — Development progress visualization across 8 phases
+- **Architecture Deep-Dive** — How agents integrate via MCP tools, chat participants, and task routing
+- **Component Showcase** — Full Watchmaker UI design system with 30+ components
+- **Zero Cloud Costs** — 100% local, 100% private, Apache 2.0 open source
 
 > **Source**: [`docs/pages/`](docs/pages/) — Auto-deployed via GitHub Actions on push to `main`
 

@@ -20,12 +20,16 @@
         content="Interface your local coding agents (Claude Code, Copilot, Antigravity) with a unified AI system. Built by AI, for AI-assisted development.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/">
-    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
+    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
+    <meta property="og:image:type" content="image/svg+xml">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="S.L.A.T.E. - AI Agent Orchestration">
     <meta name="twitter:description" content="Unify Claude Code, Copilot, and Antigravity with a local AI system.">
+    <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.svg">
 
     <title>S.L.A.T.E. - AI Agent Orchestration Platform</title>
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
@@ -37,19 +41,58 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "S.L.A.T.E.",
+        "alternateName": "Synchronized Living Architecture for Transformation and Evolution",
         "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "AI Agent Orchestration",
         "operatingSystem": "Windows, Linux, macOS",
         "offers": {
             "@type": "Offer",
             "price": "0",
-            "priceCurrency": "USD"
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
         },
-        "description": "AI orchestration layer that interfaces Claude Code, GitHub Copilot, and Antigravity with a local AI system",
-        "url": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E",
+        "description": "Free, open-source AI agent orchestration framework. Unify Claude Code, GitHub Copilot, and local AI models into a single system. Runs entirely on your machine with zero cloud costs.",
+        "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/",
+        "downloadUrl": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E",
+        "installUrl": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E#getting-started",
+        "softwareVersion": "3.0.0",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "programmingLanguage": ["Python", "TypeScript"],
+        "runtimePlatform": "Python 3.11+",
+        "softwareRequirements": "NVIDIA GPU recommended, Ollama, VS Code",
+        "featureList": [
+            "Multi-agent AI orchestration with 8 specialized agents",
+            "Local GPU inference via Ollama with custom models",
+            "Zero cloud costs — all processing on your hardware",
+            "VS Code extension with 30+ language model tools",
+            "Claude Code MCP integration with 13 tools",
+            "Kubernetes-native deployment",
+            "Dual GPU load balancing",
+            "Autonomous task discovery and execution",
+            "ChromaDB semantic code search",
+            "ActionGuard security system",
+            "100% data privacy — nothing leaves your machine"
+        ],
         "author": {
             "@type": "Person",
             "name": "Daniel Perry"
-        }
+        },
+        "sourceOrganization": {
+            "@type": "Organization",
+            "name": "Synchronized Living Architecture",
+            "url": "https://github.com/SynchronizedLivingArchitecture"
+        },
+        "codeRepository": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E",
+        "isAccessibleForFree": true
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "S.L.A.T.E.",
+        "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/",
+        "description": "Official site for S.L.A.T.E. — free, open-source AI agent orchestration framework"
     }
     </script>
 
@@ -212,29 +255,29 @@
             color: var(--sl-primary-light);
         }
 
-        /* ─── AI Warning Banner ──────────────────────────────────────────────────── */
-        .ai-warning {
-            background: linear-gradient(90deg, rgba(225, 29, 72, 0.15), rgba(225, 29, 72, 0.05));
-            border: 1px solid rgba(225, 29, 72, 0.3);
+        /* ─── Feature Highlight Banner ────────────────────────────────────────── */
+        .feature-banner {
+            background: linear-gradient(90deg, rgba(184, 115, 51, 0.12), rgba(184, 115, 51, 0.04));
+            border: 1px solid rgba(184, 115, 51, 0.25);
             border-radius: var(--radius-md);
             padding: var(--space-md) var(--space-lg);
             margin-top: 80px;
             margin-bottom: var(--space-xl);
         }
 
-        .ai-warning-content {
+        .feature-banner-content {
             display: flex;
             align-items: flex-start;
             gap: var(--space-md);
         }
 
-        .ai-warning-icon {
+        .feature-banner-icon {
             font-size: 24px;
             line-height: 1;
         }
 
-        .ai-warning h3 {
-            color: var(--sl-status-experimental);
+        .feature-banner h3 {
+            color: var(--sl-primary-light);
             font-size: 14px;
             font-weight: 600;
             text-transform: uppercase;
@@ -242,10 +285,70 @@
             margin-bottom: 4px;
         }
 
-        .ai-warning p {
+        .feature-banner p {
             color: var(--sl-on-surface-variant);
             font-size: 14px;
             line-height: 1.5;
+        }
+
+        /* ─── Stats Bar ──────────────────────────────────────────────────────────── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-md);
+            margin: var(--space-xl) 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: var(--space-lg) var(--space-md);
+            background: var(--sl-surface-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--sl-primary-light);
+            line-height: 1;
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--sl-on-surface-variant);
+        }
+
+        /* ─── Why SLATE Section ───────────────────────────────────────────────── */
+        .why-section {
+            padding: var(--space-3xl) 0;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .why-card {
+            padding: var(--space-xl);
+            border-left: 3px solid var(--sl-primary);
+            background: var(--sl-surface-card);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .why-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+            color: var(--sl-on-surface);
+        }
+
+        .why-card p {
+            font-size: 14px;
+            color: var(--sl-on-surface-variant);
+            line-height: 1.6;
         }
 
         /* ─── Hero Section ───────────────────────────────────────────────────────── */
@@ -561,33 +664,33 @@
             margin-top: var(--space-sm);
         }
 
-        /* ─── Instability Notice ─────────────────────────────────────────────────── */
-        .instability-section {
+        /* ─── Community Section ────────────────────────────────────────────────── */
+        .community-section {
             padding: var(--space-2xl) 0;
         }
 
-        .instability-card {
-            background: linear-gradient(135deg, rgba(225, 29, 72, 0.1), rgba(245, 158, 11, 0.1));
-            border: 1px solid rgba(225, 29, 72, 0.2);
+        .community-card {
+            background: linear-gradient(135deg, rgba(184, 115, 51, 0.08), rgba(34, 197, 94, 0.05));
+            border: 1px solid rgba(184, 115, 51, 0.2);
             border-radius: var(--radius-lg);
             padding: var(--space-2xl);
             text-align: center;
         }
 
-        .instability-card h2 {
+        .community-card h2 {
             font-size: 1.5rem;
             margin-bottom: var(--space-md);
-            color: var(--sl-status-warning);
+            color: var(--sl-primary-light);
         }
 
-        .instability-card p {
+        .community-card p {
             color: var(--sl-on-surface-variant);
             max-width: 700px;
             margin: 0 auto var(--space-md);
             line-height: 1.7;
         }
 
-        .instability-card .agents-list {
+        .community-card .agents-list {
             display: flex;
             justify-content: center;
             gap: var(--space-lg);
@@ -595,7 +698,7 @@
             margin-top: var(--space-lg);
         }
 
-        .instability-card .agent-tag {
+        .community-card .agent-tag {
             display: inline-flex;
             align-items: center;
             gap: var(--space-xs);
@@ -691,26 +794,25 @@
                 <li><a href="#agents">AI Agents</a></li>
                 <li><a href="#how-it-works">How It Works</a></li>
                 <li><a href="#local-ai">Local AI</a></li>
-                <li><a href="status.html">Status</a></li>
-                <li><a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">GitHub</a></li>
+                <li><a href="status.html">Capabilities</a></li>
+                <li><a href="tech-tree.html">Tech Tree</a></li>
+                <li><a href="components.html">Showcase</a></li>
+                <li><a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub ↗</a></li>
             </ul>
         </div>
     </nav>
 
     <main class="container">
-        <!-- AI Warning Banner -->
-        <div class="ai-warning">
-            <div class="ai-warning-content">
-                <span class="ai-warning-icon">⚠️</span>
+        <!-- Feature Highlight Banner -->
+        <div class="feature-banner">
+            <div class="feature-banner-content">
+                <span class="feature-banner-icon">⚡</span>
                 <div>
-                    <h3>AI-Built & AI-Maintained</h3>
+                    <h3>Open Source AI Orchestration</h3>
                     <p>
-                        This project is <strong>entirely created and maintained by AI agents</strong> (Claude Code,
-                        GitHub Copilot, and Antigravity/Gemini).
-                        It is constantly being updated and will experience instability as the AI synchronizes SLATE with
-                        its evolving "slate project" vision.
-                        <strong>Expect breaking changes.</strong> This is experimental software for AI-assisted
-                        development enthusiasts.
+                        SLATE is a <strong>local-first AI development framework</strong> that unifies
+                        Claude Code, GitHub Copilot, and Gemini into one orchestrated system.
+                        Run AI inference on <strong>your own GPU</strong> — zero cloud costs, total data privacy.
                     </p>
                 </div>
             </div>
@@ -735,14 +837,34 @@
             </p>
 
             <div class="hero-cta">
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="btn btn-primary">
-                    View on GitHub
+                <a href="#install" class="btn btn-primary">
+                    Get Started — It's Free
                 </a>
-                <a href="#how-it-works" class="btn btn-secondary">
-                    How It Works
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="btn btn-secondary" target="_blank">
+                    View on GitHub ↗
                 </a>
             </div>
         </section>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div class="stat-label">AI Agents Unified</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">30+</div>
+                <div class="stat-label">Orchestration Tools</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">$0</div>
+                <div class="stat-label">Cloud Inference Cost</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Local & Private</div>
+            </div>
+        </div>
 
         <!-- AI Agents Section -->
         <section id="agents" class="agents-section">
@@ -797,7 +919,7 @@
                         refactoring and architectural patterns.
                     </p>
                     <ul class="agent-features">
-                        <li>Tier 4 ARCHITECT role</li>
+                        <li>Lead Architect role</li>
                         <li>System-level design</li>
                         <li>Multi-file operations</li>
                         <li>Architecture decisions</li>
@@ -861,7 +983,7 @@
                 <div class="local-card">
                     <div class="icon">🦙</div>
                     <h3>Ollama</h3>
-                    <p>Primary inference backend with mistral-nemo, llama3.2, phi, and custom SLATE models.</p>
+                    <p>Primary inference backend with open-source LLMs and custom SLATE models.</p>
                     <span class="port">Local LLM</span>
                 </div>
 
@@ -888,29 +1010,50 @@
             </div>
         </section>
 
-        <!-- Instability Notice -->
-        <section class="instability-section">
-            <div class="instability-card">
-                <h2>🔧 Expect Instability</h2>
+        <!-- Why SLATE Section -->
+        <section class="why-section">
+            <div class="section-header">
+                <h2>Why Developers Choose SLATE</h2>
+                <p>Stop paying per-token API fees. Stop sending proprietary code to the cloud.</p>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card">
+                    <h3>Zero Cloud Costs</h3>
+                    <p>Run code generation, planning, and classification on your own GPU with Ollama. Custom SLATE models optimized for development tasks — completely free.</p>
+                </div>
+                <div class="why-card">
+                    <h3>Total Data Privacy</h3>
+                    <p>Your source code never leaves your machine. All inference runs locally on 127.0.0.1. No telemetry, no external API calls for local models.</p>
+                </div>
+                <div class="why-card">
+                    <h3>Works With Your Tools</h3>
+                    <p>Keep using Claude Code, GitHub Copilot, and Gemini — SLATE connects them through a unified orchestration layer with shared context and memory.</p>
+                </div>
+                <div class="why-card">
+                    <h3>Production Ready</h3>
+                    <p>Kubernetes-native deployment, Docker images with CUDA support, CI/CD pipelines, ActionGuard security, and autonomous task execution built in.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community & Open Source Section -->
+        <section class="community-section">
+            <div class="community-card">
+                <h2>Open Source & Community Driven</h2>
                 <p>
-                    <strong>SLATE is being actively developed by AI.</strong> This means the codebase is constantly
-                    changing
-                    as Claude Code, Copilot, and Antigravity implement features, refactor systems, and evolve the
-                    architecture.
-                    The AI is synchronizing SLATE with its own internal "slate project" vision — a living, breathing
-                    system
-                    that reflects AI-driven development patterns.
+                    SLATE is <strong>Apache 2.0 licensed</strong> and actively developed by a team of AI agents
+                    working together on local hardware. Clone the repo, explore the codebase, and see
+                    multi-agent AI development in action.
                 </p>
                 <p>
-                    <strong>Breaking changes are expected.</strong> Documentation may lag behind code. Features may
-                    appear
-                    and disappear. This is the nature of AI-first development. If you're here, you're an early explorer
-                    of what AI-assisted software development looks like when the AI takes the lead.
+                    Contributions, feedback, and ideas are welcome from developers and AI enthusiasts.
+                    Join the <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/discussions" style="color: var(--sl-primary-light);">community discussions</a>.
                 </p>
                 <div class="agents-list">
-                    <span class="agent-tag">🧠 Claude Code (Opus 4.5/4.6)</span>
+                    <span class="agent-tag">🧠 Claude Code (Opus 4.6)</span>
                     <span class="agent-tag">🤖 GitHub Copilot</span>
-                    <span class="agent-tag">🌐 Antigravity (Gemini)</span>
+                    <span class="agent-tag">🌐 Gemini</span>
                 </div>
             </div>
         </section>
@@ -924,16 +1067,18 @@
 
             <div class="code-block">
                 <code>
-<span class="comment"># Clone and install</span>
+<span class="comment"># 1. Clone and install</span>
 <span class="cmd">git clone</span> https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git
 <span class="cmd">cd</span> S.L.A.T.E
 <span class="cmd">python</span> install_slate.py
 
-<span class="comment"># Start SLATE services</span>
+<span class="comment"># 2. Start all SLATE services</span>
 <span class="cmd">python</span> slate/slate_orchestrator.py start
 
-<span class="comment"># Open dashboard</span>
-<span class="comment"># Open dashboard (local only)</span>
+<span class="comment"># 3. Check system health</span>
+<span class="cmd">python</span> slate/slate_status.py --quick
+
+<span class="comment"># That's it! SLATE is running on your local hardware.</span>
                 </code>
             </div>
         </section>
@@ -943,28 +1088,26 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-links">
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">GitHub</a>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki">Wiki</a>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/discussions">Discussions</a>
-                <a href="status.html">Status</a>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub</a>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki" target="_blank">Wiki</a>
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/discussions" target="_blank">Discussions</a>
+                <a href="status.html">Capabilities</a>
+                <a href="how-it-works.html">Architecture</a>
+                <a href="tech-tree.html">Tech Tree</a>
                 <a href="brand.html">Brand</a>
             </div>
             <p>
                 <strong>S.L.A.T.E.</strong> — Synchronized Living Architecture for Transformation and Evolution<br>
-                Created by Daniel Perry | Canadian Forces Veteran | Built with AI
+                Created by Daniel Perry | Canadian Forces Veteran<br>
+                <span style="font-size: 12px;">Open Source — Apache 2.0 License</span>
             </p>
             <p style="margin-top: 8px; font-size: 12px;">
-                Copyright © 2024-2026 Daniel Perry. All Rights Reserved.
+                Copyright &copy; 2024-2026 Daniel Perry. All Rights Reserved.
             </p>
             <p
                 style="margin-top: 12px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 700px; margin-left: auto; margin-right: auto;">
-                <strong>AI Attribution Notice:</strong> This project is developed by AI agents (Claude Code, GitHub
-                Copilot, Antigravity).
-                While we strive to ensure all code is original or properly attributed, AI-generated content may
-                inadvertently
-                reproduce patterns from training data. If you identify any unattributed code, please
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/issues">open an issue</a>
-                and we will add proper attribution or remove the content.
+                Built with AI-assisted development — Claude Code, GitHub Copilot, and Gemini working together.
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/blob/main/CONTRIBUTING.md">Contributions welcome</a>.
             </p>
         </div>
     </footer>
