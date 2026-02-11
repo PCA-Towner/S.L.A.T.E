@@ -1,5 +1,7 @@
 <!-- SEO: AI Agent Orchestration | Claude Code Integration | GitHub Copilot | Antigravity Gemini | Local AI | Free LLM -->
 <!-- Keywords: claude code, github copilot, antigravity, gemini, ai agents, ai orchestration, ollama, local ai, free ai -->
+<!-- Modified: 2026-02-10T21:41:00-05:00 | Author: Gemini (Antigravity) | Change: SECURITY - Align with Spec 012 locked requirements -->
+<!-- AI Note: Do NOT add internal port numbers, GPU model names, or IP addresses. Per Spec 012 §Content Security Rules. -->
 
 # S.L.A.T.E. — AI Agent Orchestration Platform
 
@@ -315,10 +317,10 @@ The orchestrator uses local Ollama models. It learns your codebase over time. It
 
 | Layer | Components | Purpose |
 |:------|:-----------|:--------|
-| **Presentation** | Dashboard `:8080`, CLI, VS Code, Claude Code | User interfaces |
+| **Presentation** | Dashboard, CLI, VS Code, Claude Code | User interfaces |
 | **Orchestration** | Task Router, Workflow Dispatcher, Load Balancer | Coordination |
 | **Execution** | GitHub Actions Runner, Multi-Runner System | GPU-enabled execution |
-| **AI Backends** | Ollama `:11434`, Foundry Local `:5272` | FREE local inference |
+| **AI Backends** | Ollama, Foundry Local | FREE local inference |
 | **Infrastructure** | ChromaDB, GPU Scheduler, LLM Cache | Core services |
 
 ### Component Map
@@ -680,17 +682,19 @@ services:
 
 ### Ports
 
-| Port | Service | Description |
-|------|---------|-------------|
-| `8080` | Dashboard | Main UI + API |
-| `8081` | Agent Router | Task routing |
-| `8082` | Autonomous Loop | Self-healing tasks |
-| `8083` | Copilot Bridge | VS Code ↔ K8s |
-| `8084` | Workflow Manager | Task lifecycle |
-| `9090` | Prometheus | Metrics |
-| `11434` | Ollama | LLM inference |
-| `8000` | ChromaDB | Vector store |
-| `3000` | Grafana | Monitoring |
+All services bind to `127.0.0.1` (localhost only). Port assignments are configured during install and documented in your local `.slate_config/`.
+
+| Service | Description |
+|---------|-------------|
+| Dashboard | Main UI + API |
+| Agent Router | Task routing |
+| Autonomous Loop | Self-healing tasks |
+| Copilot Bridge | VS Code ↔ K8s |
+| Workflow Manager | Task lifecycle |
+| Prometheus | Metrics |
+| Ollama | LLM inference |
+| ChromaDB | Vector store |
+| Grafana | Monitoring |
 
 ## Local AI Providers
 
@@ -699,8 +703,8 @@ SLATE prioritizes FREE local AI backends.
 ### Provider Priority
 
 ```
-1. Ollama (localhost:11434)      - FREE, GPU-optimized
-2. Foundry Local (localhost:5272) - FREE, ONNX efficiency
+1. Ollama                         - FREE, GPU-optimized
+2. Foundry Local                  - FREE, ONNX efficiency
 3. External APIs                  - Blocked by default (ActionGuard)
 ```
 
@@ -881,8 +885,8 @@ SLATE won't run your GPU into the ground:
 | **Antigravity** | Primary Architect (Gemini) | **Active** | Tier 4 ARCHITECT |
 | **Claude Code** | Terminal Agent (Anthropic) | **Active** | 12 MCP Tools |
 | **GitHub Copilot** | IDE Agent (VSCode) | **Active** | @slate Participant |
-| **Ollama** | AI Backend | Verified | `:11434` |
-| **Foundry Local** | AI Backend | Verified | `:5272` |
+| **Ollama** | AI Backend | Verified | Local LLM |
+| **Foundry Local** | AI Backend | Verified | ONNX Runtime |
 | **VS Code** | IDE Extension | Active | SLATE Copilot |
 | **Unified AI Backend** | Inference Router | Active | 3 Providers |
 | **GitHub Actions** | Runner | Self-hosted | GPU Labels |
@@ -992,8 +996,8 @@ SLATE deploys up to 19 parallel runners across dual GPUs for maximum throughput:
 
 | Runner Type | Count | GPU | Purpose |
 |-------------|-------|-----|---------|
-| GPU Light | 6 per GPU | RTX 5070 Ti | Inference, code generation |
-| GPU Heavy | 1 per GPU | RTX 5070 Ti | Fine-tuning, batch processing |
+| GPU Light | 6 per GPU | NVIDIA CUDA GPU | Inference, code generation |
+| GPU Heavy | 1 per GPU | NVIDIA CUDA GPU | Fine-tuning, batch processing |
 | CPU | 5 | N/A | Linting, testing, git ops |
 
 ```bash
@@ -1025,12 +1029,12 @@ SLATE runs as a complete containerized local cloud in Kubernetes:
 └─────────────┘     └─────────────────┘     └──────────────────────┘
 ```
 
-| Service | K8s Service | Port | Purpose |
-|---------|-------------|------|---------|
-| Dashboard | `slate-dashboard-svc` | 8080 | Full UI + WebSocket + K8s API |
-| Ollama | `ollama-svc` | 11434 | Local LLM inference |
-| ChromaDB | `chromadb-svc` | 8000 | Vector store for RAG |
-| Agent Router | `slate-agent-router-svc` | 8081 | Task routing |
+| Service | K8s Service | Purpose |
+|---------|-------------|---------|
+| Dashboard | `slate-dashboard-svc` | Full UI + WebSocket + K8s API |
+| Ollama | `ollama-svc` | Local LLM inference |
+| ChromaDB | `chromadb-svc` | Vector store for RAG |
+| Agent Router | `slate-agent-router-svc` | Task routing |
 
 ```bash
 # Deploy to Kubernetes
@@ -1084,12 +1088,12 @@ S.L.A.T.E. is the sole intellectual property of Daniel Perry. See [AUTHOR.md](AU
 
 ### Development System
 
-SLATE was developed and tested on the following hardware (not provided to users):
+SLATE was developed and tested on a dual-GPU workstation (not provided to users):
 
 | Component | Specification |
 |-----------|---------------|
-| **GPU** | Dual NVIDIA RTX 5070 Ti (32GB VRAM total) |
-| **CPU** | AMD Ryzen 9 — 24 threads |
+| **GPU** | Dual NVIDIA GPU (32GB VRAM total) |
+| **CPU** | 24 threads |
 | **RAM** | 64 GB DDR5 |
 | **Storage** | NVMe SSD |
 | **OS** | Windows 11 |

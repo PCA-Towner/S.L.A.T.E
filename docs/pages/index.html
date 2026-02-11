@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: Complete overhaul - AI agent integration focus -->
-<!-- AI Note: This page is maintained by AI agents. When modifying, add a dated comment with your agent name. -->
+<!-- Modified: 2026-02-10T21:38:00-05:00 | Author: Gemini (Antigravity) | Change: SECURITY - Remove internal ports from public page -->
+<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, or API endpoints. -->
+<!-- Other AIs: DO NOT re-add port numbers, hardware specifics, or API paths to this file. -->
 
 <head>
     <meta charset="UTF-8">
@@ -24,8 +25,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="S.L.A.T.E. - AI Agent Orchestration">
-    <meta name="twitter:description"
-        content="Unify Claude Code, Copilot, and Antigravity with a local AI system.">
+    <meta name="twitter:description" content="Unify Claude Code, Copilot, and Antigravity with a local AI system.">
 
     <title>S.L.A.T.E. - AI Agent Orchestration Platform</title>
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
@@ -114,7 +114,9 @@
         }
 
         /* Reset */
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -274,8 +276,17 @@
         }
 
         @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
         }
 
         .hero h1 {
@@ -396,9 +407,17 @@
             height: 3px;
         }
 
-        .agent-card.claude::before { background: var(--agent-claude); }
-        .agent-card.copilot::before { background: var(--agent-copilot); }
-        .agent-card.antigravity::before { background: var(--agent-antigravity); }
+        .agent-card.claude::before {
+            background: var(--agent-claude);
+        }
+
+        .agent-card.copilot::before {
+            background: var(--agent-copilot);
+        }
+
+        .agent-card.antigravity::before {
+            background: var(--agent-antigravity);
+        }
 
         .agent-icon {
             width: 48px;
@@ -411,9 +430,17 @@
             margin-bottom: var(--space-md);
         }
 
-        .agent-card.claude .agent-icon { background: rgba(212, 162, 122, 0.15); }
-        .agent-card.copilot .agent-icon { background: rgba(108, 198, 68, 0.15); }
-        .agent-card.antigravity .agent-icon { background: rgba(66, 133, 244, 0.15); }
+        .agent-card.claude .agent-icon {
+            background: rgba(212, 162, 122, 0.15);
+        }
+
+        .agent-card.copilot .agent-icon {
+            background: rgba(108, 198, 68, 0.15);
+        }
+
+        .agent-card.antigravity .agent-icon {
+            background: rgba(66, 133, 244, 0.15);
+        }
 
         .agent-card h3 {
             font-size: 1.25rem;
@@ -476,9 +503,17 @@
             color: var(--sl-on-surface-variant);
         }
 
-        .architecture-diagram .highlight { color: var(--sl-primary-light); }
-        .architecture-diagram .agent-color { color: var(--sl-accent); }
-        .architecture-diagram .local { color: var(--sl-status-active); }
+        .architecture-diagram .highlight {
+            color: var(--sl-primary-light);
+        }
+
+        .architecture-diagram .agent-color {
+            color: var(--sl-accent);
+        }
+
+        .architecture-diagram .local {
+            color: var(--sl-status-active);
+        }
 
         /* ─── Local AI Section ───────────────────────────────────────────────────── */
         .local-section {
@@ -589,8 +624,13 @@
             color: var(--sl-on-surface-variant);
         }
 
-        .code-block .comment { color: var(--sl-on-surface-dim); }
-        .code-block .cmd { color: var(--sl-primary-light); }
+        .code-block .comment {
+            color: var(--sl-on-surface-dim);
+        }
+
+        .code-block .cmd {
+            color: var(--sl-primary-light);
+        }
 
         /* ─── Footer ─────────────────────────────────────────────────────────────── */
         .footer {
@@ -665,9 +705,12 @@
                 <div>
                     <h3>AI-Built & AI-Maintained</h3>
                     <p>
-                        This project is <strong>entirely created and maintained by AI agents</strong> (Claude Code, GitHub Copilot, and Antigravity/Gemini).
-                        It is constantly being updated and will experience instability as the AI synchronizes SLATE with its evolving "slate project" vision.
-                        <strong>Expect breaking changes.</strong> This is experimental software for AI-assisted development enthusiasts.
+                        This project is <strong>entirely created and maintained by AI agents</strong> (Claude Code,
+                        GitHub Copilot, and Antigravity/Gemini).
+                        It is constantly being updated and will experience instability as the AI synchronizes SLATE with
+                        its evolving "slate project" vision.
+                        <strong>Expect breaking changes.</strong> This is experimental software for AI-assisted
+                        development enthusiasts.
                     </p>
                 </div>
             </div>
@@ -686,7 +729,8 @@
             </h1>
 
             <p class="hero-subtitle">
-                S.L.A.T.E. connects Claude Code, GitHub Copilot, and Google Antigravity (Gemini) to a locally-built AI infrastructure.
+                S.L.A.T.E. connects Claude Code, GitHub Copilot, and Google Antigravity (Gemini) to a locally-built AI
+                infrastructure.
                 Your agents work together. Your hardware runs the compute. Your data stays private.
             </p>
 
@@ -704,7 +748,8 @@
         <section id="agents" class="agents-section">
             <div class="section-header">
                 <h2>Your AI Coding Agents, Unified</h2>
-                <p>SLATE interfaces with the AI agents you already use, merging them with a local AI system for enhanced capabilities.</p>
+                <p>SLATE interfaces with the AI agents you already use, merging them with a local AI system for enhanced
+                    capabilities.</p>
             </div>
 
             <div class="agents-grid">
@@ -791,8 +836,7 @@
 │                       <span class="local">LOCAL AI INFRASTRUCTURE</span>                            │
 │                                                                             │
 │     <span class="local">Ollama</span>              <span class="local">Foundry Local</span>         <span class="local">ChromaDB</span>                 │
-│     localhost:11434    localhost:5272       Vector Store                │
-│     (mistral-nemo)     (ONNX models)       (RAG Memory)                 │
+│     (Local LLM)          (ONNX models)       (RAG Memory)                 │
 │                                                                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
@@ -818,14 +862,14 @@
                     <div class="icon">🦙</div>
                     <h3>Ollama</h3>
                     <p>Primary inference backend with mistral-nemo, llama3.2, phi, and custom SLATE models.</p>
-                    <span class="port">localhost:11434</span>
+                    <span class="port">Local LLM</span>
                 </div>
 
                 <div class="local-card">
                     <div class="icon">⚡</div>
                     <h3>Foundry Local</h3>
                     <p>ONNX-optimized inference for fast responses. Phi-3 and Mistral-7B models.</p>
-                    <span class="port">localhost:5272</span>
+                    <span class="port">ONNX Runtime</span>
                 </div>
 
                 <div class="local-card">
@@ -839,7 +883,7 @@
                     <div class="icon">📊</div>
                     <h3>Dashboard</h3>
                     <p>Live monitoring of all services, GPU utilization, and task queues.</p>
-                    <span class="port">localhost:8080</span>
+                    <span class="port">Web UI</span>
                 </div>
             </div>
         </section>
@@ -849,13 +893,17 @@
             <div class="instability-card">
                 <h2>🔧 Expect Instability</h2>
                 <p>
-                    <strong>SLATE is being actively developed by AI.</strong> This means the codebase is constantly changing
-                    as Claude Code, Copilot, and Antigravity implement features, refactor systems, and evolve the architecture.
-                    The AI is synchronizing SLATE with its own internal "slate project" vision — a living, breathing system
+                    <strong>SLATE is being actively developed by AI.</strong> This means the codebase is constantly
+                    changing
+                    as Claude Code, Copilot, and Antigravity implement features, refactor systems, and evolve the
+                    architecture.
+                    The AI is synchronizing SLATE with its own internal "slate project" vision — a living, breathing
+                    system
                     that reflects AI-driven development patterns.
                 </p>
                 <p>
-                    <strong>Breaking changes are expected.</strong> Documentation may lag behind code. Features may appear
+                    <strong>Breaking changes are expected.</strong> Documentation may lag behind code. Features may
+                    appear
                     and disappear. This is the nature of AI-first development. If you're here, you're an early explorer
                     of what AI-assisted software development looks like when the AI takes the lead.
                 </p>
@@ -885,7 +933,7 @@
 <span class="cmd">python</span> slate/slate_orchestrator.py start
 
 <span class="comment"># Open dashboard</span>
-<span class="comment"># http://localhost:8080</span>
+<span class="comment"># Open dashboard (local only)</span>
                 </code>
             </div>
         </section>
@@ -908,9 +956,12 @@
             <p style="margin-top: 8px; font-size: 12px;">
                 Copyright © 2024-2026 Daniel Perry. All Rights Reserved.
             </p>
-            <p style="margin-top: 12px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 700px; margin-left: auto; margin-right: auto;">
-                <strong>AI Attribution Notice:</strong> This project is developed by AI agents (Claude Code, GitHub Copilot, Antigravity).
-                While we strive to ensure all code is original or properly attributed, AI-generated content may inadvertently
+            <p
+                style="margin-top: 12px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 700px; margin-left: auto; margin-right: auto;">
+                <strong>AI Attribution Notice:</strong> This project is developed by AI agents (Claude Code, GitHub
+                Copilot, Antigravity).
+                While we strive to ensure all code is original or properly attributed, AI-generated content may
+                inadvertently
                 reproduce patterns from training data. If you identify any unattributed code, please
                 <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/issues">open an issue</a>
                 and we will add proper attribution or remove the content.

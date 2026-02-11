@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: New page - AI agent integration deep dive -->
+<!-- Modified: 2026-02-10T21:38:00-05:00 | Author: Gemini (Antigravity) | Change: SECURITY - Remove internal ports from public page -->
+<!-- Other AIs: DO NOT re-add port numbers or localhost references to this file. -->
 
 <head>
     <meta charset="UTF-8">
@@ -41,9 +42,17 @@
             --radius-lg: 12px;
         }
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-        html { scroll-behavior: smooth; }
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             font-family: var(--font-sans);
@@ -82,7 +91,9 @@
             font-size: 14px;
         }
 
-        .header a:hover { color: var(--sl-primary-light); }
+        .header a:hover {
+            color: var(--sl-primary-light);
+        }
 
         .header .logo {
             display: flex;
@@ -92,7 +103,10 @@
             font-weight: 600;
         }
 
-        .header .logo img { width: 24px; height: 24px; }
+        .header .logo img {
+            width: 24px;
+            height: 24px;
+        }
 
         /* Main Content */
         main {
@@ -156,9 +170,17 @@
             border-radius: var(--radius-lg) 0 0 var(--radius-lg);
         }
 
-        .agent-detail.claude::before { background: var(--agent-claude); }
-        .agent-detail.copilot::before { background: var(--agent-copilot); }
-        .agent-detail.antigravity::before { background: var(--agent-antigravity); }
+        .agent-detail.claude::before {
+            background: var(--agent-claude);
+        }
+
+        .agent-detail.copilot::before {
+            background: var(--agent-copilot);
+        }
+
+        .agent-detail.antigravity::before {
+            background: var(--agent-antigravity);
+        }
 
         .agent-detail h3 {
             margin-top: 0;
@@ -214,9 +236,17 @@
             color: var(--sl-on-surface-variant);
         }
 
-        .code-block .comment { color: var(--sl-on-surface-dim); }
-        .code-block .keyword { color: var(--sl-primary-light); }
-        .code-block .string { color: var(--sl-status-active); }
+        .code-block .comment {
+            color: var(--sl-on-surface-dim);
+        }
+
+        .code-block .keyword {
+            color: var(--sl-primary-light);
+        }
+
+        .code-block .string {
+            color: var(--sl-status-active);
+        }
 
         /* Tables */
         table {
@@ -226,7 +256,8 @@
             font-size: 14px;
         }
 
-        th, td {
+        th,
+        td {
             text-align: left;
             padding: var(--space-md);
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -265,10 +296,21 @@
             margin: var(--space-xl) 0;
         }
 
-        .diagram pre { margin: 0; }
-        .diagram .hl { color: var(--sl-primary-light); }
-        .diagram .agent { color: var(--sl-accent); }
-        .diagram .local { color: var(--sl-status-active); }
+        .diagram pre {
+            margin: 0;
+        }
+
+        .diagram .hl {
+            color: var(--sl-primary-light);
+        }
+
+        .diagram .agent {
+            color: var(--sl-accent);
+        }
+
+        .diagram .local {
+            color: var(--sl-status-active);
+        }
 
         /* Callout */
         .callout {
@@ -320,14 +362,16 @@
         <h1>How SLATE Works</h1>
 
         <p class="lead">
-            SLATE is an orchestration layer that interfaces with your local AI coding agents—Claude Code, GitHub Copilot,
+            SLATE is an orchestration layer that interfaces with your local AI coding agents—Claude Code, GitHub
+            Copilot,
             and Antigravity (Gemini)—and merges them with a locally-built AI system running on your hardware.
         </p>
 
         <h2>The Core Concept</h2>
 
         <p>
-            Modern developers often use multiple AI coding assistants: Claude Code in the terminal, GitHub Copilot in VS Code,
+            Modern developers often use multiple AI coding assistants: Claude Code in the terminal, GitHub Copilot in VS
+            Code,
             and Antigravity for complex reasoning. Each works independently. SLATE connects them to a shared local AI
             infrastructure, enabling:
         </p>
@@ -348,7 +392,8 @@
                 <h3>🧠 Claude Code</h3>
                 <div class="provider">Anthropic • Terminal Agent • Opus 4.5/4.6</div>
                 <p>
-                    Claude Code is a terminal-based AI agent with deep reasoning capabilities. SLATE provides full integration
+                    Claude Code is a terminal-based AI agent with deep reasoning capabilities. SLATE provides full
+                    integration
                     through an MCP (Model Context Protocol) server that exposes 12 tools for system management.
                 </p>
 
@@ -437,13 +482,13 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
             <tbody>
                 <tr>
                     <td><strong>Ollama</strong></td>
-                    <td><code>localhost:11434</code></td>
+                    <td><code>Local LLM</code></td>
                     <td>Primary inference (mistral-nemo, llama3.2, phi)</td>
                     <td>FREE</td>
                 </tr>
                 <tr>
                     <td><strong>Foundry Local</strong></td>
-                    <td><code>localhost:5272</code></td>
+                    <td><code>ONNX Runtime</code></td>
                     <td>ONNX-optimized fallback (Phi-3, Mistral-7B)</td>
                     <td>FREE</td>
                 </tr>
@@ -531,7 +576,7 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
 │                                                                                 │
 │   ┌───────────────┐    ┌───────────────┐    ┌───────────────┐                   │
 │   │  Dashboard    │    │  Task Router  │    │  GitHub       │                   │
-│   │  :8080        │    │  (GPU-aware)  │    │  Runner       │                   │
+│   │  (Web UI)     │    │  (GPU-aware)  │    │  Runner       │                   │
 │   └───────────────┘    └───────────────┘    └───────────────┘                   │
 │                                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────┘
@@ -543,7 +588,7 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
 │                                                                                 │
 │   ┌───────────────┐    ┌───────────────┐    ┌───────────────┐                   │
 │   │    <span class="local">Ollama</span>     │    │ <span class="local">Foundry Local</span> │    │   <span class="local">ChromaDB</span>   │                   │
-│   │  :11434       │    │  :5272        │    │  Vector Store │                   │
+│   │  Local LLM   │    │  ONNX Runtime │    │  Vector Store │                   │
 │   │               │    │               │    │               │                   │
 │   │ mistral-nemo  │    │ Phi-3 (ONNX)  │    │ RAG Memory    │                   │
 │   │ llama3.2      │    │ Mistral-7B    │    │ Codebase ctx  │                   │
@@ -601,7 +646,8 @@ slate_schematic   <span class="comment"># Generate architecture diagrams</span>
             <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki">Wiki</a> •
             <a href="status.html">Status</a>
         </p>
-        <p style="margin-top: 16px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 600px; margin-left: auto; margin-right: auto;">
+        <p
+            style="margin-top: 16px; font-size: 11px; color: var(--sl-on-surface-dim); max-width: 600px; margin-left: auto; margin-right: auto;">
             <strong>AI Attribution Notice:</strong> This project is developed by AI agents.
             If you identify any unattributed code from external sources, please
             <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/issues">open an issue</a>

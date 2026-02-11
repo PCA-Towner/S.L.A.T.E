@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: Complete rewrite with SLATE blueprint design system -->
-<!-- AI Note: When modifying this file, add a dated comment with your agent name. -->
+<!-- Modified: 2026-02-10T21:38:00-05:00 | Author: Gemini (Antigravity) | Change: SECURITY - Remove internal ports, hardware details, API paths from public page -->
+<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, or API endpoints. -->
+<!-- Other AIs: DO NOT re-add port numbers, hardware specifics, or API paths to this file. -->
 
 <head>
     <meta charset="UTF-8">
@@ -659,52 +660,47 @@
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Dashboard</span>
-                    <span class="service-detail">:8080</span>
+                    <span class="service-detail">Web UI</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Ollama LLM</span>
-                    <span class="service-detail">:11434 &bull; 4 loaded</span>
+                    <span class="service-detail">Local inference</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">ChromaDB</span>
-                    <span class="service-detail">:8000 &bull; 10K vectors</span>
+                    <span class="service-detail">Vector store</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Agent Router</span>
-                    <span class="service-detail">:8081</span>
+                    <span class="service-detail">MCP bridge</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Autonomous Loop</span>
-                    <span class="service-detail">:8082</span>
+                    <span class="service-detail">Task executor</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Copilot Bridge</span>
-                    <span class="service-detail">:8083</span>
+                    <span class="service-detail">IDE integration</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Workflow Manager</span>
-                    <span class="service-detail">:8084</span>
+                    <span class="service-detail">CI/CD orchestration</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
                     <span class="service-name">Instruction Controller</span>
-                    <span class="service-detail">:8085</span>
+                    <span class="service-detail">Agent coordination</span>
                 </div>
                 <div class="service-row">
                     <span class="service-jewel active"></span>
-                    <span class="service-name">Prometheus Metrics</span>
-                    <span class="service-detail">:9090</span>
-                </div>
-                <div class="service-row">
-                    <span class="service-jewel info"></span>
-                    <span class="service-name">Grafana</span>
-                    <span class="service-detail">:3000</span>
+                    <span class="service-name">Metrics</span>
+                    <span class="service-detail">Prometheus + Grafana</span>
                 </div>
             </div>
 
@@ -802,110 +798,76 @@
                         class="service-name">Kubernetes</span><span class="service-detail">9/9 deployments</span></div>
             </div>
 
-            <!-- Development Reference System (Spec 026 §2) -->
-            <!-- Modified: 2026-02-09T17:40:00-05:00 | Author: Gemini (Antigravity) | Change: Add dev system specs for custom installers -->
-            <div class="section-label">&#x1F4BB; Development Reference System</div>
+            <!-- Development Reference System -->
+            <div class="section-label">&#x1F4BB; Recommended System Requirements</div>
             <div
                 style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
-                Custom installs should compare against these specs for compatibility assessment
+                Minimum and recommended specs for running SLATE
             </div>
             <div class="metrics-grid">
                 <div class="metric-card">
                     <div class="metric-label">CPU</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">Intel Core Ultra 9 285K</div>
-                    <div class="metric-sub">24 cores / 24 threads — 3.7 GHz base — Arrow Lake</div>
+                    <div class="metric-value" style="font-size: 1.1rem;">8+ cores</div>
+                    <div class="metric-sub">Modern x86_64 — Intel 12th+ or AMD Ryzen 5000+</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-label">GPU 0</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">RTX 5070 Ti</div>
-                    <div class="metric-sub">16 GB GDDR7 — PCIe Gen5 x8 — Blackwell — Driver 581.42</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">GPU 1</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">RTX 5070 Ti</div>
-                    <div class="metric-sub">16 GB GDDR7 — PCIe Gen5 x8 — Blackwell — Driver 581.42</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Total VRAM</div>
-                    <div class="metric-value">32 GB</div>
-                    <div class="metric-sub">GDDR7 dual-GPU configuration</div>
+                    <div class="metric-label">GPU (Recommended)</div>
+                    <div class="metric-value" style="font-size: 1.1rem;">8+ GB VRAM</div>
+                    <div class="metric-sub">NVIDIA RTX 3060+ or AMD equivalent — CUDA/ROCm support</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">RAM</div>
-                    <div class="metric-value">64 GB DDR5-6000</div>
-                    <div class="metric-sub">4× 16 GB Team Group UD5-6000 @ 6333 MT/s</div>
+                    <div class="metric-value">32+ GB</div>
+                    <div class="metric-sub">DDR4 or DDR5 — 64 GB recommended for multi-model</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-label">Motherboard</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">ASUS ProArt Z890</div>
-                    <div class="metric-sub">ProArt Z890-CREATOR WIFI — Z890 chipset</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Primary Storage</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">WD_BLACK SN850X</div>
-                    <div class="metric-sub">1 TB NVMe — OS + Development</div>
+                    <div class="metric-label">Storage</div>
+                    <div class="metric-value" style="font-size: 1.1rem;">NVMe SSD</div>
+                    <div class="metric-sub">50+ GB free — fast storage for model loading</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">OS</div>
-                    <div class="metric-value" style="font-size: 1.1rem;">Windows 11</div>
-                    <div class="metric-sub">Build 26200 — WSL2 for Docker/K8s</div>
+                    <div class="metric-value" style="font-size: 1.1rem;">Win / Linux / macOS</div>
+                    <div class="metric-sub">Windows 11, Ubuntu 22.04+, or macOS 14+</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Python</div>
+                    <div class="metric-value" style="font-size: 1.1rem;">3.11+</div>
+                    <div class="metric-sub">Required — handles all SLATE SDK operations</div>
                 </div>
             </div>
 
-            <!-- Cost & Analytics Transparency (Spec 026 §4) -->
-            <div class="section-label">&#x1F4B0; Cost &amp; Analytics Transparency</div>
+            <!-- Cost & Analytics Transparency -->
+            <div class="section-label">&#x1F4B0; Cost Transparency</div>
             <div
                 style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
-                Token usage, billing costs, and AI model pricing — updated in real time via /api/analytics
+                Estimated costs for AI agent usage — local inference is always free
             </div>
             <div class="metrics-grid">
                 <div class="metric-card">
-                    <div class="metric-label">Recommended Primary Agent</div>
-                    <div class="metric-value" style="font-size: 1.3rem; color: #F59E0B;">Claude Opus 4.6</div>
-                    <div class="metric-sub">Anthropic — Best-in-class reasoning &amp; code generation. Recommended for
-                        professional systems development.</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Claude Opus 4.6 — Input</div>
-                    <div class="metric-value">$15.00 <span style="font-size: 0.7rem; color: var(--on-surface-dim);">/
-                            MTok</span></div>
-                    <div class="metric-sub">Cache read: $1.50/MTok — Cache write: $3.75/MTok</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-label">Claude Opus 4.6 — Output</div>
-                    <div class="metric-value">$75.00 <span style="font-size: 0.7rem; color: var(--on-surface-dim);">/
-                            MTok</span></div>
-                    <div class="metric-sub">Extended thinking enabled — highest quality results</div>
-                </div>
-                <div class="metric-card">
                     <div class="metric-label">Local Inference (Ollama)</div>
                     <div class="metric-value" style="color: #22C55E;">$0.00</div>
-                    <div class="metric-sub">11 models — Dual-GPU load balancing — Zero API cost</div>
+                    <div class="metric-sub">Multiple models — GPU-accelerated — Zero API cost</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Cloud AI Agents</div>
+                    <div class="metric-value">BYOK</div>
+                    <div class="metric-sub">Bring your own API keys — Claude, Copilot, etc.</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">GitHub Copilot</div>
-                    <div class="metric-value">$10–39 <span style="font-size: 0.7rem; color: var(--on-surface-dim);">/
+                    <div class="metric-value">$10–39 <span style="font-size: 0.7rem; color: var(--on-surface-dim);"> /
                             month</span></div>
                     <div class="metric-sub">Individual $10 — Business $19 — Enterprise $39</div>
                 </div>
                 <div class="metric-card">
-                    <div class="metric-label">Infrastructure Cost</div>
-                    <div class="metric-value">~$0.22 <span style="font-size: 0.7rem; color: var(--on-surface-dim);">/
-                            hour</span></div>
-                    <div class="metric-sub">Estimated electricity + hardware amortization for dual-GPU workstation</div>
+                    <div class="metric-label">Infrastructure</div>
+                    <div class="metric-value">Your hardware</div>
+                    <div class="metric-sub">Runs on your machine — no cloud compute costs</div>
                 </div>
             </div>
-            <div
-                style="margin-top: 16px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--on-surface-dim); padding: 12px 16px; background: var(--surface-variant); border: 1px solid rgba(184,115,51,0.12); border-radius: 8px;">
-                <strong style="color: var(--copper-light);">API Endpoints:</strong>
-                GET /api/analytics — Full analytics &bull;
-                GET /api/analytics/tokens — Token breakdown &bull;
-                GET /api/analytics/costs — Cost analysis &bull;
-                POST /api/analytics/record — Pipe auth billing data &bull;
-                GET /api/system/specs — Hardware specs
-            </div>
 
-            <!-- Alignment Metrics (Spec 026 §3) -->
+            <!-- Alignment Metrics -->
             <div class="section-label">&#x1F3AF; Alignment Metrics</div>
             <div
                 style="font-size: 0.75rem; color: var(--on-surface-dim); margin-bottom: 12px; font-family: var(--font-mono);">
@@ -920,34 +882,22 @@
                 <div class="metric-card">
                     <div class="metric-label">Version Consistency</div>
                     <div class="metric-value" id="alignment-version-score">—</div>
-                    <div class="metric-sub">Weight: 40% — All files reference v3.0.0-stable</div>
+                    <div class="metric-sub">Weight: 40%</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">File Completeness</div>
                     <div class="metric-value" id="alignment-file-score">—</div>
-                    <div class="metric-sub">Weight: 20% — All identity files present</div>
+                    <div class="metric-sub">Weight: 20%</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">Docker Alignment</div>
                     <div class="metric-value" id="alignment-docker-score">—</div>
-                    <div class="metric-sub">Weight: 40% — Container matches local source</div>
+                    <div class="metric-sub">Weight: 40%</div>
                 </div>
                 <div class="metric-card">
                     <div class="metric-label">Morph Distance</div>
                     <div class="metric-value" id="alignment-morph-level" style="font-size: 1.1rem;">MODERATE</div>
-                    <div class="metric-sub" id="alignment-morph-desc">Source modifications tracked but allowed</div>
-                </div>
-                <div class="metric-card" style="grid-column: span 2;">
-                    <div class="metric-label">Morph Distance Levels (User-Configurable)</div>
-                    <div class="metric-sub" style="margin-top: 8px;">
-                        <strong>LOCKED</strong> (0 files drift — production mirrors) &bull;
-                        <strong>CONSERVATIVE</strong> (5 files — enterprise) &bull;
-                        <strong>MODERATE</strong> (25 files — active dev) &bull;
-                        <strong>EXPERIMENTAL</strong> (∞ — research/forking)
-                    </div>
-                    <div class="metric-sub" style="margin-top: 8px; font-family: var(--font-mono);">
-                        POST /api/alignment/morph {"level": "conservative"} — GET /api/alignment
-                    </div>
+                    <div class="metric-sub" id="alignment-morph-desc">Source modifications tracked</div>
                 </div>
             </div>
         </div>

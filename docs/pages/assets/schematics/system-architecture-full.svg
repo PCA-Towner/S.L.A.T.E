@@ -178,7 +178,7 @@
             fill="#E8E2DE">Dashboard</text>
       <text x="142.0" y="137.75" text-anchor="middle"
             font-family="'Consolas', 'JetBrains Mono', monospace" font-size="10"
-            fill="#CAC4BF">localhost:8080</text>
+            fill="#CAC4BF">Web UI</text>
     </g>
 
     <g class="component" data-id="cli" data-type="service">
@@ -323,7 +323,7 @@
             fill="#E8E2DE">Ollama</text>
       <text x="167.5" y="640.25" text-anchor="middle"
             font-family="'Consolas', 'JetBrains Mono', monospace" font-size="10"
-            fill="#CAC4BF">:11434 FREE</text>
+            fill="#CAC4BF">Local LLM (FREE)</text>
     </g>
 
     <g class="component" data-id="foundry" data-type="ai">
@@ -337,7 +337,7 @@
             fill="#E8E2DE">Foundry Local</text>
       <text x="422.5" y="640.25" text-anchor="middle"
             font-family="'Consolas', 'JetBrains Mono', monospace" font-size="10"
-            fill="#CAC4BF">:5272 ONNX</text>
+            fill="#CAC4BF">ONNX Runtime</text>
     </g>
 
     <g class="component" data-id="chromadb" data-type="database">
