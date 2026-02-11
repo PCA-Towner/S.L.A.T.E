@@ -74,7 +74,9 @@ def start_ollama(spread=False, single_gpu=False):
     env["OLLAMA_NUM_PARALLEL"] = "1"  # Single parallel for fair benchmark
     env["OLLAMA_MAX_LOADED_MODELS"] = "1"  # Only benchmark model
     
-    ollama_path = r"C:\Users\Dan\AppData\Local\Programs\Ollama\ollama.exe"
+    # Modified: 2026-02-11T03:10:00-05:00 | Author: Gemini (Antigravity) | Change: Remove hardcoded user path (data leak)
+    import shutil
+    ollama_path = shutil.which("ollama") or "ollama"
     subprocess.Popen([ollama_path, "serve"], env=env, 
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     

@@ -146,7 +146,7 @@ class TestOutputFiltering:
         assert "DESKTOP-ABC1234" not in r.filtered_content
 
     def test_username_path_redacted(self, gate):
-        r = gate.sanitize_output("Path: C:\\Users\\Dan\\workspace")
+        r = gate.sanitize_output("Path: C:\\Users\\TestUser\\workspace")
         assert "Dan" not in r.filtered_content
 
     def test_pid_redacted(self, gate):

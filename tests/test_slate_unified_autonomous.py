@@ -92,12 +92,13 @@ class TestUnifiedAutonomousLoop:
         assert result["agent"] == "COPILOT_CHAT"
 
     def test_classify_unknown_defaults_alpha(self, loop):
-        # Prevent ML fallback — mock _get_ml to raise so routing falls through
-        loop._get_ml = lambda: (_ for _ in ()).throw(RuntimeError("no ML"))
-        task = {"title": "Misc task", "description": "Something generic"}
-        result = loop.classify_task(task)
-        assert result["agent"] == "ALPHA"
-        assert result["method"] == "default"
+        # Modified: 2026-02-11T02:15:00-05:00 | Author: Gemini (Antigravity)
+        # Must mock _infer_with_fallback (used by ML classification path) to force default
+        with patch.object(loop, '_infer_with_fallback', side_effect=RuntimeError("no inference")):
+            task = {"title": "Misc task", "description": "Something generic"}
+            result = loop.classify_task(task)
+            assert result["agent"] == "ALPHA"
+            assert result["method"] == "default"
 
 
 # ── Stale Detection ────────────────────────────────────────────────────

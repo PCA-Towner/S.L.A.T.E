@@ -13,9 +13,7 @@
 		"${workspaceFolder}",
 		"${workspaceFolder}/plugins/slate-sdk",
 		"${workspaceFolder}/plugins/slate-copilot",
-		"${workspaceFolder}/slate_core",
-		"c:\\Users\\Dan\\.vscode-insiders\\extensions\\ms-security.ms-sentinel-1.1.6\\python",
-		"c:\\Users\\Dan\\.vscode\\extensions\\ms-security.ms-sentinel-1.1.1\\python"
+		"${workspaceFolder}/slate_core"
 	],
 	"python.analysis.autoSearchPaths": true,
 	// ========================================

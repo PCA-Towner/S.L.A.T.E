@@ -109,11 +109,14 @@ ignore = [
     "E501",  # line too long (handled by formatter)
 ]
 
-# Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add capture=sys to fix fd capture crash on Windows
+# Modified: 2026-02-11T02:40:00-05:00 | Author: Gemini (Antigravity) | Change: Add thread-based timeout for Windows
+# Signal-based timeout (default) does NOT work on Windows → tests hang forever
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "--capture=sys"
+timeout = 10
+timeout_method = "thread"
 
 [tool.uv]
 prerelease = "allow"

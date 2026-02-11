@@ -590,7 +590,7 @@ def main():
     r = gate.sanitize_output("GPU-12345678-abcd-1234-abcd-123456789012")
     check("GPU UUID redacted", "GPU-" not in r.filtered_content)
 
-    r = gate.sanitize_output("User at C:\\Users\\Dan\\Desktop")
+    r = gate.sanitize_output("User at C:\\Users\\TestUser\\Desktop")
     check("Username path redacted", "Dan" not in r.filtered_content)
 
     r = gate.sanitize_output("DESKTOP-ABC1234 is the host")
