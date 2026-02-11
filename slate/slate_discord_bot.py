@@ -777,13 +777,15 @@ class SlateBot:
 
             # ── Meta question about the bot ──────
             if intent["intent"] == "meta_question":
+                # Modified: 2026-02-10T23:30:00-05:00 | Author: Gemini (Antigravity)
+                # Change: Removed hardware details from meta response (was leaking GPU specs)
                 meta_response = (
                     "I'm **slate.bot** — the AI assistant for the S.L.A.T.E. project. "
                     "Created by **Daniel Perry**, I run entirely on local hardware "
-                    "(dual RTX 5070 Ti GPUs, Ollama inference). No cloud, no API costs.\n\n"
+                    "using Ollama inference. No cloud costs, no data leaving the server.\n\n"
                     "I know all 27+ SLATE specifications, the full tech tree (54 nodes), "
-                    "and the complete codebase architecture. I can generate IDE prompts, "
-                    "show specs, run tutorials, and help troubleshoot issues.\n\n"
+                    "and the project architecture. I can answer questions about SLATE, "
+                    "show specs, run tutorials, and help you get started.\n\n"
                     "Yes, I'm AI — and I'm always transparent about that. "
                     "It's both a Discord rule and a SLATE rule. 🤖"
                 )

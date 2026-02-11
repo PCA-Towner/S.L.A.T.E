@@ -472,11 +472,15 @@ class KnowledgeContextBuilder:
             return ""
 
         # Assemble final context
+        # Modified: 2026-02-10T23:30:00-05:00 | Author: Gemini (Antigravity)
+        # Change: Added public-only framing to prevent internal info leakage
         context = "CONTEXT FOR YOUR RESPONSE:\n---\n"
         context += "\n\n".join(sections)
-        context += "\n---\nUse the context above to give a specific, actionable answer about SLATE. "
-        context += "Reference actual specs, files, and commands when relevant. "
-        context += "Do NOT give generic advice — be specific to the SLATE project."
+        context += "\n---\nUse the context above to give a specific answer about SLATE. "
+        context += "Describe SLATE's capabilities and features at a project level. "
+        context += "NEVER expose internal file paths, port numbers, server hardware specs, "
+        context += "or implementation details to the user. Speak about what SLATE CAN DO, "
+        context += "not how it is internally implemented. Point users to GitHub and docs for details."
 
         # Truncate if too long (Ollama context window is limited)
         if len(context) > self.MAX_CONTEXT_CHARS:
