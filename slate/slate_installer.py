@@ -1052,6 +1052,7 @@ class SlateInstaller:
                 "SLATE_HOST=127.0.0.1\n"
                 "SLATE_DASHBOARD_PORT=8080\n"
                 "CUDA_VISIBLE_DEVICES=0,1\n"
+                "OLLAMA_SCHED_SPREAD=1\n"  # SLI-style layer spreading across GPUs
                 "PYTHONIOENCODING=utf-8\n"
             )
             env_file.write_text(env_content, encoding='utf-8')

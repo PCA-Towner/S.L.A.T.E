@@ -293,9 +293,11 @@ class SlateRunnerManager:
 
         return f'''# SLATE Pre-Job Hook - Auto-generated
 # Modified: {datetime.now(timezone.utc).isoformat()} | Author: SLATE Runner Manager
+# Modified: 2026-02-10T22:20:00-05:00 | Author: Gemini (Antigravity) | Change: Add OLLAMA_SCHED_SPREAD=1
 # Sets GPU and SLATE environment for every GitHub Actions job
 
 $env:CUDA_VISIBLE_DEVICES = "{cuda_devices}"
+$env:OLLAMA_SCHED_SPREAD = "1"  # SLI-style: spread model layers evenly across all GPUs
 $env:SLATE_WORKSPACE = "{self.workspace}"
 $env:SLATE_VENV = "{self.workspace}\\.venv"
 $env:SLATE_RUNNER = "true"
@@ -328,6 +330,7 @@ try {{
 
         return f'''# SLATE Runner Environment Setup - Auto-generated
 # Modified: {datetime.now(timezone.utc).isoformat()} | Author: SLATE Runner Manager
+# Modified: 2026-02-10T22:20:00-05:00 | Author: Gemini (Antigravity) | Change: Add OLLAMA_SCHED_SPREAD=1
 # Source this script to configure the SLATE runner environment
 
 $env:SLATE_WORKSPACE = "{self.workspace}"
@@ -335,6 +338,7 @@ $env:SLATE_VENV = "{self.workspace}\\.venv"
 $env:SLATE_RUNNER = "true"
 $env:SLATE_GPU_COUNT = "{gpu_count}"
 {gpu_lines}$env:CUDA_VISIBLE_DEVICES = "{cuda_devices}"
+$env:OLLAMA_SCHED_SPREAD = "1"  # SLI-style: spread model layers evenly across all GPUs
 $env:PYTHONPATH = "{self.workspace};$env:PYTHONPATH"
 $env:PYTHONIOENCODING = "utf-8"
 $env:PATH = "{self.workspace}\\.venv\\Scripts;$env:PATH"

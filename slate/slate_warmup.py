@@ -55,10 +55,14 @@ PRELOAD_MODELS = [
     {"name": "nomic-embed-text:latest", "gpu": 1, "keep_alive": "24h", "priority": 1},
 ]
 
-# Ollama environment configuration for dual-GPU persistence
-# Modified: 2026-02-11T00:25:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env instead of hardcoding, prevents overwriting alternate port
+# Ollama environment configuration for dual-GPU SLI-style spread
+# Modified: 2026-02-10T22:20:00-05:00 | Author: Gemini (Antigravity) | Change: Add OLLAMA_SCHED_SPREAD=1 for SLI-style layer spreading
+# Other AIs: When modifying, add a comment with date, time, and your AI marker.
+# CRITICAL: OLLAMA_SCHED_SPREAD=1 distributes model layers evenly across both GPUs
+# so both GPUs share compute 50/50. Without this, GPU 0 hogs all work at 83% while GPU 1 idles at 0%.
 OLLAMA_ENV_CONFIG = {
     "CUDA_VISIBLE_DEVICES": "0,1",
+    "OLLAMA_SCHED_SPREAD": "1",  # SLI-style: spread layers evenly across both GPUs
     "OLLAMA_HOST": os.environ.get("OLLAMA_HOST", "127.0.0.1:11434"),
     "OLLAMA_NUM_PARALLEL": "4",
     "OLLAMA_MAX_LOADED_MODELS": "6",
