@@ -268,117 +268,117 @@
 
         /* ─── Hero Section (8-Second Rule) ────────────────────────────────────────── */
         .hero {
-            padding: 160px 0 80px;
+            padding: 120px 0 60px;
             text-align: center;
             position: relative;
         }
 
-        /* Animated SVG Orbs */
-        .hero-visual {
+        /* SVG Constellation Hero */
+        .hero-constellation {
             position: relative;
-            width: 320px;
-            height: 320px;
-            margin: 0 auto 48px;
+            width: 420px;
+            height: 280px;
+            margin: 0 auto 40px;
         }
 
-        .hero-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(1px);
-            animation: orbit 8s linear infinite;
+        .hero-constellation svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
         }
 
-        .hero-orb.claude {
-            width: 44px;
-            height: 44px;
-            background: radial-gradient(circle, var(--agent-claude), rgba(212, 162, 122, 0.3));
-            box-shadow: 0 0 30px rgba(212, 162, 122, 0.4);
-            animation-duration: 6s;
+        /* Animated connection lines */
+        .conn-line {
+            stroke-width: 1.5;
+            fill: none;
+            opacity: 0.5;
         }
 
-        .hero-orb.copilot {
-            width: 38px;
-            height: 38px;
-            background: radial-gradient(circle, var(--agent-copilot), rgba(108, 198, 68, 0.3));
-            box-shadow: 0 0 30px rgba(108, 198, 68, 0.4);
-            animation-duration: 8s;
+        .conn-line.claude {
+            stroke: var(--agent-claude);
+        }
+
+        .conn-line.copilot {
+            stroke: var(--agent-copilot);
+        }
+
+        .conn-line.antigravity {
+            stroke: var(--agent-antigravity);
+        }
+
+        /* Animated pulse traveling along connection */
+        .conn-pulse {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-dasharray: 8 80;
+            animation: dash-flow 3s linear infinite;
+        }
+
+        .conn-pulse.claude {
+            stroke: var(--agent-claude);
+            animation-delay: 0s;
+        }
+
+        .conn-pulse.copilot {
+            stroke: var(--agent-copilot);
+            animation-delay: -1s;
+        }
+
+        .conn-pulse.antigravity {
+            stroke: var(--agent-antigravity);
             animation-delay: -2s;
         }
 
-        .hero-orb.antigravity {
-            width: 42px;
-            height: 42px;
-            background: radial-gradient(circle, var(--agent-antigravity), rgba(66, 133, 244, 0.3));
-            box-shadow: 0 0 30px rgba(66, 133, 244, 0.4);
-            animation-duration: 10s;
-            animation-delay: -4s;
-        }
-
-        .hero-core {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--sl-copper), var(--sl-copper-dark));
-            box-shadow: 0 0 60px rgba(184, 90, 60, 0.3), 0 0 120px rgba(184, 90, 60, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: 1px;
-            animation: core-pulse 3s ease-in-out infinite;
-        }
-
-        .hero-ring {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            border: 1px solid rgba(184, 90, 60, 0.15);
-        }
-
-        .hero-ring:nth-child(4) {
-            width: 180px;
-            height: 180px;
-        }
-
-        .hero-ring:nth-child(5) {
-            width: 260px;
-            height: 260px;
-            border-color: rgba(184, 90, 60, 0.08);
-        }
-
-        .hero-ring:nth-child(6) {
-            width: 320px;
-            height: 320px;
-            border-color: rgba(184, 90, 60, 0.04);
-        }
-
-        @keyframes orbit {
+        @keyframes dash-flow {
             0% {
-                transform: rotate(0deg) translateX(110px) rotate(0deg);
+                stroke-dashoffset: 88;
             }
 
             100% {
-                transform: rotate(360deg) translateX(110px) rotate(-360deg);
+                stroke-dashoffset: 0;
             }
         }
 
-        @keyframes core-pulse {
+        /* Agent node labels */
+        .agent-node-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .agent-node-sublabel {
+            font-family: var(--font-sans);
+            font-size: 9px;
+            fill: var(--sl-text-muted);
+        }
+
+        /* Core pulse */
+        @keyframes core-breathe {
 
             0%,
             100% {
-                box-shadow: 0 0 60px rgba(184, 90, 60, 0.3), 0 0 120px rgba(184, 90, 60, 0.1);
+                r: 38;
+                opacity: 0.15;
             }
 
             50% {
-                box-shadow: 0 0 80px rgba(184, 90, 60, 0.4), 0 0 160px rgba(184, 90, 60, 0.15);
+                r: 46;
+                opacity: 0.08;
+            }
+        }
+
+        @keyframes core-glow {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
             }
         }
 
@@ -846,13 +846,15 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(239, 68, 68, 0.08);
-            border: 1px solid rgba(239, 68, 68, 0.2);
+            background: rgba(184, 90, 60, 0.06);
+            border: 1px solid rgba(184, 90, 60, 0.15);
             border-radius: 100px;
-            padding: 6px 14px;
-            font-size: 12px;
-            color: #FCA5A5;
+            padding: 6px 16px;
+            font-size: 11px;
+            color: var(--sl-copper-light);
             font-weight: 500;
+            font-family: var(--font-mono);
+            letter-spacing: 0.04em;
             margin-top: 80px;
         }
 
@@ -881,43 +883,20 @@
             }
 
             .hero {
-                padding: 140px 0 60px;
+                padding: 100px 0 40px;
             }
 
-            .hero-visual {
-                width: 240px;
-                height: 240px;
+            .hero-constellation {
+                width: 320px;
+                height: 220px;
             }
 
-            .hero-ring:nth-child(4) {
-                width: 130px;
-                height: 130px;
+            .hero h1 {
+                font-size: 1.8rem;
             }
 
-            .hero-ring:nth-child(5) {
-                width: 190px;
-                height: 190px;
-            }
-
-            .hero-ring:nth-child(6) {
-                width: 240px;
-                height: 240px;
-            }
-
-            .hero-core {
-                width: 60px;
-                height: 60px;
-                font-size: 22px;
-            }
-
-            @keyframes orbit {
-                0% {
-                    transform: rotate(0deg) translateX(80px) rotate(0deg);
-                }
-
-                100% {
-                    transform: rotate(360deg) translateX(80px) rotate(-360deg);
-                }
+            .hero-sub {
+                font-size: 1rem;
             }
 
             .agents-grid {
@@ -955,8 +934,8 @@
         /* ─── Reduced Motion ──────────────────────────────────────────────────────── */
         @media (prefers-reduced-motion: reduce) {
 
-            .hero-orb,
-            .hero-core {
+            .hero-constellation svg,
+            .conn-pulse {
                 animation: none;
             }
 
@@ -988,15 +967,92 @@
 
         <!-- ═══ HERO (0-8 seconds — Dopamine Anticipation) ═══ -->
         <section class="hero">
-            <!-- Animated Agent Orbs -->
-            <div class="hero-visual">
-                <div class="hero-orb claude"></div>
-                <div class="hero-orb copilot"></div>
-                <div class="hero-orb antigravity"></div>
-                <div class="hero-core">S</div>
-                <div class="hero-ring"></div>
-                <div class="hero-ring"></div>
-                <div class="hero-ring"></div>
+            <!-- SVG Constellation: Agents connected to SLATE Core -->
+            <div class="hero-constellation">
+                <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Glow filters -->
+                        <filter id="glow-copper" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="6" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                        <filter id="glow-soft" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="4" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                        <!-- Radial gradients for nodes -->
+                        <radialGradient id="grad-core" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#E8A84C" />
+                            <stop offset="60%" stop-color="#B85A3C" />
+                            <stop offset="100%" stop-color="#8B4530" />
+                        </radialGradient>
+                        <radialGradient id="grad-claude" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#D4A27A" />
+                            <stop offset="100%" stop-color="#8B6B4A" />
+                        </radialGradient>
+                        <radialGradient id="grad-copilot" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#6CC644" />
+                            <stop offset="100%" stop-color="#3A6E22" />
+                        </radialGradient>
+                        <radialGradient id="grad-antigravity" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#5D9CEC" />
+                            <stop offset="100%" stop-color="#2E5EA4" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Outer ring -->
+                    <circle cx="210" cy="140" r="120" fill="none" stroke="rgba(184,90,60,0.06)" stroke-width="1" />
+                    <circle cx="210" cy="140" r="80" fill="none" stroke="rgba(184,90,60,0.1)" stroke-width="1"
+                        stroke-dasharray="4 6" />
+
+                    <!-- Connection lines (static) -->
+                    <line x1="80" y1="80" x2="210" y2="140" class="conn-line claude" />
+                    <line x1="80" y1="220" x2="210" y2="140" class="conn-line copilot" />
+                    <line x1="355" y1="140" x2="210" y2="140" class="conn-line antigravity" />
+
+                    <!-- Connection pulses (animated) -->
+                    <line x1="80" y1="80" x2="210" y2="140" class="conn-pulse claude" />
+                    <line x1="80" y1="220" x2="210" y2="140" class="conn-pulse copilot" />
+                    <line x1="355" y1="140" x2="210" y2="140" class="conn-pulse antigravity" />
+
+                    <!-- Core breathing ring -->
+                    <circle cx="210" cy="140" r="38" fill="rgba(184,90,60,0.08)"
+                        style="animation: core-breathe 4s ease-in-out infinite;" />
+
+                    <!-- Central SLATE Core -->
+                    <circle cx="210" cy="140" r="28" fill="url(#grad-core)" filter="url(#glow-copper)"
+                        style="animation: core-glow 3s ease-in-out infinite;" />
+                    <text x="210" y="146" text-anchor="middle" fill="#fff" font-size="18" font-weight="800"
+                        font-family="Inter, sans-serif" letter-spacing="1">S</text>
+
+                    <!-- Claude Node -->
+                    <circle cx="80" cy="80" r="18" fill="url(#grad-claude)" filter="url(#glow-soft)" />
+                    <text x="80" y="85" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">🧠</text>
+                    <text x="80" y="110" text-anchor="middle" fill="#D4A27A" class="agent-node-label">Claude</text>
+                    <text x="80" y="122" text-anchor="middle" class="agent-node-sublabel">Anthropic</text>
+
+                    <!-- Copilot Node -->
+                    <circle cx="80" cy="220" r="18" fill="url(#grad-copilot)" filter="url(#glow-soft)" />
+                    <text x="80" y="225" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">🤖</text>
+                    <text x="80" y="200" text-anchor="middle" fill="#6CC644" class="agent-node-label">Copilot</text>
+                    <text x="80" y="190" text-anchor="middle" class="agent-node-sublabel">GitHub</text>
+
+                    <!-- Antigravity Node -->
+                    <circle cx="355" cy="140" r="18" fill="url(#grad-antigravity)" filter="url(#glow-soft)" />
+                    <text x="355" y="145" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">🌐</text>
+                    <text x="355" y="170" text-anchor="middle" fill="#5D9CEC" class="agent-node-label">Gemini</text>
+                    <text x="355" y="182" text-anchor="middle" class="agent-node-sublabel">Google</text>
+
+                    <!-- Core label -->
+                    <text x="210" y="180" text-anchor="middle" fill="var(--sl-copper-light)" font-size="11"
+                        font-weight="600" font-family="JetBrains Mono, monospace" letter-spacing="2">ORCHESTRATOR</text>
+                </svg>
             </div>
 
             <h1>
