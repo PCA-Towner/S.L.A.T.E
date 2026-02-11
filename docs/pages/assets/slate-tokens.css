@@ -1,0 +1,492 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   S.L.A.T.E. DESIGN TOKENS — Shared CSS v1.0
+   ═══════════════════════════════════════════════════════════════════════════════
+   Modified: 2026-02-11T00:09:00-05:00 | Author: Gemini (Antigravity)
+   Change: Created canonical shared CSS token file for all SLATE pages.
+   Update: Added slate stone material palette from actual rock texture.
+   SOURCE OF TRUTH: design-tokens.json + OG image branding
+
+   This file MUST be imported by every SLATE page via:
+     <link rel="stylesheet" href="assets/slate-tokens.css">
+
+   Other AIs: When modifying, add a comment with date, time, and your AI marker.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Google Fonts (display + mono) ─────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ─── CSS Custom Properties (Design Tokens) ─────────────────────────────────── */
+:root {
+    /* ═══ PRIMARY PALETTE — Copper/Bronze (Watchmaker heritage) ═══ */
+    --sl-copper: #B87333;
+    /* Canonical copper — OG image + engineering drawings */
+    --sl-copper-light: #D4956A;
+    /* Copper highlight — hover states, accents */
+    --sl-copper-dark: #8B5E2B;
+    /* Copper shadow — pressed states */
+    --sl-copper-glow: rgba(184, 115, 51, 0.25);
+    /* Ambient copper glow */
+    --sl-copper-subtle: rgba(184, 115, 51, 0.08);
+    /* Very subtle copper tint */
+
+    /* ═══ BRAND PRIMARY — Warm Rust (brand-tokens.json) ═══ */
+    --sl-primary: #B85A3C;
+    /* Warm rust — brand signature */
+    --sl-primary-light: #D4785A;
+    /* Rust highlight */
+    --sl-primary-dark: #8B4530;
+    /* Rust shadow */
+    --sl-primary-container: rgba(184, 90, 60, 0.12);
+
+    /* ═══ BLUEPRINT THEME (from OG image + design-tokens.json) ═══ */
+    --sl-blueprint-bg: #0D1B2A;
+    /* Deep navy — primary background */
+    --sl-blueprint-grid: #1B3A4B;
+    /* Grid lines — subtle structure */
+    --sl-blueprint-accent: #98C1D9;
+    /* Light blue — data/info accent */
+    --sl-blueprint-node: #E0FBFC;
+    /* Bright node — highlight points */
+
+    /* ═══ SLATE STONE MATERIAL PALETTE ═══ */
+    /* Extracted from real Welsh/Cumbrian roofing slate — the project's namesake */
+    --sl-stone: #2A2D2F;
+    /* Base anthracite — the heart of slate */
+    --sl-stone-deep: #1E2022;
+    /* Deep shadow within stone */
+    --sl-stone-mid: #3D4347;
+    /* Mid-tone blue-gray */
+    --sl-stone-light: #5A5E62;
+    /* Lighter stratification */
+    --sl-stone-vein: #6B7075;
+    /* Natural vein lines */
+    --sl-stone-highlight: #848990;
+    /* Edge catch / wet highlight */
+    --sl-stone-grain: rgba(90, 94, 98, 0.12);
+    /* Grain texture overlay */
+
+    /* ═══ SURFACE HIERARCHY (stone-influenced) ═══ */
+    --sl-surface: #0A0F1A;
+    /* Root background (navy + stone depth) */
+    --sl-surface-variant: #111827;
+    /* Slightly elevated */
+    --sl-surface-elevated: #1E2022;
+    /* Card/panel — stone-deep */
+    --sl-surface-stone: #2A2D2F;
+    /* Stone-textured surface */
+    --sl-surface-card: rgba(42, 45, 47, 0.4);
+    /* Glassmorphism card (stone tint) */
+    --sl-surface-card-border: rgba(107, 112, 117, 0.15);
+    /* Stone vein border */
+
+    /* ═══ TEXT HIERARCHY ═══ */
+    --sl-on-surface: #E8E2DE;
+    /* Primary text (warm white) */
+    --sl-on-surface-variant: #9CA3AF;
+    /* Secondary text */
+    --sl-on-surface-dim: #6B7280;
+    /* Tertiary/muted text */
+    --sl-on-surface-accent: #D4956A;
+    /* Accented text (copper light) */
+
+    /* ═══ STATUS COLORS ═══ */
+    --sl-status-active: #22C55E;
+    /* Green — operational/success */
+    --sl-status-warning: #F59E0B;
+    /* Amber — caution */
+    --sl-status-error: #EF4444;
+    /* Red — error/critical */
+    --sl-status-info: #3B82F6;
+    /* Blue — informational */
+
+    /* ═══ AGENT COLORS ═══ */
+    --agent-claude: #D4A27A;
+    /* Claude Code — warm bronze */
+    --agent-copilot: #6CC644;
+    /* GitHub Copilot — GitHub green */
+    --agent-antigravity: #4285F4;
+    /* Antigravity/Gemini — Google blue */
+    --agent-ollama: #1E88E5;
+    /* Ollama — deep blue */
+    --agent-foundry: #7B1FA2;
+    /* Foundry — purple */
+
+    /* ═══ TYPOGRAPHY ═══ */
+    --font-display: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    --font-serif: 'Georgia', 'Times New Roman', serif;
+
+    /* ═══ SPACING SCALE ═══ */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+    --space-4xl: 96px;
+
+    /* ═══ BORDER RADIUS ═══ */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-pill: 9999px;
+
+    /* ═══ MOTION ═══ */
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+
+    /* ═══ ELEVATION/GLOW ═══ */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-copper-glow: 0 0 30px rgba(184, 115, 51, 0.15);
+    --shadow-copper-glow-strong: 0 0 60px rgba(184, 115, 51, 0.25);
+}
+
+/* ─── Base Reset ────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--sl-surface);
+    color: var(--sl-on-surface);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ─── Blueprint Grid Background (Signature SLATE look) ──────────────────── */
+.slate-blueprint-bg,
+.blueprint-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+        /* Copper-tinted grid lines */
+        linear-gradient(90deg, rgba(184, 115, 51, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(184, 115, 51, 0.03) 1px, transparent 1px),
+        /* Blueprint gradient (navy → stone-deep → dark) */
+        linear-gradient(180deg, var(--sl-blueprint-bg) 0%, var(--sl-stone-deep) 60%, var(--sl-surface) 100%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+}
+
+/* ─── Slate Stone Surface (Material texture) ────────────────────────────── */
+.slate-stone-surface {
+    background:
+        /* Stratification lines — diagonal subtle veins */
+        linear-gradient(165deg,
+            transparent 0%,
+            rgba(107, 112, 117, 0.04) 20%,
+            transparent 21%,
+            transparent 45%,
+            rgba(107, 112, 117, 0.03) 46%,
+            transparent 47%,
+            transparent 70%,
+            rgba(132, 137, 144, 0.03) 71%,
+            transparent 72%),
+        /* Grain texture — fine noise simulation */
+        radial-gradient(circle at 20% 30%, rgba(90, 94, 98, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(61, 67, 71, 0.1) 0%, transparent 40%),
+        /* Base stone color */
+        linear-gradient(180deg, var(--sl-stone) 0%, var(--sl-stone-deep) 100%);
+    border: 1px solid var(--sl-stone-mid);
+}
+
+/* ─── Stone Card variant ────────────────────────────────────────────────── */
+.slate-stone-card {
+    background:
+        linear-gradient(165deg,
+            transparent 0%,
+            rgba(107, 112, 117, 0.05) 30%,
+            transparent 31%,
+            transparent 60%,
+            rgba(107, 112, 117, 0.04) 61%,
+            transparent 62%),
+        var(--sl-surface-card);
+    border: 1px solid var(--sl-surface-card-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: var(--space-lg);
+    transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.slate-stone-card:hover {
+    border-color: rgba(184, 115, 51, 0.25);
+    box-shadow: 0 0 30px rgba(184, 115, 51, 0.08);
+    transform: translateY(-2px);
+}
+
+/* ─── Shared Navigation ─────────────────────────────────────────────────── */
+.slate-nav,
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(10, 15, 26, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(184, 115, 51, 0.15);
+    transition: background var(--duration-normal) var(--ease-standard);
+}
+
+/* ─── Container ─────────────────────────────────────────────────────────── */
+.container {
+    width: min(100% - 48px, 1200px);
+    margin-inline: auto;
+}
+
+/* ─── Copper Accent Utilities ───────────────────────────────────────────── */
+.copper-text {
+    color: var(--sl-copper);
+}
+
+.copper-text-light {
+    color: var(--sl-copper-light);
+}
+
+.copper-border {
+    border-color: var(--sl-copper);
+}
+
+.copper-glow {
+    box-shadow: var(--shadow-copper-glow);
+}
+
+/* ─── Feature Pill (from OG image) ──────────────────────────────────────── */
+.slate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border: 1.5px solid rgba(184, 115, 51, 0.5);
+    border-radius: var(--radius-pill);
+    color: var(--sl-copper-light);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    background: rgba(184, 115, 51, 0.06);
+    transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.slate-pill:hover {
+    border-color: var(--sl-copper);
+    background: rgba(184, 115, 51, 0.12);
+    box-shadow: 0 0 20px rgba(184, 115, 51, 0.15);
+}
+
+/* ─── Corner Brackets (from OG image) ───────────────────────────────────── */
+.slate-brackets {
+    position: relative;
+}
+
+.slate-brackets::before,
+.slate-brackets::after {
+    content: '';
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-color: rgba(184, 115, 51, 0.3);
+    border-style: solid;
+    pointer-events: none;
+}
+
+.slate-brackets::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+}
+
+.slate-brackets::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+}
+
+/* ─── Circuit Line Decorations ──────────────────────────────────────────── */
+.slate-circuit-line {
+    position: absolute;
+    background: rgba(184, 115, 51, 0.12);
+    z-index: 0;
+}
+
+.slate-circuit-line.horizontal {
+    height: 1px;
+    width: 150px;
+}
+
+.slate-circuit-line.vertical {
+    width: 1px;
+    height: 150px;
+}
+
+.slate-circuit-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sl-copper);
+    opacity: 0.3;
+    z-index: 1;
+}
+
+/* ─── Hexagon / Watchmaker Frame ────────────────────────────────────────── */
+.slate-hex-frame {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slate-hex-frame::before {
+    content: '';
+    position: absolute;
+    width: 120%;
+    height: 120%;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: 2px solid rgba(184, 115, 51, 0.4);
+    background: rgba(13, 27, 42, 0.6);
+}
+
+/* ─── Glassmorphism Cards ───────────────────────────────────────────────── */
+.slate-glass-card {
+    background: var(--sl-surface-card);
+    border: 1px solid var(--sl-surface-card-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: var(--space-lg);
+    transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.slate-glass-card:hover {
+    border-color: rgba(184, 115, 51, 0.2);
+    box-shadow: 0 0 30px rgba(184, 115, 51, 0.08);
+    transform: translateY(-2px);
+}
+
+/* ─── Copper Top/Bottom Accent Lines (from OG image) ────────────────────── */
+.slate-top-accent {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #B87333, #D4956A, #B87333);
+    z-index: 9999;
+}
+
+.slate-bottom-accent {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #B87333, #D4956A, #B87333);
+    z-index: 9999;
+}
+
+/* ─── SLATE Footer ──────────────────────────────────────────────────────── */
+.slate-footer {
+    padding: var(--space-2xl) 0 var(--space-lg);
+    border-top: 1px solid rgba(184, 115, 51, 0.15);
+    color: var(--sl-on-surface-dim);
+    font-size: 14px;
+    text-align: center;
+}
+
+.slate-footer a {
+    color: var(--sl-copper-light);
+    text-decoration: none;
+    transition: color var(--duration-fast);
+}
+
+.slate-footer a:hover {
+    color: var(--sl-copper);
+}
+
+/* ─── Shared Link Styling ───────────────────────────────────────────────── */
+a {
+    color: var(--sl-copper-light);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-standard);
+}
+
+a:hover {
+    color: var(--sl-copper);
+}
+
+/* ─── Code/Mono Styling ─────────────────────────────────────────────────── */
+code,
+pre,
+.mono {
+    font-family: var(--font-mono);
+}
+
+code {
+    background: rgba(184, 115, 51, 0.08);
+    border: 1px solid rgba(184, 115, 51, 0.15);
+    border-radius: var(--radius-xs);
+    padding: 2px 6px;
+    font-size: 0.9em;
+    color: var(--sl-copper-light);
+}
+
+/* ─── Selection Highlight ───────────────────────────────────────────────── */
+::selection {
+    background: rgba(184, 115, 51, 0.3);
+    color: #FFFFFF;
+}
+
+/* ─── Scrollbar Styling ─────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--sl-surface);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(184, 115, 51, 0.25);
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(184, 115, 51, 0.4);
+}
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    :root {
+        --space-lg: 16px;
+        --space-xl: 24px;
+        --space-2xl: 32px;
+        --space-3xl: 48px;
+    }
+}

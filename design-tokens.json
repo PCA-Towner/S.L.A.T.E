@@ -277,12 +277,23 @@
                 "octaves": "4"
             },
             "slate-stone": {
+                "_comment": "Modified: 2026-02-11T00:09:00-05:00 | Author: Gemini (Antigravity) | Change: Full stone material palette from actual rock texture",
+                "base-anthracite": "#2A2D2F",
+                "deep-shadow": "#1E2022",
+                "mid-blue-gray": "#3D4347",
+                "stratification": "#5A5E62",
+                "vein-line": "#6B7075",
+                "wet-highlight": "#848990",
+                "grain-overlay": "rgba(90, 94, 98, 0.12)",
                 "surface-roughness": "0.7",
                 "edge-chisel": "1px",
                 "stratification-layers": "5",
-                "base-hue": "220",
-                "base-saturation": "8%",
-                "base-lightness-range": ["12%", "22%"]
+                "base-hue": "210",
+                "base-saturation": "5%",
+                "base-lightness-range": [
+                    "12%",
+                    "22%"
+                ]
             }
         },
         "fluid-type": {
