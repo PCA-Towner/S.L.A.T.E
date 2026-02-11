@@ -97,6 +97,8 @@ class DungeonSystem {
         this.transitionTarget = null;
         this.transitionAlpha = 0;
         this.roomsCleared = 0;
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add DungeonMap reference for minimap/fog-of-war
+        this.map = null; // Set after DungeonMap is instantiated
     }
 
     generate(floorNumber) {
@@ -134,6 +136,8 @@ class DungeonSystem {
         this.currentRoomId = 0;
         this.dungeonGenerated = true;
         this.rooms.get(0).visited = true;
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Invalidate minimap layout on dungeon generation
+        if (this.map) this.map.invalidateLayout();
     }
 
     _roomWidth(type) {

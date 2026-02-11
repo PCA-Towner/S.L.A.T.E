@@ -54,18 +54,76 @@ class DungeonSystem {
         this.transitionTarget = null;
         this.transitionAlpha = 0;
         this.roomsCleared = 0;
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add DungeonMap reference for minimap integration
+        this.map = null; // Set after DungeonMap is instantiated
+    }
+
+    /** Return current DungeonRoom or null */
+    getCurrentRoom() {
+        return this.rooms.get(this.currentRoomId) || null;
     }
 
     generate(floorNumber = 1) {
-        // ... (generate method remains mostly the same)
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Implement generate with map invalidation
+        this.rooms.clear();
+        const sequence = ['start'];
+        const midTypes = ['corridor', 'chamber', 'treasure'];
+        const midCount = Math.floor(Math.random() * 4) + 3;
+        for (let i = 0; i < midCount; i++) {
+            sequence.push(midTypes[Math.floor(Math.random() * midTypes.length)]);
+        }
+        sequence.push('boss');
+
+        for (let i = 0; i < sequence.length; i++) {
+            const type = sequence[i];
+            const room = new DungeonRoom(i, type, {
+                width: this._roomWidth(type),
+                name: this._roomName(type, i, floorNumber)
+            });
+            room.generatePlatforms();
+            room.generateHazards(floorNumber);
+            room.generateEnemies(floorNumber);
+            room.generateItems(type);
+
+            if (i > 0) {
+                room.doors.push({ side: 'left', targetRoom: i - 1, x: 0, y: 0, w: 30, h: 60 });
+                this.rooms.get(i - 1).doors.push({
+                    side: 'right', targetRoom: i,
+                    x: this.rooms.get(i - 1).width - 30, y: 0, w: 30, h: 60
+                });
+            }
+            this.rooms.set(i, room);
+        }
+
+        this.totalRooms = sequence.length;
+        this.currentRoomId = 0;
+        this.dungeonGenerated = true;
+        this.rooms.get(0).visited = true;
+
+        // Invalidate minimap layout on regeneration
+        if (this.map) this.map.invalidateLayout();
     }
 
     _roomWidth(type) {
-        // ... (roomWidth method remains the same)
+        switch (type) {
+            case 'start': return 600;
+            case 'corridor': return Math.floor(Math.random() * 400) + 800;
+            case 'chamber': return Math.floor(Math.random() * 500) + 1000;
+            case 'treasure': return 600;
+            case 'boss': return 1500;
+            default: return 800;
+        }
     }
 
     _roomName(type, index, floor) {
-        // ... (roomName method remains the same)
+        switch (type) {
+            case 'start': return 'Entrance Hall';
+            case 'corridor': return `Passage ${index}`;
+            case 'chamber': return `Chamber ${index}`;
+            case 'treasure': return 'Treasury';
+            case 'boss': return `Boss Lair (F${floor})`;
+            default: return `Room ${index}`;
+        }
     }
 
     transitionToRoom(targetRoomId) {
@@ -82,6 +140,9 @@ class DungeonSystem {
             this.transitionTimer += deltaTime;
             if (this.transitionTimer > 1000) { // Transition takes 1 second
                 this.currentRoomId = this.transitionTarget;
+                // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Mark room visited on transition for fog-of-war
+                const room = this.rooms.get(this.currentRoomId);
+                if (room) room.visited = true;
                 this.transitioning = false;
                 this.systems.renderer.fadeIn();
             }
