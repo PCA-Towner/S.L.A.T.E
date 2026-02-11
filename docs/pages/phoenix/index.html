@@ -1,64 +1,58 @@
-// docs/pages/dragon/js/game.js
-// ... (previous imports and code)
-
-// 5. Skill Tree Data
-const skillTree = {
-    survival: { xp: 0, prerequisites: [], skills: ['chemistry_1', 'engineering_1'] },
-    combat_1: { xp: 50, prerequisites: ['survival'], skills: ['power_strike'] },
-    power_strike: { xp: 100, prerequisites: ['combat_1'], skills: [] },
-
-    // ... add more skills here
-
-    magic_1: { xp: 50, prerequisites: ['survival'], skills: ['fireball', 'heal'] },
-    fireball: { xp: 75, prerequisites: ['magic_1'], skills: [] },
-    heal: { xp: 75, prerequisites: ['magic_1'], skills: [] },
-
-    exploration_1: { xp: 50, prerequisites: ['survival'], skills: ['lockpick', 'trapfind'] },
-    lockpick: { xp: 75, prerequisites: ['exploration_1'], skills: [] },
-    trapfind: { xp: 75, prerequisites: ['exploration_1'], skills: [] },
-
-    // ... (previous code)
-};
-
-// 6. Skill Tree UI
-const skillTreeUI = document.getElementById('skillTree');
-const skillNodes = skillTreeUI.querySelectorAll('.skill-node');
-
-// Update skill nodes with data from skillTree object
-skillNodes.forEach(node => {
-    const skillData = skillTree[node.dataset.skill];
-    node.innerHTML = `<div class="icon">${node.dataset.icon || '?'}</div><div class="label">${node.dataset.skill.toUpperCase()} (${skillData.xp} XP)</div>`;
-    node.classList.toggle('unlocked', playerXP >= skillData.xp && !hasPrerequisites(skillData.prerequisites));
-});
-
-// Check if player has enough XP and prerequisites for a skill
-function hasPrerequisites(prereqs) {
-    return prereqs.every(skill => playerSkills.has(skill) && skillTree[skill].xp <= playerXP);
-}
-
-// ... (previous code)
-
-// 7. Player Skills & XP Tracking
-let playerXP = 0;
-const playerSkills = new Set();
-
-function learnSkill(skill) {
-    if (!playerSkills.has(skill) && hasPrerequisites(skillTree[skill].prerequisites)) {
-        playerXP -= skillTree[skill].xp;
-        playerSkills.add(skill);
-        updateSkillNodes();
-    }
-}
-
-// ... (previous code)
-
-// 8. Update Skill Tree UI on Player XP Change
-function updateSkillNodes() {
-    skillNodes.forEach(node => {
-        const skillData = skillTree[node.dataset.skill];
-        node.classList.toggle('unlocked', playerXP >= skillData.xp && !hasPrerequisites(skillData.prerequisites));
-    });
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Forge of SLATE — Project Phoenix</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0D1B2A;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: monospace;
+        }
+        canvas {
+            border: 2px solid #1B3A4B;
+            image-rendering: pixelated;
+        }
+        #forge-loading {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #E0FBFC;
+            z-index: 10;
+        }
+        #forge-loading h1 { font-size: 28px; margin-bottom: 16px; }
+        #forge-loading .bar {
+            width: 300px; height: 8px;
+            background: #1B3A4B;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        #loading-fill {
+            width: 0%; height: 100%;
+            background: #98C1D9;
+            border-radius: 4px;
+            transition: width 0.15s ease;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="forge-canvas" width="960" height="640"></canvas>
+    <div id="forge-loading">
+        <h1>THE FORGE OF SLATE</h1>
+        <p style="color: #98C1D9; margin-bottom: 12px;">Initializing Project Phoenix...</p>
+        <div class="bar"><div id="loading-fill"></div></div>
+    </div>
+    <script src="../js/forge.bundle.js"></script>
+</body>
+</html>}
 
 // ... (previous code)
 

@@ -1,69 +1,484 @@
-<!-- docs/pages/dragon/index.html -->
-<!DOCTYPE html>
-<html lang="en">
+/**
+ * Project Phoenix — Game Initialization & Main Loop
+ * Modified: 2026-02-10T20:30:00-05:00 | Author: Claude Opus 4.6 | Change: Add skill unlock system — auto-unlock based on XP + prereqs from SKILL_TREE
+ *
+ * Connects all subsystems: renderer, systems, dungeon, combat, map.
+ * Manages game screens (loading → title → playing → permadeath/victory).
+ */
 
-<head>
-    <!-- ... (previous head) -->
-</head>
+// ── Skill Tree (30 nodes across 5 branches — spec 028) ─────────
+// Modified: 2026-02-10T19:45:00-05:00 | Author: Claude Opus 4.6 | Change: Expand to 30 nodes, add Chemistry + Engineering branches per spec 028
+const SKILL_TREE = {
+    // ── Root ──
+    survival:          { xp: 0,   prereqs: [],                  label: 'Survivalist',      branch: 'core' },
 
-<body class="dragon-theme">
-    <div class="slate-overlay"></div>
+    // ── Combat Branch ──
+    combat_1:          { xp: 50,  prereqs: ['survival'],         label: 'Combatant',        branch: 'combat' },
+    power_strike:      { xp: 100, prereqs: ['combat_1'],         label: 'Power Strike',     branch: 'combat' },
+    critical_hit:      { xp: 150, prereqs: ['combat_1'],         label: 'Critical Hit',     branch: 'combat' },
+    shield_block:      { xp: 100, prereqs: ['combat_1'],         label: 'Shield Block',     branch: 'combat' },
+    multi_hit:         { xp: 200, prereqs: ['power_strike'],     label: 'Multi-Hit',        branch: 'combat' },
+    berserker_rage:    { xp: 300, prereqs: ['multi_hit'],        label: 'Berserker Rage',   branch: 'combat' },
+    assassinate:       { xp: 250, prereqs: ['critical_hit'],     label: 'Assassinate',      branch: 'combat' },
+    fortress:          { xp: 200, prereqs: ['shield_block'],     label: 'Fortress',         branch: 'combat' },
 
-    <!-- ... (navigation/header) -->
+    // ── Magic Branch ──
+    magic_1:           { xp: 50,  prereqs: ['survival'],         label: 'Mage',             branch: 'magic' },
+    fireball:          { xp: 100, prereqs: ['magic_1'],          label: 'Fireball',         branch: 'magic' },
+    heal:              { xp: 100, prereqs: ['magic_1'],          label: 'Heal',             branch: 'magic' },
+    lightning:         { xp: 150, prereqs: ['magic_1'],          label: 'Lightning',        branch: 'magic' },
+    meteor:            { xp: 250, prereqs: ['fireball'],         label: 'Meteor',           branch: 'magic' },
+    chain_lightning:   { xp: 250, prereqs: ['lightning'],        label: 'Chain Lightning',  branch: 'magic' },
+    resurrect:         { xp: 300, prereqs: ['heal'],             label: 'Resurrect',        branch: 'magic' },
 
-    <main class="game-container">
-        <!-- ... (canvas layer) -->
+    // ── Exploration Branch ──
+    exploration_1:     { xp: 50,  prereqs: ['survival'],         label: 'Explorer',         branch: 'exploration' },
+    lockpick:          { xp: 75,  prereqs: ['exploration_1'],    label: 'Lockpick',         branch: 'exploration' },
+    trapfind:          { xp: 75,  prereqs: ['exploration_1'],    label: 'Trap Finder',      branch: 'exploration' },
+    stealth:           { xp: 100, prereqs: ['exploration_1'],    label: 'Stealth',          branch: 'exploration' },
+    sprint:            { xp: 75,  prereqs: ['exploration_1'],    label: 'Sprint',           branch: 'exploration' },
+    master_thief:      { xp: 200, prereqs: ['lockpick'],         label: 'Master Thief',     branch: 'exploration' },
+    shadow_step:       { xp: 200, prereqs: ['stealth'],          label: 'Shadow Step',      branch: 'exploration' },
 
-        <div id="uiLayer">
-            <!-- ... (start screen and hud) -->
+    // ── Chemistry Branch (spec 028: Apprentice → Combustion → Steam → Lightning Rod → Dragon's Bane) ──
+    chemistry_1:       { xp: 50,  prereqs: ['survival'],         label: 'Apprentice Chemist', branch: 'chemistry' },
+    combustion:        { xp: 100, prereqs: ['chemistry_1'],      label: 'Combustion Theory',  branch: 'chemistry' },
+    potion_craft:      { xp: 100, prereqs: ['chemistry_1'],      label: 'Potion Craft',       branch: 'chemistry' },
+    steam_power:       { xp: 200, prereqs: ['combustion'],       label: 'Steam Engine',       branch: 'chemistry' },
+    lightning_rod:     { xp: 250, prereqs: ['steam_power'],      label: 'Lightning Rod',      branch: 'chemistry' },
+    dragons_bane:      { xp: 400, prereqs: ['lightning_rod'],    label: "Dragon's Bane",      branch: 'chemistry' },
 
-            <!-- Expanded Skill Tree UI -->
-            <div id="skillTree" class="screen hidden">
-                <h2 class="title">EVOLUTION MATRIX</h2>
-                <div class="tree-container">
-                    <!-- Central Node -->
-                    <div class="skill-node unlocked" data-skill="survival">
-                        <div class="icon">★</div>
-                        <div class="label">SURVIVALIST (0 XP)</div>
-                    </div>
+    // ── Engineering Branch (spec 028: Apprentice → Crossbow → Fire Bolts → Clockwork → Grand Mechanism) ──
+    engineering_1:     { xp: 50,  prereqs: ['survival'],         label: 'Apprentice Engineer', branch: 'engineering' },
+    crossbow:          { xp: 100, prereqs: ['engineering_1'],    label: 'Crossbow',            branch: 'engineering' },
+    fortify:           { xp: 100, prereqs: ['engineering_1'],    label: 'Fortify',             branch: 'engineering' },
+    fire_bolts:        { xp: 200, prereqs: ['crossbow'],         label: 'Fire Bolts',          branch: 'engineering' },
+    clockwork:         { xp: 300, prereqs: ['fire_bolts'],       label: 'Clockwork Companion', branch: 'engineering' },
+    grand_mechanism:   { xp: 400, prereqs: ['clockwork'],        label: 'Grand Mechanism',     branch: 'engineering' }
+};
 
-                    <!-- Combat Branch -->
-                    <div class="skill-connector"></div>
-                    <div class="skill-node unlocked" data-skill="combat_1">
-                        <div class="icon">⚔️</div>
-                        <div class="label">COMBATANT (50 XP)</div>
-                    </div>
-                    <div class="skill-connector"></div>
-                    <div class="skill-node locked" data-skill="power_strike">
-                        <div class="icon">🔥</div>
-                        <div class="label">POWER STRIKE (100 XP)</div>
-                    </div>
-                    <!-- ... add more combat skills here -->
+// ── Main Game Class ─────────────────────────────────────────────
+class ProjectPhoenixGame {
+    constructor() {
+        this.canvas = document.getElementById('forge-canvas');
+        if (!this.canvas) {
+            console.error('Game: forge-canvas not found');
+            return;
+        }
 
-                    <!-- Magic Branch -->
-                    <div class="skill-connector"></div>
-                    <div class="skill-node unlocked" data-skill="magic_1">
-                        <div class="icon">✨</div>
-                        <div class="label">MAGE (50 XP)</div>
-                    </div>
-                    <!-- ... add more magic skills here -->
+        // Subsystem instantiation
+        this.renderer = new ProjectPhoenixRenderer(this.canvas);
+        this.systems  = new ProjectPhoenixSystems({
+            onDeath:     () => this.onDeath(),
+            onVictory:   () => this.onVictory(),
+            onPermadeath:() => this.showPermadeath()
+        });
+        this.dungeon = new DungeonSystem(this.systems);
+        this.combat  = new CombatSystem(this.systems);
+        this.map     = new DungeonMap(this.dungeon, this.renderer.ctx);
 
-                    <!-- Exploration Branch -->
-                    <div class="skill-connector"></div>
-                    <div class="skill-node unlocked" data-skill="exploration_1">
-                        <div class="icon">🔍</div>
-                        <div class="label">EXPLORER (50 XP)</div>
-                    </div>
-                    <!-- ... add more exploration skills here -->
+        // Wire cross-references so subsystems can talk to each other
+        this.systems.combat  = this.combat;
+        this.systems.dungeon = this.dungeon;
+        this.dungeon.map     = this.map;   // rooms.js calls this.map.invalidateLayout()
 
-                    <!-- Info Panel -->
-                    <div class="skill-info"></div>
-                </div>
-            </div>
+        this.screen        = 'loading';
+        this.lastTime      = 0;
+        this.inventoryOpen = false;
 
-            <!-- ... (other screens) -->
-        </div>
-    </main>
-</body>
+        this.setupInput();
+        this.init();
+    }
 
-</html>
+    // ── Loading Screen ──────────────────────────────────────────
+    init() {
+        // Check permadeath flag
+        if (localStorage.getItem('project_phoenix_dead') === 'true') {
+            this.screen = 'permadeath';
+            this.hideLoading();
+            this.loop(0);
+            return;
+        }
+
+        // Simulate loading progress
+        const loadingFill = document.getElementById('loading-fill');
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15 + 5;
+            if (loadingFill) loadingFill.style.width = Math.min(progress, 100) + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    this.hideLoading();
+                    this.screen = 'title';
+                    this.loop(0);
+                }, 300);
+            }
+        }, 100);
+    }
+
+    hideLoading() {
+        const el = document.getElementById('forge-loading');
+        if (el) el.style.display = 'none';
+    }
+
+    // ── Input ───────────────────────────────────────────────────
+    setupInput() {
+        window.addEventListener('keydown', (e) => {
+            // Title screen
+            if (this.screen === 'title') {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    this.startGame();
+                    return;
+                }
+                if (e.code === 'KeyC' && this.hasSaveGame()) {
+                    this.loadGame();
+                    return;
+                }
+            }
+
+            // Permadeath — reboot
+            if (this.screen === 'permadeath' && e.code === 'KeyR') {
+                this.systems.reboot();
+                this.screen = 'title';
+                return;
+            }
+
+            if (this.screen !== 'playing') return;
+
+            // Combat input (attack / flee / use potion)
+            if (this.combat.active) {
+                if (e.code === 'KeyA' || e.code === 'Enter') this.combat.playerAttack();
+                else if (e.code === 'KeyF') this.combat.finalizeCombat();
+                else if (e.code === 'KeyP') {
+                    // Use first potion in inventory during combat
+                    const potionIdx = this.systems.state.inventory.findIndex(i => i.type === 'potion');
+                    if (potionIdx >= 0) this.useInventoryItem(potionIdx);
+                }
+                return;
+            }
+
+            // Toggle inventory overlay
+            if (e.code === 'KeyI') {
+                this.inventoryOpen = !this.inventoryOpen;
+                return;
+            }
+
+            // Use inventory item by number key (1-9)
+            if (this.inventoryOpen && e.code >= 'Digit1' && e.code <= 'Digit9') {
+                const idx = parseInt(e.code.replace('Digit', '')) - 1;
+                this.useInventoryItem(idx);
+                return;
+            }
+
+            // Save/Load
+            if (e.code === 'F5') { this.saveGame(); return; }
+            if (e.code === 'F9') { this.loadGame(); return; }
+
+            // Map overlay is handled by DungeonMap's own key listener (M key)
+
+            // Interact
+            if (e.code === 'KeyE') this.tryInteract();
+        });
+    }
+
+    // ── Start Game ──────────────────────────────────────────────
+    startGame() {
+        this.systems.startGame();
+        this.dungeon.generate(1);
+        this.systems.state.player.xp = 0;
+        this.systems.state.player.skills = { survival: true };
+        this.screen = 'playing';
+    }
+
+    // ── Skill Unlock System ─────────────────────────────────────
+    /**
+     * Check all skills in SKILL_TREE and unlock any whose XP threshold
+     * is met and whose prerequisites are all unlocked.
+     * Returns array of newly unlocked skill keys.
+     */
+    checkSkillUnlocks() {
+        const p = this.systems.state.player;
+        const skills = p.skills;
+        const unlocked = [];
+
+        for (const [key, node] of Object.entries(SKILL_TREE)) {
+            if (skills[key]) continue; // Already unlocked
+            if (p.xp < node.xp) continue; // Not enough XP
+            // Check prerequisites
+            const prereqsMet = node.prereqs.every(req => skills[req]);
+            if (!prereqsMet) continue;
+
+            skills[key] = true;
+            unlocked.push(key);
+        }
+
+        return unlocked;
+    }
+
+    // ── Interaction: doors, enemies, items ──────────────────────
+    tryInteract() {
+        const room = this.dungeon.getCurrentRoom();
+        if (!room) return;
+        const px = this.systems.state.player.x;
+
+        // Doors — transition to connected room
+        for (const door of room.doors) {
+            if (Math.abs(px - door.x - door.w / 2) < 40) {
+                this.dungeon.transitionToRoom(door.targetRoom);
+                const target = this.dungeon.rooms.get(door.targetRoom);
+                if (target) {
+                    this.systems.state.player.x = door.side === 'right' ? 60 : target.width - 60;
+                }
+                return;
+            }
+        }
+
+        // Enemies — start combat
+        for (const enemy of room.enemies) {
+            if (enemy.alive && Math.abs(px - enemy.x) < 50) {
+                this.combat.startCombat(enemy);
+                return;
+            }
+        }
+
+        // Items — pick up into inventory
+        for (const item of room.items) {
+            if (!item.collected && Math.abs(px - item.x) < 30) {
+                item.collected = true;
+                if (item.type === 'gold') {
+                    this.systems.state.gold += item.value;
+                    this.systems.state.player.xp = (this.systems.state.player.xp || 0) + Math.floor(item.value / 2);
+                    this.checkSkillUnlocks();
+                } else {
+                    this.addToInventory(item.type, item.value);
+                }
+            }
+        }
+    }
+
+    // ── Inventory ──────────────────────────────────────────────
+    addToInventory(type, value) {
+        const inv = this.systems.state.inventory;
+        const existing = inv.find(i => i.type === type);
+        if (existing) {
+            existing.count++;
+        } else {
+            inv.push({ type, name: this._itemName(type), value, count: 1 });
+        }
+    }
+
+    useInventoryItem(index) {
+        const inv = this.systems.state.inventory;
+        if (index < 0 || index >= inv.length) return;
+        const item = inv[index];
+        const p = this.systems.state.player;
+
+        if (item.type === 'potion') {
+            const healed = Math.min(item.value, p.stats.maxHp - p.stats.hp);
+            p.stats.hp += healed;
+            if (this.combat.active) this.combat.log(`💚 Used potion: +${healed} HP`);
+        }
+
+        item.count--;
+        if (item.count <= 0) inv.splice(index, 1);
+    }
+
+    _itemName(type) {
+        const names = { potion: 'Health Potion', key: 'Dungeon Key', bomb: 'Bomb' };
+        return names[type] || type;
+    }
+
+    // ── Save / Load (localStorage) ─────────────────────────────
+    saveGame() {
+        const p = this.systems.state.player;
+        const save = {
+            version: 1,
+            timestamp: Date.now(),
+            player: {
+                xp: p.xp,
+                hp: p.stats.hp,
+                maxHp: p.stats.maxHp,
+                skills: { ...p.skills },
+                x: p.x,
+                y: p.y
+            },
+            inventory: this.systems.state.inventory.map(i => ({ ...i })),
+            gold: this.systems.state.gold,
+            dungeon: {
+                currentRoomId: this.dungeon.currentRoomId,
+                roomsCleared: this.dungeon.roomsCleared,
+                visitedRooms: Array.from(this.dungeon.rooms.entries())
+                    .filter(([, r]) => r.visited)
+                    .map(([id]) => id)
+            }
+        };
+        localStorage.setItem('project_phoenix_save', JSON.stringify(save));
+        console.log('Game saved');
+    }
+
+    loadGame() {
+        const raw = localStorage.getItem('project_phoenix_save');
+        if (!raw) return false;
+        try {
+            const save = JSON.parse(raw);
+            if (save.version !== 1) return false;
+
+            // Restore player state
+            this.systems.startGame();
+            const p = this.systems.state.player;
+            p.xp = save.player.xp;
+            p.stats.hp = save.player.hp;
+            p.stats.maxHp = save.player.maxHp;
+            p.skills = save.player.skills;
+            p.x = save.player.x;
+            p.y = save.player.y;
+
+            // Restore inventory
+            this.systems.state.inventory = save.inventory || [];
+            this.systems.state.gold = save.gold || 0;
+
+            // Restore dungeon
+            this.dungeon.generate(1);
+            if (this.dungeon.rooms.has(save.dungeon.currentRoomId)) {
+                this.dungeon.currentRoomId = save.dungeon.currentRoomId;
+            }
+            for (const id of (save.dungeon.visitedRooms || [])) {
+                const room = this.dungeon.rooms.get(id);
+                if (room) room.visited = true;
+            }
+
+            this.screen = 'playing';
+            console.log('Game loaded');
+            return true;
+        } catch (e) {
+            console.warn('Failed to load save:', e);
+            return false;
+        }
+    }
+
+    hasSaveGame() {
+        return !!localStorage.getItem('project_phoenix_save');
+    }
+
+    // ── State Transitions ───────────────────────────────────────
+    onDeath() {
+        this.screen = 'dead';
+        setTimeout(() => { this.screen = 'permadeath'; }, 3000);
+    }
+
+    onVictory()    { this.screen = 'victory'; }
+    showPermadeath() { this.screen = 'permadeath'; }
+
+    // ── Game Loop ───────────────────────────────────────────────
+    loop(timestamp) {
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
+        this.lastTime = timestamp;
+
+        // Update subsystems
+        if (this.screen === 'playing') {
+            this.systems.update(dt);
+            this.dungeon.update(dt);
+
+            // After combat victory, check for skill unlocks
+            if (this.combat.active && this.combat.turnPhase === 'victory') {
+                this.combat.victoryTimer -= dt;
+                if (this.combat.victoryTimer <= 0) {
+                    this.combat.finalizeCombat();
+                    const newSkills = this.checkSkillUnlocks();
+                    if (newSkills.length > 0) {
+                        console.log('Skills unlocked:', newSkills.map(k => SKILL_TREE[k].label));
+                    }
+                }
+            }
+        }
+
+        // Render base (grid, player, hazards, particles, effects)
+        this.renderer.render(this.systems.state);
+
+        // Render game-world layers
+        if (this.screen === 'playing') {
+            const room = this.dungeon.getCurrentRoom();
+            if (room) this.renderer.drawRoom(room, this.systems.state);
+
+            this.renderer.drawHUD(this.systems.state.player);
+
+            // Dungeon map (minimap + full overlay)
+            this.map.render(this.renderer.width, this.renderer.height);
+
+            if (this.combat.active) this.renderer.drawCombatOverlay(this.combat);
+            if (this.dungeon.transitioning) this.renderer.drawTransition(this.dungeon.transitionAlpha);
+            if (this.inventoryOpen) this.renderer.drawInventory(this.systems.state.inventory, this.systems.state.gold);
+        }
+
+        // Overlay screens
+        if (this.screen === 'title')      this.drawTitle();
+        if (this.screen === 'permadeath') this.drawPermadeath();
+        if (this.screen === 'victory')    this.drawVictory();
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    // ── Screen Overlays ─────────────────────────────────────────
+    drawTitle() {
+        const ctx = this.renderer.ctx;
+        const w = this.renderer.width, h = this.renderer.height;
+        ctx.fillStyle = 'rgba(13,27,42,0.9)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+
+        ctx.fillStyle = '#E0FBFC'; ctx.font = '36px monospace';
+        ctx.fillText('THE FORGE OF SLATE', w / 2, h / 2 - 60);
+
+        ctx.fillStyle = '#98C1D9'; ctx.font = '16px monospace';
+        ctx.fillText('An AI-driven dungeon scroller', w / 2, h / 2 - 20);
+
+        ctx.fillStyle = '#FFD700'; ctx.font = '18px monospace';
+        ctx.fillText('Press SPACE to begin', w / 2, h / 2 + 40);
+
+        if (this.hasSaveGame()) {
+            ctx.fillStyle = this.renderer.col.potion;
+            ctx.fillText('Press C to continue saved game', w / 2, h / 2 + 65);
+        }
+
+        ctx.fillStyle = '#98C1D9'; ctx.font = '12px monospace';
+        ctx.fillText('WASD: Move | E: Interact | A: Attack | F: Flee | I: Items | M: Map | P: Potion', w / 2, h / 2 + 80);
+
+        ctx.textAlign = 'left';
+    }
+
+    drawPermadeath() {
+        const ctx = this.renderer.ctx;
+        const w = this.renderer.width, h = this.renderer.height;
+        ctx.textAlign = 'center';
+
+        ctx.fillStyle = '#FF4B4B'; ctx.font = '30px monospace';
+        ctx.fillText('SUBJECT TERMINATED', w / 2, h / 2 - 20);
+
+        ctx.fillStyle = '#98C1D9'; ctx.font = '14px monospace';
+        ctx.fillText('Permadeath enforced. Press R to reboot.', w / 2, h / 2 + 20);
+
+        ctx.textAlign = 'left';
+    }
+
+    drawVictory() {
+        const ctx = this.renderer.ctx;
+        const w = this.renderer.width, h = this.renderer.height;
+        ctx.fillStyle = 'rgba(13,27,42,0.9)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+
+        ctx.fillStyle = '#FFD700'; ctx.font = '30px monospace';
+        ctx.fillText('MISSION COMPLETE', w / 2, h / 2 - 20);
+
+        ctx.fillStyle = '#E0FBFC'; ctx.font = '16px monospace';
+        ctx.fillText('The Dragon has been slain.', w / 2, h / 2 + 20);
+
+        ctx.textAlign = 'left';
+    }
+}
+
+// ── Boot ────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+    window.game = new ProjectPhoenixGame();
+});

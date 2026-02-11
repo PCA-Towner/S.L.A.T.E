@@ -1,8 +1,12 @@
 /**
- * Project Dragon Renderer
+ * Project Phoenix — Renderer
+ * Modified: 2026-02-16T03:00:00Z | Author: COPILOT | Change: Extract renderer.js source file from forge.bundle.js, add drawRoom/drawCombatOverlay/drawHUD/drawTransition methods
+ *
  * Handles Canvas 2.5D rendering with "Blueprint" aesthetic.
+ * Uses SLATE Design Tokens for color scheme.
  */
-class ProjectDragonRenderer {
+
+class ProjectPhoenixRenderer {
     constructor(canvas, config) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d', { alpha: false });
@@ -11,13 +15,15 @@ class ProjectDragonRenderer {
         this.width = 0;
         this.height = 0;
 
-        // Asset Colors
+        // SLATE Design Token Colors
         this.col = {
-            bg: '#0D1B2A',
-            grid: '#1B3A4B',
+            bg:     '#0D1B2A',
+            grid:   '#1B3A4B',
             accent: '#98C1D9',
-            node: '#E0FBFC',
-            alert: '#FF4B4B'
+            node:   '#E0FBFC',
+            alert:  '#FF4B4B',
+            gold:   '#FFD700',
+            potion: '#66FF66'
         };
 
         this.init();
@@ -36,21 +42,23 @@ class ProjectDragonRenderer {
         this.ctx.imageSmoothingEnabled = false;
     }
 
-    // World X -> Screen X
+    /** World X -> Screen X (camera transform) */
     applyCamera(x, state) {
         return x - state.camera.x;
     }
+
+    // ─── Core Render ────────────────────────────────────────
 
     render(state) {
         // Clear
         this.ctx.fillStyle = this.col.bg;
         this.ctx.fillRect(0, 0, this.width, this.height);
 
-        // 1. Background Layers
+        // 1. Background Layers (parallax grid)
         this.drawGrid(state.camera.x * 0.5, 0.5, this.col.grid); // Far
         this.drawGrid(state.camera.x * 1.0, 1.0, this.col.grid); // Near
 
-        // 2. Level Geometry
+        // 2. Ground line
         this.ctx.strokeStyle = this.col.accent;
         this.ctx.lineWidth = 2;
         this.ctx.beginPath();
@@ -81,71 +89,7 @@ class ProjectDragonRenderer {
         }
     }
 
-    drawGlitchEffect() {
-        const w = this.width;
-        const h = this.height;
-
-        // Random slices
-        for (let i = 0; i < 5; i++) {
-            const y = Math.random() * h;
-            const hSlice = Math.random() * 50;
-
-            // Colored bands
-            this.ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0}, ${Math.random() * 50}, ${Math.random() * 255}, 0.2)`;
-            this.ctx.fillRect(0, y, w, hSlice);
-
-            // Lines
-            this.ctx.fillStyle = `rgba(255, 0, 255, 0.5)`;
-            this.ctx.fillRect(Math.random() * w, Math.random() * h, 100, 2);
-        }
-    }
-
-    drawVictoryLine(state) {
-        const vx = this.applyCamera(state.victoryX, state);
-        const y = this.height - 100;
-
-        this.ctx.strokeStyle = '#FFD700'; // Gold
-        this.ctx.lineWidth = 4;
-        this.ctx.beginPath();
-        this.ctx.moveTo(vx, y);
-        this.ctx.lineTo(vx, y - 200);
-        this.ctx.stroke();
-
-        // TEXT
-        this.ctx.fillStyle = '#FFD700';
-        this.ctx.font = '20px monospace';
-        this.ctx.fillText("GOAL", vx - 20, y - 210);
-    }
-
-    drawHazards(hazards, state) {
-        for (const h of hazards) {
-            const x = this.applyCamera(h.x, state);
-            const y = this.height - 100 - h.y - h.h;
-
-            this.ctx.fillStyle = this.col.alert;
-            this.ctx.strokeStyle = this.col.alert;
-            this.ctx.lineWidth = 2;
-
-            if (h.type === 'spike') {
-                this.ctx.beginPath();
-                this.ctx.moveTo(x, y + h.h);
-                this.ctx.lineTo(x + h.w / 2, y);
-                this.ctx.lineTo(x + h.w, y + h.h);
-                this.ctx.closePath();
-                this.ctx.stroke();
-            } else if (h.type === 'lava') {
-                this.ctx.fillStyle = '#FF4B4B';
-                this.ctx.fillRect(x, y + h.h - 10, h.w, 10);
-            } else if (h.type === 'mine') {
-                this.ctx.beginPath();
-                this.ctx.arc(x + h.w / 2, y + h.h / 2, h.w / 2, 0, Math.PI * 2);
-                this.ctx.stroke();
-                this.ctx.beginPath();
-                this.ctx.arc(x + h.w / 2, y + h.h / 2, 4, 0, Math.PI * 2);
-                this.ctx.fill();
-            }
-        }
-    }
+    // ─── Background ─────────────────────────────────────────
 
     drawGrid(offsetX, scale, color) {
         const gridSize = 50 * scale;
@@ -171,6 +115,8 @@ class ProjectDragonRenderer {
         this.ctx.globalAlpha = 1.0;
     }
 
+    // ─── Player ─────────────────────────────────────────────
+
     drawPlayer(player, state) {
         const x = this.applyCamera(player.x, state);
         const y = this.height - 100 - player.y;
@@ -183,11 +129,13 @@ class ProjectDragonRenderer {
         this.ctx.fillStyle = this.col.bg;
         this.ctx.lineWidth = 2;
 
+        // Head
         this.ctx.beginPath();
         this.ctx.arc(x + jitterX, y - 20 + jitterY, 20, 0, Math.PI * 2);
         this.ctx.fill();
         this.ctx.stroke();
 
+        // Crosshair / limbs
         this.ctx.beginPath();
         this.ctx.moveTo(x - 20 + jitterX, y - 20 + jitterY);
         this.ctx.lineTo(x + 20 + jitterX, y - 20 + jitterY);
@@ -195,6 +143,234 @@ class ProjectDragonRenderer {
         this.ctx.lineTo(x + jitterX, y + jitterY);
         this.ctx.stroke();
     }
+
+    // ─── Room Rendering ─────────────────────────────────────
+
+    drawRoom(room, state) {
+        if (!room) return;
+        const ctx = this.ctx;
+
+        // Room name
+        ctx.fillStyle = this.col.accent;
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(room.name, 10, 20);
+
+        // Platforms
+        ctx.fillStyle = this.col.accent;
+        for (const p of room.platforms) {
+            const x = this.applyCamera(p.x, state);
+            const y = this.height - 100 - p.y;
+            ctx.fillRect(x, y, p.w, p.h);
+        }
+
+        // Doors
+        for (const d of room.doors) {
+            const x = this.applyCamera(d.x, state);
+            const y = this.height - 100 - d.h;
+            ctx.fillStyle = this.col.gold;
+            ctx.fillRect(x, y, d.w, d.h);
+            ctx.font = '10px monospace';
+            ctx.fillText(d.side === 'left' ? '◄' : '►', x + 8, y + d.h / 2);
+        }
+
+        // Items
+        for (const item of room.items) {
+            if (item.collected) continue;
+            const x = this.applyCamera(item.x, state);
+            const y = this.height - 110;
+            ctx.fillStyle = item.type === 'potion' ? this.col.potion : this.col.gold;
+            ctx.fillRect(x, y, 12, 12);
+            ctx.fillStyle = '#000';
+            ctx.font = '8px monospace';
+            ctx.fillText(item.type === 'potion' ? '+' : '$', x + 2, y + 10);
+        }
+
+        // Enemies
+        ctx.strokeStyle = this.col.alert;
+        ctx.lineWidth = 2;
+        for (const e of room.enemies) {
+            if (!e.alive) continue;
+            const x = this.applyCamera(e.x, state);
+            const y = this.height - 100;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 30);
+            ctx.lineTo(x - 15, y);
+            ctx.lineTo(x + 15, y);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.fillStyle = this.col.alert;
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(e.name, x, y - 35);
+            ctx.textAlign = 'left';
+        }
+    }
+
+    // ─── Combat Overlay ─────────────────────────────────────
+
+    drawCombatOverlay(combat) {
+        if (!combat || !combat.active) return;
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        const enemy = combat.currentEnemy;
+
+        // Backdrop
+        ctx.fillStyle = 'rgba(13, 27, 42, 0.85)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = this.col.node;
+        ctx.font = '24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('COMBAT', w / 2, 50);
+
+        if (enemy) {
+            ctx.fillStyle = this.col.alert;
+            ctx.font = '18px monospace';
+            ctx.fillText(enemy.name, w / 2, 90);
+
+            // Enemy HP bar
+            const barW = 200, barH = 12;
+            const barX = (w - barW) / 2;
+            const ratio = Math.max(0, enemy.hp / enemy.maxHp);
+            ctx.fillStyle = '#333';
+            ctx.fillRect(barX, 100, barW, barH);
+            ctx.fillStyle = ratio > 0.5 ? this.col.potion : ratio > 0.25 ? this.col.gold : this.col.alert;
+            ctx.fillRect(barX, 100, barW * ratio, barH);
+            ctx.strokeStyle = this.col.accent;
+            ctx.strokeRect(barX, 100, barW, barH);
+            ctx.fillStyle = this.col.node;
+            ctx.font = '12px monospace';
+            ctx.fillText(`HP: ${enemy.hp}/${enemy.maxHp}`, w / 2, 130);
+        }
+
+        // Combat log
+        ctx.textAlign = 'left';
+        ctx.font = '14px monospace';
+        const logs = combat.combatLog.slice(-6);
+        for (let i = 0; i < logs.length; i++) {
+            ctx.fillStyle = i === logs.length - 1 ? this.col.node : this.col.accent;
+            ctx.fillText(logs[i], 40, 160 + i * 22);
+        }
+
+        // Actions (player turn idle)
+        if (combat.turn === 'player' && combat.turnPhase === 'idle') {
+            ctx.font = '16px monospace';
+            ctx.textAlign = 'center';
+            const actions = ['[A] Attack', '[S] Skill', '[F] Flee'];
+            for (let i = 0; i < actions.length; i++) {
+                ctx.fillStyle = i === combat.selectedAction ? this.col.gold : this.col.accent;
+                ctx.fillText(actions[i], w / 2 - 120 + i * 120, h - 80);
+            }
+        }
+        ctx.textAlign = 'left';
+    }
+
+    // ─── HUD ────────────────────────────────────────────────
+
+    drawHUD(player) {
+        if (!player) return;
+        const ctx = this.ctx;
+        const barW = 150, barH = 10;
+        const ratio = Math.max(0, player.stats.hp / player.stats.maxHp);
+
+        // HP bar (positioned to avoid minimap at top-left)
+        const hpX = this.width - barW - 20;
+        const hpY = 10;
+
+        ctx.fillStyle = '#333';
+        ctx.fillRect(hpX, hpY, barW, barH);
+        ctx.fillStyle = ratio > 0.5 ? this.col.potion : ratio > 0.25 ? this.col.gold : this.col.alert;
+        ctx.fillRect(hpX, hpY, barW * ratio, barH);
+        ctx.strokeStyle = this.col.accent;
+        ctx.strokeRect(hpX, hpY, barW, barH);
+
+        ctx.fillStyle = this.col.node;
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, this.width - 20, hpY + barH + 16);
+        if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, this.width - 20, hpY + barH + 32);
+        ctx.textAlign = 'left';
+    }
+
+    // ─── Transitions ────────────────────────────────────────
+
+    drawTransition(alpha) {
+        if (alpha <= 0) return;
+        this.ctx.fillStyle = `rgba(13, 27, 42, ${alpha})`;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    // ─── Hazards ────────────────────────────────────────────
+
+    drawHazards(hazards, state) {
+        for (const h of hazards) {
+            const x = this.applyCamera(h.x, state);
+            const y = this.height - 100 - h.y - h.h;
+
+            this.ctx.fillStyle = this.col.alert;
+            this.ctx.strokeStyle = this.col.alert;
+            this.ctx.lineWidth = 2;
+
+            if (h.type === 'spike') {
+                this.ctx.beginPath();
+                this.ctx.moveTo(x, y + h.h);
+                this.ctx.lineTo(x + h.w / 2, y);
+                this.ctx.lineTo(x + h.w, y + h.h);
+                this.ctx.closePath();
+                this.ctx.stroke();
+            } else if (h.type === 'lava') {
+                this.ctx.fillStyle = this.col.alert;
+                this.ctx.fillRect(x, y + h.h - 10, h.w, 10);
+            } else if (h.type === 'mine') {
+                this.ctx.beginPath();
+                this.ctx.arc(x + h.w / 2, y + h.h / 2, h.w / 2, 0, Math.PI * 2);
+                this.ctx.stroke();
+                this.ctx.beginPath();
+                this.ctx.arc(x + h.w / 2, y + h.h / 2, 4, 0, Math.PI * 2);
+                this.ctx.fill();
+            }
+        }
+    }
+
+    // ─── Victory Line ───────────────────────────────────────
+
+    drawVictoryLine(state) {
+        const vx = this.applyCamera(state.victoryX, state);
+        const y = this.height - 100;
+
+        this.ctx.strokeStyle = this.col.gold;
+        this.ctx.lineWidth = 4;
+        this.ctx.beginPath();
+        this.ctx.moveTo(vx, y);
+        this.ctx.lineTo(vx, y - 200);
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = this.col.gold;
+        this.ctx.font = '20px monospace';
+        this.ctx.fillText('GOAL', vx - 20, y - 210);
+    }
+
+    // ─── Glitch Effect ──────────────────────────────────────
+
+    drawGlitchEffect() {
+        const w = this.width;
+        const h = this.height;
+
+        for (let i = 0; i < 5; i++) {
+            const y = Math.random() * h;
+            const hSlice = Math.random() * 50;
+
+            this.ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0}, ${Math.random() * 50}, ${Math.random() * 255}, 0.2)`;
+            this.ctx.fillRect(0, y, w, hSlice);
+
+            this.ctx.fillStyle = 'rgba(255, 0, 255, 0.5)';
+            this.ctx.fillRect(Math.random() * w, Math.random() * h, 100, 2);
+        }
+    }
+
+    // ─── Particles ──────────────────────────────────────────
 
     drawParticles(particles, state) {
         if (!particles) return;
@@ -204,11 +380,9 @@ class ProjectDragonRenderer {
             const y = this.height - 100 - p.y;
 
             if (p.type === 'glitch') {
-                // Pixelated glitch blocks
                 this.ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
                 this.ctx.fillRect(x, y, Math.random() * 15, Math.random() * 5);
             } else {
-                // Dust/Sparks
                 this.ctx.fillStyle = this.col.node;
                 this.ctx.globalAlpha = Math.max(0, p.life);
                 this.ctx.fillRect(x, y, 3, 3);

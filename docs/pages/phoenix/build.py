@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+# Modified: 2026-02-11T06:10:00Z | Author: COPILOT | Change: Create phoenix build.py — reads from phoenix/js/, outputs to docs/pages/js/forge.bundle.js
+"""Build forge.bundle.js by concatenating game JS files in dependency order."""
+
+import pathlib
+
+HERE = pathlib.Path(__file__).parent
+JS_DIR = HERE / "js"
+BUNDLE = HERE.parent / "js" / "forge.bundle.js"
+
+# Order matters — dependencies first
+FILES = [
+    JS_DIR / "renderer.js",    # No deps
+    JS_DIR / "systems.js",     # No deps
+    JS_DIR / "rooms.js",       # Uses DungeonRoom (standalone)
+    JS_DIR / "combat.js",      # References systems
+    JS_DIR / "map.js",         # DungeonMap — depends on DungeonSystem from rooms.js
+    JS_DIR / "game.js",        # Main entry — depends on all above
+]
+
+def build():
+    parts = [
+        "// forge.bundle.js — auto-generated, do not edit directly",
+        "// Built from docs/pages/phoenix/js/*.js — Project Phoenix",
+        "'use strict';",
+        "",
+    ]
+    for f in FILES:
+        if not f.exists():
+            print(f"  SKIP: {f.name} (not found)")
+            continue
+        parts.append(f"// ── {f.name} {'─' * (60 - len(f.name))}")
+        parts.append(f.read_text(encoding="utf-8"))
+        parts.append("")
+        print(f"  Added: {f.name} ({f.stat().st_size} bytes)")
+
+    BUNDLE.parent.mkdir(parents=True, exist_ok=True)
+    BUNDLE.write_text("\n".join(parts), encoding="utf-8")
+    print(f"\n  Bundle: {BUNDLE} ({BUNDLE.stat().st_size} bytes)")
+
+if __name__ == "__main__":
+    build()

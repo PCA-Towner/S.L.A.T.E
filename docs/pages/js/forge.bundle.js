@@ -1,5 +1,5 @@
 // forge.bundle.js — auto-generated, do not edit directly
-// Built from docs/pages/dragon/js/*.js — Project Phoenix
+// Built from docs/pages/phoenix/js/*.js — Project Phoenix
 'use strict';
 
 // ── renderer.js ─────────────────────────────────────────────────
@@ -296,51 +296,6 @@ class ProjectPhoenixRenderer {
         ctx.textAlign = 'right';
         ctx.fillText(`HP: ${player.stats.hp}/${player.stats.maxHp}`, this.width - 20, hpY + barH + 16);
         if (player.xp !== undefined) ctx.fillText(`XP: ${player.xp}`, this.width - 20, hpY + barH + 32);
-        ctx.textAlign = 'left';
-    }
-
-    // ─── Inventory Overlay ──────────────────────────────────
-
-    drawInventory(inventory, gold) {
-        const ctx = this.ctx;
-        const w = this.width, h = this.height;
-
-        // Semi-transparent backdrop
-        ctx.fillStyle = 'rgba(13, 27, 42, 0.9)';
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = this.col.node;
-        ctx.font = '24px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('INVENTORY', w / 2, 50);
-
-        ctx.fillStyle = this.col.gold;
-        ctx.font = '16px monospace';
-        ctx.fillText(`Gold: ${gold || 0}`, w / 2, 80);
-
-        ctx.textAlign = 'left';
-        ctx.font = '14px monospace';
-
-        if (!inventory || inventory.length === 0) {
-            ctx.fillStyle = this.col.accent;
-            ctx.fillText('Empty — explore to find items', w / 2 - 140, 120);
-        } else {
-            for (let i = 0; i < inventory.length; i++) {
-                const item = inventory[i];
-                const y = 120 + i * 28;
-                ctx.fillStyle = this.col.gold;
-                ctx.fillText(`[${i + 1}]`, w / 2 - 160, y);
-                ctx.fillStyle = item.type === 'potion' ? this.col.potion : this.col.node;
-                ctx.fillText(`${item.name} x${item.count}`, w / 2 - 120, y);
-                ctx.fillStyle = this.col.accent;
-                ctx.fillText(`(${item.value})`, w / 2 + 60, y);
-            }
-        }
-
-        ctx.fillStyle = this.col.accent;
-        ctx.font = '12px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('Press I to close | Number keys to use item', w / 2, h - 40);
         ctx.textAlign = 'left';
     }
 

@@ -1,51 +1,94 @@
-// rooms.js
-
 /**
- * Project Dragon — Dungeon Room System
- * Modified: 2023-03-15T14:30:00Z | Author: SLATE-CODER | Change: Create procedural room generation with doors, transitions, state
- *
- * Procedurally generated dungeon rooms with walls, floors, doors,
- * hazards, enemies, and treasure. Integrates with systems.js.
+ * Project Phoenix - Dungeon Room System
+ * Procedural rooms with platforms, hazards, enemies, items, and door transitions.
+ * Generated with assistance from slate-coder (Ollama local), fixed by Claude Opus 4.6.
  */
 
 class DungeonRoom {
     constructor(id, type, config = {}) {
         this.id = id;
-        this.type = type; // 'start' | 'corridor' | 'chamber' | 'treasure' | 'boss' | 'exit'
+        this.type = type; // 'start' | 'corridor' | 'chamber' | 'treasure' | 'boss'
         this.width = config.width || 800;
         this.height = config.height || 400;
+        this.name = config.name || `Room ${id}`;
         this.cleared = false;
         this.visited = false;
-        this.doors = []; // { side: 'left'|'right'|'top', targetRoom: id, x, y, width, height, locked }
+        this.doors = [];      // { side, targetRoom, x, y, w, h }
         this.platforms = [];
         this.hazards = [];
         this.enemies = [];
         this.items = [];
         this.background = config.background || '#0D1B2A';
-        this.name = config.name || `Room ${id}`;
     }
 
     generatePlatforms() {
-        // Implement platform generation logic here
+        const count = Math.floor(Math.random() * 4) + 3;
+        for (let i = 0; i < count; i++) {
+            this.platforms.push({
+                x: Math.floor(Math.random() * (this.width - 200)) + 50,
+                y: Math.floor(Math.random() * 250) + 50,
+                w: Math.floor(Math.random() * 140) + 60,
+                h: 16
+            });
+        }
     }
 
-    generateHazards(floorNumber) {
-        // Implement hazard generation logic here
+    generateHazards(floor) {
+        const count = Math.floor(Math.random() * 3) + 1;
+        for (let i = 0; i < count; i++) {
+            let type = 'spike';
+            if (floor >= 3 && Math.random() < 0.3) type = 'mine';
+            else if (floor >= 2 && Math.random() < 0.4) type = 'lava';
+            this.hazards.push({
+                x: Math.floor(Math.random() * (this.width - 100)) + 50,
+                y: 0, w: 50, h: 50, type
+            });
+        }
     }
 
-    generateEnemies(floorNumber) {
-        // Implement enemy generation logic here
+    generateEnemies(floor) {
+        if (this.type === 'start') return;
+        const count = Math.floor(Math.random() * 3);
+        const types = [
+            { name: 'Skeleton', maxHp: 20, ac: 12, atk: 3, dmg: 4, xp: 15 },
+            { name: 'Slime',    maxHp: 15, ac: 10, atk: 2, dmg: 3, xp: 10 }
+        ];
+        for (let i = 0; i < count; i++) {
+            const template = types[Math.floor(Math.random() * Math.min(types.length, floor))];
+            this.enemies.push({
+                ...template,
+                x: Math.floor(Math.random() * (this.width - 100)) + 100,
+                y: 0, alive: true
+            });
+        }
+        if (this.type === 'boss') {
+            this.enemies.push({
+                name: 'Dragon', maxHp: 100, ac: 16, atk: 8, dmg: 10, xp: 50,
+                x: this.width / 2, y: 0, alive: true
+            });
+        }
     }
 
     generateItems(type) {
-        // Implement item generation logic here based on room type
+        if (type !== 'treasure' && type !== 'chamber') return;
+        const count = type === 'treasure' ? Math.floor(Math.random() * 2) + 1 : (Math.random() < 0.3 ? 1 : 0);
+        for (let i = 0; i < count; i++) {
+            const isPotion = Math.random() < 0.5;
+            this.items.push({
+                x: Math.floor(Math.random() * (this.width - 100)) + 50,
+                y: 0,
+                type: isPotion ? 'potion' : 'gold',
+                value: isPotion ? 20 : Math.floor(Math.random() * 41) + 10,
+                collected: false
+            });
+        }
     }
 }
 
 class DungeonSystem {
-    constructor(systems, rooms = new Map()) {
+    constructor(systems) {
         this.systems = systems;
-        this.rooms = rooms;
+        this.rooms = new Map();
         this.currentRoomId = 0;
         this.totalRooms = 0;
         this.dungeonGenerated = false;
@@ -54,17 +97,11 @@ class DungeonSystem {
         this.transitionTarget = null;
         this.transitionAlpha = 0;
         this.roomsCleared = 0;
-        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add DungeonMap reference for minimap integration
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add DungeonMap reference for minimap/fog-of-war
         this.map = null; // Set after DungeonMap is instantiated
     }
 
-    /** Return current DungeonRoom or null */
-    getCurrentRoom() {
-        return this.rooms.get(this.currentRoomId) || null;
-    }
-
-    generate(floorNumber = 1) {
-        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Implement generate with map invalidation
+    generate(floorNumber) {
         this.rooms.clear();
         const sequence = ['start'];
         const midTypes = ['corridor', 'chamber', 'treasure'];
@@ -99,8 +136,7 @@ class DungeonSystem {
         this.currentRoomId = 0;
         this.dungeonGenerated = true;
         this.rooms.get(0).visited = true;
-
-        // Invalidate minimap layout on regeneration
+        // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Invalidate minimap layout on dungeon generation
         if (this.map) this.map.invalidateLayout();
     }
 
@@ -121,74 +157,35 @@ class DungeonSystem {
             case 'corridor': return `Passage ${index}`;
             case 'chamber': return `Chamber ${index}`;
             case 'treasure': return 'Treasury';
-            case 'boss': return `Boss Lair (F${floor})`;
+            case 'boss': return 'Dragon Lair';
             default: return `Room ${index}`;
         }
     }
 
+    getCurrentRoom() {
+        return this.rooms.get(this.currentRoomId) || null;
+    }
+
     transitionToRoom(targetRoomId) {
-        if (!this.transitioning && this.rooms.has(targetRoomId)) {
-            this.transitionTarget = targetRoomId;
-            this.transitioning = true;
-            this.transitionTimer = 0;
-            this.systems.renderer.fadeOut();
-        }
+        if (this.transitioning || !this.rooms.has(targetRoomId)) return;
+        this.transitionTarget = targetRoomId;
+        this.transitioning = true;
+        this.transitionTimer = 0;
+        this.transitionAlpha = 0;
     }
 
     update(deltaTime) {
-        if (this.transitioning) {
-            this.transitionTimer += deltaTime;
-            if (this.transitionTimer > 1000) { // Transition takes 1 second
-                this.currentRoomId = this.transitionTarget;
-                // Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Mark room visited on transition for fog-of-war
-                const room = this.rooms.get(this.currentRoomId);
-                if (room) room.visited = true;
-                this.transitioning = false;
-                this.systems.renderer.fadeIn();
-            }
+        if (!this.transitioning) return;
+        this.transitionTimer += deltaTime;
+        this.transitionAlpha = Math.min(1, this.transitionTimer / 0.5);
+        if (this.transitionTimer > 0.5) {
+            this.currentRoomId = this.transitionTarget;
+            const room = this.getCurrentRoom();
+            if (room) room.visited = true;
         }
-    }
-}
-
-// systems.js
-
-/**
- * Project Dragon Gameplay Systems
- * Handles logic, physics, and game state updates.
- */
-class ProjectDragonSystems {
-    constructor(callbacks) {
-        // ... (constructor remains mostly the same)
-        this.dungeon = new DungeonSystem(this);
-    }
-
-    setupInput() {
-        // ... (setupInput method remains the same)
-
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'ArrowRight' && !this.state.player.dead && !this.dungeon.transitioning) {
-                this.dungeon.transitionToRoom(this.dungeon.currentRoomId + 1);
-            }
-            // ... (other key events)
-        });
-    }
-
-    update(deltaTime) {
-        // ... (update method remains mostly the same)
-
-        this.dungeon.update(deltaTime);
-
-        if (!this.state.player.dead && !this.dungeon.transitioning) {
-            // ... (player movement and other updates)
-        }
-    }
-
-    render(renderer) {
-        // ... (render method remains mostly the same)
-
-        if (this.dungeon.rooms.has(this.dungeon.currentRoomId)) {
-            const room = this.dungeon.rooms.get(this.dungeon.currentRoomId);
-            renderer.drawRoom(room);
+        if (this.transitionTimer > 1.0) {
+            this.transitioning = false;
+            this.transitionAlpha = 0;
         }
     }
 }

@@ -1,6 +1,6 @@
 /**
- * Project Dragon — Combat System
- * Modified: 2026-02-15T14:30:00Z | Author: SLATE-CODER | Change: Implement d20 combat mechanics, enemy classes, turn-based battles, hit/miss calculation, damage display, and death animations.
+ * Project Phoenix — Combat System
+ * Modified: 2026-02-10T20:20:00-05:00 | Author: Claude Opus 4.6 | Change: Expand getPlayerStats to handle all 30 skills — combat, magic, chemistry, engineering bonuses
  *
  * d20-based turn-based combat with hit/miss, damage, and death.
  * Integrates with systems.js state and renderer.js for battle UI.
@@ -37,22 +37,59 @@ class CombatSystem {
         return total;
     }
 
-    /** Get player combat stats (including skill bonuses) */
+    /** Get player combat stats (including skill bonuses from all 30 skills) */
     getPlayerStats() {
         const p = this.systems.state.player;
         const skills = p.skills || {};
-        let atk = 3;  // Base attack modifier
-        let def = 10; // Base AC
+        let atk = 3;       // Base attack modifier
+        let def = 10;      // Base AC
         let dmgBonus = 0;
         let critRange = 20; // Natural 20 = crit
+        let healPerTurn = 0;
+        let bonusVsDragon = 0;
 
-        if (skills.power_strike) { dmgBonus += 2; }
-        if (skills.critical_hit) { critRange = 19; } // Crit on 19-20
-        if (skills.shield_block) { def += 2; }
-        if (skills.multi_hit) { atk += 1; }
+        // Core
         if (skills.survival) { def += 1; }
 
-        return { atk, def, dmgBonus, critRange, maxHp: p.stats.maxHp, hp: p.stats.hp };
+        // Combat branch
+        if (skills.power_strike) { dmgBonus += 2; }
+        if (skills.critical_hit) { critRange = 19; }    // Crit on 19-20
+        if (skills.shield_block) { def += 2; }
+        if (skills.multi_hit) { atk += 1; }
+        if (skills.berserker_rage) { dmgBonus += 4; def -= 2; } // Glass cannon
+        if (skills.assassinate) { critRange = Math.min(critRange, 17); } // Crit on 17-20
+        if (skills.fortress) { def += 4; }
+
+        // Magic branch
+        if (skills.fireball) { dmgBonus += 1; }         // Fire bonus
+        if (skills.heal) { healPerTurn = 2; }            // Regen per turn
+        if (skills.lightning) { atk += 1; }              // Shock precision
+        if (skills.meteor) { dmgBonus += 3; }            // AoE devastation
+        if (skills.chain_lightning) { atk += 2; }        // Multi-target
+        if (skills.resurrect) { healPerTurn += 3; }      // Strong regen
+
+        // Exploration branch (mostly non-combat, small bonuses)
+        if (skills.stealth) { atk += 1; }               // Sneak attack
+        if (skills.shadow_step) { def += 2; }            // Evasion
+
+        // Chemistry branch
+        if (skills.combustion) { dmgBonus += 1; }        // Fire dmg
+        if (skills.potion_craft) { healPerTurn += 1; }   // Potion regen
+        if (skills.steam_power) { atk += 1; }            // Mechanized strikes
+        if (skills.lightning_rod) { dmgBonus += 2; }     // Electric surge
+        if (skills.dragons_bane) { bonusVsDragon = 10; } // Dragon killer
+
+        // Engineering branch
+        if (skills.crossbow) { atk += 1; }              // Ranged accuracy
+        if (skills.fortify) { def += 2; }               // Structural defense
+        if (skills.fire_bolts) { dmgBonus += 2; }       // Incendiary bolts
+        if (skills.clockwork) { atk += 1; def += 1; }   // Companion assist
+        if (skills.grand_mechanism) { dmgBonus += 3; def += 3; } // Ultimate engineer
+
+        return {
+            atk, def, dmgBonus, critRange, healPerTurn, bonusVsDragon,
+            maxHp: p.stats.maxHp, hp: p.stats.hp
+        };
     }
 
     /** Start combat encounter with an enemy */
@@ -113,17 +150,34 @@ class CombatSystem {
 
         this.rollResult = { roll: attackRoll, total: totalAttack, target: enemy.ac };
 
+        // Dragon's Bane bonus
+        const dragonBonus = (enemy.name === 'Dragon' && stats.bonusVsDragon) ? stats.bonusVsDragon : 0;
+        const isCrit = attackRoll >= stats.critRange;
+
         if (attackRoll === 1) {
             // Critical miss
             this.log(`🎲 Rolled 1 — CRITICAL MISS!`);
         } else if (totalAttack >= enemy.ac) {
-            // Hit
-            const damage = this.roll(1, 8) + stats.dmgBonus;
+            // Hit — apply crit multiplier and dragon bonus
+            let damage = this.roll(1, 8) + stats.dmgBonus + dragonBonus;
+            if (isCrit) damage = Math.floor(damage * 2);
             enemy.hp = Math.max(0, enemy.hp - damage);
-            this.log(`🎲 Rolled ${attackRoll} — HIT! ${damage} damage`);
+            const tag = isCrit ? 'CRITICAL HIT' : 'HIT';
+            const dragonTag = dragonBonus > 0 ? " (Dragon's Bane!)" : '';
+            this.log(`🎲 Rolled ${attackRoll} — ${tag}! ${damage} damage${dragonTag}`);
         } else {
             // Miss
             this.log(`🎲 Rolled ${attackRoll} — MISS!`);
+        }
+
+        // Heal per turn (from heal/resurrect/potion_craft)
+        if (stats.healPerTurn > 0) {
+            const p = this.systems.state.player;
+            const healed = Math.min(stats.healPerTurn, p.stats.maxHp - p.stats.hp);
+            if (healed > 0) {
+                p.stats.hp += healed;
+                this.log(`💚 Regenerated ${healed} HP`);
+            }
         }
 
         if (enemy.hp <= 0) {
@@ -149,17 +203,18 @@ class CombatSystem {
         this.rollResult = { roll: attackRoll, total: totalAttack, target: playerStats.def };
 
         if (totalAttack >= playerStats.def) {
-            // Hit
+            // Hit — mutate actual player state, not the local copy
             const damage = enemy.dmg || this.roll(1, 6);
-            playerStats.hp = Math.max(0, playerStats.hp - damage);
+            const p = this.systems.state.player;
+            p.stats.hp = Math.max(0, p.stats.hp - damage);
             this.log(`🎲 ${enemy.name} rolled ${attackRoll} — HIT! ${damage} damage`);
         } else {
             // Miss
             this.log(`🎲 ${enemy.name} rolled ${attackRoll} — MISS!`);
         }
 
-        if (playerStats.hp <= 0) {
-            this.systems.onDeath();
+        if (this.systems.state.player.stats.hp <= 0) {
+            this.systems.die();
         } else {
             this.turnPhase = 'resolving';
             setTimeout(() => { this.playerTurn('idle'); }, 1000);
@@ -182,8 +237,7 @@ class CombatSystem {
         this.turn = 'player';
         this.turnPhase = 'idle';
 
-        // Display combat UI
-        this.systems.renderer.displayCombatUI(this.combatLog, this.currentEnemy);
+        // Combat UI is drawn by renderer during render loop — no explicit call needed
     }
 }
 
@@ -199,9 +253,6 @@ class Enemy {
     }
 }
 
-const SKELETON = new Enemy('Skeleton', 20, 12);
-const SLIME = new Enemy('Slime', 15, 10, 2, 4);
+const SKELETON = new Enemy('Skeleton', 20, 12, 3, 4, 15);
+const SLIME = new Enemy('Slime', 15, 10, 2, 3, 10);
 const DRAGON = new Enemy('Dragon', 100, 16, 8, 10, 50);
-
-// Export CombatSystem and enemy classes
-export { CombatSystem, SKELETON, SLIME, DRAGON };
