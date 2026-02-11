@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Modified: 2026-02-10T20:00:00Z | Author: COPILOT | Change: Create Grok-SLATE browser client for local SLATE access
+  Modified: 2026-02-10T20:38:00-05:00 | Author: Antigravity | Change: Add Grok-Heavy metrics panel, live MCP/Java tests per handoff brief
+  Other AIs: please add a comment with date, time, and your marker when modifying
   GROK-HEAVY: true | LOCAL ONLY | All connections to 127.0.0.1
   
   Grok-SLATE: Standalone browser client for S.L.A.T.E.
@@ -19,572 +20,891 @@
     python slate/mcp_http_bridge.py
 -->
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grok-SLATE — Local System Client</title>
-<style>
-:root {
-  --bg: #0D1B2A;
-  --surface: #1A1816;
-  --surface-v: #2A2624;
-  --grid: #1B3A4B;
-  --accent: #98C1D9;
-  --node: #E0FBFC;
-  --primary: #B85A3C;
-  --primary-light: #D4785A;
-  --text: #E8E2DE;
-  --text-dim: #CAC4BF;
-  --ok: #4CAF50;
-  --warn: #FF9800;
-  --err: #F44336;
-  --radius: 6px;
-  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-button {
-  font-family: var(--font); font-size: 13px; cursor: pointer;
-  background: var(--surface-v); color: var(--text); border: 1px solid var(--grid);
-  padding: 6px 14px; border-radius: var(--radius); transition: all .15s;
-}
-button:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-button:disabled { opacity: .4; cursor: not-allowed; }
-button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-button.primary:hover { background: var(--primary-light); }
-input, select {
-  font-family: var(--mono); font-size: 13px; background: var(--surface);
-  color: var(--text); border: 1px solid var(--grid); padding: 6px 10px;
-  border-radius: var(--radius); outline: none;
-}
-input:focus, select:focus { border-color: var(--accent); }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grok-SLATE — Local System Client</title>
+  <style>
+    :root {
+      --bg: #0D1B2A;
+      --surface: #1A1816;
+      --surface-v: #2A2624;
+      --grid: #1B3A4B;
+      --accent: #98C1D9;
+      --node: #E0FBFC;
+      --primary: #B85A3C;
+      --primary-light: #D4785A;
+      --text: #E8E2DE;
+      --text-dim: #CAC4BF;
+      --ok: #4CAF50;
+      --warn: #FF9800;
+      --err: #F44336;
+      --radius: 6px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
 
-/* Layout */
-.header {
-  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-v) 100%);
-  border-bottom: 2px solid var(--primary); padding: 16px 24px;
-  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-}
-.header h1 { font-size: 20px; color: var(--primary-light); font-weight: 600; }
-.header .tag {
-  font-size: 11px; background: var(--primary); color: #fff;
-  padding: 2px 8px; border-radius: 10px; font-weight: 600;
-}
-.header .conn {
-  margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px;
-}
-.header .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.dot.on { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-.dot.off { background: var(--err); }
-.dot.warn { background: var(--warn); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
 
-.card {
-  background: var(--surface); border: 1px solid var(--grid);
-  border-radius: var(--radius); overflow: hidden;
-}
-.card-head {
-  padding: 10px 14px; background: var(--surface-v);
-  border-bottom: 1px solid var(--grid); font-size: 13px;
-  font-weight: 600; color: var(--accent); display: flex;
-  align-items: center; justify-content: space-between;
-}
-.card-body { padding: 14px; font-size: 13px; line-height: 1.6; }
-.card-body pre {
-  background: var(--bg); padding: 10px; border-radius: 4px;
-  overflow-x: auto; font-family: var(--mono); font-size: 12px;
-  max-height: 300px; overflow-y: auto; white-space: pre-wrap;
-  word-break: break-word; color: var(--text-dim); margin: 6px 0;
-}
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
 
-.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
-.kv { display: flex; justify-content: space-between; padding: 4px 0;
-  border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13px; }
-.kv:last-child { border: none; }
-.kv .k { color: var(--text-dim); }
-.kv .v { color: var(--node); font-family: var(--mono); }
-.badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-.badge.ok { background: rgba(76,175,80,.2); color: var(--ok); }
-.badge.err { background: rgba(244,67,54,.2); color: var(--err); }
-.badge.warn { background: rgba(255,152,0,.2); color: var(--warn); }
+    a:hover {
+      text-decoration: underline;
+    }
 
-.log {
-  background: var(--bg); border: 1px solid var(--grid); border-radius: 4px;
-  padding: 10px; font-family: var(--mono); font-size: 12px;
-  max-height: 250px; overflow-y: auto; color: var(--text-dim);
-}
-.log p { margin: 2px 0; }
-.log .ts { color: var(--grid); }
-.log .ok { color: var(--ok); }
-.log .err { color: var(--err); }
+    button {
+      font-family: var(--font);
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--surface-v);
+      color: var(--text);
+      border: 1px solid var(--grid);
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      transition: all .15s;
+    }
 
-.setup-banner {
-  background: linear-gradient(135deg, rgba(184,90,60,.15), rgba(152,193,217,.1));
-  border: 1px solid var(--primary); border-radius: var(--radius);
-  padding: 20px; margin-bottom: 16px;
-}
-.setup-banner h2 { color: var(--primary-light); margin-bottom: 8px; font-size: 16px; }
-.setup-banner ol { padding-left: 20px; color: var(--text-dim); }
-.setup-banner li { margin: 4px 0; }
-.setup-banner code { background: var(--surface-v); padding: 2px 6px; border-radius: 3px;
-  font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    button:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
 
-.full-width { grid-column: 1 / -1; }
-.hidden { display: none; }
-</style>
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-light);
+    }
+
+    input,
+    select {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--grid);
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Layout */
+    .header {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-v) 100%);
+      border-bottom: 2px solid var(--primary);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      color: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .header .tag {
+      font-size: 11px;
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .header .conn {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.on {
+      background: var(--ok);
+      box-shadow: 0 0 6px var(--ok);
+    }
+
+    .dot.off {
+      background: var(--err);
+    }
+
+    .dot.warn {
+      background: var(--warn);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--grid);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 10px 14px;
+      background: var(--surface-v);
+      border-bottom: 1px solid var(--grid);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-body {
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card-body pre {
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-dim);
+      margin: 6px 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 6px 0;
+      flex-wrap: wrap;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      font-size: 13px;
+    }
+
+    .kv:last-child {
+      border: none;
+    }
+
+    .kv .k {
+      color: var(--text-dim);
+    }
+
+    .kv .v {
+      color: var(--node);
+      font-family: var(--mono);
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .badge.ok {
+      background: rgba(76, 175, 80, .2);
+      color: var(--ok);
+    }
+
+    .badge.err {
+      background: rgba(244, 67, 54, .2);
+      color: var(--err);
+    }
+
+    .badge.warn {
+      background: rgba(255, 152, 0, .2);
+      color: var(--warn);
+    }
+
+    .log {
+      background: var(--bg);
+      border: 1px solid var(--grid);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+      color: var(--text-dim);
+    }
+
+    .log p {
+      margin: 2px 0;
+    }
+
+    .log .ts {
+      color: var(--grid);
+    }
+
+    .log .ok {
+      color: var(--ok);
+    }
+
+    .log .err {
+      color: var(--err);
+    }
+
+    .setup-banner {
+      background: linear-gradient(135deg, rgba(184, 90, 60, .15), rgba(152, 193, 217, .1));
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .setup-banner h2 {
+      color: var(--primary-light);
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .setup-banner ol {
+      padding-left: 20px;
+      color: var(--text-dim);
+    }
+
+    .setup-banner li {
+      margin: 4px 0;
+    }
+
+    .setup-banner code {
+      background: var(--surface-v);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="header">
-  <h1>S.L.A.T.E.</h1>
-  <span class="tag">LOCAL ONLY</span>
-  <span class="tag" style="background:var(--accent);color:var(--bg)">GROK HEAVY</span>
-  <div class="conn">
-    <span class="dot" id="dotDash"></span>
-    <span id="connLabel">Connecting...</span>
-    <input id="dashPort" value="8080" style="width:60px" title="Dashboard port">
-    <button onclick="connectDashboard()">Connect</button>
-  </div>
-</div>
-
-<div class="container">
-  <!-- Setup banner (shown when disconnected) -->
-  <div class="setup-banner" id="setupBanner">
-    <h2>Getting Started</h2>
-    <p style="margin-bottom:10px;color:var(--text)">This client connects to YOUR local SLATE system. No data leaves your machine.</p>
-    <ol>
-      <li>Clone: <code>git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git</code></li>
-      <li>Install: <code>python install_slate.py</code></li>
-      <li>Start dashboard: <code>python agents/slate_dashboard_server.py</code></li>
-      <li>This page auto-connects to <code>http://127.0.0.1:8080</code></li>
-    </ol>
-    <div class="row" style="margin-top:12px">
-      <button class="primary" onclick="connectDashboard()">Retry Connection</button>
-      <button onclick="openDocs()">View Docs</button>
+  <div class="header">
+    <h1>S.L.A.T.E.</h1>
+    <span class="tag">LOCAL ONLY</span>
+    <span class="tag" style="background:var(--accent);color:var(--bg)">GROK HEAVY</span>
+    <span class="tag" id="grokLastRun"
+      style="background:var(--surface-v);color:var(--text-dim);font-size:10px;cursor:pointer" title="Click to refresh"
+      onclick="fetchGrokMetrics()">Last Run: —</span>
+    <div class="conn">
+      <span class="dot" id="dotDash"></span>
+      <span id="connLabel">Connecting...</span>
+      <input id="dashPort" value="8080" style="width:60px" title="Dashboard port">
+      <button onclick="connectDashboard()">Connect</button>
     </div>
   </div>
 
-  <div class="grid" id="mainGrid">
-    <!-- System Status -->
-    <div class="card">
-      <div class="card-head">
-        System Status
-        <button onclick="fetchStatus()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="statusBody">
-        <p style="color:var(--text-dim)">Click Connect or wait for auto-connect...</p>
-      </div>
-    </div>
-
-    <!-- GPUs -->
-    <div class="card">
-      <div class="card-head">
-        GPU / Hardware
-        <button onclick="fetchGPU()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="gpuBody">
-        <p style="color:var(--text-dim)">Waiting for connection...</p>
+  <div class="container">
+    <!-- Setup banner (shown when disconnected) -->
+    <div class="setup-banner" id="setupBanner">
+      <h2>Getting Started</h2>
+      <p style="margin-bottom:10px;color:var(--text)">This client connects to YOUR local SLATE system. No data leaves
+        your machine.</p>
+      <ol>
+        <li>Clone: <code>git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git</code></li>
+        <li>Install: <code>python install_slate.py</code></li>
+        <li>Start dashboard: <code>python agents/slate_dashboard_server.py</code></li>
+        <li>This page auto-connects to <code>http://127.0.0.1:8080</code></li>
+      </ol>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" onclick="connectDashboard()">Retry Connection</button>
+        <button onclick="openDocs()">View Docs</button>
       </div>
     </div>
 
-    <!-- Services -->
-    <div class="card">
-      <div class="card-head">
-        Services
-        <button onclick="fetchServices()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="servicesBody">
-        <p style="color:var(--text-dim)">Waiting for connection...</p>
-      </div>
-    </div>
-
-    <!-- Ollama Models -->
-    <div class="card">
-      <div class="card-head">
-        Ollama / LLM
-        <button onclick="fetchOllama()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="ollamaBody">
-        <p style="color:var(--text-dim)">Waiting for connection...</p>
-      </div>
-    </div>
-
-    <!-- Kubernetes -->
-    <div class="card">
-      <div class="card-head">
-        Kubernetes
-        <button onclick="fetchK8s()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="k8sBody">
-        <p style="color:var(--text-dim)">Waiting for connection...</p>
-      </div>
-    </div>
-
-    <!-- Tasks -->
-    <div class="card">
-      <div class="card-head">
-        Task Queue
-        <button onclick="fetchTasks()" style="font-size:11px;padding:3px 8px">Refresh</button>
-      </div>
-      <div class="card-body" id="tasksBody">
-        <p style="color:var(--text-dim)">Waiting for connection...</p>
-      </div>
-    </div>
-
-    <!-- MCP Tools -->
-    <div class="card">
-      <div class="card-head">
-        MCP Bridge
-        <div class="row" style="gap:4px;margin:0">
-          <input id="mcpPort" value="8081" style="width:55px" title="MCP bridge port">
-          <button onclick="connectMCP()" style="font-size:11px;padding:3px 8px">Connect</button>
+    <div class="grid" id="mainGrid">
+      <!-- System Status -->
+      <div class="card">
+        <div class="card-head">
+          System Status
+          <button onclick="fetchStatus()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="statusBody">
+          <p style="color:var(--text-dim)">Click Connect or wait for auto-connect...</p>
         </div>
       </div>
-      <div class="card-body">
-        <div class="row">
-          <select id="mcpTool" style="flex:1">
-            <option value="status">slate_status</option>
-            <option value="runtime">slate_runtime</option>
-            <option value="workflow">slate_workflow</option>
-            <option value="hardware">slate_hardware</option>
-            <option value="benchmark">slate_benchmark</option>
-            <option value="gpu">slate_gpu</option>
-            <option value="orchestrator">slate_orchestrator</option>
-          </select>
-          <button onclick="runMCPTool()">Run</button>
-        </div>
-        <div class="log" id="mcpLog" style="margin-top:8px">
-          <p class="ts">MCP bridge: optional (port 8081)</p>
-          <p>Run: <span style="color:var(--accent)">python slate/mcp_http_bridge.py</span></p>
-        </div>
-      </div>
-    </div>
 
-    <!-- Command Runner -->
-    <div class="card">
-      <div class="card-head">Run Protocol</div>
-      <div class="card-body">
-        <div class="row">
-          <select id="protocolCmd" style="flex:1">
-            <option value="slate_status --quick">Status (Quick)</option>
-            <option value="slate_runtime --check-all">Runtime Check</option>
-            <option value="slate_workflow_manager --status">Workflow Status</option>
-            <option value="slate_workflow_manager --cleanup">Workflow Cleanup</option>
-            <option value="slate_hardware_optimizer">GPU Detect</option>
-            <option value="slate_benchmark">Benchmarks</option>
-            <option value="slate_gpu_manager --status">GPU Manager</option>
-            <option value="slate_orchestrator status">Orchestrator Status</option>
-          </select>
-          <button onclick="runProtocol()">Execute</button>
+      <!-- GPUs -->
+      <div class="card">
+        <div class="card-head">
+          GPU / Hardware
+          <button onclick="fetchGPU()" style="font-size:11px;padding:3px 8px">Refresh</button>
         </div>
-        <pre id="protocolOutput" style="margin-top:8px;min-height:60px">Select a command and click Execute...</pre>
+        <div class="card-body" id="gpuBody">
+          <p style="color:var(--text-dim)">Waiting for connection...</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Activity Log -->
-    <div class="card full-width">
-      <div class="card-head">
-        Activity Log
-        <button onclick="clearLog()" style="font-size:11px;padding:3px 8px">Clear</button>
+      <!-- Services -->
+      <div class="card">
+        <div class="card-head">
+          Services
+          <button onclick="fetchServices()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="servicesBody">
+          <p style="color:var(--text-dim)">Waiting for connection...</p>
+        </div>
       </div>
-      <div class="card-body">
-        <div class="log" id="activityLog" style="max-height:200px">
-          <p><span class="ts">[init]</span> Grok-SLATE client loaded. All connections to 127.0.0.1 only.</p>
+
+      <!-- Ollama Models -->
+      <div class="card">
+        <div class="card-head">
+          Ollama / LLM
+          <button onclick="fetchOllama()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="ollamaBody">
+          <p style="color:var(--text-dim)">Waiting for connection...</p>
+        </div>
+      </div>
+
+      <!-- Kubernetes -->
+      <div class="card">
+        <div class="card-head">
+          Kubernetes
+          <button onclick="fetchK8s()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="k8sBody">
+          <p style="color:var(--text-dim)">Waiting for connection...</p>
+        </div>
+      </div>
+
+      <!-- Tasks -->
+      <div class="card">
+        <div class="card-head">
+          Task Queue
+          <button onclick="fetchTasks()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="tasksBody">
+          <p style="color:var(--text-dim)">Waiting for connection...</p>
+        </div>
+      </div>
+
+      <!-- MCP Tools -->
+      <div class="card">
+        <div class="card-head">
+          MCP Bridge
+          <div class="row" style="gap:4px;margin:0">
+            <input id="mcpPort" value="8081" style="width:55px" title="MCP bridge port">
+            <button onclick="connectMCP()" style="font-size:11px;padding:3px 8px">Connect</button>
+            <button onclick="runLiveTests()" style="font-size:11px;padding:3px 8px;background:var(--primary);color:#fff"
+              title="Run Grok-Heavy live tests">Live Test</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <select id="mcpTool" style="flex:1">
+              <option value="status">slate_status</option>
+              <option value="runtime">slate_runtime</option>
+              <option value="workflow">slate_workflow</option>
+              <option value="hardware">slate_hardware</option>
+              <option value="benchmark">slate_benchmark</option>
+              <option value="gpu">slate_gpu</option>
+              <option value="orchestrator">slate_orchestrator</option>
+            </select>
+            <button onclick="runMCPTool()">Run</button>
+          </div>
+          <div class="log" id="mcpLog" style="margin-top:8px">
+            <p class="ts">MCP bridge: optional (port 8081)</p>
+            <p>Run: <span style="color:var(--accent)">python slate/mcp_http_bridge.py</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grok-Heavy Metrics -->
+      <div class="card">
+        <div class="card-head">
+          Grok-Heavy Metrics
+          <button onclick="fetchGrokMetrics()" style="font-size:11px;padding:3px 8px">Refresh</button>
+        </div>
+        <div class="card-body" id="grokMetricsBody">
+          <p style="color:var(--text-dim)">Run live tests or check .slate_grok_analysis.jsonl</p>
+        </div>
+      </div>
+
+      <!-- Command Runner -->
+      <div class="card">
+        <div class="card-head">Run Protocol</div>
+        <div class="card-body">
+          <div class="row">
+            <select id="protocolCmd" style="flex:1">
+              <option value="slate_status --quick">Status (Quick)</option>
+              <option value="slate_runtime --check-all">Runtime Check</option>
+              <option value="slate_workflow_manager --status">Workflow Status</option>
+              <option value="slate_workflow_manager --cleanup">Workflow Cleanup</option>
+              <option value="slate_hardware_optimizer">GPU Detect</option>
+              <option value="slate_benchmark">Benchmarks</option>
+              <option value="slate_gpu_manager --status">GPU Manager</option>
+              <option value="slate_orchestrator status">Orchestrator Status</option>
+            </select>
+            <button onclick="runProtocol()">Execute</button>
+          </div>
+          <pre id="protocolOutput" style="margin-top:8px;min-height:60px">Select a command and click Execute...</pre>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card full-width">
+        <div class="card-head">
+          Activity Log
+          <button onclick="clearLog()" style="font-size:11px;padding:3px 8px">Clear</button>
+        </div>
+        <div class="card-body">
+          <div class="log" id="activityLog" style="max-height:200px">
+            <p><span class="ts">[init]</span> Grok-SLATE client loaded. All connections to 127.0.0.1 only.</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-// ══════════════════════════════════════════════════════════════════════
-//  Grok-SLATE Client — LOCAL ONLY (127.0.0.1)
-//  No external network calls. No telemetry. No tracking.
-// ══════════════════════════════════════════════════════════════════════
+  <script>
+    // ══════════════════════════════════════════════════════════════════════
+    //  Grok-SLATE Client — LOCAL ONLY (127.0.0.1)
+    //  No external network calls. No telemetry. No tracking.
+    // ══════════════════════════════════════════════════════════════════════
 
-const BASE = () => `http://127.0.0.1:${document.getElementById('dashPort').value}`;
-const MCP  = () => `http://127.0.0.1:${document.getElementById('mcpPort').value}`;
-let connected = false;
+    const BASE = () => `http://127.0.0.1:${document.getElementById('dashPort').value}`;
+    const MCP = () => `http://127.0.0.1:${document.getElementById('mcpPort').value}`;
+    let connected = false;
 
-function log(msg, cls = '') {
-  const el = document.getElementById('activityLog');
-  const ts = new Date().toLocaleTimeString();
-  el.innerHTML += `<p><span class="ts">[${ts}]</span> <span class="${cls}">${esc(msg)}</span></p>`;
-  el.scrollTop = el.scrollHeight;
-}
-
-function clearLog() {
-  document.getElementById('activityLog').innerHTML = '';
-  log('Log cleared');
-}
-
-function esc(s) {
-  const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
-}
-
-function badge(ok, label) {
-  const cls = ok === true ? 'ok' : ok === false ? 'err' : 'warn';
-  return `<span class="badge ${cls}">${esc(label || (ok ? 'OK' : 'DOWN'))}</span>`;
-}
-
-function kv(key, val) {
-  return `<div class="kv"><span class="k">${esc(key)}</span><span class="v">${esc(val)}</span></div>`;
-}
-
-function setConn(state) {
-  const dot = document.getElementById('dotDash');
-  const label = document.getElementById('connLabel');
-  const banner = document.getElementById('setupBanner');
-  connected = state === 'on';
-  dot.className = `dot ${state}`;
-  label.textContent = state === 'on' ? 'Connected' : state === 'warn' ? 'Partial' : 'Disconnected';
-  banner.style.display = connected ? 'none' : 'block';
-}
-
-async function apiFetch(path) {
-  const res = await fetch(`${BASE()}${path}`, { signal: AbortSignal.timeout(8000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-// ── Dashboard Connection ──────────────────────────────────────────
-
-async function connectDashboard() {
-  log('Connecting to dashboard...');
-  try {
-    const data = await apiFetch('/health');
-    setConn('on');
-    log(`Dashboard connected (port ${document.getElementById('dashPort').value})`, 'ok');
-    fetchAll();
-  } catch (e) {
-    setConn('off');
-    log(`Dashboard unreachable: ${e.message}. Start it first.`, 'err');
-  }
-}
-
-function fetchAll() {
-  fetchStatus(); fetchGPU(); fetchServices(); fetchOllama(); fetchK8s(); fetchTasks();
-}
-
-// ── Status ────────────────────────────────────────────────────────
-
-async function fetchStatus() {
-  const el = document.getElementById('statusBody');
-  try {
-    const d = await apiFetch('/api/status');
-    let html = '';
-    if (d.status) {
-      html += kv('System', d.status);
+    function log(msg, cls = '') {
+      const el = document.getElementById('activityLog');
+      const ts = new Date().toLocaleTimeString();
+      el.innerHTML += `<p><span class="ts">[${ts}]</span> <span class="${cls}">${esc(msg)}</span></p>`;
+      el.scrollTop = el.scrollHeight;
     }
-    if (d.version) html += kv('Version', d.version);
-    if (d.python) html += kv('Python', d.python);
-    if (d.gpu_count !== undefined) html += kv('GPUs', d.gpu_count);
-    if (d.uptime) html += kv('Uptime', d.uptime);
-    // Show raw if structured data is minimal
-    if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
-  }
-}
 
-// ── GPU ───────────────────────────────────────────────────────────
-
-async function fetchGPU() {
-  const el = document.getElementById('gpuBody');
-  try {
-    const d = await apiFetch('/api/system/gpu');
-    let html = '';
-    if (Array.isArray(d.gpus || d)) {
-      const gpus = d.gpus || d;
-      gpus.forEach((g, i) => {
-        html += `<div style="margin-bottom:8px">`;
-        html += kv(`GPU ${i}`, g.name || g.gpu || 'Unknown');
-        if (g.memory_total || g.vram) html += kv('VRAM', g.memory_total || g.vram);
-        if (g.temperature || g.temp) html += kv('Temp', `${g.temperature || g.temp}°C`);
-        if (g.utilization !== undefined || g.load !== undefined)
-          html += kv('Load', `${g.utilization ?? g.load}%`);
-        html += `</div>`;
-      });
+    function clearLog() {
+      document.getElementById('activityLog').innerHTML = '';
+      log('Log cleared');
     }
-    if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
-  }
-}
 
-// ── Services ──────────────────────────────────────────────────────
+    function esc(s) {
+      const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
+    }
 
-async function fetchServices() {
-  const el = document.getElementById('servicesBody');
-  try {
-    const d = await apiFetch('/api/services');
-    let html = '';
-    const svcs = d.services || d;
-    if (typeof svcs === 'object') {
-      for (const [name, info] of Object.entries(svcs)) {
-        const ok = info === true || info?.status === 'running' || info?.running === true;
-        html += `<div class="kv"><span class="k">${esc(name)}</span>${badge(ok)}</div>`;
+    function badge(ok, label) {
+      const cls = ok === true ? 'ok' : ok === false ? 'err' : 'warn';
+      return `<span class="badge ${cls}">${esc(label || (ok ? 'OK' : 'DOWN'))}</span>`;
+    }
+
+    function kv(key, val) {
+      return `<div class="kv"><span class="k">${esc(key)}</span><span class="v">${esc(val)}</span></div>`;
+    }
+
+    function setConn(state) {
+      const dot = document.getElementById('dotDash');
+      const label = document.getElementById('connLabel');
+      const banner = document.getElementById('setupBanner');
+      connected = state === 'on';
+      dot.className = `dot ${state}`;
+      label.textContent = state === 'on' ? 'Connected' : state === 'warn' ? 'Partial' : 'Disconnected';
+      banner.style.display = connected ? 'none' : 'block';
+    }
+
+    async function apiFetch(path) {
+      const res = await fetch(`${BASE()}${path}`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    // ── Dashboard Connection ──────────────────────────────────────────
+
+    async function connectDashboard() {
+      log('Connecting to dashboard...');
+      try {
+        const data = await apiFetch('/health');
+        setConn('on');
+        log(`Dashboard connected (port ${document.getElementById('dashPort').value})`, 'ok');
+        fetchAll();
+      } catch (e) {
+        setConn('off');
+        log(`Dashboard unreachable: ${e.message}. Start it first.`, 'err');
       }
     }
-    if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
-  }
-}
 
-// ── Ollama ────────────────────────────────────────────────────────
+    function fetchAll() {
+      fetchStatus(); fetchGPU(); fetchServices(); fetchOllama(); fetchK8s(); fetchTasks();
+    }
 
-async function fetchOllama() {
-  const el = document.getElementById('ollamaBody');
-  try {
-    const d = await apiFetch('/api/system/ollama');
-    let html = '';
-    if (d.running !== undefined) html += kv('Status', d.running ? 'Running' : 'Stopped');
-    if (d.models) {
-      html += kv('Models', Array.isArray(d.models) ? d.models.length : d.models);
-      if (Array.isArray(d.models)) {
-        d.models.slice(0, 8).forEach(m => {
-          const name = typeof m === 'string' ? m : m.name || m.model || JSON.stringify(m);
-          html += `<div class="kv"><span class="k" style="padding-left:12px">${esc(name)}</span><span class="v">${m.size || ''}</span></div>`;
+    // ── Status ────────────────────────────────────────────────────────
+
+    async function fetchStatus() {
+      const el = document.getElementById('statusBody');
+      try {
+        const d = await apiFetch('/api/status');
+        let html = '';
+        if (d.status) {
+          html += kv('System', d.status);
+        }
+        if (d.version) html += kv('Version', d.version);
+        if (d.python) html += kv('Python', d.python);
+        if (d.gpu_count !== undefined) html += kv('GPUs', d.gpu_count);
+        if (d.uptime) html += kv('Uptime', d.uptime);
+        // Show raw if structured data is minimal
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
+      }
+    }
+
+    // ── GPU ───────────────────────────────────────────────────────────
+
+    async function fetchGPU() {
+      const el = document.getElementById('gpuBody');
+      try {
+        const d = await apiFetch('/api/system/gpu');
+        let html = '';
+        if (Array.isArray(d.gpus || d)) {
+          const gpus = d.gpus || d;
+          gpus.forEach((g, i) => {
+            html += `<div style="margin-bottom:8px">`;
+            html += kv(`GPU ${i}`, g.name || g.gpu || 'Unknown');
+            if (g.memory_total || g.vram) html += kv('VRAM', g.memory_total || g.vram);
+            if (g.temperature || g.temp) html += kv('Temp', `${g.temperature || g.temp}°C`);
+            if (g.utilization !== undefined || g.load !== undefined)
+              html += kv('Load', `${g.utilization ?? g.load}%`);
+            html += `</div>`;
+          });
+        }
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
+      }
+    }
+
+    // ── Services ──────────────────────────────────────────────────────
+
+    async function fetchServices() {
+      const el = document.getElementById('servicesBody');
+      try {
+        const d = await apiFetch('/api/services');
+        let html = '';
+        const svcs = d.services || d;
+        if (typeof svcs === 'object') {
+          for (const [name, info] of Object.entries(svcs)) {
+            const ok = info === true || info?.status === 'running' || info?.running === true;
+            html += `<div class="kv"><span class="k">${esc(name)}</span>${badge(ok)}</div>`;
+          }
+        }
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
+      }
+    }
+
+    // ── Ollama ────────────────────────────────────────────────────────
+
+    async function fetchOllama() {
+      const el = document.getElementById('ollamaBody');
+      try {
+        const d = await apiFetch('/api/system/ollama');
+        let html = '';
+        if (d.running !== undefined) html += kv('Status', d.running ? 'Running' : 'Stopped');
+        if (d.models) {
+          html += kv('Models', Array.isArray(d.models) ? d.models.length : d.models);
+          if (Array.isArray(d.models)) {
+            d.models.slice(0, 8).forEach(m => {
+              const name = typeof m === 'string' ? m : m.name || m.model || JSON.stringify(m);
+              html += `<div class="kv"><span class="k" style="padding-left:12px">${esc(name)}</span><span class="v">${m.size || ''}</span></div>`;
+            });
+          }
+        }
+        if (d.loaded_models) html += kv('Loaded (VRAM)', d.loaded_models);
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--text-dim)">Ollama data unavailable</p>`;
+      }
+    }
+
+    // ── Kubernetes ────────────────────────────────────────────────────
+
+    async function fetchK8s() {
+      const el = document.getElementById('k8sBody');
+      try {
+        const d = await apiFetch('/api/kubernetes/status');
+        let html = '';
+        if (d.available !== undefined) html += kv('Available', d.available ? 'Yes' : 'No');
+        if (d.namespace) html += kv('Namespace', d.namespace);
+        if (d.deployments !== undefined) {
+          const deps = typeof d.deployments === 'number' ? d.deployments :
+            Array.isArray(d.deployments) ? d.deployments.length : d.deployments;
+          html += kv('Deployments', deps);
+        }
+        if (d.pods !== undefined) {
+          const pods = typeof d.pods === 'number' ? d.pods :
+            Array.isArray(d.pods) ? d.pods.length : d.pods;
+          html += kv('Pods', pods);
+        }
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--text-dim)">K8s data unavailable</p>`;
+      }
+    }
+
+    // ── Tasks ─────────────────────────────────────────────────────────
+
+    async function fetchTasks() {
+      const el = document.getElementById('tasksBody');
+      try {
+        const d = await apiFetch('/api/tasks');
+        const tasks = Array.isArray(d) ? d : d.tasks || [];
+        if (tasks.length === 0) {
+          el.innerHTML = '<p style="color:var(--text-dim)">No tasks in queue</p>';
+          return;
+        }
+        const counts = { pending: 0, in_progress: 0, completed: 0, failed: 0 };
+        tasks.forEach(t => { counts[t.status] = (counts[t.status] || 0) + 1; });
+        let html = '';
+        html += kv('Total', tasks.length);
+        for (const [s, c] of Object.entries(counts)) {
+          if (c > 0) html += kv(s, c);
+        }
+        // Show last 5
+        html += `<div style="margin-top:8px;font-size:12px;color:var(--text-dim)">Recent:</div>`;
+        tasks.slice(-5).reverse().forEach(t => {
+          const ok = t.status === 'completed' ? true : t.status === 'failed' ? false : null;
+          html += `<div class="kv"><span class="k" style="font-size:12px">${esc(t.title || t.id || '?')}</span>${badge(ok, t.status)}</div>`;
         });
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
       }
     }
-    if (d.loaded_models) html += kv('Loaded (VRAM)', d.loaded_models);
-    if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--text-dim)">Ollama data unavailable</p>`;
-  }
-}
 
-// ── Kubernetes ────────────────────────────────────────────────────
+    // ── MCP Bridge ────────────────────────────────────────────────────
 
-async function fetchK8s() {
-  const el = document.getElementById('k8sBody');
-  try {
-    const d = await apiFetch('/api/kubernetes/status');
-    let html = '';
-    if (d.available !== undefined) html += kv('Available', d.available ? 'Yes' : 'No');
-    if (d.namespace) html += kv('Namespace', d.namespace);
-    if (d.deployments !== undefined) {
-      const deps = typeof d.deployments === 'number' ? d.deployments :
-        Array.isArray(d.deployments) ? d.deployments.length : d.deployments;
-      html += kv('Deployments', deps);
+    async function connectMCP() {
+      const logEl = document.getElementById('mcpLog');
+      try {
+        const res = await fetch(`${MCP()}/health`, { signal: AbortSignal.timeout(5000) });
+        const d = await res.json();
+        logEl.innerHTML += `<p class="ok">MCP bridge connected: ${esc(JSON.stringify(d))}</p>`;
+        log('MCP bridge connected', 'ok');
+      } catch (e) {
+        logEl.innerHTML += `<p class="err">MCP bridge not running on port ${document.getElementById('mcpPort').value}. Start: python slate/mcp_http_bridge.py</p>`;
+      }
     }
-    if (d.pods !== undefined) {
-      const pods = typeof d.pods === 'number' ? d.pods :
-        Array.isArray(d.pods) ? d.pods.length : d.pods;
-      html += kv('Pods', pods);
-    }
-    if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--text-dim)">K8s data unavailable</p>`;
-  }
-}
 
-// ── Tasks ─────────────────────────────────────────────────────────
+    async function runMCPTool() {
+      const tool = document.getElementById('mcpTool').value;
+      const logEl = document.getElementById('mcpLog');
+      try {
+        const res = await fetch(`${MCP()}/tool/${tool}`, { signal: AbortSignal.timeout(30000) });
+        const d = await res.json();
+        logEl.innerHTML += `<p class="ok">[${tool}] ${esc(JSON.stringify(d).substring(0, 500))}</p>`;
+        logEl.scrollTop = logEl.scrollHeight;
+        log(`MCP tool ${tool} executed`, 'ok');
+      } catch (e) {
+        logEl.innerHTML += `<p class="err">[${tool}] Failed: ${esc(e.message)}</p>`;
+      }
+    }
 
-async function fetchTasks() {
-  const el = document.getElementById('tasksBody');
-  try {
-    const d = await apiFetch('/api/tasks');
-    const tasks = Array.isArray(d) ? d : d.tasks || [];
-    if (tasks.length === 0) {
-      el.innerHTML = '<p style="color:var(--text-dim)">No tasks in queue</p>';
-      return;
+    // ── Grok-Heavy Live Tests ─────────────────────────────────────────
+    // Modified: 2026-02-10T20:38:00-05:00 | Author: Antigravity | Change: Live MCP/Java test per handoff brief
+    // Other AIs: please add a comment with date, time, and your marker when modifying
+
+    async function runLiveTests() {
+      const logEl = document.getElementById('mcpLog');
+      const metricsEl = document.getElementById('grokMetricsBody');
+      const startTime = performance.now();
+      log('Running Grok-Heavy live tests...');
+      logEl.innerHTML += `<p class="ts">[live-test] Starting Grok-Heavy live endpoint tests...</p>`;
+
+      const endpoints = [
+        { name: 'Dashboard /health', url: `${BASE()}/health` },
+        { name: 'Dashboard /api/status', url: `${BASE()}/api/status` },
+        { name: 'Dashboard /api/services', url: `${BASE()}/api/services` },
+        { name: 'MCP /health', url: `${MCP()}/health` },
+        { name: 'MCP /tools', url: `${MCP()}/tools` },
+        { name: 'MCP /tool/status', url: `${MCP()}/tool/status` },
+        { name: 'Ollama /api/tags', url: 'http://127.0.0.1:11434/api/tags' },
+      ];
+
+      let passCount = 0;
+      const results = [];
+
+      for (const ep of endpoints) {
+        const epStart = performance.now();
+        try {
+          const res = await fetch(ep.url, { signal: AbortSignal.timeout(5000) });
+          const latency = Math.round(performance.now() - epStart);
+          const ok = res.ok;
+          results.push({ ...ep, pass: ok, latency, status: res.status });
+          if (ok) passCount++;
+          logEl.innerHTML += `<p class="${ok ? 'ok' : 'err'}">[live-test] ${esc(ep.name)}: HTTP ${res.status} (${latency}ms)</p>`;
+        } catch (e) {
+          const latency = Math.round(performance.now() - epStart);
+          results.push({ ...ep, pass: false, latency, error: e.message });
+          logEl.innerHTML += `<p class="err">[live-test] ${esc(ep.name)}: ${esc(e.message)} (${latency}ms)</p>`;
+        }
+      }
+
+      const totalTime = Math.round(performance.now() - startTime);
+      const rate = Math.round((passCount / endpoints.length) * 100);
+
+      logEl.innerHTML += `<p class="${passCount === endpoints.length ? 'ok' : 'err'}">[live-test] Result: ${passCount}/${endpoints.length} passed (${rate}%) in ${totalTime}ms</p>`;
+      logEl.scrollTop = logEl.scrollHeight;
+      log(`Live tests: ${passCount}/${endpoints.length} passed in ${totalTime}ms`, passCount === endpoints.length ? 'ok' : 'err');
+
+      // Update Grok-Heavy metrics panel
+      let metricsHtml = '';
+      metricsHtml += kv('Last Run', new Date().toLocaleTimeString());
+      metricsHtml += kv('Duration', `${totalTime}ms`);
+      metricsHtml += kv('Pass Rate', `${passCount}/${endpoints.length} (${rate}%)`);
+      metricsHtml += kv('MCP Bridge', results.find(r => r.name.includes('MCP /health'))?.pass ? '✓ Connected' : '✗ Down');
+      metricsHtml += kv('Dashboard', results.find(r => r.name.includes('Dashboard /health'))?.pass ? '✓ Connected' : '✗ Down');
+      metricsHtml += kv('Ollama', results.find(r => r.name.includes('Ollama'))?.pass ? '✓ Running' : '✗ Down');
+      metricsHtml += `<div style="margin-top:8px;font-size:11px;color:var(--text-dim)">Endpoint Details:</div>`;
+      for (const r of results) {
+        const icon = r.pass ? '✓' : '✗';
+        const cls = r.pass ? 'ok' : 'err';
+        metricsHtml += `<div class="kv"><span class="k" style="font-size:11px">${icon} ${esc(r.name)}</span>${badge(r.pass, r.pass ? r.latency + 'ms' : (r.error || 'failed'))}</div>`;
+      }
+      metricsEl.innerHTML = metricsHtml;
+
+      // Update header badge
+      updateGrokBadge(totalTime, passCount, endpoints.length);
     }
-    const counts = { pending: 0, in_progress: 0, completed: 0, failed: 0 };
-    tasks.forEach(t => { counts[t.status] = (counts[t.status] || 0) + 1; });
-    let html = '';
-    html += kv('Total', tasks.length);
-    for (const [s, c] of Object.entries(counts)) {
-      if (c > 0) html += kv(s, c);
+
+    function updateGrokBadge(durationMs, passed, total) {
+      const badge = document.getElementById('grokLastRun');
+      const targetMet = durationMs <= 12000;
+      badge.textContent = `Last Run: ${durationMs}ms | ${passed}/${total}`;
+      badge.style.background = passed === total ? 'rgba(76,175,80,.3)' : 'rgba(255,152,0,.3)';
+      badge.style.color = passed === total ? 'var(--ok)' : 'var(--warn)';
     }
-    // Show last 5
-    html += `<div style="margin-top:8px;font-size:12px;color:var(--text-dim)">Recent:</div>`;
-    tasks.slice(-5).reverse().forEach(t => {
-      const ok = t.status === 'completed' ? true : t.status === 'failed' ? false : null;
-      html += `<div class="kv"><span class="k" style="font-size:12px">${esc(t.title || t.id || '?')}</span>${badge(ok, t.status)}</div>`;
+
+    async function fetchGrokMetrics() {
+      const el = document.getElementById('grokMetricsBody');
+      try {
+        // Try dashboard for benchmark data as a proxy
+        const d = await apiFetch('/api/benchmark/latest');
+        let html = '';
+        if (d.timestamp) html += kv('Last Benchmark', d.timestamp);
+        if (d.duration) html += kv('Duration', d.duration);
+        if (d.results) html += `<pre>${esc(JSON.stringify(d.results, null, 2))}</pre>`;
+        if (!html) html = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="color:var(--text-dim)">No metrics data. Click "Live Test" in MCP panel to generate.</p>`;
+      }
+    }
+
+    // ── Protocol Runner ───────────────────────────────────────────────
+
+    async function runProtocol() {
+      const cmd = document.getElementById('protocolCmd').value;
+      const out = document.getElementById('protocolOutput');
+      out.textContent = `Running: ${cmd}...`;
+      log(`Executing protocol: ${cmd}`);
+      try {
+        const res = await fetch(`${BASE()}/api/slate/run-protocol`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd }),
+          signal: AbortSignal.timeout(30000)
+        });
+        const d = await res.json();
+        out.textContent = d.output || d.stdout || JSON.stringify(d, null, 2);
+        log(`Protocol complete: ${cmd}`, 'ok');
+      } catch (e) {
+        out.textContent = `Error: ${e.message}\n\nTip: Make sure the dashboard is running on port ${document.getElementById('dashPort').value}`;
+        log(`Protocol failed: ${e.message}`, 'err');
+      }
+    }
+
+    // ── Utilities ─────────────────────────────────────────────────────
+
+    function openDocs() {
+      window.open('https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E', '_blank');
+    }
+
+    // Auto-connect on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(connectDashboard, 500);
+      // Auto-refresh every 30s if connected
+      setInterval(() => { if (connected) fetchAll(); }, 30000);
     });
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = `<p style="color:var(--err)">Failed: ${esc(e.message)}</p>`;
-  }
-}
-
-// ── MCP Bridge ────────────────────────────────────────────────────
-
-async function connectMCP() {
-  const logEl = document.getElementById('mcpLog');
-  try {
-    const res = await fetch(`${MCP()}/health`, { signal: AbortSignal.timeout(5000) });
-    const d = await res.json();
-    logEl.innerHTML += `<p class="ok">MCP bridge connected: ${esc(JSON.stringify(d))}</p>`;
-    log('MCP bridge connected', 'ok');
-  } catch (e) {
-    logEl.innerHTML += `<p class="err">MCP bridge not running on port ${document.getElementById('mcpPort').value}. Start: python slate/mcp_http_bridge.py</p>`;
-  }
-}
-
-async function runMCPTool() {
-  const tool = document.getElementById('mcpTool').value;
-  const logEl = document.getElementById('mcpLog');
-  try {
-    const res = await fetch(`${MCP()}/tool/${tool}`, { signal: AbortSignal.timeout(30000) });
-    const d = await res.json();
-    logEl.innerHTML += `<p class="ok">[${tool}] ${esc(JSON.stringify(d).substring(0, 500))}</p>`;
-    logEl.scrollTop = logEl.scrollHeight;
-    log(`MCP tool ${tool} executed`, 'ok');
-  } catch (e) {
-    logEl.innerHTML += `<p class="err">[${tool}] Failed: ${esc(e.message)}</p>`;
-  }
-}
-
-// ── Protocol Runner ───────────────────────────────────────────────
-
-async function runProtocol() {
-  const cmd = document.getElementById('protocolCmd').value;
-  const out = document.getElementById('protocolOutput');
-  out.textContent = `Running: ${cmd}...`;
-  log(`Executing protocol: ${cmd}`);
-  try {
-    const res = await fetch(`${BASE()}/api/slate/run-protocol`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command: cmd }),
-      signal: AbortSignal.timeout(30000)
-    });
-    const d = await res.json();
-    out.textContent = d.output || d.stdout || JSON.stringify(d, null, 2);
-    log(`Protocol complete: ${cmd}`, 'ok');
-  } catch (e) {
-    out.textContent = `Error: ${e.message}\n\nTip: Make sure the dashboard is running on port ${document.getElementById('dashPort').value}`;
-    log(`Protocol failed: ${e.message}`, 'err');
-  }
-}
-
-// ── Utilities ─────────────────────────────────────────────────────
-
-function openDocs() {
-  window.open('https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E', '_blank');
-}
-
-// Auto-connect on load
-window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(connectDashboard, 500);
-  // Auto-refresh every 30s if connected
-  setInterval(() => { if (connected) fetchAll(); }, 30000);
-});
-</script>
+  </script>
 </body>
+
 </html>

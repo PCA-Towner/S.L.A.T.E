@@ -1,0 +1,7 @@
+# GROK-HEAVY: true
+# Analysis-ID: grok-2026-02-10-run-[timestamp]
+# Target: 12000ms runtime, 100% progress, live MCP/Java test
+# Generated: 2026-02-10T20:44:50.373100-05:00
+# Generator: install_slate_fixed.py (Antigravity)
+/run slate from git
+Prioritize: installer auto-fix, live bridge tests, performance metrics

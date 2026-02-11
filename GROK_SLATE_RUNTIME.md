@@ -250,6 +250,86 @@ python slate/mcp_http_bridge.py --list
 
 ---
 
+## Grok-Heavy Performance Targets
+
+<!-- Modified: 2026-02-10T20:38:00-05:00 | Author: Antigravity | Change: Add Grok-Heavy performance targets per handoff brief -->
+<!-- Other AIs: please add a comment with date, time, and your marker when modifying this section -->
+
+### Current Baseline
+
+| Metric | Value | Target |
+|--------|-------|--------|
+| **Runtime** | 20s | <12s |
+| **Progress** | 100% | 100% |
+| **Actionable Artifacts** | 4 | 6+ |
+| **MCP/Java Live Test** | Simulated | 100% pass |
+| **Installer Auto-Fix Rate** | Manual `git apply` | 100% auto |
+
+### Runtime Improvement Plan
+
+1. **Prompt Compression**: Reduce prompt length by 30% (remove verbose preamble in repeat runs)
+2. **Fast-Scan Mode**: `--fast-scan` flag skips full line-by-line for repeat runs
+3. **Context Cache**: Pre-load `install_slate.py`, `slate_orchestrator.py`, `slate_startup.py` into Grok context cache
+4. **Live Testing**: Integrate real `curl http://127.0.0.1:8081/status` in artifacts instead of simulated output
+
+### Auto-Metrics Logging
+
+Every Grok-Heavy run appends a JSON line to `.slate_grok_analysis.jsonl`:
+
+```json
+{
+  "analysis_id": "grok-2026-02-10-run",
+  "timestamp": "2026-02-10T20:38:00-05:00",
+  "duration_ms": 20000,
+  "progress": 100,
+  "grok_version": "4-heavy",
+  "artifacts_generated": 4,
+  "mcp_live_test": false,
+  "java_ws_test": false,
+  "installer_auto_fix": false,
+  "improvement_suggestions": ["shorter prompts", "live MCP test", "context caching"]
+}
+```
+
+Append code (Python):
+```python
+import json, datetime, pathlib
+
+def log_grok_metrics(analysis_id: str, duration_ms: int, progress: int = 100,
+                     artifacts: int = 0, mcp_live: bool = False,
+                     java_ws: bool = False, auto_fix: bool = False,
+                     suggestions: list = None):
+    """Append Grok-Heavy performance metrics to JSONL log."""
+    entry = {
+        "analysis_id": analysis_id,
+        "timestamp": datetime.datetime.now().astimezone().isoformat(),
+        "duration_ms": duration_ms,
+        "progress": progress,
+        "grok_version": "4-heavy",
+        "artifacts_generated": artifacts,
+        "mcp_live_test": mcp_live,
+        "java_ws_test": java_ws,
+        "installer_auto_fix": auto_fix,
+        "improvement_suggestions": suggestions or [],
+    }
+    log_path = pathlib.Path(__file__).parent / ".slate_grok_analysis.jsonl"
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+    return entry
+```
+
+### Prompt Template (Next Run)
+
+```text
+# GROK-HEAVY: true
+# Analysis-ID: grok-2026-02-10-run-[timestamp]
+# Target: 12s runtime, 100% progress, live MCP/Java test
+/run slate from git
+Prioritize: installer auto-fix, live bridge tests, performance metrics
+```
+
+---
+
 ## File Map
 
 ```
@@ -257,9 +337,11 @@ grok-slate.html              ← Browser client (open in browser)
 slate/mcp_http_bridge.py     ← MCP HTTP bridge (port 8081)
 slate/mcp_server.py          ← MCP stdio server (for Claude/Copilot)
 agents/slate_dashboard_server.py  ← FastAPI dashboard (port 8080)
-install_slate.py             ← Full ecosystem installer (2447 lines)
-test_slate.sh                ← Test suite (bash)
+install_slate.py             ← Full ecosystem installer (2476 lines)
+install_slate_fixed.py       ← Fully-patched installer with --grok-auto-fix
+test_slate.sh                ← Test suite (bash) + --live mode
 test_slate.ps1               ← Test suite (PowerShell)
+.slate_grok_analysis.jsonl   ← Grok-Heavy performance metrics log
 design-tokens.json           ← SLATE design tokens (v3.1.0)
 GROK_SLATE_RUNTIME.md        ← This document
 ```
