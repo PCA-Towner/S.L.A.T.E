@@ -1,6 +1,7 @@
 # SLATE Schematic-Integrated GUI Layout Specification
+# Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Renumber from 012 to 037 to fix collision with 012-watchmaker-3d-dashboard
 
-**Spec ID**: 012-schematic-gui-layout
+**Spec ID**: 037-schematic-gui-layout
 **Status**: implementing
 **Created**: 2026-02-08
 **Author**: Claude Opus 4.5

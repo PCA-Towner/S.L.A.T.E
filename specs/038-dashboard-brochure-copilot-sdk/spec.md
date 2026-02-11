@@ -1,8 +1,10 @@
-# Spec 015: GitHub Pages Brochure & Security
+# Spec 038: GitHub Pages Brochure & Security
+# Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Renumber from 015 to 038 to fix collision with 015-vendor-integration
 
+- **Spec ID**: 038-dashboard-brochure-copilot-sdk
 - **Status**: Completed
 - **Created**: 2026-02-09
-- **Updated**: 2026-02-10
+- **Updated**: 2026-02-11
 - **Author**: Gemini (Antigravity)
 - **Depends On**: 012-watchmaker-3d-dashboard, 022-slate-brand-identity
 

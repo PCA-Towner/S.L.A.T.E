@@ -61,19 +61,13 @@ on:
     - cron: "30 */6 * * *"
     # Docs + pages update daily at midnight UTC
     - cron: "30 0 * * *"
-  # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Remove docs/** from push trigger to prevent cascade with ai-maintenance commits
-  push:
-    branches: [main]
-    paths:
-      - "slate/**/*.py"
-      - "specs/**"
-      - ".specify/**"
+  # Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Remove push trigger — docs/wiki automation runs on schedule only to prevent GPU runner queue jam (was causing 225min backup per push with 3 GPU workflows on 1 runner)
 
-# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for push events — prevents GPU runner starvation
+# Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Use shared gpu-work concurrency group to serialize all GPU-intensive workflows
 # AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
-  group: workflow-hub-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: gpu-work-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write

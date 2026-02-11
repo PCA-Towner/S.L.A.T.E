@@ -1,6 +1,6 @@
 # Specification: Custom SLATE Models
 <!-- Auto-generated from specs/020-custom-slate-models/spec.md -->
-<!-- Generated: 2026-02-10T06:45:34.763636+00:00 -->
+<!-- Generated: 2026-02-11T06:56:37.070948+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -63,6 +63,15 @@ Task Discovery → Classification (slate-fast) → Task Routing
                  Task Execution
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define custom Ollama-based AI models for the SLATE agentic system, Optimize models for different task types: code generation, fast classification, planning/analysis, Implement a task-specialized model pattern
+> **Implementation Notes**: Design separate models for each task type with varying sizes and GPU assignments.
+> **Risks**: Model training and optimization may require significant computational resources, Ensuring seamless communication between specialized models could be challenging
+
+</details>
+
 ## Model Comparison
 
 | Model | Parameters | Base Model | Primary GPU | Purpose | Speed | Context |
@@ -71,7 +80,25 @@ Task Discovery → Classification (slate-fast) → Task Routing
 | **slate-fast** | 3B | llama3.2:3b | GPU 1 | Classification, summarization, quick review | Fast | 4096 tokens |
 | **slate-planner** | 7.2B | mistral:latest | GPU 0/1 | Planning, analysis, documentation | Balanced | 8192 tokens |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement three custom models: slate-coder, slate-fast, and slate-planner, Each model should have specific parameters, base model, primary GPU, purpose, speed, and context
+> **Implementation Notes**: Ensure efficient distribution of GPU resources among models.
+> **Risks**: Insufficient GPU resources for allocated tasks, Model performance may not meet expectations due to parameter limitations
+
+</details>
+
 ## Model Specifications
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define custom SLATE models
+> **Implementation Notes**: This section focuses on creating specific models for SLATE.
+> **Risks**: Compatibility issues with existing SLATE models, Complexity in managing multiple custom models
+
+</details>
 
 ### slate-coder (12B)
 
@@ -108,6 +135,8 @@ PARAMETER num_ctx 8192           # Large context window
 
 **GPU Assignment**: GPU 0 (primary, larger VRAM allocation)
 
+> *AI Note*: Develop a specialized code generation model with 12B parameters for SLATE projects.
+
 ### slate-fast (3B)
 
 The quick-response model for classification and triage tasks, built on `llama3.2:3b` for speed.
@@ -136,6 +165,8 @@ PARAMETER num_ctx 4096           # Moderate context
 - Speed priority: Output only what is asked
 
 **GPU Assignment**: GPU 1 (secondary, load-balanced with primary)
+
+> *AI Note*: Develop a fast-response classification and triage model based on `llama3.2:3b` with specific configuration parameters.
 
 ### slate-planner (7B)
 
@@ -167,6 +198,8 @@ PARAMETER num_ctx 8192           # Large context for analysis
 
 **GPU Assignment**: GPU 0/1 (flexible, based on availability)
 
+> *AI Note*: Develop a planning agent, slate-planner, using mistral AI model for balanced reasoning with capabilities including task decomposition, architecture evaluation, priority assessment, risk analysis, and 
+
 ## Base Model Selection Rationale
 
 | Base Model | Parameters | Why Selected |
@@ -174,6 +207,15 @@ PARAMETER num_ctx 8192           # Large context for analysis
 | **mistral-nemo** | 12.2B | Best local code generation quality; trained on code-heavy datasets |
 | **llama3.2:3b** | 3B | Fastest inference for classification; Meta's latest small model |
 | **mistral:latest** | 7.2B | Strong reasoning, good at structured output; balanced speed/quality |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Select base models for different purposes, Consider model size, inference speed, and quality
+> **Implementation Notes**: Implement a system to manage and switch between selected models based on task requirements.
+> **Risks**: Model obsolescence due to rapid evolution of AI models, Inconsistent performance across tasks if not properly managed
+
+</details>
 
 ## Modelfile Locations
 
@@ -184,9 +226,26 @@ models/
 └── Modelfile.slate-planner    # 7B planning/analysis model
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define locations for three different models, Models are named based on their purpose
+> **Implementation Notes**: Create a directory structure as shown with model files placed accordingly.
+
+</details>
+
 ## Training Pipeline
 
 The `slate/slate_model_trainer.py` module manages the complete model lifecycle:
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Manage complete model lifecycle, Implement training pipeline for custom SLATE models
+> **Implementation Notes**: Module name is `slate/slate_model_trainer.py`
+> **Risks**: Complexity of managing entire model lifecycle, Compatibility issues with existing SLATE models
+
+</details>
 
 ### Build Process
 
@@ -211,6 +270,8 @@ The `slate/slate_model_trainer.py` module manages the complete model lifecycle:
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+> *AI Note*: This section outlines the build process for custom SLATE models using Ollama.
 
 ### Trainer Commands
 
@@ -237,6 +298,8 @@ python slate/slate_model_trainer.py --status
 python slate/slate_model_trainer.py --json
 ```
 
+> *AI Note*: This section specifies the implementation of trainer commands for SLATE models.
+
 ### Model Testing
 
 Each model is tested with a validation prompt and expected keywords:
@@ -247,6 +310,8 @@ Each model is tested with a validation prompt and expected keywords:
 | slate-fast | "Classify this task: Add unit tests for the runner manager module" | test |
 | slate-planner | "Break down this task: Implement dual-GPU load balancing for model inference" | gpu, model, load |
 
+> *AI Note*: Each custom SLATE model must undergo testing with specific validation prompts and expected keyword matches.
+
 ### Benchmarking
 
 The trainer benchmarks models across four task types:
@@ -256,6 +321,8 @@ The trainer benchmarks models across four task types:
 - **review**: Code review conciseness
 
 Output includes tokens generated, tokens/second, and elapsed time.
+
+> *AI Note*: This section specifies the implementation of model benchmarking across four task types.
 
 ## Model Selection for Task Types
 
@@ -270,7 +337,25 @@ The autonomous loop uses slate-fast for initial classification, then routes to t
 | complex, multi-step | slate-planner | slate-coder |
 | review | slate-coder | slate-fast |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Use slate-fast for initial classification, Route to appropriate model based on task type, Define primary and fallback models for each task type
+> **Implementation Notes**: Implement a mapping system from task types to models, handling fallbacks when primary models are unavailable.
+> **Risks**: Inaccurate classification leading to wrong model selection, Performance degradation due to excessive fallback usage, Model compatibility issues between slate-fast and other models
+
+</details>
+
 ## Performance Characteristics
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define performance characteristics for custom SLATE models
+> **Implementation Notes**: Performance metrics should be measurable and comparable.
+> **Risks**: Inaccurate or incomplete performance data, Difficulty in comparing performance across different models
+
+</details>
 
 ### Inference Speed (Approximate)
 
@@ -279,6 +364,8 @@ The autonomous loop uses slate-fast for initial classification, then routes to t
 | slate-coder | 25-35 tok/s | ~500ms | ~8GB VRAM |
 | slate-fast | 80-120 tok/s | ~100ms | ~2GB VRAM |
 | slate-planner | 40-55 tok/s | ~300ms | ~5GB VRAM |
+
+> *AI Note*: This section outlines the approximate inference speed characteristics of three custom SLATE models.
 
 ### GPU Load Balancing
 
@@ -300,12 +387,23 @@ Models are pre-warmed based on priority:
 2. slate-fast (priority 2, always warm on GPU 1)
 3. slate-planner (priority 3, loaded on-demand)
 
+> *AI Note*: Implement GPU load balancing for concurrent inference using a dual RTX 5070 Ti configuration.
+
 ## Context Update Mechanism
 
 The trainer can dynamically update the slate-coder Modelfile with current project state:
 
 ```python
 # Injected into SYSTEM prompt:
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Dynamic model file updates based on project state, Inclusion of context information within model files
+> **Implementation Notes**: Python code injection into SYSTEM prompt for model updates.
+> **Risks**: Potential conflicts between manual and automated updates, Ensuring data consistency during dynamic updates
+
+</details>
 
 ## Current Project State
 
@@ -316,6 +414,15 @@ The trainer can dynamically update the slate-coder Modelfile with current projec
 - Pending tasks: 5
 - Completed tasks: 127
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Track current project state, Identify completed and pending tasks
+> **Implementation Notes**: Store file counts for each module type and task counts.
+> **Risks**: Inaccurate manual tracking of files and tasks
+
+</details>
+
 ### Key Modules
 
 - action_guard.py
@@ -325,6 +432,8 @@ The trainer can dynamically update the slate-coder Modelfile with current projec
 ```
 
 This keeps the model aware of the current codebase structure.
+
+> *AI Note*: This section lists key modules in the current codebase.
 
 ## State Management
 
@@ -346,6 +455,15 @@ Build and test state is persisted in `.slate_model_state.json`:
   "test_results": {...}
 }
 ```
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Persist build and test state in `.slate_model_state.json`, Include model-specific details such as `built_at`, `base`, `build_time_s`, and `modelfile`, Store last build and test timestamps
+> **Implementation Notes**: Use JSON format for easy parsing and serialization. Implement versioning or timestamping for build history.
+> **Risks**: Data loss if file corruption occurs, Inconsistent data if multiple processes write simultaneously, Performance degradation with large build histories
+
+</details>
 
 ## Kubernetes Integration
 
@@ -369,12 +487,30 @@ spec:
             command: ["python", "slate/slate_model_trainer.py", "--update-context"]
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Detect and handle Kubernetes CronJob named 'slate-model-trainer', Schedule model updates weekly on Sundays at 2 AM
+> **Implementation Notes**: Need to parse Kubernetes API for specified CronJob, schedule job execution based on given time.
+> **Risks**: Scheduling conflicts with other Kubernetes jobs, Dependencies on Kubernetes API stability and availability
+
+</details>
+
 ## Security Considerations
 
 1. **Local-only inference**: All models run on local GPUs, no cloud API calls
 2. **Network binding**: Model trainer only connects to 127.0.0.1:11434
 3. **No data exfiltration**: Training context is derived from local codebase only
 4. **ActionGuard validation**: Model outputs are validated before execution
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Models run on local GPUs, Model trainer connects to localhost only, No data exfiltration from local codebase
+> **Implementation Notes**: Ensure proper network configuration and input/output validation.
+> **Risks**: Unauthorized access to local GPUs, Network vulnerabilities leading to data leakage, Invalid model outputs causing system failures
+
+</details>
 
 ## Tech Tree Integration
 
@@ -387,6 +523,15 @@ gpu-manager ──────────────────────�
 
 The custom-models node depends on gpu-manager for dual-GPU placement and feeds into the autonomous-loop for task execution.
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: custom-models node must depend on gpu-manager, gpu-manager must handle dual-GPU placement, custom-models node must feed into autonomous-loop for task execution
+> **Implementation Notes**: Ensure proper data flow between nodes and efficient GPU management.
+> **Risks**: Inadequate GPU resource allocation may impact performance, Integration issues between custom-models, gpu-manager, and autonomous-loop
+
+</details>
+
 ## File Manifest
 
 | File | Purpose |
@@ -397,6 +542,15 @@ The custom-models node depends on gpu-manager for dual-GPU placement and feeds i
 | `slate/slate_model_trainer.py` | Model build, test, and benchmark CLI |
 | `.slate_model_state.json` | Build/test state persistence |
 | `slate_logs/models/` | Trainer logs directory |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define file manifest for SLATE models, Include model definitions and trainer scripts, Maintain build/test state persistence
+> **Implementation Notes**: Files should be organized according to their purpose, with clear naming conventions.
+> **Risks**: Compatibility issues between different model versions, Loss of training progress due to improper state management, Inadequate logging leading to debugging difficulties
+
+</details>
 
 ## Success Metrics
 
@@ -409,6 +563,15 @@ The custom-models node depends on gpu-manager for dual-GPU placement and feeds i
 ---
 
 *This specification documents the SLATE custom model architecture as of version 2.4.0.*
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: All 3 models build without errors, All models pass keyword validation tests, slate-fast > 80 tok/s
+> **Implementation Notes**: Implement performance metrics using token processing rates and GPU utilization tracking.
+> **Risks**: Performance fluctuations due to hardware variations, Difficulty in maintaining balanced GPU load during heavy workloads
+
+</details>
 
 ---
 *Source: [specs/020-custom-slate-models/spec.md](../../../specs/020-custom-slate-models/spec.md)*

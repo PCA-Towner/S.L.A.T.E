@@ -1,6 +1,6 @@
 # SLATE Guided Experience & Brochure UI Specification
 <!-- Auto-generated from specs/008-slate-guided-experience/spec.md -->
-<!-- Generated: 2026-02-10T06:40:09.344349+00:00 -->
+<!-- Generated: 2026-02-11T06:16:28.821396+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -49,7 +49,23 @@
 
 Transform the SLATE Dashboard into a **product brochure experience** with an **AI-driven guided mode** that actively executes setup steps for users, forcing them down an optimal configuration path.
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Transform SLATE Dashboard into a product brochure experience, Implement AI-driven guided mode for setup steps, Force users down an optimal configuration path
+> **Implementation Notes**: Will require integration of AI/ML algorithms for guided mode and UI changes for brochure experience.
+> **Risks**: Complexity in integrating AI/ML algorithms, Potential user resistance to being 'forced' down a specific path
+
+</details>
+
 ## Design Philosophy
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Implementation Notes**: This section sets the design philosophy for the project and does not have direct implementation requirements.
+
+</details>
 
 ### Brochure Site Principles
 
@@ -59,6 +75,8 @@ Transform the SLATE Dashboard into a **product brochure experience** with an **A
 4. **Progressive Disclosure** - Reveal complexity only when needed
 5. **Call-to-Action Focus** - Every section drives toward the next action
 
+> *AI Note*: Brochure site should follow principles of hero-first design, feature showcasing, social proof elements, progressive disclosure, and clear call-to-action focus.
+
 ### Guided Mode Principles
 
 1. **AI-Driven Execution** - System performs actions, not just suggests them
@@ -67,7 +85,18 @@ Transform the SLATE Dashboard into a **product brochure experience** with an **A
 4. **Real-Time Feedback** - AI narrates what it's doing and why
 5. **Escape Hatches** - Advanced users can exit guided mode
 
+> *AI Note*: Guided Mode Principles outline AI-driven, sequenced setup with smart defaults and real-time feedback.
+
 ## Theme Specification (LOCKED)
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define theme colors, fonts, and styles, Ensure consistency across Guided Experience and Brochure UI
+> **Implementation Notes**: Use CSS variables for easy theming.
+> **Risks**: Inconsistency in color and font usage across teams, Difficulty in maintaining theme changes across platforms
+
+</details>
 
 ### Core Identity
 
@@ -76,6 +105,8 @@ Name: SLATE Engineering Blueprint Theme
 Version: 3.0.0 (LOCKED)
 Philosophy: Technical precision meets product elegance
 ```
+
+> *AI Note*: Establish a core identity for the SLATE Engineering Blueprint Theme v3.0.0
 
 ### Color System (Immutable)
 
@@ -103,6 +134,8 @@ Philosophy: Technical precision meets product elegance
 --step-pending: #9CA3AF;          /* Future step muted */
 ```
 
+> *AI Note*: This section specifies an immutable color system for SLATE Guided Experience & Brochure UI.
+
 ### Typography (Immutable)
 
 ```css
@@ -110,6 +143,8 @@ Philosophy: Technical precision meets product elegance
 --font-body: 'Tiempos Text', 'Georgia', serif;
 --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
 ```
+
+> *AI Note*: Defines immutable font styles using CSS variables.
 
 ### Spacing Scale (Immutable)
 
@@ -123,7 +158,17 @@ Philosophy: Technical precision meets product elegance
 --space-3xl: 64px;
 ```
 
+> *AI Note*: This section defines an immutable spacing scale using CSS custom properties.
+
 ## Brochure UI Sections
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define brochure UI sections, Align with SLATE guided experience
+> **Implementation Notes**: Refer to the completed specification for detailed design.
+
+</details>
 
 ### 1. Hero Section
 
@@ -140,6 +185,8 @@ Philosophy: Technical precision meets product elegance
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+> *AI Note*: Design and implement the hero section as specified.
+
 ### 2. Feature Showcase Cards
 
 ```
@@ -152,6 +199,8 @@ Philosophy: Technical precision meets product elegance
 │  Foundry    │  │  Ti x2      │  │  Copilot    │  │  Hosted    │
 └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘
 ```
+
+> *AI Note*: Create feature showcase cards for AI, GPU, Agent, and Git features.
 
 ### 3. System Architecture (Blueprint)
 
@@ -173,7 +222,18 @@ Philosophy: Technical precision meets product elegance
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+> *AI Note*: The system architecture is designed as a blueprint with key components connected via APIs, using Docker and GPU clusters for scalability.
+
 ## Guided Mode Specification
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define guided mode functionality, Integrate with brochure UI specification
+> **Implementation Notes**: Leverage existing UI components where possible.
+> **Risks**: Compatibility issues with existing UI elements, Potential performance impact due to additional functionality
+
+</details>
 
 ### Mode States
 
@@ -186,6 +246,8 @@ class GuidedModeState:
     PAUSED = "paused"          # User intervention required
     COMPLETE = "complete"      # All steps finished
 ```
+
+> *AI Note*: Define mode states for guided experience using Python.
 
 ### Guided Flow Sequence
 
@@ -235,6 +297,8 @@ class GuidedModeState:
    - Offer: "Continue to Dashboard" or "Run AI Task"
 ```
 
+> *AI Note*: This section outlines the guided flow sequence for setting up and validating the SLATE system.
+
 ### AI Narration System
 
 ```python
@@ -254,6 +318,8 @@ class AIGuidanceNarrator:
         """Suggest the next step in the flow."""
 ```
 
+> *AI Note*: Develop an AI-driven narration system for guiding users through setup.
+
 ### Auto-Execution Engine
 
 ```python
@@ -272,6 +338,8 @@ class GuidedExecutor:
         # Use Ollama to diagnose and suggest fixes
 ```
 
+> *AI Note*: Implement auto-execution engine for guided steps with automatic error recovery.
+
 ## API Endpoints for Guided Mode
 
 | Endpoint | Method | Description |
@@ -285,7 +353,25 @@ class GuidedExecutor:
 | `/api/guided/exit` | POST | Exit guided mode |
 | `/api/guided/narrate` | GET | Get AI narration for current state |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement API endpoints for guided mode, Handle POST requests for starting, pausing, resuming, advancing, and exiting guided mode, Handle GET requests for retrieving current state, step details, and AI narration
+> **Implementation Notes**: Ensure proper authentication and authorization for each endpoint. Implement rate limiting to prevent abuse.
+> **Risks**: Inconsistent behavior across different clients due to varying network conditions, Security vulnerabilities if endpoints are not properly secured
+
+</details>
+
 ## UI Components
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define reusable UI components, Ensure consistency across guided experience and brochure UI
+> **Implementation Notes**: Use a component-based approach, maintain a design system for consistency.
+> **Risks**: Inconsistency in component styling or behavior across different pages, Difficulty in maintaining and updating components
+
+</details>
 
 ### GuidedModeOverlay
 
@@ -332,6 +418,8 @@ Full-screen overlay that takes control during guided mode.
 </div>
 ```
 
+> *AI Note*: The GuidedModeOverlay section specifies a full-screen UI component for guided mode with progress tracking, narration, and interactive elements.
+
 ### BrochureHero
 
 Marketing-style hero component.
@@ -376,7 +464,18 @@ Marketing-style hero component.
 </section>
 ```
 
+> *AI Note*: Create a marketing-style hero component for SLATE Guided Experience & Brochure UI Specification.
+
 ## Implementation Priority
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement features based on priority
+> **Implementation Notes**: Priority levels should be clearly defined and communicated
+> **Risks**: Misinterpretation of priorities, Delays due to high-priority tasks
+
+</details>
 
 ### Phase 1: Lock Theme Spec
 
@@ -386,12 +485,16 @@ Marketing-style hero component.
 - [x] Create design-tokens.py updates
 - [ ] Generate locked CSS file
 
+> *AI Note*: Phase 1 aims to create a consistent theme by defining immutable colors, typography scale, and spacing scale.
+
 ### Phase 2: Brochure Elements
 
 - [ ] Hero section with animated background
 - [ ] Feature showcase cards
 - [ ] Stats/metrics display
 - [ ] CTA buttons
+
+> *AI Note*: Phase 2 focuses on implementing interactive and engaging brochure elements.
 
 ### Phase 3: Guided Mode Core
 
@@ -400,12 +503,16 @@ Marketing-style hero component.
 - [ ] AI narrator integration
 - [ ] Auto-advance logic
 
+> *AI Note*: Phase 3 focuses on implementing core functionalities for guided mode.
+
 ### Phase 4: Guided Mode UI
 
 - [ ] Full-screen overlay
 - [ ] Step progress indicators
 - [ ] Narrator bubble
 - [ ] Action visualizations
+
+> *AI Note*: Phase 4 focuses on implementing UI elements for guided mode.
 
 ### Phase 5: AI Integration
 
@@ -414,6 +521,8 @@ Marketing-style hero component.
 - [ ] Recovery suggestions
 - [ ] Contextual help
 
+> *AI Note*: Phase 5 focuses on integrating AI functionalities using Ollama for narration, error diagnosis, recovery suggestions, and contextual help.
+
 ## Success Metrics
 
 1. **Zero-Click Setup**: User can complete setup without manual configuration
@@ -421,6 +530,15 @@ Marketing-style hero component.
 3. **100% Detection Rate**: All installed services auto-detected
 4. **Graceful Degradation**: Missing services don't block progress
 5. **Exit Accessibility**: Advanced users can exit at any point
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Zero-Click Setup, Sub-5-Minute Onboarding, 100% Detection Rate
+> **Implementation Notes**: Implement user-friendly setup process with automatic detection of services and graceful handling of missing ones.
+> **Risks**: Complexity in implementing zero-click setup, Ensuring consistent performance across different systems for sub-5-minute onboarding, Potential false positives/negatives impacting detection rate
+
+</details>
 
 ## Theme Lock Declaration
 
@@ -444,6 +562,15 @@ Marketing-style hero component.
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 ```
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Primary color palette is immutable, Blueprint engineering colors are immutable, Status semantic colors are immutable
+> **Implementation Notes**: This section locks the theme specification version at 3.0.0 as of February 7, 2026.
+> **Risks**: Breaking changes may occur if improvements are not additive, Difficulty in maintaining consistency with locked specifications
+
+</details>
 
 ---
 *Source: [specs/008-slate-guided-experience/spec.md](../../../specs/008-slate-guided-experience/spec.md)*

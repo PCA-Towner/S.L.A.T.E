@@ -1,6 +1,6 @@
 # Specification: Vendor SDK Integration
 <!-- Auto-generated from specs/015-vendor-integration/spec.md -->
-<!-- Generated: 2026-02-10T06:43:23.523857+00:00 -->
+<!-- Generated: 2026-02-11T06:46:09.881424+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -116,7 +116,25 @@ The Vendor SDK Integration system provides unified access to 5 vendor SDKs throu
     └─────────────┘          └──────────────┘          └─────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Unified access to 5 vendor SDKs, Import helpers for easy integration, Type bridges for consistent type safety
+> **Implementation Notes**: Design a modular architecture with clear interfaces between SLATE and vendor SDKs. Use import helpers to simplify integration process. Implement type bridges for consistent typing across different SDK
+> **Risks**: Compatibility issues between SLATE and vendor SDKs, Maintaining isolation while ensuring proper interaction between SLATE's own agents and external integrations, Ensuring consistent type safety across all integrations
+
+</details>
+
 ## Integrated Vendors
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with vendor SDK, Ensure compatibility with existing system
+> **Implementation Notes**: Vendor SDK should be well-documented and provide clear APIs for integration.
+> **Risks**: Incompatibility between our system and vendor SDK, Delays in vendor SDK updates or support
+
+</details>
 
 ### Summary Table
 
@@ -128,15 +146,30 @@ The Vendor SDK Integration system provides unified access to 5 vendor SDKs throu
 | copilot-sdk | Tool Definitions | `copilot_sdk_tools.py` | GitHub Copilot integration |
 | spec-kit | Workflow Toolkit | `slate_spec_kit.py` | Specification-driven development |
 
+> *AI Note*: This section provides a summary table of integrated vendor SDKs.
+
 ## Vendor 1: OpenAI Agents Python
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with Vendor 1's OpenAI Agents Python
+> **Implementation Notes**: This will involve using the vendor's SDK and integrating it into our existing Python environment.
+> **Risks**: Compatibility issues, Potential performance impacts
+
+</details>
 
 ### Overview
 
 The OpenAI Agents Python SDK provides Agent, Tool, Guardrail, and Handoff abstractions. SLATE uses this for its primary agent definitions in the Claude Agent SDK integration.
 
+> *AI Note*: This section outlines the use of OpenAI Agents Python SDK abstractions for primary agent definitions in SLATE.
+
 ### Problem Statement
 
 SLATE's `agents/` directory shadows the pip-installed `agents` package. Direct `import agents` always resolves to SLATE's `agents/__init__.py`, making standard imports fail.
+
+> *AI Note*: Resolve shadowing issue between SLATE's agents directory and pip-installed agents package to ensure standard imports work correctly.
 
 ### Solution: sys.path Swap
 
@@ -161,6 +194,8 @@ sys.modules.update(stashed_modules)
 sys.path[:] = original_path
 ```
 
+> *AI Note*: This section describes a technique to temporarily swap sys.path for importing vendor SDK.
+
 ### Exported Types
 
 | Type | Description | SLATE Integration |
@@ -174,6 +209,8 @@ sys.path[:] = original_path
 | `Handoff` | Agent handoff definition | Agent-to-agent delegation |
 | `handoff` | Handoff factory function | Creates handoff instances |
 | `RunConfig` | Runner configuration | Execution options |
+
+> *AI Note*: This section outlines the exported types required for vendor SDK integration.
 
 ### Usage Pattern
 
@@ -194,17 +231,32 @@ if SDK_AVAILABLE:
     )
 ```
 
+> *AI Note*: This section demonstrates how to create an Agent instance using the Vendor Agents SDK.
+
 ### Integration Points
 
 - **claude_agent_sdk_integration.py**: Creates 4 SLATE agents using SDK types
 - **ActionGuardInputGuardrail**: Wraps ActionGuard as SDK InputGuardrail
 - **Handoff chains**: slate-operator can handoff to reviewer, test, docs agents
 
+> *AI Note*: This section outlines integration points with Vendor 1's OpenAI Agents Python SDK.
+
 ## Vendor 2: Microsoft AutoGen
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with Microsoft AutoGen, Use the provided SDK
+> **Implementation Notes**: Microsoft AutoGen SDK should be used for integration
+> **Risks**: Compatibility issues with existing systems, Potential licensing or usage restrictions
+
+</details>
 
 ### Overview
 
 Microsoft AutoGen provides a multi-agent conversation framework for complex multi-turn interactions and collaborative problem solving.
+
+> *AI Note*: Implement a multi-agent conversation framework using Microsoft AutoGen.
 
 ### Vendor Path Structure
 
@@ -224,6 +276,8 @@ vendor/autogen/python/packages/
     └── teams/             # GroupChat, RoundRobinGroupChat
 ```
 
+> *AI Note*: This section specifies the directory structure for Microsoft AutoGen Python packages.
+
 ### Version Mocking
 
 AutoGen uses `importlib.metadata.version()` which fails for vendored packages. The integration mocks this:
@@ -235,6 +289,8 @@ def _mock_version(name):
     return _original_version(name)
 importlib.metadata.version = _mock_version
 ```
+
+> *AI Note*: Mock version retrieval for vendored packages to return a specific development version.
 
 ### Exported Types
 
@@ -257,6 +313,8 @@ importlib.metadata.version = _mock_version
 | `UserProxyAgent` | autogen_agentchat | User interaction proxy |
 | `GroupChat` | autogen_agentchat | Multi-agent group chat |
 
+> *AI Note*: This section defines exported types for agents, messaging, and related functionalities.
+
 ### SLATE Agent Factory
 
 ```python
@@ -275,6 +333,8 @@ def create_slate_agent(
         closure=handler,
     )
 ```
+
+> *AI Note*: Defines a function to create a SLATE-compatible agent using ClosureAgent from Microsoft AutoGen SDK.
 
 ### Usage Pattern
 
@@ -296,11 +356,24 @@ if SDK_AVAILABLE:
     )
 ```
 
+> *AI Note*: This section demonstrates integration with Slate vendor SDK and creation of an agent for message processing.
+
 ## Vendor 3: Microsoft Semantic Kernel
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with Microsoft Semantic Kernel
+> **Implementation Notes**: This will involve consuming the SDK provided by Microsoft and implementing its functionality within our system.
+> **Risks**: Compatibility issues, Potential licensing or usage restrictions
+
+</details>
 
 ### Overview
 
 Semantic Kernel provides LLM orchestration with skills, planners, and connectors. SLATE uses it primarily for Ollama integration.
+
+> *AI Note*: This section outlines the use of Semantic Kernel for LLM orchestration, primarily for Ollama integration.
 
 ### Integration Module
 
@@ -320,6 +393,8 @@ def _check_ollama_available() -> bool:
     # HTTP check to localhost:11434
 ```
 
+> *AI Note*: The Integration Module checks for availability of semantic-kernel and Ollama.
+
 ### Key Features
 
 | Feature | Description |
@@ -329,6 +404,8 @@ def _check_ollama_available() -> bool:
 | Skills/Plugins | Modular capability definitions |
 | Planners | Task decomposition |
 | Memory | Persistent context |
+
+> *AI Note*: This section outlines the key features required for vendor SDK integration.
 
 ### Vendor Path
 
@@ -341,11 +418,24 @@ vendor/semantic-kernel/python/semantic_kernel/
 └── functions/
 ```
 
+> *AI Note*: This section specifies the directory structure for the Python Semantic Kernel package.
+
 ## Vendor 4: GitHub Copilot SDK
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with GitHub Copilot SDK
+> **Implementation Notes**: This will involve understanding and utilizing the APIs provided by GitHub Copilot.
+> **Risks**: Changes in GitHub Copilot's API could break integration, Potential rate limiting or usage fees for Copilot API calls
+
+</details>
 
 ### Overview
 
 The Copilot SDK provides tool definitions for GitHub Copilot integration, enabling SLATE tools to be exposed to the @slate chat participant.
+
+> *AI Note*: The Copilot SDK enables integration of SLATE tools with GitHub Copilot for chat participant exposure.
 
 ### Integration Structure
 
@@ -355,6 +445,8 @@ vendor/copilot-sdk/python/copilot/
 ├── types.py          # Tool, ToolResult types
 └── tools.py          # Tool implementation
 ```
+
+> *AI Note*: This section outlines the structure for integrating the vendor's Copilot SDK Python package.
 
 ### SLATE Tools Integration
 
@@ -372,6 +464,8 @@ def slate_status_tool(format: str = "quick") -> ToolResult:
     ...
 ```
 
+> *AI Note*: Integrate SLATE status checking tool into GitHub Copilot SDK.
+
 ### Exported Types
 
 | Type | Description | Usage |
@@ -380,17 +474,32 @@ def slate_status_tool(format: str = "quick") -> ToolResult:
 | `Tool` | Tool class | Tool metadata |
 | `ToolResult` | Tool execution result | Return values |
 
+> *AI Note*: This section defines exported types for integrating tools with the GitHub Copilot SDK.
+
 ### Integration Files
 
 - `slate/copilot_sdk_tools.py` - 14 SLATE tool definitions
 - `slate/copilot_sdk_session.py` - Session management
 - `slate/slate_copilot_sdk_bridge.py` - MCP bridge
 
+> *AI Note*: This section outlines the files required for integrating SLATE tools, session management, and MCP bridge with GitHub Copilot SDK.
+
 ## Vendor 5: Spec-Kit
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with Vendor SDK, Ensure compatibility with existing system
+> **Implementation Notes**: Vendor SDK documentation and APIs must be reviewed for integration.
+> **Risks**: Incompatibility between our system and vendor's SDK, Changes in vendor's SDK affecting our implementation
+
+</details>
 
 ### Overview
 
 Spec-Kit is a workflow toolkit (not a Python library) for specification-driven development. SLATE uses it for managing the `specs/` directory lifecycle.
+
+> *AI Note*: Spec-Kit, a workflow toolkit, is used by SLATE to manage the `specs/` directory lifecycle.
 
 ### Integration Points
 
@@ -411,11 +520,15 @@ def check_spec_kit() -> dict:
     }
 ```
 
+> *AI Note*: This section defines a function to check Spec-Kit workflow integration and count spec files.
+
 ### Spec Lifecycle
 
 ```
 draft → specified → planned → tasked → implementing → complete
 ```
+
+> *AI Note*: This section defines the lifecycle of a specification from draft to completion.
 
 ### Features
 
@@ -426,7 +539,18 @@ draft → specified → planned → tasked → implementing → complete
 | Roadmap Tracking | Track spec completion status |
 | AI Analysis | Analyze specs using local LLMs |
 
+> *AI Note*: This section outlines four features required for processing, generating, tracking, and analyzing specifications.
+
 ## Unified Integration Module
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with Vendor SDK, Ensure compatibility with existing system
+> **Implementation Notes**: Leverage SDK's APIs and follow vendor's integration guidelines.
+> **Risks**: SDK changes breaking existing functionality, Compatibility issues with legacy systems
+
+</details>
 
 ### vendor_integration.py
 
@@ -435,6 +559,8 @@ The central `vendor_integration.py` module provides:
 1. **Status Checking**: Validate each vendor SDK availability
 2. **Integration Testing**: Run import and basic functionality tests
 3. **JSON Output**: Machine-readable status for automation
+
+> *AI Note*: The vendor_integration.py module validates vendor SDK availability, performs integration tests, and outputs machine-readable status.
 
 ### API
 
@@ -450,6 +576,8 @@ from slate.vendor_integration import (
 )
 ```
 
+> *AI Note*: This section specifies the exposure of vendor status checks and integration tests via API.
+
 ### CLI Interface
 
 ```powershell
@@ -462,6 +590,8 @@ python slate/vendor_integration.py --json
 # Run integration tests
 python slate/vendor_integration.py --test
 ```
+
+> *AI Note*: This section specifies a CLI interface for vendor integration with full status display, JSON output, and integration tests.
 
 ### Status Output
 
@@ -490,7 +620,18 @@ python slate/vendor_integration.py --test
 ============================================================
 ```
 
+> *AI Note*: This section specifies the display of vendor integration status for the Unified Integration Module.
+
 ## Claude Agent SDK Integration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate Claude Agent SDK, Ensure compatibility with existing systems
+> **Implementation Notes**: Review SDK documentation, test integration thoroughly.
+> **Risks**: SDK may have dependencies on unsupported libraries, Integration issues may cause system downtime
+
+</details>
 
 ### Integration Architecture
 
@@ -513,6 +654,8 @@ The `claude_agent_sdk_integration.py` module combines all vendors:
 │ Handoff         │       │                 │       │                 │
 └─────────────────┘       └─────────────────┘       └─────────────────┘
 ```
+
+> *AI Note*: This section outlines the integration architecture for combining vendor SDKs into a single module.
 
 ### SLATE Agent Objects
 
@@ -552,6 +695,8 @@ def get_sdk_agents() -> Dict[str, Any]:
     }
 ```
 
+> *AI Note*: This section outlines the creation of SLATE agents using the openai-agents-python SDK.
+
 ### ActionGuard Guardrail
 
 ```python
@@ -570,7 +715,18 @@ class ActionGuardInputGuardrail:
         return {}
 ```
 
+> *AI Note*: This section specifies the implementation of an input guardrail for ActionGuard.
+
 ## Type Bridges
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement type bridges
+> **Implementation Notes**: Type bridges should handle conversion between different data types used by the vendor SDK and our system.
+> **Risks**: Compatibility issues with vendor SDK, Performance overhead due to type conversions
+
+</details>
 
 ### Type Compatibility Matrix
 
@@ -581,6 +737,8 @@ class ActionGuardInputGuardrail:
 | Input validation | `InputGuardrail` | Subscription filter | N/A |
 | Agent delegation | `Handoff` | Message routing | Planner |
 | Execution | `Runner` | `AgentRuntime` | `Kernel.invoke` |
+
+> *AI Note*: This section provides a compatibility matrix for SLATE types across three different libraries.
 
 ### Bridge Functions
 
@@ -595,7 +753,18 @@ def openai_to_autogen_agent(agent: Agent) -> ClosureAgent:
     ...
 ```
 
+> *AI Note*: This section specifies bridge functions for converting between AutoGen's ClosureAgent and openai-agents' Agent.
+
 ## Vendor Submodule Management
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Manage vendor submodules, Integrate with vendor SDK
+> **Implementation Notes**: This section requires understanding of the vendor's SDK and its integration points.
+> **Risks**: Changes in vendor SDK could break existing functionality, Compatibility issues between our system and vendor's updates
+
+</details>
 
 ### Git Submodules
 
@@ -609,6 +778,8 @@ vendor/
 ├── copilot-sdk/           # Fork of github/copilot-sdk
 └── spec-kit/              # Original spec-kit
 ```
+
+> *AI Note*: Vendor SDK Integration is managed via git submodules using slate_fork_sync.py.
 
 ### .gitmodules Configuration
 
@@ -626,6 +797,8 @@ vendor/
     url = https://github.com/SynchronizedLivingArchitecture/semantic-kernel.git
 ```
 
+> *AI Note*: This section configures Git submodules for vendor SDKs.
+
 ### Fork Sync Commands
 
 ```powershell
@@ -636,7 +809,18 @@ python slate/slate_fork_sync.py --sync-all
 python slate/slate_fork_sync.py --status
 ```
 
+> *AI Note*: This section specifies two commands for managing vendor fork synchronization and status checks.
+
 ## Error Handling
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define error codes and messages, Implement error handling mechanisms, Handle network errors gracefully
+> **Implementation Notes**: Error handling should be centralized to maintain consistency across the SDK.
+> **Risks**: Inconsistent error handling across different parts of the SDK, Difficulty in debugging due to lack of detailed error messages
+
+</details>
 
 ### SDK Unavailability
 
@@ -659,6 +843,8 @@ else:
     # Fallback to dict-based definitions
 ```
 
+> *AI Note*: This section implements a fallback pattern for handling SDK unavailability.
+
 ### Error Logging
 
 ```python
@@ -668,7 +854,18 @@ except Exception as e:
     return False
 ```
 
+> *AI Note*: This section defines error logging during SDK import.
+
 ## Security Considerations
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement secure communication protocols, Ensure data encryption both at rest and in transit, Regularly update and patch dependencies to protect against vulnerabilities
+> **Implementation Notes**: Consider using industry-standard security practices such as HTTPS for communication, AES-256 for encryption, and secure coding principles.
+> **Risks**: Data breaches due to unpatched vulnerabilities, Unauthorized access to sensitive data, Compliance issues with data protection regulations
+
+</details>
 
 ### Vendor Source Validation
 
@@ -683,6 +880,8 @@ TRUSTED_PUBLISHERS = [
 ]
 ```
 
+> *AI Note*: This section mandates the use of SDK Source Guard for all vendors.
+
 ### ActionGuard Integration
 
 All agent inputs are validated through ActionGuard:
@@ -691,7 +890,18 @@ All agent inputs are validated through ActionGuard:
 - Blocks credential exposure
 - Blocks external API calls (cloud LLM APIs)
 
+> *AI Note*: Integrate ActionGuard for validating agent inputs and enforcing security policies.
+
 ## Testing
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define testing strategy, Ensure compatibility with vendor SDK
+> **Implementation Notes**: Automated tests should be created to validate SDK integration.
+> **Risks**: Incompatibility between SDK versions, Changes in vendor's API affecting test stability
+
+</details>
 
 ### Unit Tests
 
@@ -712,6 +922,8 @@ def test_full_status():
     assert status["summary"]["available"] >= 3
 ```
 
+> *AI Note*: This section specifies unit tests for importing and verifying vendor SDK availability.
+
 ### Integration Tests
 
 ```powershell
@@ -729,6 +941,8 @@ python slate/vendor_integration.py --test
 # Summary: 5/5 passed
 ```
 
+> *AI Note*: This section specifies running integration tests for vendor SDKs using a Python script.
+
 ## Implementation Files
 
 | File | Purpose | Status |
@@ -741,6 +955,15 @@ python slate/vendor_integration.py --test
 | `slate/slate_spec_kit.py` | Spec-Kit workflow integration | Complete |
 | `slate/claude_agent_sdk_integration.py` | Claude Agent SDK integration | Complete |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement vendor SDK integrations, Ensure all implementations are complete
+> **Implementation Notes**: Each file should handle a specific vendor SDK integration, with the status indicating completion.
+> **Risks**: Incompatibility between SDK versions, Changes in SDK APIs requiring updates
+
+</details>
+
 ## Success Metrics
 
 | Metric | Target | Current |
@@ -750,6 +973,15 @@ python slate/vendor_integration.py --test
 | Type bridges defined | 3 | 3 |
 | ActionGuard integration | All agents | Complete |
 | Documentation | Complete | Complete |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with vendors, Ensure import tests pass at 100%, Define type bridges
+> **Implementation Notes**: Metrics should be measurable and trackable throughout the project lifecycle.
+> **Risks**: Difficulty in achieving target metrics, Changes in vendor APIs affecting integration, Incomplete documentation leading to implementation issues
+
+</details>
 
 ## Integration Lock Declaration
 
@@ -772,6 +1004,15 @@ python slate/vendor_integration.py --test
 ║                                                                        ║
 +═══════════════════════════════════════════════════════════════════════+
 ```
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Immutable components include sys.path swap technique for openai-agents, Version mocking for autogen, ActionGuard integration for all agents, Fallback patterns (SDK_AVAILABLE sentinel), New vendors can be added following the same patterns
+> **Implementation Notes**: Lock declaration specifies immutable components and allows extensibility for new vendors
+> **Risks**: Incompatibility with future updates or changes in vendor SDKs, Difficulty in integrating new vendors without breaking existing functionality
+
+</details>
 
 ---
 *Source: [specs/015-vendor-integration/spec.md](../../../specs/015-vendor-integration/spec.md)*

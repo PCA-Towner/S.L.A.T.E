@@ -1,10 +1,11 @@
-# Spec 026 — Analytics, Alignment Metrics & Cost Transparency
-# Modified: 2026-02-09T17:40:00-05:00 | Author: Gemini (Antigravity)
-# AI Note: When modifying, add a comment with the current date, time, and a 'Gemini' marker.
+# Spec 035 — Analytics, Alignment Metrics & Cost Transparency
+# Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Restructure from loose spec-026-analytics-alignment-metrics.md into proper directory (035)
+# Original Author: Gemini (Antigravity) | Original Date: 2026-02-09T17:40:00-05:00
 
 ## Status: ACTIVE
 ## Version: v3.0.0-stable
 ## Priority: P0 — Required for stable release pipeline
+## Spec ID: 035-analytics-alignment-metrics
 
 ---
 
@@ -18,6 +19,14 @@ machine-readable metrics** that enable:
 - Users to understand exactly what resources SLATE consumes
 - Developers to track token usage, API billing, and compute costs
 - The morph-distance system to enforce drift tolerance
+
+### VVV Doctrine Alignment
+
+| Pillar | Application |
+|--------|------------|
+| **VELOX** (Swift) | Analytics API responses < 100ms p95; alignment scans < 5s |
+| **VERSUTUS** (Clever) | Morph distance auto-adjusts recommendations based on deployment type |
+| **VIGILANS** (Vigilant) | Token usage tracked per-provider; cost anomalies flagged in real-time |
 
 ---
 
@@ -162,11 +171,11 @@ SLATE tracks all token usage across all AI providers:
 
 | Provider         | Pricing Model                    | Rate                           |
 |-----------------|----------------------------------|--------------------------------|
-| **Anthropic**    | Per-token (input/output)         | See anthropic.com/pricing      |
+| **Anthropic**    | Per-token (input/output)         | $15/MTok in, $75/MTok out      |
 | **Ollama**       | Local inference                  | $0.00 (electricity only)       |
 | **GitHub Copilot** | Monthly subscription           | $10-39/mo depending on plan    |
 | **OpenAI**       | Per-token (if used)              | See openai.com/pricing         |
-| **Infrastructure** | Electricity + hardware amort. | Estimated $0.15-0.30/hr compute |
+| **Infrastructure** | Electricity + hardware amort. | ~$0.22/hr (dual-GPU amortized) |
 
 ### 4.3 Analytics Data Points
 
@@ -218,9 +227,35 @@ Analytics are displayed in:
 
 ---
 
-## 7. References
+## 7. Dependencies
+
+| Spec | Relationship |
+|------|-------------|
+| 014 — Watchmaker Design System | Dashboard analytics UI styling |
+| 025 — User Permissions & Onboarding | Permission-gated analytics access |
+| 026 — Ethics & Security | Cost transparency aligns with ethical AI principles |
+| 030 — VVV Doctrine | VIGILANS pillar — cost monitoring as vigilance |
+
+---
+
+## 8. Success Criteria
+
+- [ ] Alignment metrics engine (`slate_alignment.py`) grades A+ on reference system
+- [ ] Token usage tracking records all provider interactions
+- [ ] Cost transparency API endpoints return valid JSON
+- [ ] Morph distance levels configurable via API and CLI
+- [ ] Dashboard displays analytics widgets with real-time data
+- [ ] Development reference system specs exposed via `/api/system/specs`
+- [ ] Analytics data persisted to `.slate_analytics/` directory
+
+---
+
+## 9. References
 
 - Spec 014: Watchmaker Design System
 - Spec 025: User Permissions & Onboarding
+- Spec 026: Ethics & Security
+- Spec 030: Velox Versutus Vigilans
 - `slate/slate_alignment.py`: Alignment metrics implementation
+- `slate/slate_analytics.py`: Analytics collection implementation
 - `Dockerfile`: Docker image specification

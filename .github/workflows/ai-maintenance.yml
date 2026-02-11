@@ -42,20 +42,13 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Only trigger on actual code changes (not AI-generated docs/plans)
-    paths:
-      - "slate/**/*.py"
-      - "slate_core/**/*.py"
-      - "tests/**/*.py"
-    branches:
-      - main
+  # Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Remove push trigger — maintenance runs on schedule only to prevent GPU runner queue jam (was causing 225min backup per push with 3 GPU workflows on 1 runner)
 
-# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for rapid push events — frees GPU runner
+# Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Use shared gpu-work concurrency group to serialize all GPU-intensive workflows
 # AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
-  group: ai-maintenance-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: gpu-work-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write

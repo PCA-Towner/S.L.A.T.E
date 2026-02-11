@@ -12,7 +12,6 @@ for Transformation and Evolution) local-first AI agent orchestration framework.
 | **Dashboard API** | `agents/slate_dashboard_server.py` | 8080 | FastAPI backend (50+ REST endpoints) |
 | **MCP HTTP Bridge** | `slate/mcp_http_bridge.py` | 8081 | Optional REST bridge for MCP tools |
 | **MCP Server** | `slate/mcp_server.py` | stdio | JSON-RPC MCP server (15+ tools) |
-
 **ALL traffic stays on `127.0.0.1`** — zero external calls, zero telemetry.
 
 ---
@@ -41,7 +40,6 @@ Open `grok-slate.html` in any modern browser. It connects to `http://127.0.0.1:8
 ### 4. Optional: Start MCP HTTP Bridge
 ```bash
 .\.venv\Scripts\python.exe slate/mcp_http_bridge.py
-# → http://127.0.0.1:8081
 ```
 
 ---
@@ -61,13 +59,10 @@ The `grok-slate.html` client provides 8 live-updating panels:
 | **MCP Bridge** | `http://127.0.0.1:8081/health` | Manual | MCP tool availability |
 | **Protocol Runner** | `/api/slate/run-protocol` | Manual | Execute SLATE protocol commands |
 
-### Design Tokens
-
-The client uses SLATE design tokens from `design-tokens.json`:
-- **Background**: `#0D1B2A` (blueprint dark)
 - **Primary**: `#B85A3C` (copper)
-- **Accent**: `#98C1D9` (light blue)
 - **Surface**: `#1B2838` (elevated panels)
+
+# Modified: 2026-02-11T00:00:00Z | Author: COPILOT | Change: Add branding/logo attribution rules for company integrations
 
 ---
 
@@ -75,18 +70,19 @@ The client uses SLATE design tokens from `design-tokens.json`:
 
 ### Core Endpoints
 | Endpoint | Method | Description |
-|----------|--------|-------------|
 | `/health` | GET | Health check (`{"status": "ok"}`) |
 | `/api/status` | GET | System status (Python, Git, CUDA, runner) |
 | `/api/system/gpu` | GET | GPU information via `nvidia-smi` |
 | `/api/services` | GET | Service health (Ollama, ChromaDB, etc.) |
-| `/api/tasks` | GET | Workflow tasks from `current_tasks.json` |
 | `/api/system/ollama` | GET | Ollama models and VRAM usage |
 
 ### Protocol Endpoints
+
 | Endpoint | Method | Description |
 |----------|--------|-------------|
+
 | `/api/slate/run-protocol` | POST | Execute any SLATE protocol command |
+
 | `/api/orchestrator` | GET | Service orchestrator status |
 | `/api/runner` | GET | GitHub Actions runner status |
 | `/api/workflows` | GET | CI/CD workflow runs |

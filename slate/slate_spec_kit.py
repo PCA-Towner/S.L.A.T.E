@@ -763,6 +763,30 @@ Examples:
                 tasks_str = f"({r['task_count']} tasks)" if r.get('task_count') else ""
                 print(f"  {r['spec_id']}: {r['title']} {tasks_str}")
 
+    elif args.spec:
+        # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Wire up --spec flag for single-spec processing
+        spec_id = args.spec
+        spec_path = orchestrator.workspace / "specs" / spec_id / "spec.md"
+        if not spec_path.exists():
+            print(f"  Error: Spec not found: {spec_id}")
+            print(f"  Expected: {spec_path}")
+            sys.exit(1)
+        print(f"\n  Processing single spec: {spec_id}")
+        spec = orchestrator.parser.parse_spec(spec_path)
+        print(f"    Parsed {len(spec.sections)} sections")
+        if args.analyze:
+            print("    Running AI analysis...")
+            spec = orchestrator.runner.analyze_spec(spec, save_results=True)
+            section_count = len(spec.get_all_sections_flat())
+            orchestrator.state["sections_analyzed"] += section_count
+            print(f"    Analyzed {section_count} sections")
+        if args.wiki:
+            wiki_path = orchestrator.wiki.write_spec_page(spec, include_analysis=args.analyze)
+            print(f"    Wiki page: {wiki_path.relative_to(orchestrator.workspace)}")
+            orchestrator.state["wiki_pages_generated"] += 1
+        orchestrator.state["specs_processed"] += 1
+        orchestrator._save_state()
+        print(f"  Done: {spec_id}\n")
     elif args.process_all:
         results = orchestrator.process_all(
             analyze=args.analyze,

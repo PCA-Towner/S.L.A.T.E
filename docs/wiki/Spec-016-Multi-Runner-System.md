@@ -1,6 +1,6 @@
 # Specification: Multi-Runner System
 <!-- Auto-generated from specs/016-multi-runner-system/spec.md -->
-<!-- Generated: 2026-02-10T06:43:49.572459+00:00 -->
+<!-- Generated: 2026-02-11T06:48:25.174973+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -64,7 +64,25 @@ This specification defines:
 - GPU reservation and memory management
 - Integration with GitHub Actions workflows
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Support parallel task execution across multiple runners, Intelligently distribute workloads based on GPU, CPU, and RAM availability, Handle up to 50 concurrent runners across 2 GPUs
+> **Implementation Notes**: Need to consider real-time monitoring of resources, efficient scheduling algorithms for task distribution.
+> **Risks**: Overload on GPUs or other resources leading to performance degradation, Inaccurate benchmarking leading to inefficient capacity planning, Complexity in managing dynamic task assignment and load balancing
+
+</details>
+
 ## Architecture
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define the architecture for the Multi-Runner System
+> **Implementation Notes**: Consider scalability, fault tolerance, and performance
+> **Risks**: Incompatibility with existing systems, Complexity leading to maintenance issues
+
+</details>
 
 ### System Overview
 
@@ -104,6 +122,8 @@ This specification defines:
 |                                                                            |
 +===========================================================================+
 ```
+
+> *AI Note*: This section outlines the high-level architecture of a multi-runner system for SLATE, consisting of Runner Coordinator managing GPU and CPU pools.
 
 ### Runner Distribution
 
@@ -149,7 +169,18 @@ This specification defines:
 +==========================================================================+
 ```
 
+> *AI Note*: Runner distribution schematic across GPUs and CPU for efficient resource utilization.
+
 ## Runner Profiles
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define runner profiles
+> **Implementation Notes**: Profiles should be configurable and extensible.
+> **Risks**: Compatibility issues with existing runners, Complexity in managing multiple profiles
+
+</details>
 
 ### Profile Definitions
 
@@ -160,6 +191,8 @@ This specification defines:
 | **gpu_light** | 2 GB | 2 | 2 GB | Embeddings, small LLM inference, classification |
 | **gpu_heavy** | 8 GB | 4 | 8 GB | Large model inference, fine-tuning, benchmarks |
 | **gpu_max** | 14 GB | 4 | 16 GB | Maximum GPU allocation for single large tasks |
+
+> *AI Note*: This section defines five profiles with varying hardware allocations for different use cases.
 
 ### Profile Details
 
@@ -228,7 +261,18 @@ Tasks:
 Capacity:  1 instance (full GPU)
 ```
 
+> *AI Note*: This section defines five runner profiles with varying resources and tasks to accommodate different workloads.
+
 ## Benchmark System
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement a benchmark system for the multi-runner system
+> **Implementation Notes**: The benchmark system should be designed to work seamlessly with the existing multi-runner system.
+> **Risks**: Compatibility issues with the current multi-runner system, Performance overhead due to benchmarking activities
+
+</details>
 
 ### Resource Detection
 
@@ -247,6 +291,8 @@ The benchmark system (`slate/slate_runner_benchmark.py`) automatically detects:
 3. **Memory Resources**
    - Total system RAM
    - Available RAM for allocation
+
+> *AI Note*: Automatically detect and report available hardware resources (GPU, CPU, Memory) using OS-level commands.
 
 ### Capacity Calculation
 
@@ -290,6 +336,8 @@ The benchmark system (`slate/slate_runner_benchmark.py`) automatically detects:
 +==========================================================================+
 ```
 
+> *AI Note*: This section specifies the calculation of GPU, CPU, and RAM capacities for runners, with the goal of determining the maximum number of runners that can be supported.
+
 ### Benchmark CLI
 
 ```bash
@@ -302,6 +350,8 @@ python slate/slate_runner_benchmark.py --json
 # Check specific profile capacity
 python slate/slate_runner_benchmark.py --profile gpu_light
 ```
+
+> *AI Note*: Implement a CLI for running benchmarks using the Slate runner and generating reports/outputs based on specified flags.
 
 ### Sample Benchmark Output
 
@@ -346,7 +396,18 @@ Optimal Configuration:
 ============================================================
 ```
 
+> *AI Note*: This section provides a benchmark report for the multi-runner system, including system resources and optimal configuration.
+
 ## Task Assignment
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Design a task assignment mechanism for the Multi-Runner System
+> **Implementation Notes**: The task assignment should consider load balancing and fault tolerance.
+> **Risks**: Complexity in managing tasks and runners, Potential bottlenecks in task distribution
+
+</details>
 
 ### Assignment Algorithm
 
@@ -404,6 +465,8 @@ Optimal Configuration:
 +==========================================================================+
 ```
 
+> *AI Note*: Implement a task assignment algorithm that matches incoming tasks with available runners based on profile matching, availability, and load balancing.
+
 ### Load Balancing Strategy
 
 ```
@@ -449,7 +512,18 @@ Optimal Configuration:
 +==========================================================================+
 ```
 
+> *AI Note*: Define and implement GPU/CPU load balancing strategies with prioritized task assignments.
+
 ## Configuration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define configuration parameters, Allow dynamic updates to configuration
+> **Implementation Notes**: Use a centralized configuration management system.
+> **Risks**: Configuration errors leading to system failures, Security risks if configuration is not properly protected
+
+</details>
 
 ### Configuration File (.slate_runners.json)
 
@@ -484,6 +558,8 @@ Optimal Configuration:
 }
 ```
 
+> *AI Note*: This section specifies the format of a JSON configuration file for managing runners.
+
 ### Configuration Options
 
 | Option | Type | Default | Description |
@@ -493,7 +569,18 @@ Optimal Configuration:
 | `gpu_reservation` | dict | auto | GPU-to-runner mapping |
 | `scale_max` | int | 50 | Maximum runner count |
 
+> *AI Note*: This section outlines configurable options for the multi-runner system.
+
 ## Coordinator CLI
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Develop a Coordinator Command Line Interface (CLI), Integrate with the Multi-Runner System
+> **Implementation Notes**: The CLI should provide commands to interact with the Multi-Runner System.
+> **Risks**: Compatibility issues between CLI and existing systems, Complexity in handling user inputs and outputs
+
+</details>
 
 ### Commands
 
@@ -519,6 +606,8 @@ python slate/slate_multi_runner.py --complete "runner-001"
 # Scale to target runner count
 python slate/slate_multi_runner.py --scale 30
 ```
+
+> *AI Note*: This section specifies the command-line interface for managing a multi-runner system.
 
 ### Status Output
 
@@ -558,7 +647,18 @@ Runners:
 ============================================================
 ```
 
+> *AI Note*: This section specifies the requirements for displaying the status of all runners in the multi-runner system.
+
 ## GitHub Actions Integration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate with GitHub Actions, Support multi-runner system
+> **Implementation Notes**: Ensure compatibility with existing workflows and runners.
+> **Risks**: Compatibility issues with existing systems, Potential performance impacts on CI/CD pipelines
+
+</details>
 
 ### Workflow Integration
 
@@ -567,6 +667,8 @@ The Multi-Runner System integrates with GitHub Actions through:
 1. **Runner Labels**: Each runner has labels matching its profile
 2. **Workflow Dispatch**: Coordinator triggers workflows on specific runners
 3. **Status Sync**: Runner status syncs with GitHub Actions runner status
+
+> *AI Note*: The Multi-Runner System integrates with GitHub Actions for runner management and workflow triggering.
 
 ### Workflow Configuration
 
@@ -613,6 +715,8 @@ jobs:
             --complete "${{ runner.name }}"
 ```
 
+> *AI Note*: This section specifies a GitHub Actions workflow for executing tasks on multi-runner systems.
+
 ### Runner Registration
 
 ```yaml
@@ -625,7 +729,18 @@ labels:
   - ${{ runner.gpu_id != null && 'cuda' || '' }}
 ```
 
+> *AI Note*: This section defines the configuration for runner labels in a multi-runner system.
+
 ## Resource Reservation
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement resource reservation functionality, Ensure resources are reserved based on user-defined criteria
+> **Implementation Notes**: Consider using a queue or scheduling system for efficient resource allocation.
+> **Risks**: Insufficient resources leading to reservation failures, Complexity in managing and prioritizing reservations
+
+</details>
 
 ### GPU Memory Reservation
 
@@ -656,13 +771,26 @@ labels:
 +==========================================================================+
 ```
 
+> *AI Note*: This section specifies GPU memory reservation based on predefined categories.
+
 ### Reservation Protocol
 
 1. **Static Reservation**: GPU memory is pre-allocated based on profile
 2. **Exclusive Mode**: gpu_max profile gets exclusive GPU access
 3. **Dynamic Adjustment**: Unused reservations can be reclaimed
 
+> *AI Note*: The Reservation Protocol ensures efficient GPU resource allocation based on profiles and reclaims unused reservations dynamically.
+
 ## Error Handling
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define error handling mechanisms, Handle errors gracefully and provide meaningful messages
+> **Implementation Notes**: Use appropriate exception handling techniques, consider logging for debugging.
+> **Risks**: Inadequate error handling may lead to system crashes or data loss, Overly verbose error messages may expose sensitive information
+
+</details>
 
 ### Error States
 
@@ -672,6 +800,8 @@ labels:
 | `stale` | No heartbeat > 5 min | Auto-restart runner |
 | `oom` | GPU out of memory | Downgrade to lighter profile |
 | `timeout` | Task exceeded limit | Force kill and reset |
+
+> *AI Note*: Define and manage error states for Multi-Runner System.
 
 ### Recovery Flow
 
@@ -715,7 +845,18 @@ labels:
 +==========================================================================+
 ```
 
+> *AI Note*: This section outlines the flow for recovering from errors in the runner.
+
 ## Monitoring
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement monitoring functionality for the Multi-Runner System
+> **Implementation Notes**: Monitoring should be able to track system performance, resource usage, and other relevant metrics.
+> **Risks**: Inadequate monitoring could lead to undetected issues or system failures, Overhead of monitoring might impact system performance
+
+</details>
 
 ### Metrics Collected
 
@@ -729,6 +870,8 @@ labels:
 | `task_duration_seconds` | Histogram | Task execution time |
 | `gpu_utilization` | Gauge | Per-GPU utilization % |
 | `gpu_memory_used` | Gauge | Per-GPU memory usage |
+
+> *AI Note*: This section specifies the metrics to be collected for monitoring the Multi-Runner System.
 
 ### Dashboard Integration
 
@@ -753,6 +896,8 @@ The Multi-Runner status is exposed via the SLATE dashboard at `/api/runners`:
 }
 ```
 
+> *AI Note*: Integrate Multi-Runner system status into the SLATE dashboard.
+
 ## Implementation Files
 
 | File | Purpose |
@@ -762,6 +907,15 @@ The Multi-Runner status is exposed via the SLATE dashboard at `/api/runners`:
 | `.slate_runners.json` | Runner configuration state |
 | `.github/workflows/multi-runner.yml` | GitHub Actions integration |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement `slate_multi_runner.py` for coordinating multiple runners, Implement `slate_runner_benchmark.py` for resource benchmarking, Use `.slate_runners.json` for runner configuration state
+> **Implementation Notes**: Files should be implemented in Python. `slate_multi_runner.py` needs to manage multiple runners and their states.
+> **Risks**: Compatibility issues between different runner versions, Complexity in managing multiple runners' states, Potential performance overhead due to benchmarking
+
+</details>
+
 ## Success Metrics
 
 1. **Parallelism**: 19+ runners operating concurrently
@@ -769,6 +923,15 @@ The Multi-Runner status is exposed via the SLATE dashboard at `/api/runners`:
 3. **Assignment Speed**: < 100ms task assignment latency
 4. **Error Rate**: < 1% runner error rate
 5. **Recovery Time**: < 30s automatic error recovery
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Concurrent operation of at least 19 runners, Maintain GPU utilization above 80% during workloads, Keep task assignment latency below 100ms
+> **Implementation Notes**: Consider using load balancing algorithms for parallelism, monitor GPU usage continuously, optimize task assignment process.
+> **Risks**: High concurrency may lead to resource contention, GPU-intensive tasks might not reach the required utilization, Latency-sensitive operations could be challenging
+
+</details>
 
 ## Future Enhancements
 
@@ -781,6 +944,15 @@ The Multi-Runner status is exposed via the SLATE dashboard at `/api/runners`:
 | Warm pools | Pre-warmed GPU memory for fast startup | High |
 
 ---
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Dynamic scaling of runners based on queue depth, Distributed runners across multiple machines, Preemption mechanism for higher priority tasks
+> **Implementation Notes**: These enhancements require modifications to the runner management system, task scheduling algorithm, and potentially infrastructure changes.
+> **Risks**: Increased complexity in managing distributed runners, Potential performance overhead due to preemption, Dependence on GPU availability for warm pools
+
+</details>
 
 ## Specification Lock
 
@@ -803,6 +975,15 @@ The Multi-Runner status is exposed via the SLATE dashboard at `/api/runners`:
 |                                                               |
 +---------------------------------------------------------------+
 ```
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Immutable components include runner profile resource requirements, Benchmark calculation formulas are fixed, Assignment algorithm logic is constant
+> **Implementation Notes**: This section implies that the specification lock ensures stability by preventing modifications to critical components.
+> **Risks**: Difficulty in implementing new features without breaking existing ones, Potential resistance to change and innovation due to strict immutability
+
+</details>
 
 ---
 *Source: [specs/016-multi-runner-system/spec.md](../../../specs/016-multi-runner-system/spec.md)*

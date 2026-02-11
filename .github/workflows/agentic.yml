@@ -30,18 +30,13 @@ on:
   schedule:
     # Run autonomous agent every 4 hours (offset 45min from ai-maintenance at :00)
     - cron: "45 */4 * * *"
-  push:
-    branches: [main]
-    paths:
-      - "slate/**/*.py"
-      - "slate_core/**/*.py"
-      - "agents/**/*.py"
+  # Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Remove push trigger — GPU workflows should only run on schedule/dispatch to prevent runner queue jam (3 GPU workflows × 1 runner = 225min backup per push)
 
-# Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for push events — prevents GPU runner starvation
+# Modified: 2026-02-11T00:35:00Z | Author: Claude Opus 4.6 | Change: Use shared gpu-work concurrency group to serialize all GPU-intensive workflows
 # AI agents: When modifying concurrency groups, add a comment with current date, time, and your marker.
 concurrency:
-  group: agentic-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  group: gpu-work-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write

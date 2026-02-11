@@ -1,6 +1,6 @@
 {
   "spec_id": "020-custom-slate-models",
-  "analyzed_at": "2026-02-10T07:40:07.379920+00:00",
+  "analyzed_at": "2026-02-11T06:56:37.059282+00:00",
   "sections": [
     {
       "level": 2,
@@ -13,7 +13,20 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Define custom Ollama-based AI models for the SLATE agentic system",
+          "Optimize models for different task types: code generation, fast classification, planning/analysis",
+          "Implement a task-specialized model pattern"
+        ],
+        "implementation_notes": "Design separate models for each task type with varying sizes and GPU assignments.",
+        "risks": [
+          "Model training and optimization may require significant computational resources",
+          "Ensuring seamless communication between specialized models could be challenging"
+        ],
+        "dependencies": [
+          "Ollama library"
+        ],
+        "summary": "This section outlines the architecture of custom AI models for the SLATE agentic system."
       }
     },
     {
@@ -27,7 +40,20 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Implement three custom models: slate-coder, slate-fast, and slate-planner",
+          "Each model should have specific parameters, base model, primary GPU, purpose, speed, and context"
+        ],
+        "implementation_notes": "Ensure efficient distribution of GPU resources among models.",
+        "risks": [
+          "Insufficient GPU resources for allocated tasks",
+          "Model performance may not meet expectations due to parameter limitations"
+        ],
+        "dependencies": [
+          "Mistral AI's NEMO and latest model",
+          "Llama3.2:3b"
+        ],
+        "summary": "Implement three custom SLATE models with specific configurations."
       }
     },
     {
@@ -51,7 +77,21 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Develop a primary code generation model based on mistral-nemo with 12B parameters",
+              "Ensure the model follows SLATE-specific coding conventions and project standards",
+              "Implement capabilities for code review, architecture recommendations, refactoring suggestions, and test generation",
+              "Configure the model with specified temperature, top_p, top_k, num_predict, repeat_penalty, and num_ctx parameters"
+            ],
+            "implementation_notes": "Use mistral-nemo as the base model and fine-tune it for SLATE-specific coding tasks. Implement additional functionalities through prompts and fine-tuning.",
+            "risks": [
+              "Model performance may not meet expectations due to parameter limitations",
+              "Fine-tuning for specific tasks (e.g., code review, refactoring) might require significant data and computational resources"
+            ],
+            "dependencies": [
+              "mistral-nemo"
+            ],
+            "summary": "Develop a specialized code generation model with 12B parameters for SLATE projects."
           }
         },
         {
@@ -65,7 +105,22 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Implement quick-response model for classification and triage tasks",
+              "Use `llama3.2:3b` as the base model",
+              "Support task classification, code review, summarization, and priority assessment",
+              "Configure parameters for speed and focused sampling"
+            ],
+            "implementation_notes": "Fine-tune `llama3.2:3b` with specific prompts and parameters to achieve quick response.",
+            "risks": [
+              "Model may not capture nuances due to low temperature and limited vocabulary",
+              "May struggle with complex tasks or long contexts"
+            ],
+            "dependencies": [
+              "llama3.2:3b model",
+              "GPU 1 for processing"
+            ],
+            "summary": "Develop a fast-response classification and triage model based on `llama3.2:3b` with specific configuration parameters."
           }
         },
         {
@@ -79,12 +134,36 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Implement task decomposition into 3-5 actionable steps",
+              "Include architecture evaluation capability",
+              "Implement priority assessment (critical/high/medium/low)",
+              "Implement risk analysis",
+              "Generate documentation"
+            ],
+            "implementation_notes": "Use `mistral:latest` model with specified parameters for balanced reasoning. Ensure structured output format and project state awareness.",
+            "risks": [
+              "Model performance may vary based on parameter tuning",
+              "Inaccurate task decomposition or priority assessment could lead to suboptimal planning"
+            ],
+            "dependencies": [
+              "mistral:latest"
+            ],
+            "summary": "Develop a planning agent, slate-planner, using mistral AI model for balanced reasoning with capabilities including task decomposition, architecture evaluation, priority assessment, risk analysis, and documentation generation."
           }
         }
       ],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Define custom SLATE models"
+        ],
+        "implementation_notes": "This section focuses on creating specific models for SLATE.",
+        "risks": [
+          "Compatibility issues with existing SLATE models",
+          "Complexity in managing multiple custom models"
+        ],
+        "dependencies": [],
+        "summary": "This section outlines the creation of custom SLATE models."
       }
     },
     {
@@ -98,7 +177,20 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Select base models for different purposes",
+          "Consider model size, inference speed, and quality"
+        ],
+        "implementation_notes": "Implement a system to manage and switch between selected models based on task requirements.",
+        "risks": [
+          "Model obsolescence due to rapid evolution of AI models",
+          "Inconsistent performance across tasks if not properly managed"
+        ],
+        "dependencies": [
+          "Mistral AI's NEMO model",
+          "Meta's Llama model"
+        ],
+        "summary": "This section outlines the selection rationale for three base models based on their specific strengths."
       }
     },
     {
@@ -112,7 +204,14 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Define locations for three different models",
+          "Models are named based on their purpose"
+        ],
+        "implementation_notes": "Create a directory structure as shown with model files placed accordingly.",
+        "risks": [],
+        "dependencies": [],
+        "summary": "Establish locations for custom SLATE models."
       }
     },
     {
@@ -136,7 +235,23 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Check if Ollama is running",
+              "Verify and pull base model if missing",
+              "Build custom model using provided Modelfile.model-name",
+              "Save build state to .slate_model_state.json",
+              "Log build history to slate_logs/models/trainer_YYYYMMDD.log"
+            ],
+            "implementation_notes": "The pipeline uses Ollama commands for model operations.",
+            "risks": [
+              "Ollama service may not be running or accessible",
+              "Base model may not exist or have compatibility issues",
+              "Model building process may fail due to resource limitations or errors"
+            ],
+            "dependencies": [
+              "Ollama"
+            ],
+            "summary": "This section outlines the build process for custom SLATE models using Ollama."
           }
         },
         {
@@ -150,7 +265,20 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Implement commands to build all, specific, or no SLATE models",
+              "Include options to test, benchmark, update context, check status, and generate JSON output"
+            ],
+            "implementation_notes": "Each command should be a separate entry point in the Python script. Use argparse for command-line arguments.",
+            "risks": [
+              "Inconsistent behavior if commands are used incorrectly or out of order",
+              "Performance issues if building, testing, or benchmarking all models simultaneously"
+            ],
+            "dependencies": [
+              "argparse",
+              "slate"
+            ],
+            "summary": "This section specifies the implementation of trainer commands for SLATE models."
           }
         },
         {
@@ -164,7 +292,19 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Each model must be tested with a validation prompt",
+              "Expected keywords must be defined for each test"
+            ],
+            "implementation_notes": "Implement tests using validation prompts and expected keyword matching.",
+            "risks": [
+              "Inaccurate or incomplete testing due to incorrect expected keywords",
+              "Difficulty in maintaining tests as models evolve"
+            ],
+            "dependencies": [
+              "Model training pipeline"
+            ],
+            "summary": "Each custom SLATE model must undergo testing with specific validation prompts and expected keyword matches."
           }
         },
         {
@@ -178,12 +318,36 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Implement model benchmarking across four task types",
+              "Calculate and output tokens generated, tokens per second, and elapsed time"
+            ],
+            "implementation_notes": "Need to define metrics for each task type and integrate with training pipeline.",
+            "risks": [
+              "Inconsistent benchmarking results due to varying input data",
+              "Performance bottlenecks affecting benchmarking process"
+            ],
+            "dependencies": [
+              "Training Pipeline"
+            ],
+            "summary": "This section specifies the implementation of model benchmarking across four task types."
           }
         }
       ],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Manage complete model lifecycle",
+          "Implement training pipeline for custom SLATE models"
+        ],
+        "implementation_notes": "Module name is `slate/slate_model_trainer.py`",
+        "risks": [
+          "Complexity of managing entire model lifecycle",
+          "Compatibility issues with existing SLATE models"
+        ],
+        "dependencies": [
+          "SLATE"
+        ],
+        "summary": "The `slate/slate_model_trainer.py` module manages the complete lifecycle of custom SLATE models."
       }
     },
     {
@@ -197,7 +361,25 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Use slate-fast for initial classification",
+          "Route to appropriate model based on task type",
+          "Define primary and fallback models for each task type"
+        ],
+        "implementation_notes": "Implement a mapping system from task types to models, handling fallbacks when primary models are unavailable.",
+        "risks": [
+          "Inaccurate classification leading to wrong model selection",
+          "Performance degradation due to excessive fallback usage",
+          "Model compatibility issues between slate-fast and other models"
+        ],
+        "dependencies": [
+          "slate-fast",
+          "slate-coder",
+          "mistral-nemo",
+          "mistral",
+          "llama3.2"
+        ],
+        "summary": "Implement a model selection system for task types using slate-fast as the initial classifier."
       }
     },
     {
@@ -221,7 +403,21 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Support approximate inference speed",
+              "Handle varying token processing rates (25-35 tok/s to 80-120 tok/s)",
+              "Manage latency ranges (~500ms to ~100ms)",
+              "Accommodate different memory usage levels (~2GB VRAM to ~8GB VRAM)"
+            ],
+            "implementation_notes": "Consider implementing a dynamic model selection based on user's hardware and task requirements.",
+            "risks": [
+              "Performance degradation due to high memory usage",
+              "Increased latency for certain models"
+            ],
+            "dependencies": [
+              "Custom SLATE Models"
+            ],
+            "summary": "This section outlines the approximate inference speed characteristics of three custom SLATE models."
           }
         },
         {
@@ -235,12 +431,35 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Dual-GPU configuration with RTX 5070 Ti",
+              "Concurrent inference on both GPUs",
+              "Pre-warming models based on priority"
+            ],
+            "implementation_notes": "Need to implement GPU load balancing algorithm and manage model warm-up priorities.",
+            "risks": [
+              "Unequal workload distribution between GPUs",
+              "Performance degradation due to context switching",
+              "Model prioritization conflicts"
+            ],
+            "dependencies": [
+              "Custom SLATE Models"
+            ],
+            "summary": "Implement GPU load balancing for concurrent inference using a dual RTX 5070 Ti configuration."
           }
         }
       ],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Define performance characteristics for custom SLATE models"
+        ],
+        "implementation_notes": "Performance metrics should be measurable and comparable.",
+        "risks": [
+          "Inaccurate or incomplete performance data",
+          "Difficulty in comparing performance across different models"
+        ],
+        "dependencies": [],
+        "summary": "This section outlines the need to define and measure performance characteristics for custom SLATE models."
       }
     },
     {
@@ -254,7 +473,19 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Dynamic model file updates based on project state",
+          "Inclusion of context information within model files"
+        ],
+        "implementation_notes": "Python code injection into SYSTEM prompt for model updates.",
+        "risks": [
+          "Potential conflicts between manual and automated updates",
+          "Ensuring data consistency during dynamic updates"
+        ],
+        "dependencies": [
+          "slate-coder Model"
+        ],
+        "summary": "The trainer can dynamically update the slate-coder Model file with current project state."
       }
     },
     {
@@ -278,12 +509,31 @@
           ],
           "subsections": [],
           "analysis": {
-            "error": "HTTP Error 404: Not Found"
+            "requirements": [
+              "Identify key modules",
+              "Maintain awareness of current codebase structure"
+            ],
+            "implementation_notes": "Create a module listing for easy reference.",
+            "risks": [
+              "Outdated information if not regularly updated",
+              "Potential security risks if sensitive modules are listed"
+            ],
+            "dependencies": [],
+            "summary": "This section lists key modules in the current codebase."
           }
         }
       ],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Track current project state",
+          "Identify completed and pending tasks"
+        ],
+        "implementation_notes": "Store file counts for each module type and task counts.",
+        "risks": [
+          "Inaccurate manual tracking of files and tasks"
+        ],
+        "dependencies": [],
+        "summary": "This section provides an overview of the current project state, including file counts for core modules, agent modules, test files, workflows, and task status."
       }
     },
     {
@@ -297,7 +547,22 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Persist build and test state in `.slate_model_state.json`",
+          "Include model-specific details such as `built_at`, `base`, `build_time_s`, and `modelfile`",
+          "Store last build and test timestamps",
+          "Maintain build history and test results"
+        ],
+        "implementation_notes": "Use JSON format for easy parsing and serialization. Implement versioning or timestamping for build history.",
+        "risks": [
+          "Data loss if file corruption occurs",
+          "Inconsistent data if multiple processes write simultaneously",
+          "Performance degradation with large build histories"
+        ],
+        "dependencies": [
+          "JSON library"
+        ],
+        "summary": "This section specifies the format and content of the `.slate_model_state.json` file for persisting state."
       }
     },
     {
@@ -311,7 +576,19 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Detect and handle Kubernetes CronJob named 'slate-model-trainer'",
+          "Schedule model updates weekly on Sundays at 2 AM"
+        ],
+        "implementation_notes": "Need to parse Kubernetes API for specified CronJob, schedule job execution based on given time.",
+        "risks": [
+          "Scheduling conflicts with other Kubernetes jobs",
+          "Dependencies on Kubernetes API stability and availability"
+        ],
+        "dependencies": [
+          "Kubernetes API"
+        ],
+        "summary": "Schedule model updates weekly in Kubernetes using the 'slate-model-trainer' CronJob."
       }
     },
     {
@@ -325,7 +602,23 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Models run on local GPUs",
+          "Model trainer connects to localhost only",
+          "No data exfiltration from local codebase",
+          "Model outputs are validated before execution"
+        ],
+        "implementation_notes": "Ensure proper network configuration and input/output validation.",
+        "risks": [
+          "Unauthorized access to local GPUs",
+          "Network vulnerabilities leading to data leakage",
+          "Invalid model outputs causing system failures"
+        ],
+        "dependencies": [
+          "Local GPU resources",
+          "Network infrastructure"
+        ],
+        "summary": "This section outlines security measures for local model training."
       }
     },
     {
@@ -339,7 +632,21 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "custom-models node must depend on gpu-manager",
+          "gpu-manager must handle dual-GPU placement",
+          "custom-models node must feed into autonomous-loop for task execution"
+        ],
+        "implementation_notes": "Ensure proper data flow between nodes and efficient GPU management.",
+        "risks": [
+          "Inadequate GPU resource allocation may impact performance",
+          "Integration issues between custom-models, gpu-manager, and autonomous-loop"
+        ],
+        "dependencies": [
+          "gpu-manager",
+          "autonomous-loop"
+        ],
+        "summary": "Integrate custom-models node with gpu-manager for GPU placement and autonomous-loop for task execution."
       }
     },
     {
@@ -353,7 +660,22 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "Define file manifest for SLATE models",
+          "Include model definitions and trainer scripts",
+          "Maintain build/test state persistence",
+          "Store logs directory"
+        ],
+        "implementation_notes": "Files should be organized according to their purpose, with clear naming conventions.",
+        "risks": [
+          "Compatibility issues between different model versions",
+          "Loss of training progress due to improper state management",
+          "Inadequate logging leading to debugging difficulties"
+        ],
+        "dependencies": [
+          "SLATE models"
+        ],
+        "summary": "This section outlines the file manifest for SLATE models, including definitions and trainer scripts."
       }
     },
     {
@@ -367,7 +689,23 @@
       ],
       "subsections": [],
       "analysis": {
-        "error": "HTTP Error 404: Not Found"
+        "requirements": [
+          "All 3 models build without errors",
+          "All models pass keyword validation tests",
+          "slate-fast > 80 tok/s",
+          "slate-coder > 25 tok/s",
+          "Balanced load across both GPUs",
+          "Models updated weekly with latest codebase"
+        ],
+        "implementation_notes": "Implement performance metrics using token processing rates and GPU utilization tracking.",
+        "risks": [
+          "Performance fluctuations due to hardware variations",
+          "Difficulty in maintaining balanced GPU load during heavy workloads"
+        ],
+        "dependencies": [
+          "GPU hardware"
+        ],
+        "summary": "This section outlines success criteria for SLATE custom model architecture version 2.4.0."
       }
     }
   ]

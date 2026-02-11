@@ -1,6 +1,6 @@
 # Specification: Dual-GPU Manager
 <!-- Auto-generated from specs/019-dual-gpu-manager/spec.md -->
-<!-- Generated: 2026-02-10T06:45:16.358832+00:00 -->
+<!-- Generated: 2026-02-11T06:55:40.204867+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -59,6 +59,15 @@ The system ensures that:
 - Automatic load balancing prevents GPU oversubscription
 - System warmup initializes both GPUs for instant inference
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement intelligent model placement, Manage VRAM allocation, Maintain hot models through a persistent warmup system
+> **Implementation Notes**: Need to integrate Ollama model placement, VRAM management, and warmup system. Load balancing algorithm needs to be implemented.
+> **Risks**: Insufficient VRAM allocation might lead to performance degradation, Imbalanced workloads could cause GPU overheating, Model placement optimization might require frequent tuning
+
+</details>
+
 ## Architecture
 
 ```
@@ -106,6 +115,15 @@ The system ensures that:
     └─────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement GPU Manager, Implement Warmup System, Implement Ollama Server
+> **Implementation Notes**: Use separate processes for each component with inter-process communication.
+> **Risks**: GPU resource contention, Uneven task distribution leading to underutilization of resources, Difficulty in managing keep_alive times for different models
+
+</details>
+
 ## GPU-to-Model Assignment
 
 The system uses a static model assignment strategy optimized for SLATE's workload patterns:
@@ -114,6 +132,15 @@ The system uses a static model assignment strategy optimized for SLATE's workloa
 |-----|------|--------|----------|----------|
 | 0 | Heavy Inference | slate-coder, slate-planner, mistral-nemo, mistral | 14 GB | Code generation, planning, complex reasoning |
 | 1 | Quick Tasks | slate-fast, nomic-embed-text, llama3.2:3b, phi, llama2 | 14 GB | Fast responses, embeddings, simple tasks |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement a static GPU-to-model assignment strategy, Optimize for SLATE's workload patterns, Assign models to GPUs based on the given table
+> **Implementation Notes**: Use a mapping or lookup table for efficient model-GPU assignments.
+> **Risks**: Changes in workload patterns may require reassignment of models, Insufficient VRAM on assigned GPU might cause performance issues
+
+</details>
 
 ### Model Placement Strategy
 
@@ -158,7 +185,18 @@ MODEL PLACEMENT DECISION TREE
        └─────────────┘               └─────────────┘
 ```
 
+> *AI Note*: This section specifies the model placement strategy for a dual-GPU manager, involving decision-making based on GPU availability and VRAM usage.
+
 ## Load Balancing Algorithm
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement load balancing algorithm for Dual-GPU Manager
+> **Implementation Notes**: Consider using a dynamic scheduling algorithm to distribute workload evenly between GPUs.
+> **Risks**: Performance degradation if the algorithm doesn't adapt well to varying workloads, Complexity in implementing and tuning the algorithm
+
+</details>
 
 ### Memory-Aware Scheduling
 
@@ -194,6 +232,8 @@ LOAD BALANCING ALGORITHM
    → Log inference latency
 ```
 
+> *AI Note*: This section outlines a memory-aware scheduling algorithm for efficient load balancing of model inferences across dual GPUs.
+
 ### GPU Utilization Balancing
 
 ```
@@ -219,9 +259,20 @@ SCHEDULER TARGET:
    Keep GPU 1 utilization < 60% (fast response latency)
 ```
 
+> *AI Note*: Implement GPU utilization balancing with specific thresholds for each GPU.
+
 ## Warmup System
 
 The warmup system (`slate_warmup.py`) ensures models are pre-loaded in VRAM before inference requests arrive.
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Pre-load models into VRAM, Handle model loading before inference requests
+> **Implementation Notes**: Use `slate_warmup.py` script to manage warmup process.
+> **Risks**: Increased memory usage if not managed properly, Potential performance impact during warmup phase
+
+</details>
 
 ### Warmup Sequence
 
@@ -317,6 +368,8 @@ WARMUP SEQUENCE DIAGRAM
     READY
 ```
 
+> *AI Note*: Warmup Sequence involves configuring Ollama environment, ensuring SLATE model availability, and preloading critical models with keep-alive.
+
 ### Keep-Alive Configuration
 
 | Model | Priority | Keep-Alive | Purpose |
@@ -325,6 +378,8 @@ WARMUP SEQUENCE DIAGRAM
 | slate-fast | 1 | 24h | Always hot for quick responses |
 | nomic-embed-text | 1 | 24h | Always hot for RAG queries |
 | slate-planner | 2 | 12h | Hot during working hours |
+
+> *AI Note*: This section specifies the keep-alive configuration for different models based on their priorities and purposes.
 
 ### Warmup State Persistence
 
@@ -348,7 +403,18 @@ WARMUP SEQUENCE DIAGRAM
 }
 ```
 
+> *AI Note*: This section specifies the format and requirements for persisting warmup state data.
+
 ## Memory Management
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Manage memory for dual-GPU system
+> **Implementation Notes**: Need to consider synchronization between GPUs and efficient memory allocation.
+> **Risks**: Memory contention between GPUs, Insufficient memory leading to performance degradation
+
+</details>
 
 ### VRAM Allocation Strategy
 
@@ -407,6 +473,8 @@ GPU 1 - Quick Tasks (16 GB):
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+> *AI Note*: This section outlines the VRAM allocation strategy for two GPUs, one dedicated to heavy inference tasks and the other for quick tasks.
+
 ### Eviction Policy
 
 When VRAM is exhausted, the system uses Least Recently Used (LRU) eviction:
@@ -458,7 +526,18 @@ EVICTION DECISION FLOW
               LRU model
 ```
 
+> *AI Note*: Implement Least Recently Used (LRU) eviction policy with additional sorting criteria for efficient VRAM management.
+
 ## CUDA Configuration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement CUDA configuration for dual-GPU manager
+> **Implementation Notes**: Ensure compatibility with different GPU architectures and driver versions
+> **Risks**: Incompatibility with certain GPU models or drivers, Performance degradation due to suboptimal configuration
+
+</details>
 
 ### Environment Variables
 
@@ -482,6 +561,8 @@ OLLAMA_FLASH_ATTENTION=1
 OLLAMA_KEEP_ALIVE=24h
 ```
 
+> *AI Note*: This section defines environment variables for configuring Ollama server and managing dual-GPU resources.
+
 ### Pre-Job Hook Integration
 
 The GPU manager integrates with GitHub Actions runner hooks:
@@ -496,7 +577,18 @@ $env:OLLAMA_MAX_LOADED_MODELS = "6"
 $env:OLLAMA_FLASH_ATTENTION = "1"
 ```
 
+> *AI Note*: Integrate GPU manager with GitHub Actions runner hooks for Dual-GPU Ollama configuration.
+
 ## Ollama Integration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate Ollama into the Dual-GPU Manager
+> **Implementation Notes**: Ollama integration should follow the existing dual-GPU manager structure and APIs.
+> **Risks**: Compatibility issues with Ollama's current API, Performance overhead due to additional processing
+
+</details>
 
 ### API Endpoints Used
 
@@ -506,6 +598,8 @@ $env:OLLAMA_FLASH_ATTENTION = "1"
 | `GET /api/ps` | List loaded models | Monitor VRAM usage |
 | `POST /api/generate` | Run inference | Load model + generate |
 | `POST /api/embed` | Generate embeddings | Load embedding model + embed |
+
+> *AI Note*: This section outlines the necessary API endpoints for interacting with models and generating embeddings.
 
 ### Model Loading Flow
 
@@ -551,7 +645,18 @@ OLLAMA MODEL LOADING
                     └─────────────────────────────────────────────┘
 ```
 
+> *AI Note*: Define the flow for loading and managing models in VRAM for GPU-based inference.
+
 ## CLI Commands
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement CLI commands for Dual-GPU Manager
+> **Implementation Notes**: Use a command-line interface library like argparse or click.
+> **Risks**: Compatibility issues with different operating systems, User errors due to complex command syntax
+
+</details>
 
 ### GPU Manager
 
@@ -568,6 +673,8 @@ python slate/slate_gpu_manager.py --preload
 # Get JSON output for automation
 python slate/slate_gpu_manager.py --json
 ```
+
+> *AI Note*: This section specifies the functionality of a GPU Manager script for dual-GPU operation.
 
 ### Warmup System
 
@@ -591,7 +698,18 @@ python slate/slate_warmup.py --json
 python slate/slate_warmup.py --force
 ```
 
+> *AI Note*: Implement a Python script for managing system warmup with multiple modes and options.
+
 ## Integration Points
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define integration points for Dual-GPU Manager
+> **Implementation Notes**: Identify and document existing interfaces, APIs, or protocols used by the Dual-GPU Manager.
+> **Risks**: Incompatibility with existing systems, Changes in external dependencies
+
+</details>
 
 ### Dashboard Integration
 
@@ -613,6 +731,8 @@ The GPU Workbench in the Watchmaker dashboard (spec 012) visualizes GPU status:
 │  Temp: 58 C  CUDA 12.8     │  │  Temp: 42 C  CUDA 12.8     │
 └────────────────────────────┘  └────────────────────────────┘
 ```
+
+> *AI Note*: The Dashboard Integration section specifies the visualization of GPU status in the Watchmaker dashboard.
 
 ### Kubernetes Integration
 
@@ -649,6 +769,8 @@ spec:
           value: "6"
 ```
 
+> *AI Note*: This section describes integrating the GPU manager with Ollama pods running in Kubernetes.
+
 ### MCP Tool Integration
 
 The `/slate-gpu` command exposes GPU management via MCP:
@@ -661,7 +783,18 @@ The `/slate-gpu` command exposes GPU management via MCP:
 }
 ```
 
+> *AI Note*: Integrates GPU management via MCP for dual-GPU load balancing.
+
 ## Monitoring & Metrics
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement monitoring and metrics collection for the Dual-GPU Manager
+> **Implementation Notes**: Consider using a well-established metrics library or service like Prometheus or Grafana.
+> **Risks**: Inaccurate or incomplete metrics collection could lead to poor performance analysis, Security vulnerabilities if metrics are exposed without proper authentication and authorization
+
+</details>
 
 ### nvidia-smi Query Fields
 
@@ -678,6 +811,8 @@ Output per GPU:
 - temperature.gpu: GPU temperature (Celsius)
 ```
 
+> *AI Note*: This section specifies the fields to query using nvidia-smi for GPU monitoring.
+
 ### Health Checks
 
 | Check | Threshold | Action |
@@ -686,6 +821,8 @@ Output per GPU:
 | GPU temp | > 80C | Throttle workload |
 | Utilization | > 95% sustained | Queue requests |
 | Models loaded | < 2 | Trigger warmup |
+
+> *AI Note*: Implement health checks for VRAM usage, GPU temperature, utilization, and models loaded.
 
 ## File Paths
 
@@ -696,6 +833,15 @@ Output per GPU:
 | `.ollama_env` | Ollama environment configuration |
 | `.slate_warmup_state.json` | Warmup state persistence |
 | `slate_logs/warmup/warmup_*.log` | Warmup operation logs |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Manage GPU resources, Load balance across GPUs, Preload models for efficient inference
+> **Implementation Notes**: Will need to interact with GPU libraries and create log handlers.
+> **Risks**: Incompatibility with certain hardware or software configurations, Performance issues due to load balancing inefficiencies, Data loss if state persistence fails
+
+</details>
 
 ## Success Criteria
 
@@ -708,11 +854,29 @@ Output per GPU:
 
 ---
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Always load priority 1 models in VRAM, Achieve warm model inference < 500ms first token, Balance GPU load across both GPUs
+> **Implementation Notes**: Consider using GPU profiling tools to monitor utilization and optimize load balancing.
+> **Risks**: Insufficient VRAM capacity for priority models, High inference latency impacting user experience, Uneven GPU load causing performance degradation
+
+</details>
+
 ## References
 
 - CLAUDE.md: Dual-GPU configuration and commands
 - Spec 012: Watchmaker 3D Dashboard (GPU Workbench visualization)
 - Ollama API documentation: https://github.com/ollama/ollama/blob/main/docs/api.md
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Documentation for dual-GPU configuration and commands, Reference to Watchmaker 3D Dashboard (GPU Workbench visualization), Access to Ollama API documentation
+> **Implementation Notes**: Ensure all references are accessible and up-to-date.
+> **Risks**: References may become outdated or unavailable, Inconsistencies between documentation and actual implementation
+
+</details>
 
 ---
 *Source: [specs/019-dual-gpu-manager/spec.md](../../../specs/019-dual-gpu-manager/spec.md)*

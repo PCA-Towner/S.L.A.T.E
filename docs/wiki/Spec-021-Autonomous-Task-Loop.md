@@ -1,6 +1,6 @@
 # Specification: Autonomous Task Loop
 <!-- Auto-generated from specs/021-autonomous-task-loop/spec.md -->
-<!-- Generated: 2026-02-10T06:45:57.223961+00:00 -->
+<!-- Generated: 2026-02-11T06:58:56.357035+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -59,6 +59,15 @@ The system operates as a unified "brain" that coordinates all SLATE autonomous c
 - Multi-Runner Coordinator (parallel runner dispatch)
 - Project Board (KANBAN sync)
 - Workflow Manager (task lifecycle)
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement task discovery from multiple sources, Integrate ML-powered classification for tasks, Develop intelligent agent routing system
+> **Implementation Notes**: Leverage Ollama and PyTorch for GPU inference in the ML Orchestrator. Utilize a unified loop for task discovery and execution.
+> **Risks**: Complexity in integrating multiple task discovery sources, Reliability of ML-powered classification, Efficiency of intelligent agent routing
+
+</details>
 
 ## Architecture
 
@@ -121,7 +130,25 @@ The system operates as a unified "brain" that coordinates all SLATE autonomous c
     └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement autonomous task loop, Integrate with GitHub Issues, PRs, Discussions, and Kanban Board, Develop ML classification engine for pattern matching and Ollama inference
+> **Implementation Notes**: The autonomous task loop should efficiently manage tasks from various sources, process them through the ML classification engine, route them to appropriate agents, and execute them using GPU workers.
+> **Risks**: Complexity in managing tasks from multiple sources, Performance bottlenecks in ML inference and agent routing, Scalability issues with increasing task load
+
+</details>
+
 ## Core Components
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define core components, Specify autonomous task loop
+> **Implementation Notes**: Core components should be designed for modularity and scalability.
+> **Risks**: Incomplete definition of components may lead to design flaws, Overly complex components could hinder maintainability
+
+</details>
 
 ### 1. Unified Autonomous Loop (`slate_unified_autonomous.py`)
 
@@ -135,6 +162,8 @@ The primary task execution engine that implements the discovery-classify-route-e
 | `adapt()` | Adjusts strategy based on success rates |
 | `run()` | Main continuous execution loop |
 
+> *AI Note*: This section specifies the primary autonomous task execution engine implementing the discovery-classify-route-execute cycle.
+
 ### 2. Integrated Autonomous Loop (`integrated_autonomous_loop.py`)
 
 Top-level coordination layer that manages component health and system-wide orchestration.
@@ -146,6 +175,8 @@ Top-level coordination layer that manages component health and system-wide orche
 | `generate_tech_tree_tasks()` | Creates improvement tasks from codebase analysis |
 | `run()` | Orchestrates the full autonomous cycle |
 
+> *AI Note*: The `integrated_autonomous_loop.py` module provides top-level coordination for managing component health and system-wide orchestration.
+
 ### 3. Copilot Slate Runner (`copilot_slate_runner.py`)
 
 Bridges VS Code Copilot Chat to the autonomous system with bidirectional task flow.
@@ -155,6 +186,8 @@ Bridges VS Code Copilot Chat to the autonomous system with bidirectional task fl
 | `queue_task()` | Accepts tasks from @slate chat participant |
 | `start()` | Runs the Copilot-driven task runner |
 | `stop()` | Graceful shutdown with PID management |
+
+> *AI Note*: This section specifies the implementation of a runner component (`copilot_slate_runner.py`) that bridges VS Code Copilot Chat with an autonomous system's task loop.
 
 ## 5-Source Task Discovery
 
@@ -200,6 +233,15 @@ The autonomous loop discovers tasks from five distinct sources, each providing d
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Discover tasks from five distinct sources, Prioritize tasks based on source and other factors, Handle deduplication for GitHub Kanban Board tasks
+> **Implementation Notes**: Implement task discovery logic for each source, handle filters and limits as specified.
+> **Risks**: Inconsistent or incomplete data from external sources, Performance issues when scanning large codebases for TODOs/FIXMEs, False positives/negatives in task detection
+
+</details>
+
 ### Discovery Flow
 
 ```
@@ -235,6 +277,8 @@ discover_tasks()
     │
     └─→ Sort by priority (critical > high > medium > low)
 ```
+
+> *AI Note*: The Discovery Flow section outlines tasks retrieval from five sources, deduplication, and sorting by priority.
 
 ## ML Classification System
 
@@ -284,6 +328,15 @@ Tasks are classified using a multi-stage fallback chain:
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement a multi-stage fallback classification pipeline, Stage 1: Pattern matching with 90% confidence, Stage 2: Semantic Kernel with function-calling enhanced routing
+> **Implementation Notes**: Use Microsoft Semantic Kernel and Ollama LLMs, integrate with SlateAgentPlugin.route_task() and ml_orchestrator.classify_task().
+> **Risks**: Dependence on external services (Semantic Kernel, Ollama), Potential performance issues due to multiple stages
+
+</details>
+
 ### Classification Result
 
 ```python
@@ -295,6 +348,8 @@ Tasks are classified using a multi-stage fallback chain:
     "sk_response": "..."        # SK response (if SK used)
 }
 ```
+
+> *AI Note*: This section specifies the format for storing classification results.
 
 ## Agent Routing
 
@@ -310,6 +365,15 @@ The system routes tasks to specialized agents based on classification:
 | **ZETA** | Performance | Benchmarking and optimization |
 | **COPILOT** | Complex multi-step | `_execute_complex_task()` with planning |
 | **COPILOT_CHAT** | Interactive | `_execute_copilot_chat_task()` via bridge |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Route tasks to specialized agents based on task classification, Implement execution methods for each agent type
+> **Implementation Notes**: Create separate classes or modules for each agent with their respective execution methods.
+> **Risks**: Inconsistent routing due to ambiguous task classifications, Performance issues if tasks are not evenly distributed among agents
+
+</details>
 
 ### Code Task Execution Flow
 
@@ -338,6 +402,8 @@ _execute_code_task(task, agent)
     │
     └─→ Log response to slate_logs/autonomous/
 ```
+
+> *AI Note*: This section outlines the flow of executing code tasks using AI models.
 
 ### Inference Fallback Chain
 
@@ -371,6 +437,8 @@ def _infer_with_fallback(prompt, task_type, system, max_tokens, temperature):
     # 3. Return error if all backends unavailable
     return {"response": "", "source": "none", "error": "..."}
 ```
+
+> *AI Note*: This section defines a function to perform model inference with a fallback chain.
 
 ## Self-Healing Capabilities
 
@@ -414,6 +482,15 @@ The integrated loop includes automatic recovery mechanisms:
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement automatic health checks for each component, Define recovery actions for specific conditions, Trigger adaptations based on certain criteria
+> **Implementation Notes**: Health checks should use appropriate methods and criteria for each component, recovery actions need to be specific and effective, adaptation triggers require continuous monitoring.
+> **Risks**: Inaccurate health checks leading to false positives/negatives, Recovery actions not addressing the root cause of issues, Adaptation triggers causing unnecessary changes
+
+</details>
+
 ### Health Check Flow
 
 ```
@@ -433,6 +510,8 @@ check_health()
     └─→ Return health dict
 ```
 
+> *AI Note*: This section specifies the flow for checking the health of various components and recording the results.
+
 ### Self-Heal Flow
 
 ```
@@ -448,9 +527,20 @@ self_heal(health)
     └─→ Increment self_heals counter
 ```
 
+> *AI Note*: Automatically restart Ollama and Orchestrator services if they're deemed unhealthy.
+
 ## Error Recovery
 
 The system implements multiple layers of error handling:
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement multiple layers of error handling
+> **Implementation Notes**: Error handling should be implemented at different levels within the system.
+> **Risks**: Complexity in managing and tracking errors across multiple layers, Potential performance impact due to additional error checking
+
+</details>
 
 ### Task-Level Recovery
 
@@ -469,6 +559,8 @@ except Exception as e:
     log(f"Exception: {e}", "ERROR")
 ```
 
+> *AI Note*: This section defines the behavior for task-level recovery.
+
 ### Code Change Safety
 
 Before applying generated code:
@@ -477,6 +569,8 @@ Before applying generated code:
 2. **Security scan**: Check for blocked patterns (`eval(`, `exec(os`, `rm -rf /`, etc.)
 3. **Backup creation**: Save original to `slate_logs/backups/{stem}_{timestamp}.py.bak`
 4. **Write with validation**: Only write if all checks pass
+
+> *AI Note*: Ensure safety of code changes by validating syntax, scanning for security risks, creating backups, and writing only if all checks pass.
 
 ### Stale Task Detection
 
@@ -490,6 +584,8 @@ def _is_stale(task: dict) -> bool:
     elapsed = (datetime.now(timezone.utc) - start_dt).total_seconds()
     return elapsed > 4 * 3600  # 4 hours
 ```
+
+> *AI Note*: This section defines a function '_is_stale' to detect stale tasks based on their duration in progress.
 
 ## Workflow Integration
 
@@ -529,7 +625,25 @@ The autonomous loop integrates with the broader SLATE workflow system:
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate autonomous loop with SLATE workflow system, Handle input sources from GitHub Actions, Copilot Chat, and Manual CLI, Manage output sinks including current_tasks.json, KANBAN Board, and Logs
+> **Implementation Notes**: Design a modular architecture to handle different input sources and output sinks. Use queues for bidirectional flow between Copilot Chat and the autonomous loop.
+> **Risks**: Compatibility issues with existing workflow system, Scalability concerns handling multiple input sources simultaneously, Data consistency challenges when syncing with external tools like KANBAN Board
+
+</details>
+
 ## State Management
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement state management for autonomous task loop
+> **Implementation Notes**: Design a system to track and manage states of tasks within the loop.
+> **Risks**: Complexity in managing multiple states, Potential performance overhead
+
+</details>
 
 ### Unified Autonomous State (`.slate_autonomous_state.json`)
 
@@ -562,6 +676,8 @@ The autonomous loop integrates with the broader SLATE workflow system:
 }
 ```
 
+> *AI Note*: This section defines the structure and required fields for a unified autonomous state JSON object.
+
 ### Integrated State (`.slate_integrated_state.json`)
 
 ```json
@@ -581,7 +697,18 @@ The autonomous loop integrates with the broader SLATE workflow system:
 }
 ```
 
+> *AI Note*: This section defines the integrated state of an autonomous task loop.
+
 ## CLI Reference
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement a command line interface (CLI) reference
+> **Implementation Notes**: The CLI should be designed for autonomous task loop operations.
+> **Risks**: Complexity of CLI design, Ensuring usability for non-technical users
+
+</details>
 
 ### slate_unified_autonomous.py
 
@@ -605,6 +732,8 @@ python slate/slate_unified_autonomous.py --single
 python slate/slate_unified_autonomous.py --json
 ```
 
+> *AI Note*: This section specifies autonomous task loop functionality with various operation modes.
+
 ### integrated_autonomous_loop.py
 
 ```powershell
@@ -624,6 +753,8 @@ python slate/integrated_autonomous_loop.py --warmup
 python slate/integrated_autonomous_loop.py --json
 ```
 
+> *AI Note*: This section specifies a Python script for managing autonomous task loops.
+
 ### copilot_slate_runner.py
 
 ```powershell
@@ -642,6 +773,8 @@ python slate/copilot_slate_runner.py --bridge-status
 # Queue task from CLI
 python slate/copilot_slate_runner.py --queue "fix the dashboard layout"
 ```
+
+> *AI Note*: This section specifies the implementation of a command-line interface for managing Copilot runner tasks.
 
 ## Execution Cycle
 
@@ -727,6 +860,15 @@ The complete autonomous cycle follows this pattern:
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement a warmup phase to configure Ollama environment and preload models, Implement health check for all components, Record health history
+> **Implementation Notes**: The execution cycle follows a state machine pattern with clear phases and dependencies.
+> **Risks**: Failure to configure Ollama environment correctly may impact performance, Health check failures could lead to system downtime, Self-heal mechanism might not always recover unhealthy components
+
+</details>
+
 ## Implementation Files
 
 | File | Purpose |
@@ -741,11 +883,29 @@ The complete autonomous cycle follows this pattern:
 | `slate/slate_project_board.py` | KANBAN board sync |
 | `slate/slate_workflow_manager.py` | Task lifecycle management |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement core autonomous task loop, Coordinate with self-healing mechanism, Bridge VS Code Copilot Chat
+> **Implementation Notes**: Each file should contain a single, well-defined functionality. Consider using async programming for efficient task management.
+> **Risks**: Complexity in managing multiple tasks simultaneously, Potential performance issues with GPU scheduling, Compatibility issues with VS Code Copilot Chat
+
+</details>
+
 ## Related Specifications
 
 - **007-slate-design-system**: Dashboard UI for monitoring autonomous operations
 - **012-watchmaker-3d-dashboard**: Visualization of task flow and agent activity
 - **vendor-integration**: SDK integration for Semantic Kernel and other backends
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Identify and understand related specifications, Ensure compatibility with listed systems
+> **Implementation Notes**: Review each specification for integration points.
+> **Risks**: Version changes in related specs may cause compatibility issues, Vendor SDKs might have licensing or usage restrictions
+
+</details>
 
 ## Workflow Files
 
@@ -754,6 +914,15 @@ The complete autonomous cycle follows this pattern:
 | `agentic.yml` | Scheduled/manual | Runs integrated autonomous loop |
 | `ai-maintenance.yml` | Every 4h | Codebase analysis and doc updates |
 | `service-management.yml` | Manual | Manages SLATE services |
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement scheduled/manual triggers for agentic.yml, Implement a 4-hour interval trigger for ai-maintenance.yml, Implement manual triggers for service-management.yml
+> **Implementation Notes**: Each workflow file should be associated with its respective trigger type and frequency.
+> **Risks**: Inconsistent triggering due to scheduling errors, High resource usage during maintenance tasks
+
+</details>
 
 ---
 *Source: [specs/021-autonomous-task-loop/spec.md](../../../specs/021-autonomous-task-loop/spec.md)*

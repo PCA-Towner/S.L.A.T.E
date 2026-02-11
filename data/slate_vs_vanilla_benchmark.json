@@ -1,0 +1,269 @@
+{
+  "timestamp": "2026-02-11T02:35:37Z",
+  "version": "v3",
+  "results": [
+    {
+      "task_id": "T1",
+      "name": "Classification (fix)",
+      "method": "classify",
+      "elapsed_s": 2.225,
+      "output_preview": "fix",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'fix'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T2",
+      "name": "Classification (code)",
+      "method": "classify",
+      "elapsed_s": 0.182,
+      "output_preview": "code",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'code'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T3",
+      "name": "Classification (test)",
+      "method": "classify",
+      "elapsed_s": 0.134,
+      "output_preview": "test",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'test'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T4",
+      "name": "Classification (deploy)",
+      "method": "classify",
+      "elapsed_s": 0.141,
+      "output_preview": "deploy",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'deploy'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T5",
+      "name": "Summarization",
+      "method": "summarize",
+      "elapsed_s": 0.405,
+      "output_preview": "Here is a summary in 2 sentences:\n\nThe SubagentRouter class dispatches tasks to three local Ollama models. It handles classification at 300 tokens/second, task decomposition at 150 tokens/second, and ",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: all expected content"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T6",
+      "name": "Planning",
+      "method": "plan",
+      "elapsed_s": 1.184,
+      "output_preview": "['Identify the current API endpoints in the dashboard and their usage patterns.', 'Research popular rate limiting strategies, such as fixed window, sliding window, or token bucket, and choose an appro",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 5 steps"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T7",
+      "name": "Code Gen (Simple)",
+      "method": "generate",
+      "elapsed_s": 13.167,
+      "output_preview": "```python\nimport requests\n\ndef is_healthy(url: str) -> bool:\n    \"\"\"\n    Checks if the given URL responds with status code 200.\n\n    Args:\n        url (str): The URL to check.\n\n    Returns:\n        bo",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: all expected content"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T8",
+      "name": "Code Gen (Complex)",
+      "method": "generate",
+      "elapsed_s": 4.2,
+      "output_preview": "```python\nimport time\n\nclass TokenBucket:\n    \"\"\"A token bucket algorithm for rate limiting.\"\"\"\n\n    def __init__(self, capacity: int, refill_rate: float):\n        \"\"\"\n        Initialize the token buc",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: all expected content"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T9",
+      "name": "Code Review",
+      "method": "review",
+      "elapsed_s": 2.301,
+      "output_preview": "Modified: 2024-03-15T16:30:00Z | Author: SLATE-CODER | Change: Added type hints and docstring\n\n```python\nfrom typing import List\n\ndef divide_list(items: List[int], chunk_size: int) -> List[List[int]]:",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: all expected content"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T10",
+      "name": "Full Chain",
+      "method": "chain",
+      "elapsed_s": 22.738,
+      "output_preview": "{'task': 'Add a health check endpoint to the dashboard API that returns service status', 'category': 'code', 'steps': ['Identify the existing API endpoints and their structure.', 'Create a new endpoin",
+      "quality_score": 2.0,
+      "max_score": 2.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS category: code",
+        "PASS steps: 5",
+        "PASS: code generated"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T11",
+      "name": "Classification (docs)",
+      "method": "classify",
+      "elapsed_s": 1.917,
+      "output_preview": "docs",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'docs'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T12",
+      "name": "Classification (plan)",
+      "method": "classify",
+      "elapsed_s": 0.223,
+      "output_preview": "plan",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 'plan'"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T13",
+      "name": "Summarization (long)",
+      "method": "summarize",
+      "elapsed_s": 0.419,
+      "output_preview": "SLATE is a local-first AI agent orchestration framework utilizing dual NVIDIA GPUs and custom Ollama models for code generation, task decomposition, and classification.\nIt supports Kubernetes deployme",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: all expected content"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T14",
+      "name": "Planning (complex)",
+      "method": "plan",
+      "elapsed_s": 3.384,
+      "output_preview": "[\"Research and select a suitable Kubernetes-native dashboard solution compatible with SLATE's current tech stack.\", 'Configure Persistent Volume Claims (PVC) for data persistence across pods.', 'Imple",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: 5 steps"
+      ],
+      "error": null
+    },
+    {
+      "task_id": "T15",
+      "name": "Batch Classify",
+      "method": "batch_classify",
+      "elapsed_s": 0.315,
+      "output_preview": "['code', 'test', 'docs', 'fix']",
+      "quality_score": 1.0,
+      "max_score": 1.0,
+      "quality_pct": 100,
+      "quality_notes": [
+        "PASS: batch ['code', 'test', 'docs', 'fix']"
+      ],
+      "error": null
+    }
+  ],
+  "session": {
+    "dispatches": 20,
+    "total_tokens": 1649,
+    "total_time_s": 56.85692050005309,
+    "errors": 0,
+    "avg_tok_per_s": 29.0,
+    "cost_usd": 0.0
+  },
+  "log_stats": {
+    "total_dispatches": 35,
+    "total_tokens": 3336,
+    "total_time_s": 75.99,
+    "avg_tok_per_s": 43.9,
+    "errors": 0,
+    "usable_training_pairs": 34,
+    "usable_ratio": 0.97,
+    "by_model": {
+      "slate-fast": {
+        "count": 20,
+        "tokens": 203,
+        "time_s": 12.164999999999997
+      },
+      "slate-planner": {
+        "count": 6,
+        "tokens": 1027,
+        "time_s": 11.565999999999999
+      },
+      "slate-coder": {
+        "count": 9,
+        "tokens": 2106,
+        "time_s": 52.254999999999995
+      }
+    },
+    "by_type": {
+      "classify": 17,
+      "plan": 6,
+      "code": 7,
+      "summarize": 3,
+      "review": 2
+    },
+    "cost_usd": 0.0
+  },
+  "summary": {
+    "total_score": 16.0,
+    "total_max": 16.0,
+    "overall_pct": 100,
+    "grade": "A",
+    "passes": 15,
+    "fails": 0,
+    "total_time_s": 52.93
+  }
+}

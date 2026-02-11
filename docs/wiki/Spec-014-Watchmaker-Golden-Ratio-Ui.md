@@ -1,6 +1,6 @@
 # Spec 014: Watchmaker Golden Ratio UI — Guided Operations Overhaul
 <!-- Auto-generated from specs/014-watchmaker-golden-ratio-ui/spec.md -->
-<!-- Generated: 2026-02-10T06:42:40.360754+00:00 -->
+<!-- Generated: 2026-02-11T06:40:37.147422+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -46,12 +46,38 @@ It also introduces a paradigm shift: **Guided Operations** — the interface dis
 complex system management into buttons, choices, and visual feedback, reducing reliance
 on typed prompts.
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Unify SLATE's visual identity around two core metaphors, Implement 'The Watchmaker' metaphor with precision craftsmanship, visible mechanisms, layered depth, Implement 'The Golden Ratio' metaphor governing all proportions
+> **Implementation Notes**: Design and implement visual elements based on the given metaphors. Integrate Guided Operations into existing system management interfaces.
+> **Risks**: Difficulty in translating metaphors into practical design elements, Potential resistance to change from users accustomed to current interface
+
+</details>
+
 ## Core Ethos
 
 > **"Like a master horologist, every component has purpose. Like the golden ratio,
 > every proportion has harmony. The system guides the operator — not the other way around."**
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Design user interface with purpose and harmony, Ensure system guides operator, not the other way around
+> **Implementation Notes**: Incorporate principles of horology and golden ratio into UI design.
+> **Risks**: Difficulty in maintaining usability while adhering to strict design principles, Potential user resistance to guided operations
+
+</details>
+
 ## The Watchmaker Principles (Exhaustive)
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement guided operations overhaul for Watchmaker Golden Ratio UI
+> **Implementation Notes**: This section is currently being implemented.
+
+</details>
 
 ### 1. PRECISION — The Horologist's Eye
 
@@ -60,6 +86,8 @@ on typed prompts.
 - Typography measured to mathematical ratios
 - Component sizes derived from φ (golden ratio)
 
+> *AI Note*: This section outlines the precision and aesthetic guidelines for UI elements, emphasizing alignment, functional purpose, mathematical ratios, and golden ratio.
+
 ### 2. MECHANISM — The Visible Engine
 
 - Users see the system working (rotating gears = active processes)
@@ -67,11 +95,15 @@ on typed prompts.
 - Status shown as "jewels" (watch bearing stones = health indicators)
 - Connection threads between components (spring-like connections)
 
+> *AI Note*: This section specifies the visual representation of system activities and status.
+
 ### 3. DEPTH — The Layered Movement
 
 - Information in discoverable layers (Surface → Mechanism → Components → Internals → Core)
 - Z-depth perspective for 3D card effects
 - Progressive disclosure: overview first, details on interaction
+
+> *AI Note*: This section outlines the layered movement approach for presenting information and applying Z-depth perspective.
 
 ### 4. FUNCTION — Purpose-Driven Design
 
@@ -80,6 +112,8 @@ on typed prompts.
 - Visual feedback confirms every action
 - No dead-end screens
 
+> *AI Note*: Ensure every UI element maps to a SLATE operation, uses buttons for common actions, provides visual feedback, and avoids dead-end screens.
+
 ### 5. CRAFT — Beauty in Technical Precision
 
 - The aesthetic emerges from functional perfection
@@ -87,7 +121,18 @@ on typed prompts.
 - Blueprint grid reflects engineering heritage
 - Polish effects suggest machined surfaces
 
+> *AI Note*: This section outlines the aesthetic guidelines for the Watchmaker Golden Ratio UI, emphasizing functional perfection and engineering heritage.
+
 ## The Golden Ratio System
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Overhaul guided operations for watchmaker golden ratio UI, Status is currently 'implementing'
+> **Implementation Notes**: This section focuses on updating the user interface of a specific tool, requiring knowledge of both UI design and the underlying system.
+> **Risks**: Incomplete or unclear specifications leading to delays, Compatibility issues with existing systems
+
+</details>
 
 ### φ (Phi) = 1.6180339887...
 
@@ -125,6 +170,8 @@ Applied throughout the design:
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+> *AI Note*: Apply Golden Ratio proportions consistently across typography, spacing, layout, and animation timing.
+
 ## Unified Color Palette (Token Unification)
 
 All 4 systems (Extension, VS Code Theme, GitHub Pages, Schematic SDK) MUST use
@@ -152,7 +199,25 @@ these exact values:
 | `ground-trace` | `#78716C` | Ground/inactive traces |
 | `blueprint-bg` | `#0D1B2A` | Blueprint sections |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: All systems must use exact color values provided, Each token has a specific usage
+> **Implementation Notes**: Implement a unified color palette across all systems with clear mapping of tokens to colors and usages.
+> **Risks**: Inconsistency in color implementation across systems, Difficulty in maintaining consistency during updates or changes
+
+</details>
+
 ## Guided Operations Paradigm
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement guided operations paradigm, Overhaul existing UI
+> **Implementation Notes**: This section focuses on enhancing user experience through guided operations, requiring careful design and integration with the existing Watchmaker Golden Ratio UI.
+> **Risks**: Compatibility issues with existing UI, User resistance to change
+
+</details>
 
 ### Principle: Buttons > Prompts
 
@@ -161,6 +226,8 @@ The sidebar should function like a **mission control panel**:
 - Operations grouped into logical categories
 - Visual feedback for running/completed operations
 - Prompt input available but not required for common tasks
+
+> *AI Note*: Sidebar should function as a mission control panel with all SLATE operations accessible via buttons and optional prompts.
 
 ### Operation Groups
 
@@ -174,6 +241,8 @@ The sidebar should function like a **mission control panel**:
 | **Security** | Scan, Audit, PII Check | Shield indicator |
 | **Agents** | Registry, Health, Autonomous | Agent cards |
 
+> *AI Note*: This section outlines the organization of operations into distinct groups with corresponding visual indicators.
+
 ### Prompt Ingestion in Onboarding
 
 New Step 8 in guided install:
@@ -185,7 +254,18 @@ New Step 8 in guided install:
    - Link to AGENTS.md for agent routing
 ```
 
+> *AI Note*: Add a new step to the guided install process for configuring @slate prompt preferences.
+
 ## Schematic Design Principles
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Follow Schematic Design Principles, Apply Golden Ratio UI principles
+> **Implementation Notes**: Ensure consistency with existing design guidelines and maintain visual harmony.
+> **Risks**: Inconsistency with existing design elements, Difficulty in achieving perfect golden ratio implementation
+
+</details>
 
 ### Engineering Drawing Standards (from Spec 013)
 
@@ -193,6 +273,8 @@ New Step 8 in guided install:
 - IEC 60617 symbols for components
 - ASME Y14.44 reference designators
 - PCB silkscreen labeling conventions
+
+> *AI Note*: This section outlines the engineering drawing standards to be used in the project.
 
 ### Watchmaker Craft Details
 
@@ -202,6 +284,8 @@ New Step 8 in guided install:
 - Balance wheel oscillation for activity pulses
 - Escapement tick-tock for rate limiting
 - Crown/winder icon for configuration access
+
+> *AI Note*: Design and implement UI elements inspired by watchmaking mechanisms for guided operations overhaul.
 
 ## Application Surfaces
 
@@ -213,6 +297,15 @@ New Step 8 in guided install:
 | `docs/pages/index.html` | Token alignment (already close) |
 | `package.json` | Version bump to 4.0.0 |
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Update `slateUnifiedDashboardView.ts` with new guided ops panel, φ tokens, and prompt step, Update `slate-dark-color-theme.json` for exhaustive token coverage and schematic scopes, Update `schematic_sdk/theme.py` for unified palette and φ proportions
+> **Implementation Notes**: This section involves updates across multiple files, requiring careful coordination and testing.
+> **Risks**: Breaking changes due to version bump, Inconsistent token alignment across surfaces, Compatibility issues with existing themes and palettes
+
+</details>
+
 ## Version
 
 **Extension Version**: 4.0.0 (major overhaul)
@@ -221,6 +314,15 @@ New Step 8 in guided install:
 ---
 
 *This specification is a core SLATE ethos document. All visual systems must comply.*
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: All visual systems must comply with this specification, Extension Version should be 4.0.0, Theme Version should be 2.0.0
+> **Implementation Notes**: Ensure all visual systems adhere to the specified versions.
+> **Risks**: Non-compliance by visual systems, Incompatibility issues due to version changes
+
+</details>
 
 ---
 *Source: [specs/014-watchmaker-golden-ratio-ui/spec.md](../../../specs/014-watchmaker-golden-ratio-ui/spec.md)*

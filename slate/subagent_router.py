@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""SLATE Subagent Router — Dispatches tasks to local Ollama models with logging.
+# Modified: 2026-02-11T06:10:00Z | Author: COPILOT | Change: Full SubagentRouter with Ollama dispatch, analytics logging, and training data capture
+
+Routes tasks through the local SLATE model stack:
+  slate-fast (3B)    → Classification, triage, summaries     ~300 tok/s
+  slate-planner (7B) → Task decomposition, planning          ~150 tok/s
+  slate-coder (12B)  → Code generation, review               ~100 tok/s
+
+All dispatches are logged to data/subagent_dispatch_log.jsonl for training analytics.
+"""
+
+import json
+import os
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field, asdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+# Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Add concurrent.futures for parallel dispatch optimization
+
+
+OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
+WORKSPACE = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LOG_PATH = WORKSPACE / "data" / "subagent_dispatch_log.jsonl"
+BENCHMARK_PATH = WORKSPACE / "data" / "subagent_benchmarks.json"
+
+
+@dataclass
+class DispatchResult:
+    """Result from a subagent dispatch."""
+    model: str
+    task_type: str
+    prompt: str
+    response: str
+    tokens: int = 0
+    elapsed_s: float = 0.0
+    pure_tok_per_s: float = 0.0
+    load_duration_s: float = 0.0
+    prompt_eval_s: float = 0.0
+    eval_duration_s: float = 0.0
+    error: Optional[str] = None
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    caller: str = "copilot"
+
+
+class SubagentRouter:
+    """Routes tasks to specialized local Ollama subagents with full logging.
+
+    Usage:
+        router = SubagentRouter()
+        category = router.classify("Fix the GPU manager endpoint")
+        steps = router.plan("Add dual-GPU load balancing")
+        code = router.generate("Write a health check function for Ollama")
+        summary = router.summarize("Long text here...")
+    """
+
+    MODELS = {
+        "classify": "slate-fast",
+        "summarize": "slate-fast",
+        "plan": "slate-planner",
+        "code": "slate-coder",
+        "review": "slate-coder",
+    }
+
+    # Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Add warm_models(), parallel chain, prompt compression
+    def __init__(self, caller: str = "copilot"):
+        self.caller = caller
+        self._session_stats = {
+            "dispatches": 0,
+            "total_tokens": 0,
+            "total_time_s": 0.0,
+            "errors": 0,
+        }
+        self._warm_models_set: set[str] = set()
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    def warm_models(self, models: list[str] | None = None) -> dict[str, float]:
+        """Send keep-alive pings to pre-load models into GPU VRAM.
+        
+        Eliminates cold-start latency (~1-2s) on first dispatch.
+        Returns dict of model -> load_time_s.
+        """
+        targets = models or list(set(self.MODELS.values()))
+        times = {}
+        for m in targets:
+            if m in self._warm_models_set:
+                times[m] = 0.0
+                continue
+            try:
+                payload = json.dumps({
+                    "model": m,
+                    "prompt": "hi",
+                    "stream": False,
+                    "options": {"num_predict": 1}
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    OLLAMA_URL, data=payload,
+                    headers={"Content-Type": "application/json"}
+                )
+                start = time.perf_counter()
+                urllib.request.urlopen(req, timeout=30)
+                elapsed = time.perf_counter() - start
+                times[m] = round(elapsed, 3)
+                self._warm_models_set.add(m)
+            except Exception:
+                times[m] = -1.0
+        return times
+
+    def _dispatch(self, model: str, prompt: str, max_tokens: int = 300,
+                  temperature: float = 0.2, task_type: str = "generic") -> DispatchResult:
+        """Core dispatch to Ollama with timing and logging."""
+        payload = json.dumps({
+            "model": model,
+            "prompt": prompt,
+            "stream": False,
+            "options": {"num_predict": max_tokens, "temperature": temperature}
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            OLLAMA_URL,
+            data=payload,
+            headers={"Content-Type": "application/json"}
+        )
+
+        start = time.perf_counter()
+        try:
+            resp = urllib.request.urlopen(req, timeout=120)
+            raw = json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            result = DispatchResult(
+                model=model, task_type=task_type, prompt=prompt[:500],
+                response="", error=str(e), elapsed_s=time.perf_counter() - start,
+                caller=self.caller
+            )
+            self._log(result)
+            self._session_stats["errors"] += 1
+            return result
+
+        elapsed = time.perf_counter() - start
+        eval_count = raw.get("eval_count", 0)
+        eval_dur = raw.get("eval_duration", 0) / 1e9
+        load_dur = raw.get("load_duration", 0) / 1e9
+        prompt_eval = raw.get("prompt_eval_duration", 0) / 1e9
+
+        result = DispatchResult(
+            model=model,
+            task_type=task_type,
+            prompt=prompt[:500],
+            response=raw.get("response", "").strip(),
+            tokens=eval_count,
+            elapsed_s=round(elapsed, 3),
+            pure_tok_per_s=round(eval_count / eval_dur, 1) if eval_dur > 0 else 0,
+            load_duration_s=round(load_dur, 3),
+            prompt_eval_s=round(prompt_eval, 3),
+            eval_duration_s=round(eval_dur, 3),
+            caller=self.caller,
+        )
+
+        self._log(result)
+        self._session_stats["dispatches"] += 1
+        self._session_stats["total_tokens"] += eval_count
+        self._session_stats["total_time_s"] += elapsed
+
+        return result
+
+    def _log(self, result: DispatchResult):
+        """Append dispatch result to JSONL log for training analytics."""
+        try:
+            with open(LOG_PATH, "a", encoding="utf-8") as f:
+                f.write(json.dumps(asdict(result)) + "\n")
+        except Exception:
+            pass  # Non-critical — don't break dispatch on log failure
+
+    # ── Public API ─────────────────────────────────────────────
+
+    # Modified: 2026-02-11T07:45:00Z | Author: COPILOT | Change: Fix classify with few-shot examples and fuzzy matching
+    CLASSIFY_ALIASES = {
+        "code": "code", "implement": "code", "build": "code", "create": "code",
+        "add": "code", "write": "code", "develop": "code", "generate": "code",
+        "test": "test", "validate": "test", "verify": "test", "check": "test",
+        "plan": "plan", "analyze": "plan", "design": "plan", "research": "plan",
+        "docs": "docs", "document": "docs", "documentation": "docs", "describe": "docs",
+        "fix": "fix", "repair": "fix", "debug": "fix", "patch": "fix", "resolve": "fix",
+        "bug": "fix", "broken": "fix", "error": "fix", "issue": "fix",
+        "deploy": "deploy", "release": "deploy", "ship": "deploy", "publish": "deploy",
+    }
+
+    def classify(self, task_description: str) -> str:
+        """Classify a task into: code/test/plan/docs/fix/deploy using slate-fast."""
+        prompt = (
+            "Classify the task below into exactly ONE category.\n"
+            "Categories: code, test, plan, docs, fix, deploy\n\n"
+            "Examples:\n"
+            "Task: Write a health check endpoint -> code\n"
+            "Task: Add unit tests for the router -> test\n"
+            "Task: Design the authentication flow -> plan\n"
+            "Task: Update the API reference docs -> docs\n"
+            "Task: Fix the 403 error in the rate limiter -> fix\n"
+            "Task: Deploy the dashboard to production -> deploy\n"
+            "Task: Add retry logic when errors occur -> fix\n"
+            "Task: Implement a new caching layer -> code\n\n"
+            f"Task: {task_description}\n"
+            "Category:"
+        )
+        result = self._dispatch("slate-fast", prompt, max_tokens=5, temperature=0.05,
+                                task_type="classify")
+        # Extract and normalize — try each word against alias map
+        raw = result.response.strip().lower()
+        for word in raw.replace(",", " ").replace(".", " ").split():
+            word = word.strip("*`\"'")
+            if word in self.CLASSIFY_ALIASES:
+                return self.CLASSIFY_ALIASES[word]
+        # Fallback: check if any alias keyword appears in the response
+        for alias, category in self.CLASSIFY_ALIASES.items():
+            if alias in raw:
+                return category
+        return "code"
+
+    def plan(self, task_description: str, num_steps: int = 5) -> list[str]:
+        """Break a task into implementation steps using slate-planner."""
+        prompt = (
+            f"Break this task into {num_steps} specific implementation steps. "
+            f"For each step, write a single clear sentence. Number them 1-{num_steps}.\n\n"
+            f"Task: {task_description}"
+        )
+        result = self._dispatch("slate-planner", prompt, max_tokens=300, temperature=0.3,
+                                task_type="plan")
+        # Parse numbered steps
+        steps = []
+        for line in result.response.split("\n"):
+            line = line.strip()
+            if line and (line[0].isdigit() or line.startswith("-")):
+                # Strip numbering
+                clean = line.lstrip("0123456789.-) ").strip()
+                if clean:
+                    steps.append(clean)
+        return steps if steps else [result.response]
+
+    def generate(self, code_prompt: str, max_tokens: int = 500) -> str:
+        """Generate code using slate-coder."""
+        result = self._dispatch("slate-coder", code_prompt, max_tokens=max_tokens,
+                                temperature=0.2, task_type="code")
+        return result.response
+
+    def review(self, code: str, context: str = "") -> str:
+        """Review code using slate-coder."""
+        prompt = (
+            f"Review this code for bugs, security issues, and improvements. "
+            f"Be specific and concise.\n\n"
+            f"Context: {context}\n\n"
+            f"Code:\n{code[:2000]}"
+        )
+        result = self._dispatch("slate-coder", prompt, max_tokens=400, temperature=0.3,
+                                task_type="review")
+        return result.response
+
+    def summarize(self, text: str, max_sentences: int = 2) -> str:
+        """Summarize text using slate-fast."""
+        prompt = (
+            f"Summarize the following in {max_sentences} sentences. "
+            f"Be concise and factual.\n\n{text[:3000]}"
+        )
+        result = self._dispatch("slate-fast", prompt, max_tokens=100, temperature=0.3,
+                                task_type="summarize")
+        return result.response
+
+    def chain(self, task_description: str, parallel: bool = True) -> dict:
+        """Full chain: classify + plan (parallel) → generate.
+        
+        When parallel=True, classify and plan run concurrently since
+        plan does not depend on the classification result. This cuts
+        ~1-2s off chain latency.
+        """
+        # Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Parallel classify+plan dispatch
+        if parallel:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                fut_classify = pool.submit(self.classify, task_description)
+                fut_plan = pool.submit(self.plan, task_description)
+                category = fut_classify.result(timeout=30)
+                steps = fut_plan.result(timeout=60)
+        else:
+            category = self.classify(task_description)
+            steps = self.plan(task_description)
+
+        results = {
+            "task": task_description,
+            "category": category,
+            "steps": steps,
+            "code": None,
+        }
+
+        # If coding task, generate code for step 1
+        if category in ("code", "fix"):
+            code_prompt = f"Implement this: {steps[0] if steps else task_description}"
+            results["code"] = self.generate(code_prompt)
+
+        return results
+
+    def batch_classify(self, tasks: list[str]) -> list[str]:
+        """Classify multiple tasks in parallel.
+        
+        Up to 4 concurrent classifications — uses both GPUs.
+        """
+        # Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Batch classify for pipeline optimization
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = {pool.submit(self.classify, t): i for i, t in enumerate(tasks)}
+            results = [""] * len(tasks)
+            for fut in as_completed(futures):
+                idx = futures[fut]
+                try:
+                    results[idx] = fut.result(timeout=30)
+                except Exception:
+                    results[idx] = "code"  # safe fallback
+        return results
+
+    def session_stats(self) -> dict:
+        """Return session statistics."""
+        stats = dict(self._session_stats)
+        if stats["total_time_s"] > 0:
+            stats["avg_tok_per_s"] = round(
+                stats["total_tokens"] / stats["total_time_s"], 1
+            )
+        else:
+            stats["avg_tok_per_s"] = 0
+        stats["cost_usd"] = 0.00
+        return stats
+
+    # Modified: 2026-02-11T07:45:00Z | Author: COPILOT | Change: Task-type-aware training pair quality assessment
+    @staticmethod
+    def _is_usable_pair(entry: dict) -> bool:
+        """Check if a dispatch log entry is a usable training pair.
+        
+        Task-type-aware: classification responses are 1-2 words (valid),
+        code/plan responses need 20+ chars.
+        """
+        if entry.get("error"):
+            return False
+        resp = entry.get("response", "").strip()
+        prompt = entry.get("prompt", "").strip()
+        task_type = entry.get("task_type", "generic")
+        
+        if not prompt or not resp:
+            return False
+        
+        # Classification: 1-word answer is valid if it's a real category
+        if task_type == "classify":
+            valid_categories = {"code", "test", "plan", "docs", "fix", "deploy"}
+            words = resp.lower().replace(",", " ").replace(".", " ").split()
+            return any(w.strip("*`\"'") in valid_categories for w in words)
+        
+        # Summarize: needs at least 10 chars
+        if task_type == "summarize":
+            return len(resp) >= 10
+        
+        # Code/plan/review: needs substantial output
+        return len(resp) >= 20 and len(prompt) >= 10
+
+    @staticmethod
+    def get_log_stats() -> dict:
+        """Analyze the dispatch log for training insights."""
+        if not LOG_PATH.exists():
+            return {"total_dispatches": 0}
+
+        entries = []
+        with open(LOG_PATH, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        entries.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        pass
+
+        if not entries:
+            return {"total_dispatches": 0}
+
+        by_model = {}
+        by_type = {}
+        total_tokens = 0
+        total_time = 0.0
+        errors = 0
+        usable_pairs = 0
+
+        for e in entries:
+            model = e.get("model", "unknown")
+            task_type = e.get("task_type", "unknown")
+
+            by_model.setdefault(model, {"count": 0, "tokens": 0, "time_s": 0.0})
+            by_model[model]["count"] += 1
+            by_model[model]["tokens"] += e.get("tokens", 0)
+            by_model[model]["time_s"] += e.get("elapsed_s", 0)
+
+            by_type.setdefault(task_type, 0)
+            by_type[task_type] += 1
+
+            total_tokens += e.get("tokens", 0)
+            total_time += e.get("elapsed_s", 0)
+            if e.get("error"):
+                errors += 1
+            if SubagentRouter._is_usable_pair(e):
+                usable_pairs += 1
+
+        return {
+            "total_dispatches": len(entries),
+            "total_tokens": total_tokens,
+            "total_time_s": round(total_time, 2),
+            "avg_tok_per_s": round(total_tokens / total_time, 1) if total_time > 0 else 0,
+            "errors": errors,
+            "usable_training_pairs": usable_pairs,
+            "usable_ratio": round(usable_pairs / len(entries), 2) if entries else 0,
+            "by_model": by_model,
+            "by_type": by_type,
+            "cost_usd": 0.00,
+        }
+
+
+# ── CLI Interface ──────────────────────────────────────────────
+
+def main():
+    import sys
+
+    router = SubagentRouter(caller="cli")
+
+    if len(sys.argv) < 2:
+        print("Usage: subagent_router.py <command> [args...]")
+        print("Commands: classify, plan, generate, review, summarize, chain, stats")
+        sys.exit(1)
+
+    cmd = sys.argv[1]
+    args = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else ""
+
+    if cmd == "classify":
+        category = router.classify(args or "Add unit tests for the router")
+        print(f"Category: {category}")
+
+    elif cmd == "plan":
+        steps = router.plan(args or "Implement subagent dispatch")
+        print("Steps:")
+        for i, s in enumerate(steps, 1):
+            print(f"  {i}. {s}")
+
+    elif cmd == "generate":
+        code = router.generate(args or "Write a Python health check function")
+        print(code)
+
+    elif cmd == "review":
+        code = sys.stdin.read() if not sys.stdin.isatty() else "def foo(): pass"
+        review = router.review(code, context=args)
+        print(review)
+
+    elif cmd == "summarize":
+        text = sys.stdin.read() if not sys.stdin.isatty() else args
+        summary = router.summarize(text)
+        print(summary)
+
+    elif cmd == "chain":
+        result = router.chain(args or "Add error handling to GPU manager")
+        print(json.dumps(result, indent=2))
+
+    elif cmd == "stats":
+        stats = SubagentRouter.get_log_stats()
+        print(json.dumps(stats, indent=2))
+
+    else:
+        print(f"Unknown command: {cmd}")
+        sys.exit(1)
+
+    # Print session stats
+    s = router.session_stats()
+    if s["dispatches"] > 0:
+        print(f"\n--- Session: {s['dispatches']} dispatches, "
+              f"{s['total_tokens']} tokens, {s['total_time_s']:.1f}s, "
+              f"{s['avg_tok_per_s']:.0f} tok/s avg, $0.00 ---")
+
+
+if __name__ == "__main__":
+    main()

@@ -60,21 +60,34 @@ class TestCheckVenv:
         assert check_venv() is True
 
 
+# Modified: 2026-02-11T03:25:00-05:00 | Author: Gemini (Antigravity)
+# Mock INTEGRATIONS for check_all tests — real checks import PyTorch which
+# hangs on Windows (torch.distributed.tensor realpath issue)
+_MOCK_INTEGRATIONS = [
+    ("MockA", lambda: True, lambda: "ok"),
+    ("MockB", lambda: False, None),
+    ("MockC", lambda: True, lambda: "v1"),
+]
+
+
 class TestCheckAll:
     """Tests for check_all function."""
 
+    @patch("slate.slate_runtime.INTEGRATIONS", _MOCK_INTEGRATIONS)
     def test_returns_integrations(self):
         results = check_all()
         assert "integrations" in results
         assert "summary" in results
-        assert len(results["integrations"]) == len(INTEGRATIONS)
+        assert len(results["integrations"]) == len(_MOCK_INTEGRATIONS)
 
+    @patch("slate.slate_runtime.INTEGRATIONS", _MOCK_INTEGRATIONS)
     def test_summary_counts(self):
         results = check_all()
         summary = results["summary"]
-        assert summary["total"] == len(INTEGRATIONS)
+        assert summary["total"] == len(_MOCK_INTEGRATIONS)
         assert 0 <= summary["active"] <= summary["total"]
 
+    @patch("slate.slate_runtime.INTEGRATIONS", _MOCK_INTEGRATIONS)
     def test_has_timestamp(self):
         results = check_all()
         assert "timestamp" in results
@@ -83,9 +96,10 @@ class TestCheckAll:
 class TestIntegrationsList:
     """Tests for the INTEGRATIONS constant."""
 
-    def test_eleven_integrations(self):
-        # Updated: integrations list has grown with Copilot SDK, Semantic Kernel, GitHub Models, Kubernetes, LM Studio
-        assert len(INTEGRATIONS) >= 11
+    def test_twelve_integrations(self):
+        # 12 integrations: Python, Venv, GPU, PyTorch, Transformers, Ollama,
+        # LM Studio, ChromaDB, Copilot SDK, Semantic Kernel, GitHub Models, Kubernetes
+        assert len(INTEGRATIONS) >= 12
 
     def test_integration_names(self):
         names = [i[0] for i in INTEGRATIONS]

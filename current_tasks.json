@@ -577,10 +577,76 @@
       "started_by": "autonomous_loop",
       "completed_at": "2026-02-11T00:08:57.222114+00:00",
       "completed_by": "autonomous_loop"
+    },
+    {
+      "id": "phoenix_ai_npc_020",
+      "title": "Project Phoenix: AI-Connected NPC Dialogue (Ollama via SLATE REST API)",
+      "description": "Implement connected mode for NPCs: REST calls to http://127.0.0.1:8080/api/forge/dialogue using slate-fast (3B). NPCs map to SLATE permission tiers (Sage=Tier0, Alchemist=Tier1, Blacksmith=Tier2, Architect=Tier4, Aetherwyrm=Tier5). Fallback to pre-baked JSON when SLATE not running. Create forge_content_generator.py to pre-bake AI content for offline mode.",
+      "priority": "high",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/js2/systems.js, slate/forge_content_generator.py, docs/pages/data/forge-content.json",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "phoenix_skill_tree_021",
+      "title": "Project Phoenix: Full Skill Tree (30-40 nodes, Chemistry + Engineering branches)",
+      "description": "Expand skill tree to spec: 2 branches (Chemistry: Combustion Theory, Frost Distillation, Steam Engine, Acid Bath, Lightning Rod, Transmutation, Dragons Bane; Engineering: Crossbow Mechanism, Shield Reinforcement, Fire Bolts, Stone Wall, Trap Layer, Clockwork Companion, Siege Ballista, Da Vincis Wings, Grand Mechanism). Use D3.js-compatible data format matching SLATE tech tree. Jewel colors from design tokens.",
+      "priority": "high",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/js2/systems.js, docs/pages/dragon/js2/game.js",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "phoenix_chapters_022",
+      "title": "Project Phoenix: 5-Chapter Story Progression with Branching",
+      "description": "Implement 5 chapters: 1-Village Ruins (Goblin Tinker boss), 2-The Descent (Skeleton Forgemaster boss), 3-The Workshops (Clockwork Golem boss), 4-Dragons Forge (Drake Lieutenant boss), 5-The Final Chamber (Aetherwyrm boss). Each chapter must have at least 1 branching choice at transition. AI-generated narration for chapter intros.",
+      "priority": "high",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/js2/rooms.js, docs/pages/dragon/js2/game.js",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "phoenix_permadeath_023",
+      "title": "Project Phoenix: Permadeath System with Checksum Validation",
+      "description": "Implement permadeath: On HP=0, show death screen with AI-generated epitaph, clear localStorage save. Add checksum validation to prevent save tampering. New game after death must have different AI dialogue. Enforce save wipe on death \u2014 no recovery.",
+      "priority": "medium",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/js2/game.js, docs/pages/dragon/js2/systems.js",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "phoenix_mobile_024",
+      "title": "Project Phoenix: Mobile Touch Controls and Responsive Canvas",
+      "description": "Add touch controls overlay for mobile browsers. Canvas must scale to viewport. Touch input for movement (d-pad), combat actions (tap targets), inventory (swipe). Ensure 3-second load time on mobile.",
+      "priority": "medium",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/js2/renderer.js, docs/pages/dragon/js2/game.js",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "phoenix_build_pipeline_025",
+      "title": "Project Phoenix: Build Pipeline (concatenate JS into IIFE bundle)",
+      "description": "Build pipeline using build.py to concatenate JS files in numeric order into single IIFE bundle. Deploy to GitHub Pages as static files. No external dependencies. Integrate with pages.yml workflow for auto-deploy.",
+      "priority": "medium",
+      "assigned_to": "workflow",
+      "source": "spec-028",
+      "file_paths": "docs/pages/dragon/build.py, docs/pages/forge.html",
+      "status": "pending",
+      "created_at": "2026-02-11T00:58:34.286583+00:00"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
-  "last_cleaned": "2026-02-11T00:27:44.545864+00:00",
+  "last_cleaned": "2026-02-11T01:00:45.501869+00:00",
   "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
-  "last_updated": "2026-02-11T00:27:44.545864+00:00"
+  "last_updated": "2026-02-11T01:00:45.501869+00:00"
 }

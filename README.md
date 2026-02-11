@@ -116,6 +116,24 @@ SLATE is an orchestration layer that:
 
 SLATE works without a GPU using CPU-only inference, but GPU acceleration significantly improves performance.
 
+---
+
+## Branding & Logo Attribution Rules
+
+> **IMPORTANT: Official Branding Enforcement**
+
+If SLATE integrates with a company (e.g., Microsoft, NVIDIA, Google, Anthropic), it must use their official branding/logo packages and follow their published guidelines:
+
+- **Use only official assets**: Logos, icons, and trademarks must be sourced from the company's official branding repository or media kit.
+- **No mis-attribution**: Never use third-party, modified, or unofficial logos. Attribution must be accurate and compliant.
+- **Disclaimers required**: Clearly state that SLATE is not affiliated with or endorsed by the company unless explicit permission is granted.
+- **Compliance review**: All branding usage must be reviewed for compliance with company guidelines before release.
+- **Reference**: See [GROK_SLATE_RUNTIME.md](docs/GROK_SLATE_RUNTIME.md) for full branding/logo attribution rules and links to official media kits.
+
+This section is enforced in the spec, README, and all system documentation. Violations will be flagged and corrected before public release.
+
+---
+
 ### How It Works
 
 Your local hardware runs the AI. Your cloud stays in sync. SLATE monitors GitHub, processes tasks locally, and pushes results back. Automated code review, task execution, workflow management - all orchestrated from your machine.

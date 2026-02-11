@@ -270,6 +270,10 @@ class GraphBuilder:
             "services": self._build_services(),
             "tech_tree": self._build_tech_tree(),
             "imports": self._build_import_relations(),
+            "spec_relations": self._build_spec_relations(),
+            "svc_modules": self._build_service_module_relations(),
+            "tests": self._build_test_relations(),
+            "workflows": self._build_workflow_relations(),
         }
         self.graph.save()
         return counts
@@ -367,7 +371,9 @@ class GraphBuilder:
             ("svc:mcp", "MCP Server", "Model Context Protocol integration", 0),
             ("svc:agent-router", "Agent Router", "Task routing service on port 8081", 8081),
             ("svc:autonomous", "Autonomous Loop", "Self-healing autonomous system on port 8082", 8082),
-            ("svc:trellis2", "TRELLIS.2", "Image-to-3D generation on port 8086", 8086),
+            ("svc:trellis2", "TRELLIS.2", "Image-to-3D generation on port 8085", 8085),
+            ("svc:discord", "Discord Bot", "Community bot on port 8086", 8086),
+            ("svc:semantic-kernel", "Semantic Kernel", "SK integration with Ollama plugins", 0),
         ]
         count = 0
         for eid, name, desc, port in services:
@@ -389,6 +395,12 @@ class GraphBuilder:
             elif eid == "svc:autonomous":
                 self.graph.add_relation(Relation(eid, "svc:ollama", "connects_to", weight=1.0))
                 self.graph.add_relation(Relation(eid, "svc:runner", "connects_to", weight=0.8))
+            elif eid == "svc:discord":
+                self.graph.add_relation(Relation(eid, "svc:ollama", "connects_to", weight=0.7))
+                self.graph.add_relation(Relation(eid, "svc:chromadb", "connects_to", weight=0.5))
+            elif eid == "svc:semantic-kernel":
+                self.graph.add_relation(Relation(eid, "svc:ollama", "connects_to", weight=1.0))
+                self.graph.add_relation(Relation(eid, "svc:chromadb", "connects_to", weight=0.6))
 
         return count
 
@@ -424,6 +436,195 @@ class GraphBuilder:
             tgt = f"tech:{edge.get('to', edge.get('target', ''))}"
             if src and tgt:
                 self.graph.add_relation(Relation(src, tgt, "depends_on"))
+
+        return count
+
+    def _build_spec_relations(self) -> int:
+        """Wire specs to implementing modules and tech tree nodes.
+
+        Matches specs to modules by scanning spec.md for module references
+        and by mapping spec directory names to tech tree node IDs.
+        """
+        count = 0
+
+        # Spec-to-module mapping (spec num -> list of module stems)
+        spec_module_map = {
+            "005": ["design_tokens"],
+            "006": ["design_tokens"],
+            "007": ["design_tokens", "design_tokens_generated", "slate_brand"],
+            "008": ["slate_interactive_experience", "slate_generative_ui"],
+            "009": ["copilot_agent_bridge", "copilot_slate_runner"],
+            "010": ["slate_generative_ui", "slate_interactive_experience"],
+            "011": ["schematic_sdk"],
+            "012": [],
+            "013": ["design_tokens", "design_tokens_generated"],
+            "014": ["design_tokens", "design_tokens_generated"],
+            "015": ["sdk_source_guard", "actions_sdk"],
+            "016": ["slate_multi_runner", "slate_runner_benchmark"],
+            "017": ["claude_agent_sdk_integration", "claude_code_manager", "claude_code_validator"],
+            "018": ["k8s_integration"],
+            "019": ["slate_gpu_manager"],
+            "020": ["ml_orchestrator", "slate_training_pipeline"],
+            "021": ["slate_unified_autonomous", "integrated_autonomous_loop"],
+            "022": ["slate_brand", "design_tokens", "design_tokens_generated"],
+            "023": ["slate_avatar"],
+            "024": [],
+            "025": ["permission_gate"],
+            "026": ["action_guard", "pii_scanner", "sdk_source_guard", "slate_security_analyzer"],
+            "027": ["slate_discord_bot", "slate_discord", "discord_security", "discord_ai_router"],
+            "028": [],
+            "029": ["slate_project_manager"],
+        }
+
+        # Spec-to-tech-node mapping (spec num -> tech tree node ID)
+        spec_tech_map = {
+            "007": "ui-dev",
+            "009": "copilot-dev",
+            "011": "schematic-sdk",
+            "012": "ui-dev",
+            "015": "vscode-sdk",
+            "016": "multi-runner",
+            "017": "claude-dev",
+            "018": "k8s-infra",
+            "019": "gpu-manager",
+            "020": "custom-models",
+            "021": "autonomous-loop",
+            "022": "brand-identity",
+            "023": "avatar-system",
+            "024": "trellis-3d",
+            "027": "discord-bot",
+            "028": "project-phoenix",
+            "029": "slate-hierarchy",
+        }
+
+        for spec_num, modules in spec_module_map.items():
+            spec_id = f"spec:{spec_num}"
+            if spec_id not in self.graph.entities:
+                continue
+
+            # Wire spec -> module (implements)
+            for mod in modules:
+                mod_id = f"mod:{mod}"
+                if mod_id in self.graph.entities:
+                    if self.graph.add_relation(
+                        Relation(mod_id, spec_id, "implements", weight=0.9)
+                    ):
+                        count += 1
+
+            # Wire spec -> tech node (depends_on)
+            if spec_num in spec_tech_map:
+                tech_id = f"tech:{spec_tech_map[spec_num]}"
+                if tech_id in self.graph.entities:
+                    if self.graph.add_relation(
+                        Relation(spec_id, tech_id, "depends_on", weight=0.8)
+                    ):
+                        count += 1
+
+        return count
+
+    def _build_service_module_relations(self) -> int:
+        """Wire services to the modules that implement/manage them."""
+        count = 0
+        service_module_map = {
+            "svc:dashboard": ["interactive_api", "mcp_server", "slate_status"],
+            "svc:ollama": ["foundry_local", "slate_warmup", "ml_orchestrator", "slate_ai_orchestrator"],
+            "svc:chromadb": ["slate_chromadb", "slate_graphrag"],
+            "svc:foundry": ["foundry_local"],
+            "svc:runner": ["slate_runner_manager", "slate_runner_benchmark", "slate_multi_runner", "copilot_slate_runner"],
+            "svc:mcp": ["mcp_server", "mcp_launcher", "mcp_http_bridge"],
+            "svc:agent-router": ["copilot_agent_bridge", "slate_unified_autonomous"],
+            "svc:autonomous": ["slate_unified_autonomous", "integrated_autonomous_loop", "slate_ai_orchestrator"],
+            "svc:trellis2": ["slate_trellis", "slate_avatar"],
+            "svc:discord": ["slate_discord_bot", "slate_discord", "discord_security", "discord_onboarding", "discord_ai_router"],
+            "svc:semantic-kernel": ["slate_semantic_kernel"],
+        }
+        for svc_id, modules in service_module_map.items():
+            if svc_id not in self.graph.entities:
+                continue
+            for mod in modules:
+                mod_id = f"mod:{mod}"
+                if mod_id in self.graph.entities:
+                    if self.graph.add_relation(
+                        Relation(mod_id, svc_id, "implements", weight=0.7)
+                    ):
+                        count += 1
+        return count
+
+    def _build_test_relations(self) -> int:
+        """Wire test files to the modules they test."""
+        count = 0
+        tests_dir = WORKSPACE_ROOT / "tests"
+        if not tests_dir.exists():
+            return 0
+
+        for test_file in sorted(tests_dir.glob("test_*.py")):
+            test_name = test_file.stem
+            module_name = test_name.replace("test_", "", 1)
+
+            test_id = f"test:{test_name}"
+            entity = Entity(
+                id=test_id,
+                name=test_name,
+                entity_type="test",
+                description=f"Test file for {module_name}",
+                properties={"size_bytes": test_file.stat().st_size},
+                source_file=str(test_file.relative_to(WORKSPACE_ROOT)),
+            )
+            if self.graph.add_entity(entity):
+                count += 1
+
+            mod_id = f"mod:{module_name}"
+            if mod_id in self.graph.entities:
+                self.graph.add_relation(
+                    Relation(test_id, mod_id, "tests", weight=0.9)
+                )
+
+        return count
+
+    def _build_workflow_relations(self) -> int:
+        """Wire GitHub Actions workflows as entities with dependency links."""
+        count = 0
+        wf_dir = WORKSPACE_ROOT / ".github" / "workflows"
+        if not wf_dir.exists():
+            return 0
+
+        for wf_file in sorted(wf_dir.glob("*.yml")):
+            wf_name = wf_file.stem
+            wf_id = f"wf:{wf_name}"
+
+            desc = wf_name.replace("-", " ").title()
+            try:
+                content = wf_file.read_text(encoding="utf-8")
+                for line in content.split("\n"):
+                    if line.startswith("name:"):
+                        desc = line.split(":", 1)[1].strip().strip('"').strip("'")
+                        break
+            except Exception:
+                pass
+
+            entity = Entity(
+                id=wf_id,
+                name=desc,
+                entity_type="workflow",
+                description=f"GitHub Actions workflow: {desc}",
+                properties={"file": wf_file.name},
+                source_file=str(wf_file.relative_to(WORKSPACE_ROOT)),
+            )
+            if self.graph.add_entity(entity):
+                count += 1
+
+            try:
+                content = wf_file.read_text(encoding="utf-8")
+                if "ollama" in content.lower() or "11434" in content:
+                    self.graph.add_relation(Relation(wf_id, "svc:ollama", "depends_on", weight=0.6))
+                if "slate_unified_autonomous" in content:
+                    self.graph.add_relation(Relation(wf_id, "mod:slate_unified_autonomous", "depends_on", weight=0.8))
+                if "ml_orchestrator" in content:
+                    self.graph.add_relation(Relation(wf_id, "mod:ml_orchestrator", "depends_on", weight=0.7))
+                if "self-hosted" in content.lower():
+                    self.graph.add_relation(Relation(wf_id, "svc:runner", "depends_on", weight=0.5))
+            except Exception:
+                pass
 
         return count
 
@@ -602,6 +803,10 @@ if __name__ == "__main__":
         print(f"  Services:    {counts.get('services', 0)}")
         print(f"  Tech nodes:  {counts.get('tech_tree', 0)}")
         print(f"  Imports:     {counts.get('imports', 0)}")
+        print(f"  Spec links:  {counts.get('spec_relations', 0)}")
+        print(f"  Svc links:   {counts.get('svc_modules', 0)}")
+        print(f"  Tests:       {counts.get('tests', 0)}")
+        print(f"  Workflows:   {counts.get('workflows', 0)}")
         stats = rag.get_status()
         print(f"\n  Total: {stats['total_entities']} entities, {stats['total_relations']} relations")
 

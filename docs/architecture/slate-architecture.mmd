@@ -1,0 +1,201 @@
+%%{ init: { 'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a1a2e', 'primaryTextColor': '#e0e0e0', 'lineColor': '#00d4ff', 'secondaryColor': '#16213e' } } }%%
+graph TB
+    subgraph USER["🧑 User Layer"]
+        VSCODE["VS Code IDE"]
+        DASHBOARD["Dashboard<br/>127.0.0.1:8080"]
+        CLI["Terminal / CLI"]
+    end
+
+    subgraph EXTENSION["🔌 @slate Extension v5.1.0"]
+        EXT_ENTRY["extension.ts<br/>Entry Point"]
+        PARTICIPANT["slateParticipant.ts<br/>@slate Chat"]
+        TOOLS["tools.ts<br/>30 LM Tools"]
+        SDK_HOOKS["slateAgentSdkHooks.ts<br/>ActionGuard Hooks"]
+        RUNTIME_BE["slateRuntimeBackend.ts<br/>K8s/Docker Engine"]
+        RUNTIME_AD["slateRuntimeAdapter.ts<br/>Service URLs + Health"]
+        RUNNER_TS["slateRunner.ts<br/>Thin Wrapper"]
+        CODELENS["slateCodeLens.ts"]
+        DIAGNOSTICS["slateDiagnostics.ts"]
+        TASK_PROV["slateTaskProvider.ts"]
+        TEST_CTRL["slateTestController.ts"]
+        GH_INTEG["slateGitHubIntegration.ts"]
+        SVC_MON["slateServiceMonitor.ts"]
+        DASH_VIEW["slateUnifiedDashboardView.ts"]
+        SCHEMATIC["slateSchematicBackground.ts"]
+    end
+
+    subgraph CORE["⚙️ Core SDK — slate/"]
+        STATUS["slate_status.py<br/>System Health"]
+        RUNTIME["slate_runtime.py<br/>11 Integration Checks"]
+        HW_OPT["slate_hardware_optimizer.py<br/>GPU Detection"]
+        GPU_MGR["slate_gpu_manager.py<br/>Dual-GPU Balancing"]
+        ORCH["slate_orchestrator.py<br/>Service Lifecycle"]
+        WORKFLOW["slate_workflow_manager.py<br/>Task Queue"]
+        WF_ANALYZE["slate_workflow_analyzer.py<br/>Deprecation Detection"]
+        BENCHMARK["slate_benchmark.py<br/>Performance"]
+        FORK_MGR["slate_fork_manager.py<br/>Fork Contributions"]
+    end
+
+    subgraph AI["🤖 AI / Inference Layer"]
+        ML_ORCH["ml_orchestrator.py<br/>Ollama + PyTorch"]
+        UNIFIED_AI["unified_ai_backend.py<br/>Provider Routing"]
+        MODEL_TRAIN["slate_model_trainer.py<br/>Custom Models"]
+        GH_MODELS["slate_github_models.py<br/>GitHub Models"]
+        SEM_KERNEL["slate_semantic_kernel.py<br/>Semantic Kernel"]
+        CHROMADB["slate_chromadb.py<br/>Vector Store"]
+        GRAPHRAG["slate_graphrag.py<br/>Graph RAG"]
+        PROMPT_RUN["slate_prompt_runner.py<br/>9 Super Prompts"]
+        DMI["deep_magic_integrator.py<br/>Arcane Code Guard"]
+    end
+
+    subgraph AUTONOMOUS["🔄 Autonomous Loop"]
+        UNIFIED_AUTO["slate_unified_autonomous.py<br/>Task Discovery + Exec"]
+        INTEGRATED["integrated_autonomous_loop.py<br/>Self-Healing Brain"]
+        COPILOT_RUN["copilot_slate_runner.py<br/>Copilot Bridge"]
+        AGENT_BRIDGE["copilot_agent_bridge.py<br/>IPC Bridge"]
+        ONE_SHOT["one_shot_detector.py<br/>P011-ONESHOT"]
+        AI_SCHED["slate_ai_scheduler.py<br/>Task Scheduling"]
+        WARMUP["slate_warmup.py<br/>GPU Warmup"]
+    end
+
+    subgraph SECURITY["🔒 Security Layer"]
+        ACTION_GUARD["action_guard.py<br/>Command Validation"]
+        SDK_GUARD["sdk_source_guard.py<br/>Publisher Check"]
+        PII_SCAN["pii_scanner.py<br/>Credential Detection"]
+        SEC_ANALYZE["slate_security_analyzer.py"]
+    end
+
+    subgraph RUNNER["🏃 CI/CD Runner"]
+        RUNNER_MGR["slate_runner_manager.py<br/>GitHub Actions"]
+        RUNNER_API["runner_api.py<br/>GitHub API"]
+        MULTI_RUN["slate_multi_runner.py<br/>Parallel Runners"]
+        COST_TRACK["runner_cost_tracker.py"]
+        FALLBACK["runner_fallback.py"]
+    end
+
+    subgraph INFRA["☸️ Infrastructure"]
+        K8S_DEPLOY["slate_k8s_deploy.py<br/>K8s Manager"]
+        ADAPTIVE["adaptive_instructions.py<br/>K8s ConfigMap"]
+        DOCKER["slate_docker_daemon.py<br/>Docker Daemon"]
+        WATCHER["slate_watcher.py<br/>File Watcher"]
+        LIVE_UPDATE["slate_live_update.py<br/>Hot Reload"]
+    end
+
+    subgraph DASHBOARD_SVC["📊 Dashboard Server"]
+        DASH_SERVER["slate_dashboard_server.py<br/>FastAPI :8080"]
+        INTERACTIVE["interactive_api.py"]
+        GUIDED["guided_mode.py"]
+        FEEDBACK["claude_feedback_layer.py"]
+        SCHEMATIC_API["schematic_api.py"]
+    end
+
+    subgraph K8S_SERVICES["☸️ K8s Pods — namespace: slate"]
+        K8S_DASH["Dashboard :8080"]
+        K8S_ROUTER["Agent Router :8081"]
+        K8S_AUTO["Autonomous Loop :8082"]
+        K8S_BRIDGE["Copilot Bridge :8083"]
+        K8S_WF["Workflow Manager :8084"]
+        K8S_INSTR["Instruction Ctrl :8085"]
+        K8S_METRICS["Prometheus :9090"]
+        K8S_OLLAMA["Ollama :11434"]
+        K8S_CHROMA["ChromaDB :8000"]
+    end
+
+    subgraph GPU["🎮 GPU Hardware"]
+        GPU0["RTX 5070 Ti #0<br/>16GB — heavy_inference<br/>slate-coder 12B, slate-planner 7B"]
+        GPU1["RTX 5070 Ti #1<br/>16GB — quick_tasks<br/>slate-fast 3B"]
+    end
+
+    %% User connections
+    VSCODE --> EXT_ENTRY
+    VSCODE --> CLI
+    CLI --> STATUS
+    CLI --> RUNTIME
+    CLI --> ORCH
+    CLI --> WORKFLOW
+
+    %% Extension internal flow
+    EXT_ENTRY --> PARTICIPANT
+    EXT_ENTRY --> RUNTIME_BE
+    EXT_ENTRY --> RUNTIME_AD
+    PARTICIPANT --> TOOLS
+    TOOLS --> RUNNER_TS
+    RUNNER_TS --> RUNTIME_BE
+    SDK_HOOKS --> ACTION_GUARD
+    RUNTIME_BE --> K8S_BRIDGE
+    RUNTIME_BE --> DOCKER
+
+    %% Dashboard connections
+    DASHBOARD --> DASH_SERVER
+    DASH_SERVER --> STATUS
+    DASH_SERVER --> ORCH
+    DASH_SERVER --> RUNNER_MGR
+    DASH_SERVER --> GUIDED
+    DASH_SERVER --> INTERACTIVE
+    DASH_SERVER --> FEEDBACK
+    DASH_SERVER --> SCHEMATIC_API
+
+    %% Core orchestrator is the hub
+    ORCH --> HW_OPT
+    ORCH --> RUNNER_MGR
+    ORCH --> WORKFLOW
+    ORCH --> WATCHER
+    ORCH --> DOCKER
+    ORCH --> SEM_KERNEL
+
+    %% Autonomous loop chain
+    INTEGRATED --> UNIFIED_AUTO
+    INTEGRATED --> WARMUP
+    INTEGRATED --> AI_SCHED
+    UNIFIED_AUTO --> ML_ORCH
+    UNIFIED_AUTO --> GH_MODELS
+    UNIFIED_AUTO --> SEM_KERNEL
+    UNIFIED_AUTO --> ONE_SHOT
+    UNIFIED_AUTO --> DMI
+    UNIFIED_AUTO --> AGENT_BRIDGE
+    UNIFIED_AUTO --> ACTION_GUARD
+    UNIFIED_AUTO --> WARMUP
+    COPILOT_RUN --> UNIFIED_AUTO
+
+    %% AI layer connections
+    UNIFIED_AI --> AGENT_BRIDGE
+    ML_ORCH --> GPU0
+    ML_ORCH --> GPU1
+    MODEL_TRAIN --> GPU0
+    CHROMADB --> K8S_CHROMA
+    GPU_MGR --> GPU0
+    GPU_MGR --> GPU1
+
+    %% Runner connections
+    RUNNER_MGR --> RUNNER_API
+    RUNNER_API --> MULTI_RUN
+    RUNNER_API --> COST_TRACK
+    RUNNER_API --> FALLBACK
+
+    %% K8s infra
+    K8S_DEPLOY --> K8S_SERVICES
+    ADAPTIVE --> K8S_INSTR
+
+    %% Security applies everywhere
+    ACTION_GUARD -.->|validates| UNIFIED_AUTO
+    ACTION_GUARD -.->|validates| CLI
+    PII_SCAN -.->|scans| RUNNER_API
+    SDK_GUARD -.->|checks| ML_ORCH
+
+    %% Status checks from health
+    STATUS --> GH_MODELS
+
+    %% Styling
+    classDef core fill:#1a1a2e,stroke:#00d4ff,stroke-width:2px,color:#e0e0e0
+    classDef ai fill:#0d1b2a,stroke:#ffd700,stroke-width:2px,color:#e0e0e0
+    classDef security fill:#2d0000,stroke:#ff4444,stroke-width:2px,color:#e0e0e0
+    classDef infra fill:#0a2a0a,stroke:#00ff88,stroke-width:2px,color:#e0e0e0
+    classDef gpu fill:#1a0a2e,stroke:#bb86fc,stroke-width:2px,color:#e0e0e0
+    classDef k8s fill:#0a1a2a,stroke:#4fc3f7,stroke-width:2px,color:#e0e0e0
+
+    class STATUS,RUNTIME,HW_OPT,GPU_MGR,ORCH,WORKFLOW,WF_ANALYZE,BENCHMARK,FORK_MGR core
+    class ML_ORCH,UNIFIED_AI,MODEL_TRAIN,GH_MODELS,SEM_KERNEL,CHROMADB,GRAPHRAG,PROMPT_RUN,DMI ai
+    class ACTION_GUARD,SDK_GUARD,PII_SCAN,SEC_ANALYZE security
+    class K8S_DEPLOY,ADAPTIVE,DOCKER,WATCHER,LIVE_UPDATE infra
+    class GPU0,GPU1 gpu
+    class K8S_DASH,K8S_ROUTER,K8S_AUTO,K8S_BRIDGE,K8S_WF,K8S_INSTR,K8S_METRICS,K8S_OLLAMA,K8S_CHROMA k8s

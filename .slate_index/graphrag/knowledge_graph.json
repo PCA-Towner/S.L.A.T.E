@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
-  "updated": "2026-02-09T14:25:05.065242+00:00",
-  "entity_count": 181,
-  "relation_count": 141,
+  "updated": "2026-02-11T01:18:31.634537+00:00",
+  "entity_count": 402,
+  "relation_count": 489,
   "entities": [
     {
       "id": "mod:action_guard",
@@ -10,7 +10,7 @@
       "type": "module",
       "description": "ActionGuard - Security enforcement for SLATE agent actions.",
       "properties": {
-        "size_bytes": 24151
+        "size_bytes": 28376
       },
       "source_file": "slate\\action_guard.py"
     },
@@ -30,7 +30,7 @@
       "type": "module",
       "description": "SLATE Adaptive Instruction Layer",
       "properties": {
-        "size_bytes": 45982
+        "size_bytes": 46825
       },
       "source_file": "slate\\adaptive_instructions.py"
     },
@@ -130,7 +130,7 @@
       "type": "module",
       "description": "SLATE Design Tokens",
       "properties": {
-        "size_bytes": 37620
+        "size_bytes": 39094
       },
       "source_file": "slate\\design_tokens.py"
     },
@@ -290,7 +290,7 @@
       "type": "module",
       "description": "SLATE MCP Server - Model Context Protocol server for Claude Code / Copilot integration.",
       "properties": {
-        "size_bytes": 19274
+        "size_bytes": 28357
       },
       "source_file": "slate\\mcp_server.py"
     },
@@ -300,7 +300,7 @@
       "type": "module",
       "description": "SLATE ML Orchestrator - Local GPU Inference Management",
       "properties": {
-        "size_bytes": 32161
+        "size_bytes": 37424
       },
       "source_file": "slate\\ml_orchestrator.py"
     },
@@ -340,7 +340,7 @@
       "type": "module",
       "description": "PII Scanner for SLATE Project Boards and Kubernetes Manifests",
       "properties": {
-        "size_bytes": 14320
+        "size_bytes": 14797
       },
       "source_file": "slate\\pii_scanner.py"
     },
@@ -410,7 +410,7 @@
       "type": "module",
       "description": "SDK Source Guard - Validates package publishers and sources for SLATE.",
       "properties": {
-        "size_bytes": 11172
+        "size_bytes": 13887
       },
       "source_file": "slate\\sdk_source_guard.py"
     },
@@ -430,7 +430,7 @@
       "type": "module",
       "description": "SLATE AI Orchestrator",
       "properties": {
-        "size_bytes": 28534
+        "size_bytes": 31292
       },
       "source_file": "slate\\slate_ai_orchestrator.py"
     },
@@ -560,7 +560,7 @@
       "type": "module",
       "description": "SLATE Dependency Scanner",
       "properties": {
-        "size_bytes": 44696
+        "size_bytes": 45123
       },
       "source_file": "slate\\slate_dependency_scanner.py"
     },
@@ -610,7 +610,7 @@
       "type": "module",
       "description": "SLATE Fork Intelligence System",
       "properties": {
-        "size_bytes": 18514
+        "size_bytes": 19769
       },
       "source_file": "slate\\slate_fork_intelligence.py"
     },
@@ -630,7 +630,7 @@
       "type": "module",
       "description": "SLATE Fork Sync System",
       "properties": {
-        "size_bytes": 20604
+        "size_bytes": 24433
       },
       "source_file": "slate\\slate_fork_sync.py"
     },
@@ -660,7 +660,7 @@
       "type": "module",
       "description": "SLATE GPU Manager \u2014 Dual-GPU Load Balancing for Ollama",
       "properties": {
-        "size_bytes": 15847
+        "size_bytes": 16136
       },
       "source_file": "slate\\slate_gpu_manager.py"
     },
@@ -670,7 +670,7 @@
       "type": "module",
       "description": "SLATE GraphRAG Knowledge System",
       "properties": {
-        "size_bytes": 24272
+        "size_bytes": 33551
       },
       "source_file": "slate\\slate_graphrag.py"
     },
@@ -680,7 +680,7 @@
       "type": "module",
       "description": "SLATE Hardware Optimizer - Automatic GPU detection and PyTorch optimization.",
       "properties": {
-        "size_bytes": 5646
+        "size_bytes": 11406
       },
       "source_file": "slate\\slate_hardware_optimizer.py"
     },
@@ -690,7 +690,7 @@
       "type": "module",
       "description": "S.L.A.T.E. Ecosystem Installer",
       "properties": {
-        "size_bytes": 80960
+        "size_bytes": 82066
       },
       "source_file": "slate\\slate_installer.py"
     },
@@ -720,7 +720,7 @@
       "type": "module",
       "description": "SLATE Kubernetes Deployment Manager",
       "properties": {
-        "size_bytes": 26609
+        "size_bytes": 27204
       },
       "source_file": "slate\\slate_k8s_deploy.py"
     },
@@ -740,7 +740,7 @@
       "type": "module",
       "description": "SLATE Model Trainer \u2014 Build & Manage Custom SLATE Models",
       "properties": {
-        "size_bytes": 25054
+        "size_bytes": 25307
       },
       "source_file": "slate\\slate_model_trainer.py"
     },
@@ -750,7 +750,7 @@
       "type": "module",
       "description": "SLATE Multi-Runner Coordinator - Manage multiple parallel runners.",
       "properties": {
-        "size_bytes": 12373
+        "size_bytes": 14260
       },
       "source_file": "slate\\slate_multi_runner.py"
     },
@@ -760,7 +760,7 @@
       "type": "module",
       "description": "SLATE Orchestrator",
       "properties": {
-        "size_bytes": 33986
+        "size_bytes": 35594
       },
       "source_file": "slate\\slate_orchestrator.py"
     },
@@ -830,7 +830,7 @@
       "type": "module",
       "description": "SLATE Runner Manager",
       "properties": {
-        "size_bytes": 24464
+        "size_bytes": 24586
       },
       "source_file": "slate\\slate_runner_manager.py"
     },
@@ -840,7 +840,7 @@
       "type": "module",
       "description": "SLATE Runtime Checker - Check all integrations and dependencies.",
       "properties": {
-        "size_bytes": 11282
+        "size_bytes": 12387
       },
       "source_file": "slate\\slate_runtime.py"
     },
@@ -870,7 +870,7 @@
       "type": "module",
       "description": "SLATE Spec-Kit Wiki Integration",
       "properties": {
-        "size_bytes": 31021
+        "size_bytes": 31180
       },
       "source_file": "slate\\slate_spec_kit.py"
     },
@@ -880,7 +880,7 @@
       "type": "module",
       "description": "SLATE Status Checker",
       "properties": {
-        "size_bytes": 15298
+        "size_bytes": 17037
       },
       "source_file": "slate\\slate_status.py"
     },
@@ -910,7 +910,7 @@
       "type": "module",
       "description": "SLATE Secure AI Training Pipeline",
       "properties": {
-        "size_bytes": 31367
+        "size_bytes": 31645
       },
       "source_file": "slate\\slate_training_pipeline.py"
     },
@@ -930,7 +930,7 @@
       "type": "module",
       "description": "SLATE Unified Autonomous Loop",
       "properties": {
-        "size_bytes": 56313
+        "size_bytes": 83459
       },
       "source_file": "slate\\slate_unified_autonomous.py"
     },
@@ -940,7 +940,7 @@
       "type": "module",
       "description": "SLATE Warmup \u2014 GPU Model Preloading & System Initialization",
       "properties": {
-        "size_bytes": 19463
+        "size_bytes": 19894
       },
       "source_file": "slate\\slate_warmup.py"
     },
@@ -1010,7 +1010,7 @@
       "type": "module",
       "description": "SLATE Unified AI Backend",
       "properties": {
-        "size_bytes": 57835
+        "size_bytes": 58460
       },
       "source_file": "slate\\unified_ai_backend.py"
     },
@@ -1348,9 +1348,9 @@
       "id": "svc:trellis2",
       "name": "TRELLIS.2",
       "type": "service",
-      "description": "Image-to-3D generation on port 8086",
+      "description": "Image-to-3D generation on port 8085",
       "properties": {
-        "port": 8086
+        "port": 8085
       },
       "source_file": ""
     },
@@ -1844,7 +1844,7 @@
       "type": "module",
       "description": "SLATE Discord Integration",
       "properties": {
-        "size_bytes": 14602
+        "size_bytes": 15314
       },
       "source_file": "slate\\slate_discord.py"
     },
@@ -1877,6 +1877,2234 @@
         "size_bytes": 8007
       },
       "source_file": "slate\\slate_uv.py"
+    },
+    {
+      "id": "mod:benchmark_suite",
+      "name": "benchmark_suite",
+      "type": "module",
+      "description": "SLATE Benchmark Suite",
+      "properties": {
+        "size_bytes": 38770
+      },
+      "source_file": "slate\\benchmark_suite.py"
+    },
+    {
+      "id": "mod:deep_magic_integrator",
+      "name": "deep_magic_integrator",
+      "type": "module",
+      "description": "Deep Magic Integrator (DMI)",
+      "properties": {
+        "size_bytes": 83767
+      },
+      "source_file": "slate\\deep_magic_integrator.py"
+    },
+    {
+      "id": "mod:design_tokens_generated",
+      "name": "design_tokens_generated",
+      "type": "module",
+      "description": "Auto-generated design token constants.",
+      "properties": {
+        "size_bytes": 12239
+      },
+      "source_file": "slate\\design_tokens_generated.py"
+    },
+    {
+      "id": "mod:discord_agents",
+      "name": "discord_agents",
+      "type": "module",
+      "description": "SLATE Discord Agent Bridge \u2014 Agent Registry + FORGE Viewer",
+      "properties": {
+        "size_bytes": 11108
+      },
+      "source_file": "slate\\discord_agents.py"
+    },
+    {
+      "id": "mod:discord_ai_router",
+      "name": "discord_ai_router",
+      "type": "module",
+      "description": "SLATE Discord AI Router \u2014 Unified AI Backend for Discord",
+      "properties": {
+        "size_bytes": 17348
+      },
+      "source_file": "slate\\discord_ai_router.py"
+    },
+    {
+      "id": "mod:discord_autoresponder",
+      "name": "discord_autoresponder",
+      "type": "module",
+      "description": "SLATE Discord Auto-Responder \u2014 Intelligent Question Detection & Conversation Tracking",
+      "properties": {
+        "size_bytes": 31663
+      },
+      "source_file": "slate\\discord_autoresponder.py"
+    },
+    {
+      "id": "mod:discord_bot_security",
+      "name": "discord_bot_security",
+      "type": "module",
+      "description": "SLATE Discord Bot Security \u2014 Bot Detection, Verification & AI Disclosure",
+      "properties": {
+        "size_bytes": 31237
+      },
+      "source_file": "slate\\discord_bot_security.py"
+    },
+    {
+      "id": "mod:discord_context",
+      "name": "discord_context",
+      "type": "module",
+      "description": "SLATE Discord Context Builder \u2014 Knowledge-Aware AI Response System",
+      "properties": {
+        "size_bytes": 26374
+      },
+      "source_file": "slate\\discord_context.py"
+    },
+    {
+      "id": "mod:discord_federation",
+      "name": "discord_federation",
+      "type": "module",
+      "description": "SLATE Discord Bot Federation \u2014 SLATE-to-SLATE Live Support Pipeline",
+      "properties": {
+        "size_bytes": 30871
+      },
+      "source_file": "slate\\discord_federation.py"
+    },
+    {
+      "id": "mod:discord_interactive",
+      "name": "discord_interactive",
+      "type": "module",
+      "description": "SLATE Discord Interactive Views \u2014 Buttons, Tutorials, Modals & ML Feedback",
+      "properties": {
+        "size_bytes": 57360
+      },
+      "source_file": "slate\\discord_interactive.py"
+    },
+    {
+      "id": "mod:discord_live_dashboard",
+      "name": "discord_live_dashboard",
+      "type": "module",
+      "description": "SLATE Discord Live Dashboard",
+      "properties": {
+        "size_bytes": 20812
+      },
+      "source_file": "slate\\discord_live_dashboard.py"
+    },
+    {
+      "id": "mod:discord_onboarding",
+      "name": "discord_onboarding",
+      "type": "module",
+      "description": "SLATE Discord Onboarding System",
+      "properties": {
+        "size_bytes": 95854
+      },
+      "source_file": "slate\\discord_onboarding.py"
+    },
+    {
+      "id": "mod:discord_security",
+      "name": "discord_security",
+      "type": "module",
+      "description": "SLATE Discord Security Gate",
+      "properties": {
+        "size_bytes": 26268
+      },
+      "source_file": "slate\\discord_security.py"
+    },
+    {
+      "id": "mod:discord_showcase",
+      "name": "discord_showcase",
+      "type": "module",
+      "description": "SLATE Discord Showcase Scheduler \u2014 Automated System Presence",
+      "properties": {
+        "size_bytes": 17496
+      },
+      "source_file": "slate\\discord_showcase.py"
+    },
+    {
+      "id": "mod:discord_webhooks",
+      "name": "discord_webhooks",
+      "type": "module",
+      "description": "SLATE Discord Webhook Notification Engine",
+      "properties": {
+        "size_bytes": 25364
+      },
+      "source_file": "slate\\discord_webhooks.py"
+    },
+    {
+      "id": "mod:discord_workflows",
+      "name": "discord_workflows",
+      "type": "module",
+      "description": "SLATE Discord Workflow Engine \u2014 Multi-Step Agentic Task Execution",
+      "properties": {
+        "size_bytes": 28147
+      },
+      "source_file": "slate\\discord_workflows.py"
+    },
+    {
+      "id": "mod:dmi_config",
+      "name": "dmi_config",
+      "type": "module",
+      "description": "DMI Configuration",
+      "properties": {
+        "size_bytes": 7622
+      },
+      "source_file": "slate\\dmi_config.py"
+    },
+    {
+      "id": "mod:dmi_patterns",
+      "name": "dmi_patterns",
+      "type": "module",
+      "description": "DMI Patterns \u2014 Regex, AST, and Heuristic Libraries",
+      "properties": {
+        "size_bytes": 13715
+      },
+      "source_file": "slate\\dmi_patterns.py"
+    },
+    {
+      "id": "mod:energy_scheduler",
+      "name": "energy_scheduler",
+      "type": "module",
+      "description": "SLATE Energy-Aware Scheduler",
+      "properties": {
+        "size_bytes": 32115
+      },
+      "source_file": "slate\\energy_scheduler.py"
+    },
+    {
+      "id": "mod:forge_ai_engine",
+      "name": "forge_ai_engine",
+      "type": "module",
+      "description": "Forge AI Engine",
+      "properties": {
+        "size_bytes": 19267
+      },
+      "source_file": "slate\\forge_ai_engine.py"
+    },
+    {
+      "id": "mod:mcp_http_bridge",
+      "name": "mcp_http_bridge",
+      "type": "module",
+      "description": "MCP HTTP Bridge \u2014 Exposes SLATE MCP tools as REST endpoints.",
+      "properties": {
+        "size_bytes": 8503
+      },
+      "source_file": "slate\\mcp_http_bridge.py"
+    },
+    {
+      "id": "mod:one_shot_detector",
+      "name": "one_shot_detector",
+      "type": "module",
+      "description": "SLATE One-Shot Detector",
+      "properties": {
+        "size_bytes": 19630
+      },
+      "source_file": "slate\\one_shot_detector.py"
+    },
+    {
+      "id": "mod:permission_gate",
+      "name": "permission_gate",
+      "type": "module",
+      "description": "SLATE Permission Gate",
+      "properties": {
+        "size_bytes": 23153
+      },
+      "source_file": "slate\\permission_gate.py"
+    },
+    {
+      "id": "mod:slate_alignment",
+      "name": "slate_alignment",
+      "type": "module",
+      "description": "SLATE Alignment Metrics System",
+      "properties": {
+        "size_bytes": 27048
+      },
+      "source_file": "slate\\slate_alignment.py"
+    },
+    {
+      "id": "mod:slate_analytics",
+      "name": "slate_analytics",
+      "type": "module",
+      "description": "SLATE Analytics & Cost Transparency System",
+      "properties": {
+        "size_bytes": 23390
+      },
+      "source_file": "slate\\slate_analytics.py"
+    },
+    {
+      "id": "mod:slate_attribution_analyzer",
+      "name": "slate_attribution_analyzer",
+      "type": "module",
+      "description": "SLATE Attribution Analyzer",
+      "properties": {
+        "size_bytes": 13022
+      },
+      "source_file": "slate\\slate_attribution_analyzer.py"
+    },
+    {
+      "id": "mod:slate_auto_test_generator",
+      "name": "slate_auto_test_generator",
+      "type": "module",
+      "description": "SLATE Auto Test Generator",
+      "properties": {
+        "size_bytes": 18649
+      },
+      "source_file": "slate\\slate_auto_test_generator.py"
+    },
+    {
+      "id": "mod:slate_community",
+      "name": "slate_community",
+      "type": "module",
+      "description": "SLATE Community Management System",
+      "properties": {
+        "size_bytes": 44146
+      },
+      "source_file": "slate\\slate_community.py"
+    },
+    {
+      "id": "mod:slate_discord_bot",
+      "name": "slate_discord_bot",
+      "type": "module",
+      "description": "SLATE Discord Bot \u2014 slate.bot Community Support",
+      "properties": {
+        "size_bytes": 124270
+      },
+      "source_file": "slate\\slate_discord_bot.py"
+    },
+    {
+      "id": "mod:slate_doc_maintainer",
+      "name": "slate_doc_maintainer",
+      "type": "module",
+      "description": "SLATE Doc Maintainer",
+      "properties": {
+        "size_bytes": 14644
+      },
+      "source_file": "slate\\slate_doc_maintainer.py"
+    },
+    {
+      "id": "mod:slate_project_manager",
+      "name": "slate_project_manager",
+      "type": "module",
+      "description": "SLATE Project Manager",
+      "properties": {
+        "size_bytes": 15819
+      },
+      "source_file": "slate\\slate_project_manager.py"
+    },
+    {
+      "id": "mod:slate_security_analyzer",
+      "name": "slate_security_analyzer",
+      "type": "module",
+      "description": "SLATE Security Analyzer",
+      "properties": {
+        "size_bytes": 19071
+      },
+      "source_file": "slate\\slate_security_analyzer.py"
+    },
+    {
+      "id": "mod:slate_setup_validator",
+      "name": "slate_setup_validator",
+      "type": "module",
+      "description": "SLATE Setup Validator",
+      "properties": {
+        "size_bytes": 25584
+      },
+      "source_file": "slate\\slate_setup_validator.py"
+    },
+    {
+      "id": "mod:slate_spec_validator",
+      "name": "slate_spec_validator",
+      "type": "module",
+      "description": "SLATE Spec Validator",
+      "properties": {
+        "size_bytes": 16386
+      },
+      "source_file": "slate\\slate_spec_validator.py"
+    },
+    {
+      "id": "mod:slate_updater",
+      "name": "slate_updater",
+      "type": "module",
+      "description": "SLATE Updater \u2014 Upstream Update System",
+      "properties": {
+        "size_bytes": 35030
+      },
+      "source_file": "slate\\slate_updater.py"
+    },
+    {
+      "id": "mod:system_profile",
+      "name": "system_profile",
+      "type": "module",
+      "description": "SLATE System Profile \u2014 Benchmark-Adaptive Hardware Configuration",
+      "properties": {
+        "size_bytes": 15894
+      },
+      "source_file": "slate\\system_profile.py"
+    },
+    {
+      "id": "mod:token_counter",
+      "name": "token_counter",
+      "type": "module",
+      "description": "SLATE Token Counter",
+      "properties": {
+        "size_bytes": 27140
+      },
+      "source_file": "slate\\token_counter.py"
+    },
+    {
+      "id": "mod:token_propagator",
+      "name": "token_propagator",
+      "type": "module",
+      "description": "SLATE Token Propagator",
+      "properties": {
+        "size_bytes": 20922
+      },
+      "source_file": "slate\\token_propagator.py"
+    },
+    {
+      "id": "spec:025",
+      "name": "Spec 025: Slate User Permissions Onboarding",
+      "type": "spec",
+      "description": "Spec 025: SLATE User Permissions, Interactive Onboarding & Morph System",
+      "properties": {
+        "number": "025",
+        "directory": "025-slate-user-permissions-onboarding"
+      },
+      "source_file": "specs\\025-slate-user-permissions-onboarding\\spec.md"
+    },
+    {
+      "id": "spec:026",
+      "name": "Spec 026: Slate Ethics Security",
+      "type": "spec",
+      "description": "Spec 026: SLATE Ethics and Security Framework",
+      "properties": {
+        "number": "026",
+        "directory": "026-slate-ethics-security"
+      },
+      "source_file": "specs\\026-slate-ethics-security\\spec.md"
+    },
+    {
+      "id": "spec:027",
+      "name": "Spec 027: Discord Community Bot",
+      "type": "spec",
+      "description": "Spec 027: Discord Community Bot Integration",
+      "properties": {
+        "number": "027",
+        "directory": "027-discord-community-bot"
+      },
+      "source_file": "specs\\027-discord-community-bot\\spec.md"
+    },
+    {
+      "id": "spec:028",
+      "name": "Spec 028: Project Dragon Game",
+      "type": "spec",
+      "description": "Spec 028: The Forge of SLATE \u2014 AI-Driven 2.5D Dungeon Scroller",
+      "properties": {
+        "number": "028",
+        "directory": "028-project-dragon-game"
+      },
+      "source_file": "specs\\028-project-dragon-game\\spec.md"
+    },
+    {
+      "id": "spec:029",
+      "name": "Spec 029: Slate Hierarchy Architecture",
+      "type": "spec",
+      "description": "Spec 029: SLATE Hierarchy Architecture",
+      "properties": {
+        "number": "029",
+        "directory": "029-slate-hierarchy-architecture"
+      },
+      "source_file": "specs\\029-slate-hierarchy-architecture\\spec.md"
+    },
+    {
+      "id": "svc:discord",
+      "name": "Discord Bot",
+      "type": "service",
+      "description": "Community bot on port 8086",
+      "properties": {
+        "port": 8086
+      },
+      "source_file": ""
+    },
+    {
+      "id": "svc:semantic-kernel",
+      "name": "Semantic Kernel",
+      "type": "service",
+      "description": "SK integration with Ollama plugins",
+      "properties": {
+        "port": 0
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:semantic-kernel",
+      "name": "Semantic Kernel Integration",
+      "type": "tech_node",
+      "description": "Microsoft Semantic Kernel v1.39.3 with Ollama connector: chat completion, embeddings, SK function calling, unified AI backend provider",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:github-models",
+      "name": "GitHub Models Integration",
+      "type": "tech_node",
+      "description": "GitHub Models local inference: 11 models (GPT-4o, Phi-4, Mistral, Llama, DeepSeek, Cohere), OpenAI-compatible API, throughput benchmarks, SK bridge",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:chromadb",
+      "name": "ChromaDB Vector Store",
+      "type": "tech_node",
+      "description": "ChromaDB v1.4.1 vector store: 10K+ embeddings, codebase indexing, semantic search, nomic-embed-text model, telemetry disabled",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:generative-ui",
+      "name": "Generative UI System",
+      "type": "tech_node",
+      "description": "Dashboard generative UI: narrative engine, system schematic generation, step-by-step analysis, tech tree integration, component status visualization",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:adaptive-instructions",
+      "name": "Adaptive Instruction Layer",
+      "type": "tech_node",
+      "description": "K8s-driven dynamic instruction controller: 6 operating modes (NORMAL/DEGRADED/MAINTENANCE/AUTONOMOUS/EMERGENCY/DEVELOPMENT), ConfigMap source of truth, CronJob sync, agent availability levels, instruction API (port 8085)",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:antigravity-agent",
+      "name": "Antigravity Agent System",
+      "type": "tech_node",
+      "description": "Google AI Ultra primary developer agent: GPU energy scheduling, permission gates, token counting, design token propagation (CSS/Python/YAML), agent verification",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:discord-interactive",
+      "name": "Discord Community Bot (slate.bot)",
+      "type": "tech_node",
+      "description": "Full Discord bot (slate.bot) with 9 slash commands, @mention AI support, agentic Ollama inference, 7-layer security gate, hardware-aware rate limiting, 20+ topic knowledge base, SLATE-to-SLATE federation, tier-based community management, server auto-setup (spec 027)",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:project-boards",
+      "name": "GitHub Projects V2",
+      "type": "tech_node",
+      "description": "GitHub Projects V2 integration: 4 boards (KANBAN, Bug Tracking, Iterative Dev, Roadmap), bidirectional task sync, auto-routing by keywords, board processing pipeline",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:copilot-agent-bridge",
+      "name": "Copilot Agent Bridge",
+      "type": "tech_node",
+      "description": "Bidirectional IPC bridge between autonomous loop and @slate chat participant: JSON file-based task queue, result reporting, stale cleanup, COPILOT_CHAT agent routing",
+      "properties": {
+        "status": "complete",
+        "phase": 2
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:container-first-ext",
+      "name": "Container-First Extension",
+      "type": "tech_node",
+      "description": "@slate VS Code extension v5.1.0: K8s/Docker-only execution (no local fallback), 30 LM tools, Copilot SDK hooks (ActionGuard), runtime adapter, service monitor, 15 source files",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:forge-game",
+      "name": "The Forge of SLATE",
+      "type": "tech_node",
+      "description": "AI-driven 2.5D dungeon scroller \u2014 spec-kit proof-of-concept, GitHub Pages brochure game, permission-gated AI NPCs, Da Vinci/Turner 8-bit art",
+      "properties": {
+        "status": "in_progress",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:deep-magic-integrator",
+      "name": "Deep Magic Integrator",
+      "type": "tech_node",
+      "description": "Code intelligence system for arcane code: classifies Deep Magic (theoretical/math), Black Magic (empirical), Heavy Wizardry (platform/hardware). Pre-write gate in autonomous loop blocks risky modifications. MCP tool, risk assessment, merge strategies, test synthesis",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "tech:one-shot-detector",
+      "name": "One-Shot Task Detector",
+      "type": "tech_node",
+      "description": "Task complexity classifier (P011-ONESHOT): ONE_SHOT/FEW_SHOT/MULTI_STEP tiers. Pattern matching, agent heuristics, structural analysis. Skips DIAGNOSE/VERIFY for simple tasks, saving time and tokens",
+      "properties": {
+        "status": "complete",
+        "phase": 3
+      },
+      "source_file": ""
+    },
+    {
+      "id": "mod:graph_analysis",
+      "name": "graph_analysis",
+      "type": "module",
+      "description": "SLATE Knowledge Graph \u2014 Full Analysis Suite",
+      "properties": {
+        "size_bytes": 19743
+      },
+      "source_file": "slate\\graph_analysis.py"
+    },
+    {
+      "id": "test:test_action_guard",
+      "name": "test_action_guard",
+      "type": "test",
+      "description": "Test file for action_guard",
+      "properties": {
+        "size_bytes": 9462
+      },
+      "source_file": "tests\\test_action_guard.py"
+    },
+    {
+      "id": "test:test_actions_sdk",
+      "name": "test_actions_sdk",
+      "type": "test",
+      "description": "Test file for actions_sdk",
+      "properties": {
+        "size_bytes": 1234
+      },
+      "source_file": "tests\\test_actions_sdk.py"
+    },
+    {
+      "id": "test:test_adaptive_instructions",
+      "name": "test_adaptive_instructions",
+      "type": "test",
+      "description": "Test file for adaptive_instructions",
+      "properties": {
+        "size_bytes": 5542
+      },
+      "source_file": "tests\\test_adaptive_instructions.py"
+    },
+    {
+      "id": "test:test_agent_plugins",
+      "name": "test_agent_plugins",
+      "type": "test",
+      "description": "Test file for agent_plugins",
+      "properties": {
+        "size_bytes": 11372
+      },
+      "source_file": "tests\\test_agent_plugins.py"
+    },
+    {
+      "id": "test:test_agent_registry",
+      "name": "test_agent_registry",
+      "type": "test",
+      "description": "Test file for agent_registry",
+      "properties": {
+        "size_bytes": 16266
+      },
+      "source_file": "tests\\test_agent_registry.py"
+    },
+    {
+      "id": "test:test_claude_agent_sdk_integration",
+      "name": "test_claude_agent_sdk_integration",
+      "type": "test",
+      "description": "Test file for claude_agent_sdk_integration",
+      "properties": {
+        "size_bytes": 6813
+      },
+      "source_file": "tests\\test_claude_agent_sdk_integration.py"
+    },
+    {
+      "id": "test:test_claude_code_manager",
+      "name": "test_claude_code_manager",
+      "type": "test",
+      "description": "Test file for claude_code_manager",
+      "properties": {
+        "size_bytes": 1561
+      },
+      "source_file": "tests\\test_claude_code_manager.py"
+    },
+    {
+      "id": "test:test_claude_code_validator",
+      "name": "test_claude_code_validator",
+      "type": "test",
+      "description": "Test file for claude_code_validator",
+      "properties": {
+        "size_bytes": 9265
+      },
+      "source_file": "tests\\test_claude_code_validator.py"
+    },
+    {
+      "id": "test:test_claude_feedback_layer",
+      "name": "test_claude_feedback_layer",
+      "type": "test",
+      "description": "Test file for claude_feedback_layer",
+      "properties": {
+        "size_bytes": 2041
+      },
+      "source_file": "tests\\test_claude_feedback_layer.py"
+    },
+    {
+      "id": "test:test_copilot_agent_bridge",
+      "name": "test_copilot_agent_bridge",
+      "type": "test",
+      "description": "Test file for copilot_agent_bridge",
+      "properties": {
+        "size_bytes": 4343
+      },
+      "source_file": "tests\\test_copilot_agent_bridge.py"
+    },
+    {
+      "id": "test:test_copilot_sdk_session",
+      "name": "test_copilot_sdk_session",
+      "type": "test",
+      "description": "Test file for copilot_sdk_session",
+      "properties": {
+        "size_bytes": 2443
+      },
+      "source_file": "tests\\test_copilot_sdk_session.py"
+    },
+    {
+      "id": "test:test_copilot_sdk_tools",
+      "name": "test_copilot_sdk_tools",
+      "type": "test",
+      "description": "Test file for copilot_sdk_tools",
+      "properties": {
+        "size_bytes": 3112
+      },
+      "source_file": "tests\\test_copilot_sdk_tools.py"
+    },
+    {
+      "id": "test:test_copilot_slate_runner",
+      "name": "test_copilot_slate_runner",
+      "type": "test",
+      "description": "Test file for copilot_slate_runner",
+      "properties": {
+        "size_bytes": 4832
+      },
+      "source_file": "tests\\test_copilot_slate_runner.py"
+    },
+    {
+      "id": "test:test_deep_magic_integrator",
+      "name": "test_deep_magic_integrator",
+      "type": "test",
+      "description": "Test file for deep_magic_integrator",
+      "properties": {
+        "size_bytes": 33429
+      },
+      "source_file": "tests\\test_deep_magic_integrator.py"
+    },
+    {
+      "id": "test:test_dependency_resolver",
+      "name": "test_dependency_resolver",
+      "type": "test",
+      "description": "Test file for dependency_resolver",
+      "properties": {
+        "size_bytes": 1388
+      },
+      "source_file": "tests\\test_dependency_resolver.py"
+    },
+    {
+      "id": "test:test_dependency_scanner",
+      "name": "test_dependency_scanner",
+      "type": "test",
+      "description": "Test file for dependency_scanner",
+      "properties": {
+        "size_bytes": 18608
+      },
+      "source_file": "tests\\test_dependency_scanner.py"
+    },
+    {
+      "id": "test:test_design_tokens",
+      "name": "test_design_tokens",
+      "type": "test",
+      "description": "Test file for design_tokens",
+      "properties": {
+        "size_bytes": 3174
+      },
+      "source_file": "tests\\test_design_tokens.py"
+    },
+    {
+      "id": "test:test_dev_cycle_engine",
+      "name": "test_dev_cycle_engine",
+      "type": "test",
+      "description": "Test file for dev_cycle_engine",
+      "properties": {
+        "size_bytes": 3876
+      },
+      "source_file": "tests\\test_dev_cycle_engine.py"
+    },
+    {
+      "id": "test:test_discord_agents",
+      "name": "test_discord_agents",
+      "type": "test",
+      "description": "Test file for discord_agents",
+      "properties": {
+        "size_bytes": 11348
+      },
+      "source_file": "tests\\test_discord_agents.py"
+    },
+    {
+      "id": "test:test_discord_bot",
+      "name": "test_discord_bot",
+      "type": "test",
+      "description": "Test file for discord_bot",
+      "properties": {
+        "size_bytes": 7139
+      },
+      "source_file": "tests\\test_discord_bot.py"
+    },
+    {
+      "id": "test:test_discord_security",
+      "name": "test_discord_security",
+      "type": "test",
+      "description": "Test file for discord_security",
+      "properties": {
+        "size_bytes": 11502
+      },
+      "source_file": "tests\\test_discord_security.py"
+    },
+    {
+      "id": "test:test_discord_webhooks",
+      "name": "test_discord_webhooks",
+      "type": "test",
+      "description": "Test file for discord_webhooks",
+      "properties": {
+        "size_bytes": 14308
+      },
+      "source_file": "tests\\test_discord_webhooks.py"
+    },
+    {
+      "id": "test:test_dmi_config",
+      "name": "test_dmi_config",
+      "type": "test",
+      "description": "Test file for dmi_config",
+      "properties": {
+        "size_bytes": 0
+      },
+      "source_file": "tests\\test_dmi_config.py"
+    },
+    {
+      "id": "test:test_energy_scheduler",
+      "name": "test_energy_scheduler",
+      "type": "test",
+      "description": "Test file for energy_scheduler",
+      "properties": {
+        "size_bytes": 0
+      },
+      "source_file": "tests\\test_energy_scheduler.py"
+    },
+    {
+      "id": "test:test_feature_flags",
+      "name": "test_feature_flags",
+      "type": "test",
+      "description": "Test file for feature_flags",
+      "properties": {
+        "size_bytes": 5440
+      },
+      "source_file": "tests\\test_feature_flags.py"
+    },
+    {
+      "id": "test:test_github_achievements",
+      "name": "test_github_achievements",
+      "type": "test",
+      "description": "Test file for github_achievements",
+      "properties": {
+        "size_bytes": 1740
+      },
+      "source_file": "tests\\test_github_achievements.py"
+    },
+    {
+      "id": "test:test_gpu_compute",
+      "name": "test_gpu_compute",
+      "type": "test",
+      "description": "Test file for gpu_compute",
+      "properties": {
+        "size_bytes": 5865
+      },
+      "source_file": "tests\\test_gpu_compute.py"
+    },
+    {
+      "id": "test:test_grok_heavy_slate_procedure",
+      "name": "test_grok_heavy_slate_procedure",
+      "type": "test",
+      "description": "Test file for grok_heavy_slate_procedure",
+      "properties": {
+        "size_bytes": 7407
+      },
+      "source_file": "tests\\test_grok_heavy_slate_procedure.py"
+    },
+    {
+      "id": "test:test_guided_mode",
+      "name": "test_guided_mode",
+      "type": "test",
+      "description": "Test file for guided_mode",
+      "properties": {
+        "size_bytes": 1976
+      },
+      "source_file": "tests\\test_guided_mode.py"
+    },
+    {
+      "id": "test:test_guided_workflow",
+      "name": "test_guided_workflow",
+      "type": "test",
+      "description": "Test file for guided_workflow",
+      "properties": {
+        "size_bytes": 2214
+      },
+      "source_file": "tests\\test_guided_workflow.py"
+    },
+    {
+      "id": "test:test_install_copilot_sdk",
+      "name": "test_install_copilot_sdk",
+      "type": "test",
+      "description": "Test file for install_copilot_sdk",
+      "properties": {
+        "size_bytes": 5313
+      },
+      "source_file": "tests\\test_install_copilot_sdk.py"
+    },
+    {
+      "id": "test:test_install_tracker",
+      "name": "test_install_tracker",
+      "type": "test",
+      "description": "Test file for install_tracker",
+      "properties": {
+        "size_bytes": 12662
+      },
+      "source_file": "tests\\test_install_tracker.py"
+    },
+    {
+      "id": "test:test_instruction_loader",
+      "name": "test_instruction_loader",
+      "type": "test",
+      "description": "Test file for instruction_loader",
+      "properties": {
+        "size_bytes": 12498
+      },
+      "source_file": "tests\\test_instruction_loader.py"
+    },
+    {
+      "id": "test:test_integrated_autonomous_loop",
+      "name": "test_integrated_autonomous_loop",
+      "type": "test",
+      "description": "Test file for integrated_autonomous_loop",
+      "properties": {
+        "size_bytes": 5671
+      },
+      "source_file": "tests\\test_integrated_autonomous_loop.py"
+    },
+    {
+      "id": "test:test_interactive_api",
+      "name": "test_interactive_api",
+      "type": "test",
+      "description": "Test file for interactive_api",
+      "properties": {
+        "size_bytes": 1990
+      },
+      "source_file": "tests\\test_interactive_api.py"
+    },
+    {
+      "id": "test:test_interactive_experience",
+      "name": "test_interactive_experience",
+      "type": "test",
+      "description": "Test file for interactive_experience",
+      "properties": {
+        "size_bytes": 24510
+      },
+      "source_file": "tests\\test_interactive_experience.py"
+    },
+    {
+      "id": "test:test_interactive_tutor",
+      "name": "test_interactive_tutor",
+      "type": "test",
+      "description": "Test file for interactive_tutor",
+      "properties": {
+        "size_bytes": 2040
+      },
+      "source_file": "tests\\test_interactive_tutor.py"
+    },
+    {
+      "id": "test:test_k8s_entrypoints",
+      "name": "test_k8s_entrypoints",
+      "type": "test",
+      "description": "Test file for k8s_entrypoints",
+      "properties": {
+        "size_bytes": 7531
+      },
+      "source_file": "tests\\test_k8s_entrypoints.py"
+    },
+    {
+      "id": "test:test_k8s_integration",
+      "name": "test_k8s_integration",
+      "type": "test",
+      "description": "Test file for k8s_integration",
+      "properties": {
+        "size_bytes": 2459
+      },
+      "source_file": "tests\\test_k8s_integration.py"
+    },
+    {
+      "id": "test:test_lmstudio_integration",
+      "name": "test_lmstudio_integration",
+      "type": "test",
+      "description": "Test file for lmstudio_integration",
+      "properties": {
+        "size_bytes": 15885
+      },
+      "source_file": "tests\\test_lmstudio_integration.py"
+    },
+    {
+      "id": "test:test_mcp_launcher",
+      "name": "test_mcp_launcher",
+      "type": "test",
+      "description": "Test file for mcp_launcher",
+      "properties": {
+        "size_bytes": 3278
+      },
+      "source_file": "tests\\test_mcp_launcher.py"
+    },
+    {
+      "id": "test:test_mcp_server",
+      "name": "test_mcp_server",
+      "type": "test",
+      "description": "Test file for mcp_server",
+      "properties": {
+        "size_bytes": 1391
+      },
+      "source_file": "tests\\test_mcp_server.py"
+    },
+    {
+      "id": "test:test_ml_orchestrator",
+      "name": "test_ml_orchestrator",
+      "type": "test",
+      "description": "Test file for ml_orchestrator",
+      "properties": {
+        "size_bytes": 3326
+      },
+      "source_file": "tests\\test_ml_orchestrator.py"
+    },
+    {
+      "id": "test:test_module_registry",
+      "name": "test_module_registry",
+      "type": "test",
+      "description": "Test file for module_registry",
+      "properties": {
+        "size_bytes": 8386
+      },
+      "source_file": "tests\\test_module_registry.py"
+    },
+    {
+      "id": "test:test_monitoring",
+      "name": "test_monitoring",
+      "type": "test",
+      "description": "Test file for monitoring",
+      "properties": {
+        "size_bytes": 4566
+      },
+      "source_file": "tests\\test_monitoring.py"
+    },
+    {
+      "id": "test:test_notification_system",
+      "name": "test_notification_system",
+      "type": "test",
+      "description": "Test file for notification_system",
+      "properties": {
+        "size_bytes": 4704
+      },
+      "source_file": "tests\\test_notification_system.py"
+    },
+    {
+      "id": "test:test_one_shot_detector",
+      "name": "test_one_shot_detector",
+      "type": "test",
+      "description": "Test file for one_shot_detector",
+      "properties": {
+        "size_bytes": 13926
+      },
+      "source_file": "tests\\test_one_shot_detector.py"
+    },
+    {
+      "id": "test:test_permission_gate",
+      "name": "test_permission_gate",
+      "type": "test",
+      "description": "Test file for permission_gate",
+      "properties": {
+        "size_bytes": 0
+      },
+      "source_file": "tests\\test_permission_gate.py"
+    },
+    {
+      "id": "test:test_pii_scanner",
+      "name": "test_pii_scanner",
+      "type": "test",
+      "description": "Test file for pii_scanner",
+      "properties": {
+        "size_bytes": 8924
+      },
+      "source_file": "tests\\test_pii_scanner.py"
+    },
+    {
+      "id": "test:test_plugin_diagnose",
+      "name": "test_plugin_diagnose",
+      "type": "test",
+      "description": "Test file for plugin_diagnose",
+      "properties": {
+        "size_bytes": 2454
+      },
+      "source_file": "tests\\test_plugin_diagnose.py"
+    },
+    {
+      "id": "test:test_project_onboarding",
+      "name": "test_project_onboarding",
+      "type": "test",
+      "description": "Test file for project_onboarding",
+      "properties": {
+        "size_bytes": 2201
+      },
+      "source_file": "tests\\test_project_onboarding.py"
+    },
+    {
+      "id": "test:test_release",
+      "name": "test_release",
+      "type": "test",
+      "description": "Test file for release",
+      "properties": {
+        "size_bytes": 4262
+      },
+      "source_file": "tests\\test_release.py"
+    },
+    {
+      "id": "test:test_runner_cost_tracker",
+      "name": "test_runner_cost_tracker",
+      "type": "test",
+      "description": "Test file for runner_cost_tracker",
+      "properties": {
+        "size_bytes": 5160
+      },
+      "source_file": "tests\\test_runner_cost_tracker.py"
+    },
+    {
+      "id": "test:test_runner_fallback",
+      "name": "test_runner_fallback",
+      "type": "test",
+      "description": "Test file for runner_fallback",
+      "properties": {
+        "size_bytes": 2657
+      },
+      "source_file": "tests\\test_runner_fallback.py"
+    },
+    {
+      "id": "test:test_schematic_api",
+      "name": "test_schematic_api",
+      "type": "test",
+      "description": "Test file for schematic_api",
+      "properties": {
+        "size_bytes": 47672
+      },
+      "source_file": "tests\\test_schematic_api.py"
+    },
+    {
+      "id": "test:test_schematic_sdk",
+      "name": "test_schematic_sdk",
+      "type": "test",
+      "description": "Test file for schematic_sdk",
+      "properties": {
+        "size_bytes": 33465
+      },
+      "source_file": "tests\\test_schematic_sdk.py"
+    },
+    {
+      "id": "test:test_sdk_source_guard",
+      "name": "test_sdk_source_guard",
+      "type": "test",
+      "description": "Test file for sdk_source_guard",
+      "properties": {
+        "size_bytes": 8148
+      },
+      "source_file": "tests\\test_sdk_source_guard.py"
+    },
+    {
+      "id": "test:test_slate_ai_evaluation",
+      "name": "test_slate_ai_evaluation",
+      "type": "test",
+      "description": "Test file for slate_ai_evaluation",
+      "properties": {
+        "size_bytes": 8684
+      },
+      "source_file": "tests\\test_slate_ai_evaluation.py"
+    },
+    {
+      "id": "test:test_slate_ai_orchestrator",
+      "name": "test_slate_ai_orchestrator",
+      "type": "test",
+      "description": "Test file for slate_ai_orchestrator",
+      "properties": {
+        "size_bytes": 4613
+      },
+      "source_file": "tests\\test_slate_ai_orchestrator.py"
+    },
+    {
+      "id": "test:test_slate_ai_production",
+      "name": "test_slate_ai_production",
+      "type": "test",
+      "description": "Test file for slate_ai_production",
+      "properties": {
+        "size_bytes": 11521
+      },
+      "source_file": "tests\\test_slate_ai_production.py"
+    },
+    {
+      "id": "test:test_slate_ai_scheduler",
+      "name": "test_slate_ai_scheduler",
+      "type": "test",
+      "description": "Test file for slate_ai_scheduler",
+      "properties": {
+        "size_bytes": 4404
+      },
+      "source_file": "tests\\test_slate_ai_scheduler.py"
+    },
+    {
+      "id": "test:test_slate_ai_tracing",
+      "name": "test_slate_ai_tracing",
+      "type": "test",
+      "description": "Test file for slate_ai_tracing",
+      "properties": {
+        "size_bytes": 11037
+      },
+      "source_file": "tests\\test_slate_ai_tracing.py"
+    },
+    {
+      "id": "test:test_slate_attribution_analyzer",
+      "name": "test_slate_attribution_analyzer",
+      "type": "test",
+      "description": "Test file for slate_attribution_analyzer",
+      "properties": {
+        "size_bytes": 1754
+      },
+      "source_file": "tests\\test_slate_attribution_analyzer.py"
+    },
+    {
+      "id": "test:test_slate_avatar",
+      "name": "test_slate_avatar",
+      "type": "test",
+      "description": "Test file for slate_avatar",
+      "properties": {
+        "size_bytes": 2343
+      },
+      "source_file": "tests\\test_slate_avatar.py"
+    },
+    {
+      "id": "test:test_slate_benchmark",
+      "name": "test_slate_benchmark",
+      "type": "test",
+      "description": "Test file for slate_benchmark",
+      "properties": {
+        "size_bytes": 3304
+      },
+      "source_file": "tests\\test_slate_benchmark.py"
+    },
+    {
+      "id": "test:test_slate_brand",
+      "name": "test_slate_brand",
+      "type": "test",
+      "description": "Test file for slate_brand",
+      "properties": {
+        "size_bytes": 1324
+      },
+      "source_file": "tests\\test_slate_brand.py"
+    },
+    {
+      "id": "test:test_slate_chromadb",
+      "name": "test_slate_chromadb",
+      "type": "test",
+      "description": "Test file for slate_chromadb",
+      "properties": {
+        "size_bytes": 11187
+      },
+      "source_file": "tests\\test_slate_chromadb.py"
+    },
+    {
+      "id": "test:test_slate_control_intelligence",
+      "name": "test_slate_control_intelligence",
+      "type": "test",
+      "description": "Test file for slate_control_intelligence",
+      "properties": {
+        "size_bytes": 2569
+      },
+      "source_file": "tests\\test_slate_control_intelligence.py"
+    },
+    {
+      "id": "test:test_slate_control_panel",
+      "name": "test_slate_control_panel",
+      "type": "test",
+      "description": "Test file for slate_control_panel",
+      "properties": {
+        "size_bytes": 1246
+      },
+      "source_file": "tests\\test_slate_control_panel.py"
+    },
+    {
+      "id": "test:test_slate_copilot_sdk",
+      "name": "test_slate_copilot_sdk",
+      "type": "test",
+      "description": "Test file for slate_copilot_sdk",
+      "properties": {
+        "size_bytes": 8507
+      },
+      "source_file": "tests\\test_slate_copilot_sdk.py"
+    },
+    {
+      "id": "test:test_slate_copilot_sdk_bridge",
+      "name": "test_slate_copilot_sdk_bridge",
+      "type": "test",
+      "description": "Test file for slate_copilot_sdk_bridge",
+      "properties": {
+        "size_bytes": 2706
+      },
+      "source_file": "tests\\test_slate_copilot_sdk_bridge.py"
+    },
+    {
+      "id": "test:test_slate_dependency_forks",
+      "name": "test_slate_dependency_forks",
+      "type": "test",
+      "description": "Test file for slate_dependency_forks",
+      "properties": {
+        "size_bytes": 4466
+      },
+      "source_file": "tests\\test_slate_dependency_forks.py"
+    },
+    {
+      "id": "test:test_slate_dependency_scanner",
+      "name": "test_slate_dependency_scanner",
+      "type": "test",
+      "description": "Test file for slate_dependency_scanner",
+      "properties": {
+        "size_bytes": 1131
+      },
+      "source_file": "tests\\test_slate_dependency_scanner.py"
+    },
+    {
+      "id": "test:test_slate_discord",
+      "name": "test_slate_discord",
+      "type": "test",
+      "description": "Test file for slate_discord",
+      "properties": {
+        "size_bytes": 1628
+      },
+      "source_file": "tests\\test_slate_discord.py"
+    },
+    {
+      "id": "test:test_slate_discussion_manager",
+      "name": "test_slate_discussion_manager",
+      "type": "test",
+      "description": "Test file for slate_discussion_manager",
+      "properties": {
+        "size_bytes": 3576
+      },
+      "source_file": "tests\\test_slate_discussion_manager.py"
+    },
+    {
+      "id": "test:test_slate_docker_daemon",
+      "name": "test_slate_docker_daemon",
+      "type": "test",
+      "description": "Test file for slate_docker_daemon",
+      "properties": {
+        "size_bytes": 3143
+      },
+      "source_file": "tests\\test_slate_docker_daemon.py"
+    },
+    {
+      "id": "test:test_slate_forge",
+      "name": "test_slate_forge",
+      "type": "test",
+      "description": "Test file for slate_forge",
+      "properties": {
+        "size_bytes": 1533
+      },
+      "source_file": "tests\\test_slate_forge.py"
+    },
+    {
+      "id": "test:test_slate_fork_deps",
+      "name": "test_slate_fork_deps",
+      "type": "test",
+      "description": "Test file for slate_fork_deps",
+      "properties": {
+        "size_bytes": 10284
+      },
+      "source_file": "tests\\test_slate_fork_deps.py"
+    },
+    {
+      "id": "test:test_slate_fork_intelligence",
+      "name": "test_slate_fork_intelligence",
+      "type": "test",
+      "description": "Test file for slate_fork_intelligence",
+      "properties": {
+        "size_bytes": 4479
+      },
+      "source_file": "tests\\test_slate_fork_intelligence.py"
+    },
+    {
+      "id": "test:test_slate_fork_manager",
+      "name": "test_slate_fork_manager",
+      "type": "test",
+      "description": "Test file for slate_fork_manager",
+      "properties": {
+        "size_bytes": 1005
+      },
+      "source_file": "tests\\test_slate_fork_manager.py"
+    },
+    {
+      "id": "test:test_slate_fork_sync",
+      "name": "test_slate_fork_sync",
+      "type": "test",
+      "description": "Test file for slate_fork_sync",
+      "properties": {
+        "size_bytes": 3384
+      },
+      "source_file": "tests\\test_slate_fork_sync.py"
+    },
+    {
+      "id": "test:test_slate_generative_ui",
+      "name": "test_slate_generative_ui",
+      "type": "test",
+      "description": "Test file for slate_generative_ui",
+      "properties": {
+        "size_bytes": 2186
+      },
+      "source_file": "tests\\test_slate_generative_ui.py"
+    },
+    {
+      "id": "test:test_slate_github_models",
+      "name": "test_slate_github_models",
+      "type": "test",
+      "description": "Test file for slate_github_models",
+      "properties": {
+        "size_bytes": 11737
+      },
+      "source_file": "tests\\test_slate_github_models.py"
+    },
+    {
+      "id": "test:test_slate_gpu_manager",
+      "name": "test_slate_gpu_manager",
+      "type": "test",
+      "description": "Test file for slate_gpu_manager",
+      "properties": {
+        "size_bytes": 2988
+      },
+      "source_file": "tests\\test_slate_gpu_manager.py"
+    },
+    {
+      "id": "test:test_slate_graphrag",
+      "name": "test_slate_graphrag",
+      "type": "test",
+      "description": "Test file for slate_graphrag",
+      "properties": {
+        "size_bytes": 0
+      },
+      "source_file": "tests\\test_slate_graphrag.py"
+    },
+    {
+      "id": "test:test_slate_hardware_optimizer",
+      "name": "test_slate_hardware_optimizer",
+      "type": "test",
+      "description": "Test file for slate_hardware_optimizer",
+      "properties": {
+        "size_bytes": 8291
+      },
+      "source_file": "tests\\test_slate_hardware_optimizer.py"
+    },
+    {
+      "id": "test:test_slate_installer",
+      "name": "test_slate_installer",
+      "type": "test",
+      "description": "Test file for slate_installer",
+      "properties": {
+        "size_bytes": 1906
+      },
+      "source_file": "tests\\test_slate_installer.py"
+    },
+    {
+      "id": "test:test_slate_interactive_experience",
+      "name": "test_slate_interactive_experience",
+      "type": "test",
+      "description": "Test file for slate_interactive_experience",
+      "properties": {
+        "size_bytes": 1457
+      },
+      "source_file": "tests\\test_slate_interactive_experience.py"
+    },
+    {
+      "id": "test:test_slate_k8s",
+      "name": "test_slate_k8s",
+      "type": "test",
+      "description": "Test file for slate_k8s",
+      "properties": {
+        "size_bytes": 3640
+      },
+      "source_file": "tests\\test_slate_k8s.py"
+    },
+    {
+      "id": "test:test_slate_k8s_deploy",
+      "name": "test_slate_k8s_deploy",
+      "type": "test",
+      "description": "Test file for slate_k8s_deploy",
+      "properties": {
+        "size_bytes": 7860
+      },
+      "source_file": "tests\\test_slate_k8s_deploy.py"
+    },
+    {
+      "id": "test:test_slate_live_update",
+      "name": "test_slate_live_update",
+      "type": "test",
+      "description": "Test file for slate_live_update",
+      "properties": {
+        "size_bytes": 1159
+      },
+      "source_file": "tests\\test_slate_live_update.py"
+    },
+    {
+      "id": "test:test_slate_model_trainer",
+      "name": "test_slate_model_trainer",
+      "type": "test",
+      "description": "Test file for slate_model_trainer",
+      "properties": {
+        "size_bytes": 4406
+      },
+      "source_file": "tests\\test_slate_model_trainer.py"
+    },
+    {
+      "id": "test:test_slate_multi_runner",
+      "name": "test_slate_multi_runner",
+      "type": "test",
+      "description": "Test file for slate_multi_runner",
+      "properties": {
+        "size_bytes": 5394
+      },
+      "source_file": "tests\\test_slate_multi_runner.py"
+    },
+    {
+      "id": "test:test_slate_orchestrator",
+      "name": "test_slate_orchestrator",
+      "type": "test",
+      "description": "Test file for slate_orchestrator",
+      "properties": {
+        "size_bytes": 11350
+      },
+      "source_file": "tests\\test_slate_orchestrator.py"
+    },
+    {
+      "id": "test:test_slate_personalization",
+      "name": "test_slate_personalization",
+      "type": "test",
+      "description": "Test file for slate_personalization",
+      "properties": {
+        "size_bytes": 2195
+      },
+      "source_file": "tests\\test_slate_personalization.py"
+    },
+    {
+      "id": "test:test_slate_project_board",
+      "name": "test_slate_project_board",
+      "type": "test",
+      "description": "Test file for slate_project_board",
+      "properties": {
+        "size_bytes": 2686
+      },
+      "source_file": "tests\\test_slate_project_board.py"
+    },
+    {
+      "id": "test:test_slate_prompt_compress",
+      "name": "test_slate_prompt_compress",
+      "type": "test",
+      "description": "Test file for slate_prompt_compress",
+      "properties": {
+        "size_bytes": 1382
+      },
+      "source_file": "tests\\test_slate_prompt_compress.py"
+    },
+    {
+      "id": "test:test_slate_prompt_runner",
+      "name": "test_slate_prompt_runner",
+      "type": "test",
+      "description": "Test file for slate_prompt_runner",
+      "properties": {
+        "size_bytes": 1991
+      },
+      "source_file": "tests\\test_slate_prompt_runner.py"
+    },
+    {
+      "id": "test:test_slate_real_multi_runner",
+      "name": "test_slate_real_multi_runner",
+      "type": "test",
+      "description": "Test file for slate_real_multi_runner",
+      "properties": {
+        "size_bytes": 4380
+      },
+      "source_file": "tests\\test_slate_real_multi_runner.py"
+    },
+    {
+      "id": "test:test_slate_release_manager",
+      "name": "test_slate_release_manager",
+      "type": "test",
+      "description": "Test file for slate_release_manager",
+      "properties": {
+        "size_bytes": 835
+      },
+      "source_file": "tests\\test_slate_release_manager.py"
+    },
+    {
+      "id": "test:test_slate_runner_benchmark",
+      "name": "test_slate_runner_benchmark",
+      "type": "test",
+      "description": "Test file for slate_runner_benchmark",
+      "properties": {
+        "size_bytes": 4460
+      },
+      "source_file": "tests\\test_slate_runner_benchmark.py"
+    },
+    {
+      "id": "test:test_slate_runner_manager",
+      "name": "test_slate_runner_manager",
+      "type": "test",
+      "description": "Test file for slate_runner_manager",
+      "properties": {
+        "size_bytes": 7767
+      },
+      "source_file": "tests\\test_slate_runner_manager.py"
+    },
+    {
+      "id": "test:test_slate_runtime",
+      "name": "test_slate_runtime",
+      "type": "test",
+      "description": "Test file for slate_runtime",
+      "properties": {
+        "size_bytes": 2993
+      },
+      "source_file": "tests\\test_slate_runtime.py"
+    },
+    {
+      "id": "test:test_slate_semantic_kernel",
+      "name": "test_slate_semantic_kernel",
+      "type": "test",
+      "description": "Test file for slate_semantic_kernel",
+      "properties": {
+        "size_bytes": 13869
+      },
+      "source_file": "tests\\test_slate_semantic_kernel.py"
+    },
+    {
+      "id": "test:test_slate_service_watchdog",
+      "name": "test_slate_service_watchdog",
+      "type": "test",
+      "description": "Test file for slate_service_watchdog",
+      "properties": {
+        "size_bytes": 11649
+      },
+      "source_file": "tests\\test_slate_service_watchdog.py"
+    },
+    {
+      "id": "test:test_slate_spec_kit",
+      "name": "test_slate_spec_kit",
+      "type": "test",
+      "description": "Test file for slate_spec_kit",
+      "properties": {
+        "size_bytes": 1973
+      },
+      "source_file": "tests\\test_slate_spec_kit.py"
+    },
+    {
+      "id": "test:test_slate_status",
+      "name": "test_slate_status",
+      "type": "test",
+      "description": "Test file for slate_status",
+      "properties": {
+        "size_bytes": 13292
+      },
+      "source_file": "tests\\test_slate_status.py"
+    },
+    {
+      "id": "test:test_slate_terminal_monitor",
+      "name": "test_slate_terminal_monitor",
+      "type": "test",
+      "description": "Test file for slate_terminal_monitor",
+      "properties": {
+        "size_bytes": 8305
+      },
+      "source_file": "tests\\test_slate_terminal_monitor.py"
+    },
+    {
+      "id": "test:test_slate_token_system",
+      "name": "test_slate_token_system",
+      "type": "test",
+      "description": "Test file for slate_token_system",
+      "properties": {
+        "size_bytes": 1482
+      },
+      "source_file": "tests\\test_slate_token_system.py"
+    },
+    {
+      "id": "test:test_slate_training_pipeline",
+      "name": "test_slate_training_pipeline",
+      "type": "test",
+      "description": "Test file for slate_training_pipeline",
+      "properties": {
+        "size_bytes": 6832
+      },
+      "source_file": "tests\\test_slate_training_pipeline.py"
+    },
+    {
+      "id": "test:test_slate_transformers",
+      "name": "test_slate_transformers",
+      "type": "test",
+      "description": "Test file for slate_transformers",
+      "properties": {
+        "size_bytes": 1210
+      },
+      "source_file": "tests\\test_slate_transformers.py"
+    },
+    {
+      "id": "test:test_slate_trellis",
+      "name": "test_slate_trellis",
+      "type": "test",
+      "description": "Test file for slate_trellis",
+      "properties": {
+        "size_bytes": 1211
+      },
+      "source_file": "tests\\test_slate_trellis.py"
+    },
+    {
+      "id": "test:test_slate_unified_autonomous",
+      "name": "test_slate_unified_autonomous",
+      "type": "test",
+      "description": "Test file for slate_unified_autonomous",
+      "properties": {
+        "size_bytes": 5726
+      },
+      "source_file": "tests\\test_slate_unified_autonomous.py"
+    },
+    {
+      "id": "test:test_slate_uv",
+      "name": "test_slate_uv",
+      "type": "test",
+      "description": "Test file for slate_uv",
+      "properties": {
+        "size_bytes": 2101
+      },
+      "source_file": "tests\\test_slate_uv.py"
+    },
+    {
+      "id": "test:test_slate_warmup",
+      "name": "test_slate_warmup",
+      "type": "test",
+      "description": "Test file for slate_warmup",
+      "properties": {
+        "size_bytes": 5056
+      },
+      "source_file": "tests\\test_slate_warmup.py"
+    },
+    {
+      "id": "test:test_slate_watcher",
+      "name": "test_slate_watcher",
+      "type": "test",
+      "description": "Test file for slate_watcher",
+      "properties": {
+        "size_bytes": 4288
+      },
+      "source_file": "tests\\test_slate_watcher.py"
+    },
+    {
+      "id": "test:test_slate_workflow_analyzer",
+      "name": "test_slate_workflow_analyzer",
+      "type": "test",
+      "description": "Test file for slate_workflow_analyzer",
+      "properties": {
+        "size_bytes": 8480
+      },
+      "source_file": "tests\\test_slate_workflow_analyzer.py"
+    },
+    {
+      "id": "test:test_slate_workflow_coordinator",
+      "name": "test_slate_workflow_coordinator",
+      "type": "test",
+      "description": "Test file for slate_workflow_coordinator",
+      "properties": {
+        "size_bytes": 5699
+      },
+      "source_file": "tests\\test_slate_workflow_coordinator.py"
+    },
+    {
+      "id": "test:test_slate_workflow_hub",
+      "name": "test_slate_workflow_hub",
+      "type": "test",
+      "description": "Test file for slate_workflow_hub",
+      "properties": {
+        "size_bytes": 1812
+      },
+      "source_file": "tests\\test_slate_workflow_hub.py"
+    },
+    {
+      "id": "test:test_slate_workflow_manager",
+      "name": "test_slate_workflow_manager",
+      "type": "test",
+      "description": "Test file for slate_workflow_manager",
+      "properties": {
+        "size_bytes": 12520
+      },
+      "source_file": "tests\\test_slate_workflow_manager.py"
+    },
+    {
+      "id": "test:test_spec_kit",
+      "name": "test_spec_kit",
+      "type": "test",
+      "description": "Test file for spec_kit",
+      "properties": {
+        "size_bytes": 11960
+      },
+      "source_file": "tests\\test_spec_kit.py"
+    },
+    {
+      "id": "test:test_stability",
+      "name": "test_stability",
+      "type": "test",
+      "description": "Test file for stability",
+      "properties": {
+        "size_bytes": 14098
+      },
+      "source_file": "tests\\test_stability.py"
+    },
+    {
+      "id": "test:test_token_counter",
+      "name": "test_token_counter",
+      "type": "test",
+      "description": "Test file for token_counter",
+      "properties": {
+        "size_bytes": 1695
+      },
+      "source_file": "tests\\test_token_counter.py"
+    },
+    {
+      "id": "test:test_unified_ai_backend",
+      "name": "test_unified_ai_backend",
+      "type": "test",
+      "description": "Test file for unified_ai_backend",
+      "properties": {
+        "size_bytes": 2471
+      },
+      "source_file": "tests\\test_unified_ai_backend.py"
+    },
+    {
+      "id": "test:test_vendor_agents_sdk",
+      "name": "test_vendor_agents_sdk",
+      "type": "test",
+      "description": "Test file for vendor_agents_sdk",
+      "properties": {
+        "size_bytes": 2289
+      },
+      "source_file": "tests\\test_vendor_agents_sdk.py"
+    },
+    {
+      "id": "test:test_vendor_autogen_sdk",
+      "name": "test_vendor_autogen_sdk",
+      "type": "test",
+      "description": "Test file for vendor_autogen_sdk",
+      "properties": {
+        "size_bytes": 2248
+      },
+      "source_file": "tests\\test_vendor_autogen_sdk.py"
+    },
+    {
+      "id": "test:test_vendor_integration",
+      "name": "test_vendor_integration",
+      "type": "test",
+      "description": "Test file for vendor_integration",
+      "properties": {
+        "size_bytes": 2593
+      },
+      "source_file": "tests\\test_vendor_integration.py"
+    },
+    {
+      "id": "test:test_watcher",
+      "name": "test_watcher",
+      "type": "test",
+      "description": "Test file for watcher",
+      "properties": {
+        "size_bytes": 9866
+      },
+      "source_file": "tests\\test_watcher.py"
+    },
+    {
+      "id": "wf:achievements",
+      "name": "SLATE Achievements",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Achievements",
+      "properties": {
+        "file": "achievements.yml"
+      },
+      "source_file": ".github\\workflows\\achievements.yml"
+    },
+    {
+      "id": "wf:agentic",
+      "name": "SLATE Agentic AI",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Agentic AI",
+      "properties": {
+        "file": "agentic.yml"
+      },
+      "source_file": ".github\\workflows\\agentic.yml"
+    },
+    {
+      "id": "wf:ai-maintenance",
+      "name": "AI Maintenance",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: AI Maintenance",
+      "properties": {
+        "file": "ai-maintenance.yml"
+      },
+      "source_file": ".github\\workflows\\ai-maintenance.yml"
+    },
+    {
+      "id": "wf:ai-training",
+      "name": "AI Training",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: AI Training",
+      "properties": {
+        "file": "ai-training.yml"
+      },
+      "source_file": ".github\\workflows\\ai-training.yml"
+    },
+    {
+      "id": "wf:cd",
+      "name": "CD - Build & Deploy",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: CD - Build & Deploy",
+      "properties": {
+        "file": "cd.yml"
+      },
+      "source_file": ".github\\workflows\\cd.yml"
+    },
+    {
+      "id": "wf:ci",
+      "name": "SLATE CI",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE CI",
+      "properties": {
+        "file": "ci.yml"
+      },
+      "source_file": ".github\\workflows\\ci.yml"
+    },
+    {
+      "id": "wf:codeql",
+      "name": "CodeQL Analysis",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: CodeQL Analysis",
+      "properties": {
+        "file": "codeql.yml"
+      },
+      "source_file": ".github\\workflows\\codeql.yml"
+    },
+    {
+      "id": "wf:contributor-pr",
+      "name": "Contributor PR",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Contributor PR",
+      "properties": {
+        "file": "contributor-pr.yml"
+      },
+      "source_file": ".github\\workflows\\contributor-pr.yml"
+    },
+    {
+      "id": "wf:dependabot-auto-merge",
+      "name": "Dependabot Auto-Merge",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Dependabot Auto-Merge",
+      "properties": {
+        "file": "dependabot-auto-merge.yml"
+      },
+      "source_file": ".github\\workflows\\dependabot-auto-merge.yml"
+    },
+    {
+      "id": "wf:dependency-update",
+      "name": "Dependency Update",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Dependency Update",
+      "properties": {
+        "file": "dependency-update.yml"
+      },
+      "source_file": ".github\\workflows\\dependency-update.yml"
+    },
+    {
+      "id": "wf:deploy",
+      "name": "Deploy to Kubernetes",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Deploy to Kubernetes",
+      "properties": {
+        "file": "deploy.yml"
+      },
+      "source_file": ".github\\workflows\\deploy.yml"
+    },
+    {
+      "id": "wf:discussion-automation",
+      "name": "Discussion Automation",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Discussion Automation",
+      "properties": {
+        "file": "discussion-automation.yml"
+      },
+      "source_file": ".github\\workflows\\discussion-automation.yml"
+    },
+    {
+      "id": "wf:docker",
+      "name": "Docker Build",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Docker Build",
+      "properties": {
+        "file": "docker.yml"
+      },
+      "source_file": ".github\\workflows\\docker.yml"
+    },
+    {
+      "id": "wf:docs",
+      "name": "Docs Validation",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Docs Validation",
+      "properties": {
+        "file": "docs.yml"
+      },
+      "source_file": ".github\\workflows\\docs.yml"
+    },
+    {
+      "id": "wf:fork-intelligence",
+      "name": "Fork Intelligence",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Fork Intelligence",
+      "properties": {
+        "file": "fork-intelligence.yml"
+      },
+      "source_file": ".github\\workflows\\fork-intelligence.yml"
+    },
+    {
+      "id": "wf:fork-sync",
+      "name": "Fork Sync",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Fork Sync",
+      "properties": {
+        "file": "fork-sync.yml"
+      },
+      "source_file": ".github\\workflows\\fork-sync.yml"
+    },
+    {
+      "id": "wf:fork-validation",
+      "name": "Fork Validation",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Fork Validation",
+      "properties": {
+        "file": "fork-validation.yml"
+      },
+      "source_file": ".github\\workflows\\fork-validation.yml"
+    },
+    {
+      "id": "wf:git-intelligence",
+      "name": "SLATE Git Intelligence",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Git Intelligence",
+      "properties": {
+        "file": "git-intelligence.yml"
+      },
+      "source_file": ".github\\workflows\\git-intelligence.yml"
+    },
+    {
+      "id": "wf:instructions",
+      "name": "Instruction Sync",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Instruction Sync",
+      "properties": {
+        "file": "instructions.yml"
+      },
+      "source_file": ".github\\workflows\\instructions.yml"
+    },
+    {
+      "id": "wf:k8s",
+      "name": "K8s Deploy",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: K8s Deploy",
+      "properties": {
+        "file": "k8s.yml"
+      },
+      "source_file": ".github\\workflows\\k8s.yml"
+    },
+    {
+      "id": "wf:label-sync",
+      "name": "Label Sync",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Label Sync",
+      "properties": {
+        "file": "label-sync.yml"
+      },
+      "source_file": ".github\\workflows\\label-sync.yml"
+    },
+    {
+      "id": "wf:multi-runner",
+      "name": "Multi-Runner Parallel Proof",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Multi-Runner Parallel Proof",
+      "properties": {
+        "file": "multi-runner.yml"
+      },
+      "source_file": ".github\\workflows\\multi-runner.yml"
+    },
+    {
+      "id": "wf:nightly",
+      "name": "SLATE Nightly",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Nightly",
+      "properties": {
+        "file": "nightly.yml"
+      },
+      "source_file": ".github\\workflows\\nightly.yml"
+    },
+    {
+      "id": "wf:pages",
+      "name": "Deploy Pages",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Deploy Pages",
+      "properties": {
+        "file": "pages.yml"
+      },
+      "source_file": ".github\\workflows\\pages.yml"
+    },
+    {
+      "id": "wf:pr",
+      "name": "SLATE PR Check",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE PR Check",
+      "properties": {
+        "file": "pr.yml"
+      },
+      "source_file": ".github\\workflows\\pr.yml"
+    },
+    {
+      "id": "wf:project-automation",
+      "name": "Project Automation",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Project Automation",
+      "properties": {
+        "file": "project-automation.yml"
+      },
+      "source_file": ".github\\workflows\\project-automation.yml"
+    },
+    {
+      "id": "wf:release",
+      "name": "Release",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Release",
+      "properties": {
+        "file": "release.yml"
+      },
+      "source_file": ".github\\workflows\\release.yml"
+    },
+    {
+      "id": "wf:runner-check",
+      "name": "Runner Check",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Runner Check",
+      "properties": {
+        "file": "runner-check.yml"
+      },
+      "source_file": ".github\\workflows\\runner-check.yml"
+    },
+    {
+      "id": "wf:service-management",
+      "name": "Service Management",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Service Management",
+      "properties": {
+        "file": "service-management.yml"
+      },
+      "source_file": ".github\\workflows\\service-management.yml"
+    },
+    {
+      "id": "wf:slate",
+      "name": "SLATE Integration",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Integration",
+      "properties": {
+        "file": "slate.yml"
+      },
+      "source_file": ".github\\workflows\\slate.yml"
+    },
+    {
+      "id": "wf:stable-release",
+      "name": "SLATE Stable Release",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Stable Release",
+      "properties": {
+        "file": "stable-release.yml"
+      },
+      "source_file": ".github\\workflows\\stable-release.yml"
+    },
+    {
+      "id": "wf:stale",
+      "name": "Stale Issues & PRs",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Stale Issues & PRs",
+      "properties": {
+        "file": "stale.yml"
+      },
+      "source_file": ".github\\workflows\\stale.yml"
+    },
+    {
+      "id": "wf:sync-copilot-sdk",
+      "name": "Sync Copilot SDK",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: Sync Copilot SDK",
+      "properties": {
+        "file": "sync-copilot-sdk.yml"
+      },
+      "source_file": ".github\\workflows\\sync-copilot-sdk.yml"
+    },
+    {
+      "id": "wf:workflow-hub",
+      "name": "SLATE Workflow Hub",
+      "type": "workflow",
+      "description": "GitHub Actions workflow: SLATE Workflow Hub",
+      "properties": {
+        "file": "workflow-hub.yml"
+      },
+      "source_file": ".github\\workflows\\workflow-hub.yml"
     }
   ],
   "relations": [
@@ -2865,6 +5093,2442 @@
       "target": "mod:slate_semantic_kernel",
       "type": "imports",
       "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "svc:discord",
+      "target": "svc:ollama",
+      "type": "connects_to",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "svc:discord",
+      "target": "svc:chromadb",
+      "type": "connects_to",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "svc:semantic-kernel",
+      "target": "svc:ollama",
+      "type": "connects_to",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "svc:semantic-kernel",
+      "target": "svc:chromadb",
+      "type": "connects_to",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "tech:vendor-integration",
+      "target": "tech:semantic-kernel",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:semantic-kernel",
+      "target": "tech:unified-ai-backend",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:semantic-kernel",
+      "target": "tech:github-models",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:github-models",
+      "target": "tech:unified-ai-backend",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:custom-models",
+      "target": "tech:chromadb",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:chromadb",
+      "target": "tech:autonomous-loop",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:chromadb",
+      "target": "tech:graphrag",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:ui-dev",
+      "target": "tech:generative-ui",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:schematic-sdk",
+      "target": "tech:generative-ui",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:k8s-infra",
+      "target": "tech:adaptive-instructions",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:agent-system",
+      "target": "tech:adaptive-instructions",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:adaptive-instructions",
+      "target": "tech:container-first-ext",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:agent-system",
+      "target": "tech:antigravity-agent",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:gpu-manager",
+      "target": "tech:antigravity-agent",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:brand-identity",
+      "target": "tech:antigravity-agent",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:discord-bot",
+      "target": "tech:discord-interactive",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:k8s-infra",
+      "target": "tech:discord-interactive",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:workflow-pipeline",
+      "target": "tech:project-boards",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:project-boards",
+      "target": "tech:autonomous-loop",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:autonomous-loop",
+      "target": "tech:copilot-agent-bridge",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:copilot-sdk",
+      "target": "tech:copilot-agent-bridge",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:copilot-sdk",
+      "target": "tech:container-first-ext",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:k8s-infra",
+      "target": "tech:container-first-ext",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:ui-dev",
+      "target": "tech:forge-game",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:unified-ai-backend",
+      "target": "tech:forge-game",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:spec-system",
+      "target": "tech:forge-game",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:brand-identity",
+      "target": "tech:forge-game",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:agent-system",
+      "target": "tech:deep-magic-integrator",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:autonomous-loop",
+      "target": "tech:deep-magic-integrator",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:mcp-server",
+      "target": "tech:deep-magic-integrator",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:autonomous-loop",
+      "target": "tech:one-shot-detector",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "tech:agent-system",
+      "target": "tech:one-shot-detector",
+      "type": "depends_on",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:deep_magic_integrator",
+      "target": "mod:dmi_config",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:deep_magic_integrator",
+      "target": "mod:dmi_patterns",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_ai_router",
+      "target": "mod:discord_onboarding",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_autoresponder",
+      "target": "mod:discord_interactive",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_autoresponder",
+      "target": "mod:discord_bot_security",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_autoresponder",
+      "target": "mod:slate_discord_bot",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_autoresponder",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_context",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_context",
+      "target": "mod:slate_chromadb",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_federation",
+      "target": "mod:discord_security",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_federation",
+      "target": "mod:discord_onboarding",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_federation",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_live_dashboard",
+      "target": "mod:discord_webhooks",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_onboarding",
+      "target": "mod:discord_security",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_onboarding",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_security",
+      "target": "mod:pii_scanner",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_showcase",
+      "target": "mod:slate_discord_bot",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_showcase",
+      "target": "mod:discord_onboarding",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_showcase",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_webhooks",
+      "target": "mod:slate_discord",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_workflows",
+      "target": "mod:slate_discord_bot",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_workflows",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:forge_ai_engine",
+      "target": "mod:unified_ai_backend",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:forge_ai_engine",
+      "target": "mod:permission_gate",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_server",
+      "target": "mod:slate_token_system",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_server",
+      "target": "mod:deep_magic_integrator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_ai_orchestrator",
+      "target": "mod:slate_spec_validator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_ai_orchestrator",
+      "target": "mod:slate_auto_test_generator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_ai_orchestrator",
+      "target": "mod:slate_doc_maintainer",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_security",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:slate_discord",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:slate_community",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_onboarding",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_autoresponder",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_workflows",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_showcase",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_context",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_interactive",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_bot_security",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_agents",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_ai_router",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "mod:discord_federation",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_doc_maintainer",
+      "target": "mod:slate_spec_validator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_hardware_optimizer",
+      "target": "mod:slate_runner_benchmark",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_installer",
+      "target": "mod:slate_setup_validator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_multi_runner",
+      "target": "mod:slate_hardware_optimizer",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_orchestrator",
+      "target": "mod:slate_hardware_optimizer",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "mod:one_shot_detector",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "mod:slate_spec_validator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "mod:deep_magic_integrator",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "mod:dmi_config",
+      "type": "imports",
+      "weight": 1.0,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:005",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:006",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:007",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens_generated",
+      "target": "spec:007",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_brand",
+      "target": "spec:007",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:007",
+      "target": "tech:ui-dev",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:copilot_agent_bridge",
+      "target": "spec:009",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:copilot_slate_runner",
+      "target": "spec:009",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:009",
+      "target": "tech:copilot-dev",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "spec:011",
+      "target": "tech:schematic-sdk",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "spec:012",
+      "target": "tech:ui-dev",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:sdk_source_guard",
+      "target": "spec:015",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:actions_sdk",
+      "target": "spec:015",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:015",
+      "target": "tech:vscode-sdk",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_multi_runner",
+      "target": "spec:016",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_runner_benchmark",
+      "target": "spec:016",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:016",
+      "target": "tech:multi-runner",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:claude_agent_sdk_integration",
+      "target": "spec:017",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:claude_code_manager",
+      "target": "spec:017",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:claude_code_validator",
+      "target": "spec:017",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:017",
+      "target": "tech:claude-dev",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:k8s_integration",
+      "target": "spec:018",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:018",
+      "target": "tech:k8s-infra",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_gpu_manager",
+      "target": "spec:019",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:019",
+      "target": "tech:gpu-manager",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:ml_orchestrator",
+      "target": "spec:020",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_training_pipeline",
+      "target": "spec:020",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:020",
+      "target": "tech:custom-models",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "spec:021",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:integrated_autonomous_loop",
+      "target": "spec:021",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:021",
+      "target": "tech:autonomous-loop",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_brand",
+      "target": "spec:022",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:022",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens_generated",
+      "target": "spec:022",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:022",
+      "target": "tech:brand-identity",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_avatar",
+      "target": "spec:023",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:023",
+      "target": "tech:avatar-system",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "spec:024",
+      "target": "tech:trellis-3d",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:permission_gate",
+      "target": "spec:025",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:action_guard",
+      "target": "spec:026",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:pii_scanner",
+      "target": "spec:026",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:sdk_source_guard",
+      "target": "spec:026",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_security_analyzer",
+      "target": "spec:026",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "spec:027",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord",
+      "target": "spec:027",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_security",
+      "target": "spec:027",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_ai_router",
+      "target": "spec:027",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "spec:027",
+      "target": "tech:discord-bot",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_project_manager",
+      "target": "spec:029",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_interactive_experience",
+      "target": "spec:008",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_generative_ui",
+      "target": "spec:008",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_generative_ui",
+      "target": "spec:010",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_interactive_experience",
+      "target": "spec:010",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:013",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens_generated",
+      "target": "spec:013",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens",
+      "target": "spec:014",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:design_tokens_generated",
+      "target": "spec:014",
+      "type": "implements",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "mod:interactive_api",
+      "target": "svc:dashboard",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_server",
+      "target": "svc:dashboard",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_status",
+      "target": "svc:dashboard",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_warmup",
+      "target": "svc:ollama",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:ml_orchestrator",
+      "target": "svc:ollama",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_ai_orchestrator",
+      "target": "svc:ollama",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_chromadb",
+      "target": "svc:chromadb",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_graphrag",
+      "target": "svc:chromadb",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_runner_manager",
+      "target": "svc:runner",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_runner_benchmark",
+      "target": "svc:runner",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_multi_runner",
+      "target": "svc:runner",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:copilot_slate_runner",
+      "target": "svc:runner",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_server",
+      "target": "svc:mcp",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_launcher",
+      "target": "svc:mcp",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:mcp_http_bridge",
+      "target": "svc:mcp",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:copilot_agent_bridge",
+      "target": "svc:agent-router",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "svc:agent-router",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_unified_autonomous",
+      "target": "svc:autonomous",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:integrated_autonomous_loop",
+      "target": "svc:autonomous",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_ai_orchestrator",
+      "target": "svc:autonomous",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_trellis",
+      "target": "svc:trellis2",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_avatar",
+      "target": "svc:trellis2",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord_bot",
+      "target": "svc:discord",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_discord",
+      "target": "svc:discord",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_security",
+      "target": "svc:discord",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_onboarding",
+      "target": "svc:discord",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:discord_ai_router",
+      "target": "svc:discord",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "mod:slate_semantic_kernel",
+      "target": "svc:semantic-kernel",
+      "type": "implements",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "test:test_action_guard",
+      "target": "mod:action_guard",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_actions_sdk",
+      "target": "mod:actions_sdk",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_adaptive_instructions",
+      "target": "mod:adaptive_instructions",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_claude_agent_sdk_integration",
+      "target": "mod:claude_agent_sdk_integration",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_claude_code_manager",
+      "target": "mod:claude_code_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_claude_code_validator",
+      "target": "mod:claude_code_validator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_claude_feedback_layer",
+      "target": "mod:claude_feedback_layer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_copilot_agent_bridge",
+      "target": "mod:copilot_agent_bridge",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_copilot_sdk_session",
+      "target": "mod:copilot_sdk_session",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_copilot_sdk_tools",
+      "target": "mod:copilot_sdk_tools",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_copilot_slate_runner",
+      "target": "mod:copilot_slate_runner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_deep_magic_integrator",
+      "target": "mod:deep_magic_integrator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_dependency_resolver",
+      "target": "mod:dependency_resolver",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_design_tokens",
+      "target": "mod:design_tokens",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_dev_cycle_engine",
+      "target": "mod:dev_cycle_engine",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_discord_agents",
+      "target": "mod:discord_agents",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_discord_security",
+      "target": "mod:discord_security",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_discord_webhooks",
+      "target": "mod:discord_webhooks",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_dmi_config",
+      "target": "mod:dmi_config",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_energy_scheduler",
+      "target": "mod:energy_scheduler",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_feature_flags",
+      "target": "mod:feature_flags",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_github_achievements",
+      "target": "mod:github_achievements",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_grok_heavy_slate_procedure",
+      "target": "mod:grok_heavy_slate_procedure",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_guided_mode",
+      "target": "mod:guided_mode",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_guided_workflow",
+      "target": "mod:guided_workflow",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_install_copilot_sdk",
+      "target": "mod:install_copilot_sdk",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_install_tracker",
+      "target": "mod:install_tracker",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_instruction_loader",
+      "target": "mod:instruction_loader",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_integrated_autonomous_loop",
+      "target": "mod:integrated_autonomous_loop",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_interactive_api",
+      "target": "mod:interactive_api",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_interactive_tutor",
+      "target": "mod:interactive_tutor",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_k8s_entrypoints",
+      "target": "mod:k8s_entrypoints",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_k8s_integration",
+      "target": "mod:k8s_integration",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_mcp_launcher",
+      "target": "mod:mcp_launcher",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_mcp_server",
+      "target": "mod:mcp_server",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_ml_orchestrator",
+      "target": "mod:ml_orchestrator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_module_registry",
+      "target": "mod:module_registry",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_monitoring",
+      "target": "mod:monitoring",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_notification_system",
+      "target": "mod:notification_system",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_one_shot_detector",
+      "target": "mod:one_shot_detector",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_permission_gate",
+      "target": "mod:permission_gate",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_pii_scanner",
+      "target": "mod:pii_scanner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_plugin_diagnose",
+      "target": "mod:plugin_diagnose",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_project_onboarding",
+      "target": "mod:project_onboarding",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_release",
+      "target": "mod:release",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_runner_cost_tracker",
+      "target": "mod:runner_cost_tracker",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_runner_fallback",
+      "target": "mod:runner_fallback",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_schematic_api",
+      "target": "mod:schematic_api",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_sdk_source_guard",
+      "target": "mod:sdk_source_guard",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_ai_evaluation",
+      "target": "mod:slate_ai_evaluation",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_ai_orchestrator",
+      "target": "mod:slate_ai_orchestrator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_ai_production",
+      "target": "mod:slate_ai_production",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_ai_scheduler",
+      "target": "mod:slate_ai_scheduler",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_ai_tracing",
+      "target": "mod:slate_ai_tracing",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_attribution_analyzer",
+      "target": "mod:slate_attribution_analyzer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_avatar",
+      "target": "mod:slate_avatar",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_benchmark",
+      "target": "mod:slate_benchmark",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_brand",
+      "target": "mod:slate_brand",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_chromadb",
+      "target": "mod:slate_chromadb",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_control_intelligence",
+      "target": "mod:slate_control_intelligence",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_control_panel",
+      "target": "mod:slate_control_panel",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_copilot_sdk",
+      "target": "mod:slate_copilot_sdk",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_copilot_sdk_bridge",
+      "target": "mod:slate_copilot_sdk_bridge",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_dependency_forks",
+      "target": "mod:slate_dependency_forks",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_dependency_scanner",
+      "target": "mod:slate_dependency_scanner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_discord",
+      "target": "mod:slate_discord",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_discussion_manager",
+      "target": "mod:slate_discussion_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_docker_daemon",
+      "target": "mod:slate_docker_daemon",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_forge",
+      "target": "mod:slate_forge",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_fork_deps",
+      "target": "mod:slate_fork_deps",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_fork_intelligence",
+      "target": "mod:slate_fork_intelligence",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_fork_manager",
+      "target": "mod:slate_fork_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_fork_sync",
+      "target": "mod:slate_fork_sync",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_generative_ui",
+      "target": "mod:slate_generative_ui",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_github_models",
+      "target": "mod:slate_github_models",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_gpu_manager",
+      "target": "mod:slate_gpu_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_graphrag",
+      "target": "mod:slate_graphrag",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_hardware_optimizer",
+      "target": "mod:slate_hardware_optimizer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_installer",
+      "target": "mod:slate_installer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_interactive_experience",
+      "target": "mod:slate_interactive_experience",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_k8s",
+      "target": "mod:slate_k8s",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_k8s_deploy",
+      "target": "mod:slate_k8s_deploy",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_live_update",
+      "target": "mod:slate_live_update",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_model_trainer",
+      "target": "mod:slate_model_trainer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_multi_runner",
+      "target": "mod:slate_multi_runner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_orchestrator",
+      "target": "mod:slate_orchestrator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_personalization",
+      "target": "mod:slate_personalization",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_project_board",
+      "target": "mod:slate_project_board",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_prompt_compress",
+      "target": "mod:slate_prompt_compress",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_prompt_runner",
+      "target": "mod:slate_prompt_runner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_real_multi_runner",
+      "target": "mod:slate_real_multi_runner",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_release_manager",
+      "target": "mod:slate_release_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_runner_benchmark",
+      "target": "mod:slate_runner_benchmark",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_runner_manager",
+      "target": "mod:slate_runner_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_runtime",
+      "target": "mod:slate_runtime",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_semantic_kernel",
+      "target": "mod:slate_semantic_kernel",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_service_watchdog",
+      "target": "mod:slate_service_watchdog",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_spec_kit",
+      "target": "mod:slate_spec_kit",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_status",
+      "target": "mod:slate_status",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_terminal_monitor",
+      "target": "mod:slate_terminal_monitor",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_token_system",
+      "target": "mod:slate_token_system",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_training_pipeline",
+      "target": "mod:slate_training_pipeline",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_transformers",
+      "target": "mod:slate_transformers",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_trellis",
+      "target": "mod:slate_trellis",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_unified_autonomous",
+      "target": "mod:slate_unified_autonomous",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_uv",
+      "target": "mod:slate_uv",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_warmup",
+      "target": "mod:slate_warmup",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_watcher",
+      "target": "mod:slate_watcher",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_workflow_analyzer",
+      "target": "mod:slate_workflow_analyzer",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_workflow_coordinator",
+      "target": "mod:slate_workflow_coordinator",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_workflow_hub",
+      "target": "mod:slate_workflow_hub",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_slate_workflow_manager",
+      "target": "mod:slate_workflow_manager",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_stability",
+      "target": "mod:stability",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_token_counter",
+      "target": "mod:token_counter",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_unified_ai_backend",
+      "target": "mod:unified_ai_backend",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_vendor_agents_sdk",
+      "target": "mod:vendor_agents_sdk",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_vendor_autogen_sdk",
+      "target": "mod:vendor_autogen_sdk",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "test:test_vendor_integration",
+      "target": "mod:vendor_integration",
+      "type": "tests",
+      "weight": 0.9,
+      "properties": {}
+    },
+    {
+      "source": "wf:achievements",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:agentic",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:agentic",
+      "target": "mod:slate_unified_autonomous",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "wf:agentic",
+      "target": "mod:ml_orchestrator",
+      "type": "depends_on",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "wf:agentic",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:ai-maintenance",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:ai-maintenance",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:ai-training",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:ai-training",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:cd",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:ci",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:ci",
+      "target": "mod:slate_unified_autonomous",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "wf:ci",
+      "target": "mod:ml_orchestrator",
+      "type": "depends_on",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "wf:ci",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:codeql",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:contributor-pr",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:dependabot-auto-merge",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:dependency-update",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:deploy",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:deploy",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:discussion-automation",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:docker",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:docs",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:docs",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-intelligence",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-intelligence",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-sync",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-sync",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-validation",
+      "target": "mod:slate_unified_autonomous",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "wf:fork-validation",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:git-intelligence",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:git-intelligence",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:instructions",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:k8s",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:k8s",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:label-sync",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:multi-runner",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:nightly",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:nightly",
+      "target": "mod:slate_unified_autonomous",
+      "type": "depends_on",
+      "weight": 0.8,
+      "properties": {}
+    },
+    {
+      "source": "wf:nightly",
+      "target": "mod:ml_orchestrator",
+      "type": "depends_on",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "wf:nightly",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:pages",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:pr",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:pr",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:project-automation",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:release",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:runner-check",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:service-management",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:slate",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:slate",
+      "target": "mod:ml_orchestrator",
+      "type": "depends_on",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "wf:slate",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:stable-release",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:stable-release",
+      "target": "mod:ml_orchestrator",
+      "type": "depends_on",
+      "weight": 0.7,
+      "properties": {}
+    },
+    {
+      "source": "wf:stable-release",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:stale",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:sync-copilot-sdk",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "wf:workflow-hub",
+      "target": "svc:ollama",
+      "type": "depends_on",
+      "weight": 0.6,
+      "properties": {}
+    },
+    {
+      "source": "wf:workflow-hub",
+      "target": "svc:runner",
+      "type": "depends_on",
+      "weight": 0.5,
       "properties": {}
     }
   ]

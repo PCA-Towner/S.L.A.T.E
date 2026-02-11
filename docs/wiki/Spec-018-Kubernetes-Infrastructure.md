@@ -1,6 +1,6 @@
 # Specification: Kubernetes Infrastructure
 <!-- Auto-generated from specs/018-kubernetes-infrastructure/spec.md -->
-<!-- Generated: 2026-02-10T06:44:53.574692+00:00 -->
+<!-- Generated: 2026-02-11T06:53:44.767256+00:00 -->
 
 | Property | Value |
 |----------|-------|
@@ -82,6 +82,15 @@ The K8s infrastructure enables:
 - **ML Pipeline Automation**: CronJobs for model training, codebase indexing, and health monitoring
 - **High Availability**: PodDisruptionBudgets and topology spread for resilience
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Documentation of Kubernetes infrastructure for SLATE deployment, Local cloud experience with cloud-grade orchestration, GPU scheduling via NVIDIA device plugin
+> **Implementation Notes**: Implementation should follow Kubernetes best practices, leverage NVIDIA device plugin for GPU scheduling, and use CronJobs for automated tasks.
+> **Risks**: Compatibility issues with different Kubernetes distributions, Performance bottlenecks due to GPU scheduling, Security vulnerabilities in network isolation implementation
+
+</details>
+
 ## Tech Tree Reference
 
 ```yaml
@@ -96,7 +105,25 @@ paths:
   - slate/k8s_integration.py
 ```
 
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define Kubernetes manifests for SLATE deployment, Include namespace, RBAC, deployments, network policies, dashboard service discovery
+> **Implementation Notes**: Manifests should be located under the 'k8s/' directory and referenced from 'slate/k8s_entrypoints.py' and 'slate/k8s_integration.py'
+> **Risks**: Compatibility issues with different Kubernetes distributions/versions, Complexity in managing manifests for large-scale deployments
+
+</details>
+
 ## System Architecture
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Design a system architecture for Kubernetes infrastructure
+> **Implementation Notes**: Use Kubernetes-specific design patterns and best practices
+> **Risks**: Complexity of managing large-scale distributed systems, Keeping up with rapid changes in Kubernetes ecosystem
+
+</details>
 
 ### High-Level Overview
 
@@ -147,6 +174,8 @@ paths:
   +-------------------------------------------------------------------+
 ```
 
+> *AI Note*: Design and implement a Kubernetes architecture for SLATE, including multiple services and GPU resource allocation.
+
 ### Deployment Summary
 
 | Component | Deployment | Replicas | Port | GPU | HPA |
@@ -161,7 +190,18 @@ paths:
 
 **Total: 7 Deployments, 9+ Pods**
 
+> *AI Note*: Deploy seven components with specified replicas, ports, and optional GPU support.
+
 ## Namespace and RBAC
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define namespaces for resource isolation, Implement Role-Based Access Control (RBAC) for fine-grained permissions
+> **Implementation Notes**: Use Kubernetes built-in features for namespace creation and RBAC configuration.
+> **Risks**: Misconfiguration leading to unauthorized access, Performance overhead due to frequent RBAC checks
+
+</details>
 
 ### Namespace Configuration
 
@@ -178,6 +218,8 @@ metadata:
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
 ```
+
+> *AI Note*: This section defines a Kubernetes namespace 'slate' with specific labels for app identification and pod security.
 
 ### Service Accounts
 
@@ -204,6 +246,8 @@ metadata:
   | - events         |     |                  |     |                  |
   +------------------+     +------------------+     +------------------+
 ```
+
+> *AI Note*: This section outlines the creation and permissions management of service accounts for slate-core, slate-agent, and slate-runner.
 
 ### RBAC Role Hierarchy
 
@@ -248,7 +292,18 @@ metadata:
 - **Read-Only for Agents**: Agent role is strictly read-only
 - **No Secret Creation**: Secrets are managed externally (sealed-secrets/external-secrets)
 
+> *AI Note*: This section specifies the role hierarchy for RBAC with least privilege principle, no cluster admin access for agents, read-only agent role, and external secret management.
+
 ## Service Mesh and Networking
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Design a service mesh for networking, Ensure high availability and fault tolerance
+> **Implementation Notes**: Consider using Istio or Linkerd for service mesh implementation.
+> **Risks**: Complexity of managing service mesh, Potential performance overhead
+
+</details>
 
 ### Service Architecture
 
@@ -281,6 +336,8 @@ metadata:
          +-------------------+       +-------------------+
 ```
 
+> *AI Note*: Define service mesh topology with specified services and ingress controller.
+
 ### Services Summary
 
 | Service | Type | Port(s) | Selector |
@@ -293,6 +350,8 @@ metadata:
 | ollama-svc | ClusterIP | 11434 | app.kubernetes.io/component: ollama |
 | chromadb-svc | ClusterIP | 8000 | app.kubernetes.io/name: chromadb |
 | slate-metrics-svc | ClusterIP | 9090 | app.kubernetes.io/component: agent-router |
+
+> *AI Note*: This section defines various services required for Kubernetes infrastructure.
 
 ### Network Policies
 
@@ -341,7 +400,18 @@ metadata:
 - **GitHub API Only**: Core services can only reach GitHub API CIDRs (for CI/CD)
 - **DNS Scoped**: DNS queries only to kube-system CoreDNS
 
+> *AI Note*: Implement Kubernetes Network Policies based on default deny-all principle, namespace isolation, no external egress, GitHub API only, and DNS scoped principles.
+
 ## Ingress and Access
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define ingress rules for external access, Ensure secure communication using TLS, Support automatic generation of certificates
+> **Implementation Notes**: Use NGINX Ingress Controller with Let's Encrypt for SSL/TLS.
+> **Risks**: Certificate issuance failures, Performance degradation under high load, Security vulnerabilities in ingress controller
+
+</details>
 
 ### Ingress Configuration
 
@@ -374,6 +444,8 @@ metadata:
   - limit-rps: 50
 ```
 
+> *AI Note*: Configure ingress routing for slate.local domain with nginx ingress class and path-based backend services.
+
 ### Port Forwarding Access
 
 ```bash
@@ -391,7 +463,18 @@ kubectl port-forward -n slate svc/chromadb-svc 8000:8000
 kubectl port-forward -n slate svc/slate-agent-router-svc 8081:8081
 ```
 
+> *AI Note*: This section outlines how to access specific Kubernetes services via port forwarding.
+
 ## GPU Scheduling and Resources
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement GPU scheduling, Manage GPU resources
+> **Implementation Notes**: Consider using Kubernetes Device Plugin for GPU management.
+> **Risks**: Incompatibility with existing GPU drivers, Performance overhead due to scheduling
+
+</details>
 
 ### NVIDIA Device Plugin
 
@@ -426,6 +509,8 @@ kubectl port-forward -n slate svc/slate-agent-router-svc 8081:8081
   +---------------+         +---------------+         +---------------+
 ```
 
+> *AI Note*: This section outlines the deployment of NVIDIA Device Plugin for GPU management in a Kubernetes cluster.
+
 ### Resource Quotas
 
 ```yaml
@@ -438,6 +523,8 @@ requests.memory: "48Gi"
 limits.memory: "96Gi"
 pods: "20"
 ```
+
+> *AI Note*: Configure resource quotas for slate namespace.
 
 ### LimitRange Defaults
 
@@ -457,6 +544,8 @@ min:
   memory: 64Mi
 ```
 
+> *AI Note*: Define default resource limits and requests for containers.
+
 ### Priority Classes
 
 | Priority Class | Value | Description |
@@ -464,7 +553,18 @@ min:
 | slate-gpu-priority | 1000 | GPU workloads (Ollama, training, autonomous) |
 | slate-standard-priority | 500 | Standard workloads (router, workflow, bridge) |
 
+> *AI Note*: This section defines two priority classes for GPU and standard workloads.
+
 ## Persistent Storage
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Persistent storage should be provided for stateful applications, Data should persist across pod restarts and node failures
+> **Implementation Notes**: Use persistent volume claims (PVC) with Kubernetes
+> **Risks**: Storage capacity planning may be challenging, Performance issues might arise due to shared storage
+
+</details>
 
 ### PersistentVolumeClaims
 
@@ -500,6 +600,8 @@ min:
   +-------------------+     +-------------------+
 ```
 
+> *AI Note*: This section specifies the creation and usage of three persistent volume claims for different services in a Kubernetes environment.
+
 ### Storage Summary
 
 | PVC | Size | Access | Purpose |
@@ -510,7 +612,18 @@ min:
 | chroma-data-pvc | 5Gi | RWO | ChromaDB persistent store |
 | slate-memory-pvc | 2Gi | RWO | Autonomous loop state |
 
+> *AI Note*: This section specifies the persistent volumes required for various components of the system.
+
 ## Auto-Scaling and High Availability
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement auto-scaling to handle varying workloads, Ensure high availability of the system
+> **Implementation Notes**: Utilize Kubernetes' built-in autoscaling features and use multiple replicas for high availability.
+> **Risks**: Inaccurate scaling due to improper metrics, Downtime during scaling events
+
+</details>
 
 ### Horizontal Pod Autoscalers
 
@@ -553,6 +666,8 @@ min:
   +-------------------------------------------------------------------+
 ```
 
+> *AI Note*: This section outlines the horizontal pod autoscaling configurations for three services: slate-dashboard, slate-core, and chromadb.
+
 ### PodDisruptionBudgets
 
 ```yaml
@@ -569,6 +684,8 @@ minAvailable: 1
 selector: app.kubernetes.io/component: ollama
 ```
 
+> *AI Note*: This section specifies PodDisruptionBudgets for critical services in the Kubernetes infrastructure.
+
 ### Topology Spread
 
 Dashboard pods use topology spread constraints to distribute across nodes:
@@ -583,7 +700,18 @@ topologySpreadConstraints:
         app.kubernetes.io/name: slate-dashboard
 ```
 
+> *AI Note*: Ensure dashboard pods are evenly distributed across nodes using Kubernetes' topology spread constraints.
+
 ## ML Pipeline and CronJobs
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement ML pipeline, Schedule jobs using CronJobs
+> **Implementation Notes**: Ensure the ML pipeline is containerized and can run on Kubernetes. Use Kubernetes CronJobs for scheduling.
+> **Risks**: Compatibility issues with different Kubernetes versions, Complexity in managing stateful ML pipelines
+
+</details>
 
 ### CronJob Schedule
 
@@ -617,6 +745,8 @@ topologySpreadConstraints:
   +---------------+
 ```
 
+> *AI Note*: Schedule cron jobs for ML pipeline tasks at specified intervals.
+
 ### CronJob Details
 
 | CronJob | Schedule | Purpose | Deadline |
@@ -626,6 +756,8 @@ topologySpreadConstraints:
 | slate-model-trainer | 0 3 * * 0 | Weekly model retraining | 2h |
 | slate-inference-benchmarks | 0 6 * * 0 | GPU inference benchmarks | 1h |
 | slate-workflow-cleanup | 0 */4 * * * | Stale task cleanup | 5m |
+
+> *AI Note*: This section defines five scheduled CronJobs for system health checks, codebase indexing, model retraining, GPU inference benchmarks, and stale task cleanup.
 
 ### Model Preload Job
 
@@ -647,6 +779,8 @@ A one-time Job runs after Ollama starts to preload SLATE custom models:
 |   - Pulls: slate-coder, slate-fast, slate-planner                 |
 +-------------------------------------------------------------------+
 ```
+
+> *AI Note*: Preload SLATE custom models once Ollama starts using a Kubernetes Job with init and main containers.
 
 ### Custom Model Definitions
 
@@ -673,7 +807,18 @@ PARAMETER num_ctx 8192
 SYSTEM "You are SLATE-Planner..."
 ```
 
+> *AI Note*: This section defines custom model definitions for SLATE-Coder, SLATE-Fast, and SLATE-Planner.
+
 ## Helm Chart Integration
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Integrate Helm chart, Ensure compatibility with Kubernetes infrastructure
+> **Implementation Notes**: Helm charts should be validated for correct formatting and dependencies.
+> **Risks**: Compatibility issues with existing Kubernetes resources, Complexity in managing Helm releases
+
+</details>
 
 ### Chart Structure
 
@@ -695,6 +840,8 @@ helm/
     +-- monitoring.yaml      # Prometheus ServiceMonitors
 ```
 
+> *AI Note*: This section defines the structure of a Helm chart for Kubernetes infrastructure.
+
 ### Deployment Methods
 
 ```bash
@@ -715,6 +862,8 @@ helm upgrade slate ./helm -n slate -f custom-values.yaml
 kubectl apply -f k8s/runners-arc.yaml        # Actions Runner Controller
 kubectl apply -f k8s/monitoring-crds.yaml    # Prometheus Operator
 ```
+
+> *AI Note*: This section outlines various deployment methods for the Kubernetes infrastructure.
 
 ### Kustomization Base
 
@@ -749,7 +898,18 @@ labels:
     includeSelectors: false
 ```
 
+> *AI Note*: This section defines a Kustomization resource for managing Kubernetes infrastructure in the 'slate' namespace.
+
 ## K8s Entrypoints
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define Kubernetes entrypoints, Ensure high availability and fault tolerance
+> **Implementation Notes**: Utilize Kubernetes Services for load balancing and external access.
+> **Risks**: Network configuration issues leading to connectivity problems, Inadequate resource allocation causing performance degradation
+
+</details>
 
 ### Service Entrypoint Module
 
@@ -766,6 +926,8 @@ command: ["python", "slate/k8s_entrypoints.py", "--service", "<name>"]
 # - workflow:       Task lifecycle management (8084)
 # - dashboard:      FastAPI dashboard server (8080)
 ```
+
+> *AI Note*: The `slate/k8s_entrypoints.py` module provides container entrypoints for each SLATE service.
 
 ### K8s Integration Module
 
@@ -794,7 +956,18 @@ if k8s.is_k8s_environment():
     instructions = k8s.get_instruction_state()
 ```
 
+> *AI Note*: The K8s Integration Module provides service discovery, health monitoring, cluster introspection, GPU detection, and ConfigMap reading.
+
 ## Configuration Management
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Manage configuration of Kubernetes infrastructure
+> **Implementation Notes**: Use Helm or similar package manager for consistent configuration across environments.
+> **Risks**: Configuration drift, Security vulnerabilities due to outdated configurations
+
+</details>
 
 ### ConfigMaps
 
@@ -807,6 +980,8 @@ if k8s.is_k8s_environment():
 | slate-model-files | Ollama Modelfile definitions | Modelfile.slate-* |
 | slate-tech-tree | Tech tree state | tech_tree.json |
 
+> *AI Note*: This section specifies the creation of ConfigMaps for various components in the Kubernetes infrastructure.
+
 ### Secrets
 
 | Secret | Purpose | Keys |
@@ -814,7 +989,18 @@ if k8s.is_k8s_environment():
 | slate-github-secret | GitHub API access | token |
 | slate-github-credentials | GitHub workflow dispatch | GITHUB_TOKEN |
 
+> *AI Note*: This section specifies the management of GitHub-related secrets for Kubernetes infrastructure.
+
 ## Monitoring and Observability
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Implement monitoring and observability for Kubernetes infrastructure
+> **Implementation Notes**: Use Kubernetes built-in tools like Prometheus, Grafana, and Elasticsearch
+> **Risks**: Complexity of configuring and managing multiple tools, Scaling issues with high traffic or large clusters
+
+</details>
 
 ### Metrics Endpoints
 
@@ -837,6 +1023,8 @@ if k8s.is_k8s_environment():
     prometheus.io/port: "<port>"
     prometheus.io/path: "/metrics"
 ```
+
+> *AI Note*: Configure Prometheus metrics endpoints for scrape targets and annotate pods accordingly.
 
 ### Health Probes
 
@@ -871,7 +1059,18 @@ readinessProbe:
   successThreshold: 1
 ```
 
+> *AI Note*: Standardize health probes for Kubernetes deployments
+
 ## Security Context
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define security context for pods, Specify privilege and capability settings
+> **Implementation Notes**: Use Kubernetes' securityContext field to set capabilities, runAsUser, etc.
+> **Risks**: Insecure default settings if not properly configured, Overly restrictive settings may hinder pod functionality
+
+</details>
 
 ### Pod Security Standards
 
@@ -900,7 +1099,18 @@ securityContext:
 - Ollama: `runAsNonRoot: false` (requires root for model storage)
 - ChromaDB: `runAsNonRoot: false` (image runs as root)
 
+> *AI Note*: This section defines the security context standards for SLATE pods with specified defaults and exceptions.
+
 ## File Reference
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Define file references for Kubernetes infrastructure
+> **Implementation Notes**: Use Kubernetes manifests to reference files
+> **Risks**: Compatibility issues with different Kubernetes versions, Security concerns related to file access permissions
+
+</details>
 
 ### K8s Manifests
 
@@ -922,6 +1132,8 @@ securityContext:
 | `k8s/pdb.yaml` | PodDisruptionBudgets |
 | `k8s/kustomization.yaml` | Kustomize base configuration |
 
+> *AI Note*: This section outlines the Kubernetes manifests required for deploying SLATE infrastructure.
+
 ### Python Modules
 
 | File | Purpose |
@@ -929,7 +1141,18 @@ securityContext:
 | `slate/k8s_entrypoints.py` | Container entrypoints for SLATE services |
 | `slate/k8s_integration.py` | K8s service discovery and cluster introspection |
 
+> *AI Note*: This section specifies two Python modules for handling SLATE services and K8s cluster management.
+
 ## Quick Reference
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: Provide a quick reference for Kubernetes infrastructure
+> **Implementation Notes**: Create a concise document or guide for easy access to key information.
+> **Risks**: Keeping the reference up-to-date with changes in Kubernetes, Ensuring the reference is comprehensive enough for users
+
+</details>
 
 ### Deployment Commands
 
@@ -959,6 +1182,8 @@ kubectl rollout restart -n slate deployment/slate-dashboard
 kubectl rollout status -n slate deployment/slate-dashboard
 ```
 
+> *AI Note*: This section provides commands for deploying, managing, and monitoring a dashboard application on a local K8s cluster.
+
 ### Troubleshooting
 
 ```bash
@@ -980,6 +1205,8 @@ kubectl get hpa -n slate
 # Check resource usage
 kubectl top pods -n slate
 ```
+
+> *AI Note*: This section provides kubectl commands for troubleshooting Kubernetes clusters.
 
 ## Success Criteria
 
@@ -1016,6 +1243,15 @@ kubectl top pods -n slate
 |                                                               |
 +===============================================================+
 ```
+
+<details>
+<summary>AI Analysis</summary>
+
+> **Requirements**: All 7 deployments running, Network isolation enforced, GPU scheduling operational
+> **Implementation Notes**: Ensure all services are deployed and functioning, configure network policies, enable GPU scheduling, implement auto-scaling for dashboard, set up CronJobs, monitor health probes, ensure PVCs are provi
+> **Risks**: Service downtime or failure to start, Network policy misconfiguration leading to unauthorized traffic, GPU resource contention
+
+</details>
 
 ---
 *Source: [specs/018-kubernetes-infrastructure/spec.md](../../../specs/018-kubernetes-infrastructure/spec.md)*

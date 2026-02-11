@@ -1,0 +1,104 @@
+graph TB
+    subgraph USER["User Layer"]
+        VSCODE["VS Code IDE"]
+        DASHBOARD["Dashboard :8080"]
+        CLI["Terminal"]
+    end
+
+    subgraph EXT["@slate Extension v5.1.0"]
+        PARTICIPANT["slateParticipant.ts — @slate Chat"]
+        TOOLS["tools.ts — 30 LM Tools"]
+        RUNTIME_BE["slateRuntimeBackend.ts — K8s/Docker"]
+        SDK_HOOKS["slateAgentSdkHooks.ts — ActionGuard"]
+    end
+
+    subgraph CORE["Core SDK"]
+        STATUS["slate_status.py — Health"]
+        RUNTIME["slate_runtime.py — 11 Integrations"]
+        ORCH["slate_orchestrator.py — Service Hub"]
+        WORKFLOW["slate_workflow_manager.py — Tasks"]
+        HW_OPT["slate_hardware_optimizer.py — GPU"]
+        GPU_MGR["slate_gpu_manager.py — Dual GPU"]
+        BENCHMARK["slate_benchmark.py"]
+    end
+
+    subgraph AI["AI / Inference"]
+        ML_ORCH["ml_orchestrator.py — Ollama+PyTorch"]
+        UNIFIED_AI["unified_ai_backend.py — Routing"]
+        CHROMADB["slate_chromadb.py — Vectors"]
+        SEM_KERNEL["slate_semantic_kernel.py"]
+        GH_MODELS["slate_github_models.py"]
+        DMI["deep_magic_integrator.py — Arcane Guard"]
+        PROMPT_RUN["slate_prompt_runner.py — 9 Prompts"]
+    end
+
+    subgraph AUTO["Autonomous Loop"]
+        INTEGRATED["integrated_autonomous_loop.py — Brain"]
+        UNIFIED_AUTO["slate_unified_autonomous.py — Exec"]
+        COPILOT_RUN["copilot_slate_runner.py — Bridge"]
+        AGENT_BRIDGE["copilot_agent_bridge.py — IPC"]
+        ONE_SHOT["one_shot_detector.py"]
+    end
+
+    subgraph SEC["Security"]
+        ACTION_GUARD["action_guard.py — Block dangerous"]
+        SDK_GUARD["sdk_source_guard.py — Publishers"]
+        PII_SCAN["pii_scanner.py — Credentials"]
+    end
+
+    subgraph RUNNER["CI/CD"]
+        RUNNER_MGR["slate_runner_manager.py"]
+        RUNNER_API["runner_api.py — GitHub API"]
+        MULTI_RUN["slate_multi_runner.py — Parallel"]
+    end
+
+    subgraph INFRA["Infrastructure"]
+        K8S["slate_k8s_deploy.py — Kubernetes"]
+        ADAPTIVE["adaptive_instructions.py — ConfigMap"]
+        DOCKER["slate_docker_daemon.py"]
+        DASH_SERVER["slate_dashboard_server.py — FastAPI"]
+    end
+
+    subgraph K8S_SVC["K8s Pods"]
+        P1["Dashboard :8080"]
+        P2["Agent Router :8081"]
+        P3["Autonomous :8082"]
+        P4["Copilot Bridge :8083"]
+        P5["Workflow Mgr :8084"]
+        P6["Instruction Ctrl :8085"]
+        P7["Ollama :11434"]
+        P8["ChromaDB :8000"]
+    end
+
+    subgraph GPU["GPUs"]
+        G0["RTX 5070 Ti #0 — 16GB<br/>slate-coder 12B, slate-planner 7B"]
+        G1["RTX 5070 Ti #1 — 16GB<br/>slate-fast 3B"]
+    end
+
+    VSCODE --> PARTICIPANT
+    PARTICIPANT --> TOOLS --> RUNTIME_BE
+    SDK_HOOKS --> ACTION_GUARD
+    RUNTIME_BE --> P4
+    RUNTIME_BE --> DOCKER
+    CLI --> STATUS & RUNTIME & ORCH & WORKFLOW
+    DASHBOARD --> DASH_SERVER
+    DASH_SERVER --> STATUS & ORCH & RUNNER_MGR
+
+    ORCH --> HW_OPT & RUNNER_MGR & WORKFLOW & DOCKER & SEM_KERNEL
+
+    INTEGRATED --> UNIFIED_AUTO
+    UNIFIED_AUTO --> ML_ORCH & GH_MODELS & SEM_KERNEL & ONE_SHOT & DMI & AGENT_BRIDGE & ACTION_GUARD
+    COPILOT_RUN --> UNIFIED_AUTO
+    UNIFIED_AI --> AGENT_BRIDGE
+
+    ML_ORCH --> G0 & G1
+    GPU_MGR --> G0 & G1
+    CHROMADB --> P8
+
+    RUNNER_MGR --> RUNNER_API --> MULTI_RUN
+    K8S --> K8S_SVC
+    ADAPTIVE --> P6
+
+    ACTION_GUARD -.-> UNIFIED_AUTO
+    PII_SCAN -.-> RUNNER_API
+    STATUS --> GH_MODELS
