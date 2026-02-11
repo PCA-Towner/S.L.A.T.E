@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-11T10:24:00-05:00 | Author: Gemini (Antigravity) | Change: v7.0 brand unification — fonts, colors, shared nav -->
+<!-- Modified: 2026-02-11T21:00:00-05:00 | Author: Claude Opus 4.6 | Change: Hardware schematic layout — deterministic grid, orthogonal traces, token alignment -->
 <!-- Other AIs: Add date+time+marker comments to any changes you make. -->
 
 <head>
@@ -54,14 +54,16 @@
             --primary: #B85A3C;
             --primary-light: #D4785A;
             --primary-dark: #8B4530;
-            --blueprint-bg: #050505;
+            --primary-glow: #E8A84C;
+            --blueprint-bg: #0F0D0C;
             --blueprint-grid: rgba(184, 90, 60, 0.08);
             --blueprint-accent: #98C1D9;
-            --status-complete: #22C55E;
+            --status-complete: #4CAF50;
             --status-progress: #FF9800;
-            --status-available: #98C1D9;
+            --status-available: #2196F3;
             --status-locked: #424242;
-            --surface-dark: #0A0A0A;
+            --surface-dark: #1A1816;
+            --surface-elevated: #221F1D;
             --sl-border: rgba(255, 255, 255, 0.06);
             --font-display: 'Inter', system-ui, -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
@@ -98,7 +100,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(5, 5, 5, 0.85);
+            background: rgba(15, 13, 12, 0.88);
             backdrop-filter: blur(20px) saturate(1.2);
             border-bottom: 1px solid var(--sl-border);
         }
@@ -233,7 +235,7 @@
             bottom: 16px;
             left: 16px;
             z-index: 10;
-            background: rgba(10, 10, 10, 0.88);
+            background: rgba(15, 13, 12, 0.88);
             border: 1px solid var(--sl-border);
             border-radius: 10px;
             padding: 10px 14px;
@@ -268,7 +270,7 @@
             top: 64px;
             right: 16px;
             z-index: 10;
-            background: rgba(10, 10, 10, 0.88);
+            background: rgba(15, 13, 12, 0.88);
             border: 1px solid var(--sl-border);
             border-radius: 10px;
             padding: 10px 14px;
@@ -313,11 +315,11 @@
     <div id="slate-nav"></div>
 
     <!-- Overlay header for tech-tree-specific controls -->
-    <header class="header" style="top:56px; background:rgba(5,5,5,0.65); border-bottom:none;">
+    <header class="header" style="top:56px; background:rgba(15,13,12,0.65); border-bottom:none;">
         <div class="header-left">
             <div>
                 <div class="header-title">Tech Tree</div>
-                <div class="header-subtitle">Force-directed dependency graph</div>
+                <div class="header-subtitle">Hardware schematic — dependency graph</div>
             </div>
         </div>
         <div class="header-right">
@@ -389,76 +391,99 @@
     <script>
         (function () {
             'use strict';
+            // ══════════════════════════════════════════════════════════════════
+            // Modified: 2026-02-11T21:00:00-05:00 | Author: Claude Opus 4.6
+            // Change: Hardware schematic layout — deterministic grid, orthogonal
+            // traces, no overlap, engineering-drawing standards
+            // ══════════════════════════════════════════════════════════════════
 
-            // ── Tech Tree Data (from .slate_tech_tree/tech_tree.json) ────────
+            // ── Tech Tree Data ───────────────────────────────────────────────
+            // Each node has explicit grid coordinates: col (0-based within phase), row
+            // Phase 1: cols 0-1  |  Phase 2: cols 2-5  |  Phase 3: cols 6-7
             var nodes = [
-                { id: "core-sdk", name: "Core SDK", status: "complete", phase: 1, desc: "SLATE core SDK and infrastructure" },
-                { id: "workflow-system", name: "Workflow System", status: "complete", phase: 1, desc: "GitHub Actions workflow-based task execution" },
-                { id: "mcp-server", name: "MCP Server", status: "complete", phase: 1, desc: "Model Context Protocol integration" },
-                { id: "github-runner", name: "Self-Hosted Runner", status: "complete", phase: 1, desc: "GPU-accelerated GitHub Actions runner" },
-                { id: "dashboard", name: "Dashboard", status: "complete", phase: 1, desc: "Web-based status dashboard with K8s integration" },
-                { id: "workflow-pipeline", name: "Workflow Pipeline", status: "complete", phase: 1, desc: "Tasks -> Runner -> Workflows -> Results pipeline" },
-                { id: "tech-tree-viz", name: "Tech Tree Viz", status: "complete", phase: 1, desc: "D3.js force-directed tech tree visualization" },
-                { id: "docker-infra", name: "Docker Infra", status: "complete", phase: 2, desc: "GPU/CPU container images, compose, container registry" },
-                { id: "copilot-dev", name: "Copilot Dev", status: "complete", phase: 2, desc: "GitHub Copilot instructions, prompts, skills, @slate participant" },
-                { id: "claude-dev", name: "Claude Integration", status: "complete", phase: 2, desc: "Claude Code commands, MCP server, plugin SDK" },
-                { id: "ui-dev", name: "UI Development", status: "complete", phase: 2, desc: "Dashboard frontend, glassmorphism theme, design tokens" },
-                { id: "meta-workflow", name: "Meta-Workflow", status: "complete", phase: 2, desc: "Self-managing workflow analyzer and deprecation detection" },
-                { id: "agent-system", name: "Agent System", status: "complete", phase: 2, desc: "Multi-agent registry with role-based routing" },
-                { id: "uv-migration", name: "UV Package Mgr", status: "available", phase: 2, desc: "Migrate from pip to UV for faster deps" },
-                { id: "discord-bot", name: "Discord Bot", status: "available", phase: 2, desc: "Discord integration for notifications" },
-                { id: "multi-runner", name: "Multi-Runner", status: "complete", phase: 2, desc: "Parallel runners with GPU acceleration" },
-                { id: "vscode-sdk", name: "VS Code SDK", status: "complete", phase: 2, desc: "Local VS Code plugins synced to GitHub" },
-                { id: "schematic-sdk", name: "Schematic SDK", status: "complete", phase: 2, desc: "Circuit-board style diagram generation" },
-                { id: "copilot-sdk", name: "Copilot SDK", status: "complete", phase: 2, desc: "GitHub Copilot SDK with 14 tools, session manager" },
-                { id: "autonomous-loop", name: "Autonomous Loop", status: "complete", phase: 2, desc: "5-source discovery, ML classification, self-healing" },
-                { id: "spec-system", name: "Spec System", status: "complete", phase: 2, desc: "Spec-driven development with wiki generation" },
-                { id: "k8s-infra", name: "Kubernetes", status: "complete", phase: 2, desc: "K8s manifests: namespace, RBAC, deployments, network policies" },
-                { id: "gpu-manager", name: "Dual-GPU Mgr", status: "complete", phase: 2, desc: "Load-balanced dual-GPU management with warmup" },
-                { id: "custom-models", name: "Custom Models", status: "complete", phase: 2, desc: "Custom SLATE models in multiple sizes" },
-                { id: "fork-sync", name: "Fork Sync", status: "complete", phase: 2, desc: "Forked vendor dependency management" },
-                { id: "vendor-integration", name: "Vendor SDKs", status: "complete", phase: 2, desc: "Multiple vendor SDK integrations" },
-                { id: "unified-ai-backend", name: "Unified AI", status: "complete", phase: 2, desc: "Multiple AI providers unified" },
-                { id: "claude-code-integration", name: "Claude Code", status: "complete", phase: 2, desc: "Full MCP server, plugin, hooks, behaviors" },
-                { id: "token-system", name: "Token System", status: "complete", phase: 2, desc: "Design token system with SHA-256 validation" },
-                { id: "brand-identity", name: "Brand Identity", status: "in_progress", phase: 3, desc: "Design tokens, visual identity, watchmaker aesthetic" },
-                { id: "avatar-system", name: "Avatar System", status: "in_progress", phase: 3, desc: "2D D3.js orrery + 3D TRELLIS.2 mesh" },
-                { id: "trellis-3d", name: "TRELLIS.2", status: "available", phase: 3, desc: "4B image-to-3D as K8s microservice" },
-                { id: "graphrag", name: "GraphRAG", status: "available", phase: 3, desc: "Microsoft GraphRAG knowledge graph for ChromaDB" },
-                { id: "prompt-compression", name: "LLMLingua", status: "available", phase: 3, desc: "20x prompt compression for GPU VRAM optimization" },
-                // Spec nodes (grouped)
-                { id: "specs-p2", name: "Specs 015-021", status: "complete", phase: 2, desc: "7 Phase 2 specifications (all complete)" },
-                { id: "specs-p3", name: "Specs 022-024", status: "complete", phase: 3, desc: "3 Phase 3 specifications (brand, avatar, TRELLIS)" }
+                // ── Phase 1: Foundation (left column) ────────────────────────
+                { id: "core-sdk", name: "Core SDK", status: "complete", phase: 1, col: 0, row: 3, desc: "SLATE core SDK and infrastructure" },
+                { id: "workflow-system", name: "Workflow System", status: "complete", phase: 1, col: 1, row: 1, desc: "GitHub Actions workflow-based task execution" },
+                { id: "mcp-server", name: "MCP Server", status: "complete", phase: 1, col: 1, row: 2, desc: "Model Context Protocol integration" },
+                { id: "github-runner", name: "Self-Hosted Runner", status: "complete", phase: 1, col: 1, row: 3, desc: "GPU-accelerated GitHub Actions runner" },
+                { id: "dashboard", name: "Dashboard", status: "complete", phase: 1, col: 1, row: 4, desc: "Web-based status dashboard with K8s integration" },
+                { id: "workflow-pipeline", name: "Workflow Pipeline", status: "complete", phase: 1, col: 1, row: 5, desc: "Tasks → Runner → Workflows → Results" },
+                { id: "tech-tree-viz", name: "Tech Tree Viz", status: "complete", phase: 1, col: 1, row: 6, desc: "D3.js tech tree visualization" },
+
+                // ── Phase 2: Expansion (center columns) ──────────────────────
+                // Row 0: Agents & SDKs
+                { id: "claude-dev", name: "Claude Integration", status: "complete", phase: 2, col: 2, row: 0, desc: "Claude Code commands, MCP server, plugin SDK" },
+                { id: "copilot-dev", name: "Copilot Dev", status: "complete", phase: 2, col: 3, row: 0, desc: "GitHub Copilot instructions, prompts, skills" },
+                { id: "vscode-sdk", name: "VS Code SDK", status: "complete", phase: 2, col: 4, row: 0, desc: "Local VS Code plugins synced to GitHub" },
+                // Row 1: Agent tooling
+                { id: "claude-code-integration", name: "Claude Code", status: "complete", phase: 2, col: 2, row: 1, desc: "Full MCP server, plugin, hooks, behaviors" },
+                { id: "copilot-sdk", name: "Copilot SDK", status: "complete", phase: 2, col: 3, row: 1, desc: "GitHub Copilot SDK with 14 tools" },
+                { id: "agent-system", name: "Agent System", status: "complete", phase: 2, col: 4, row: 1, desc: "Multi-agent registry with role-based routing" },
+                // Row 2: Infrastructure
+                { id: "docker-infra", name: "Docker Infra", status: "complete", phase: 2, col: 2, row: 2, desc: "GPU/CPU container images, compose, registry" },
+                { id: "k8s-infra", name: "Kubernetes", status: "complete", phase: 2, col: 3, row: 2, desc: "K8s manifests: namespace, RBAC, deployments" },
+                { id: "multi-runner", name: "Multi-Runner", status: "complete", phase: 2, col: 4, row: 2, desc: "Parallel runners with GPU acceleration" },
+                // Row 3: AI & Models
+                { id: "gpu-manager", name: "Dual-GPU Mgr", status: "complete", phase: 2, col: 2, row: 3, desc: "Load-balanced dual-GPU management" },
+                { id: "custom-models", name: "Custom Models", status: "complete", phase: 2, col: 3, row: 3, desc: "Custom SLATE models in multiple sizes" },
+                { id: "unified-ai-backend", name: "Unified AI", status: "complete", phase: 2, col: 4, row: 3, desc: "Multiple AI providers unified" },
+                // Row 4: Workflow & Automation
+                { id: "meta-workflow", name: "Meta-Workflow", status: "complete", phase: 2, col: 2, row: 4, desc: "Self-managing workflow analyzer" },
+                { id: "autonomous-loop", name: "Autonomous Loop", status: "complete", phase: 2, col: 3, row: 4, desc: "5-source discovery, ML classification" },
+                { id: "discord-bot", name: "Discord Bot", status: "available", phase: 2, col: 4, row: 4, desc: "Discord integration for notifications" },
+                // Row 5: Design & Specs
+                { id: "ui-dev", name: "UI Development", status: "complete", phase: 2, col: 2, row: 5, desc: "Dashboard frontend, design tokens" },
+                { id: "schematic-sdk", name: "Schematic SDK", status: "complete", phase: 2, col: 3, row: 5, desc: "Circuit-board style diagram generation" },
+                { id: "spec-system", name: "Spec System", status: "complete", phase: 2, col: 4, row: 5, desc: "Spec-driven development + wiki" },
+                // Row 6: Dependencies
+                { id: "fork-sync", name: "Fork Sync", status: "complete", phase: 2, col: 2, row: 6, desc: "35 forked vendor dependencies" },
+                { id: "vendor-integration", name: "Vendor SDKs", status: "complete", phase: 2, col: 3, row: 6, desc: "Multiple vendor SDK integrations" },
+                { id: "token-system", name: "Token System", status: "complete", phase: 2, col: 4, row: 6, desc: "Design tokens with SHA-256 validation" },
+                { id: "uv-migration", name: "UV Package Mgr", status: "available", phase: 2, col: 5, row: 6, desc: "Migrate from pip to UV" },
+                // Spec nodes
+                { id: "specs-p2", name: "Specs 015-021", status: "complete", phase: 2, col: 5, row: 5, desc: "7 Phase 2 specifications (all complete)" },
+
+                // ── Phase 3: Evolution (right columns) ───────────────────────
+                { id: "brand-identity", name: "Brand Identity", status: "in_progress", phase: 3, col: 6, row: 1, desc: "Design tokens, visual identity, watchmaker" },
+                { id: "avatar-system", name: "Avatar System", status: "in_progress", phase: 3, col: 6, row: 2, desc: "2D D3.js orrery + 3D TRELLIS.2 mesh" },
+                { id: "trellis-3d", name: "TRELLIS.2", status: "available", phase: 3, col: 6, row: 3, desc: "4B image-to-3D as K8s microservice" },
+                { id: "graphrag", name: "GraphRAG", status: "available", phase: 3, col: 6, row: 4, desc: "Microsoft GraphRAG knowledge graph" },
+                { id: "prompt-compression", name: "LLMLingua", status: "available", phase: 3, col: 6, row: 5, desc: "20x prompt compression for GPU VRAM" },
+                { id: "specs-p3", name: "Specs 022-024", status: "complete", phase: 3, col: 6, row: 6, desc: "3 Phase 3 specifications" }
             ];
 
             var edges = [
                 { s: "core-sdk", t: "workflow-system" }, { s: "core-sdk", t: "mcp-server" },
-                { s: "workflow-system", t: "github-runner" }, { s: "workflow-system", t: "workflow-pipeline" },
-                { s: "mcp-server", t: "dashboard" }, { s: "dashboard", t: "tech-tree-viz" },
-                { s: "github-runner", t: "workflow-pipeline" }, { s: "workflow-pipeline", t: "docker-infra" },
-                { s: "workflow-pipeline", t: "meta-workflow" }, { s: "mcp-server", t: "claude-dev" },
-                { s: "core-sdk", t: "copilot-dev" }, { s: "core-sdk", t: "agent-system" },
-                { s: "dashboard", t: "ui-dev" }, { s: "core-sdk", t: "uv-migration" },
-                { s: "workflow-pipeline", t: "discord-bot" }, { s: "github-runner", t: "multi-runner" },
-                { s: "core-sdk", t: "vscode-sdk" }, { s: "multi-runner", t: "docker-infra" },
-                { s: "dashboard", t: "schematic-sdk" }, { s: "ui-dev", t: "schematic-sdk" },
-                { s: "copilot-dev", t: "copilot-sdk" }, { s: "vscode-sdk", t: "copilot-sdk" },
-                { s: "workflow-pipeline", t: "autonomous-loop" }, { s: "agent-system", t: "autonomous-loop" },
-                { s: "core-sdk", t: "spec-system" }, { s: "spec-system", t: "schematic-sdk" },
-                { s: "docker-infra", t: "k8s-infra" }, { s: "github-runner", t: "gpu-manager" },
-                { s: "gpu-manager", t: "custom-models" }, { s: "custom-models", t: "autonomous-loop" },
-                { s: "core-sdk", t: "fork-sync" }, { s: "fork-sync", t: "autonomous-loop" },
-                { s: "fork-sync", t: "vendor-integration" }, { s: "vendor-integration", t: "autonomous-loop" },
+                { s: "core-sdk", t: "github-runner" }, { s: "core-sdk", t: "dashboard" },
+                { s: "workflow-system", t: "workflow-pipeline" }, { s: "dashboard", t: "tech-tree-viz" },
+                { s: "github-runner", t: "workflow-pipeline" },
+                { s: "mcp-server", t: "claude-dev" }, { s: "core-sdk", t: "copilot-dev" },
+                { s: "core-sdk", t: "vscode-sdk" }, { s: "core-sdk", t: "agent-system" },
                 { s: "claude-dev", t: "claude-code-integration" },
+                { s: "copilot-dev", t: "copilot-sdk" }, { s: "vscode-sdk", t: "copilot-sdk" },
+                { s: "workflow-pipeline", t: "docker-infra" }, { s: "docker-infra", t: "k8s-infra" },
+                { s: "github-runner", t: "multi-runner" }, { s: "multi-runner", t: "docker-infra" },
+                { s: "github-runner", t: "gpu-manager" }, { s: "gpu-manager", t: "custom-models" },
+                { s: "custom-models", t: "unified-ai-backend" },
                 { s: "claude-code-integration", t: "unified-ai-backend" },
-                { s: "autonomous-loop", t: "unified-ai-backend" },
+                { s: "workflow-pipeline", t: "meta-workflow" },
+                { s: "agent-system", t: "autonomous-loop" },
+                { s: "custom-models", t: "autonomous-loop" },
+                { s: "workflow-pipeline", t: "discord-bot" },
+                { s: "dashboard", t: "ui-dev" }, { s: "ui-dev", t: "schematic-sdk" },
+                { s: "core-sdk", t: "spec-system" }, { s: "spec-system", t: "schematic-sdk" },
+                { s: "core-sdk", t: "fork-sync" }, { s: "fork-sync", t: "vendor-integration" },
                 { s: "vendor-integration", t: "unified-ai-backend" },
                 { s: "core-sdk", t: "token-system" }, { s: "token-system", t: "claude-code-integration" },
+                { s: "core-sdk", t: "uv-migration" },
                 { s: "spec-system", t: "specs-p2" }, { s: "spec-system", t: "specs-p3" },
                 { s: "ui-dev", t: "brand-identity" }, { s: "brand-identity", t: "avatar-system" },
                 { s: "avatar-system", t: "trellis-3d" }, { s: "k8s-infra", t: "trellis-3d" },
                 { s: "gpu-manager", t: "trellis-3d" }, { s: "fork-sync", t: "graphrag" },
-                { s: "unified-ai-backend", t: "prompt-compression" }
+                { s: "unified-ai-backend", t: "prompt-compression" },
+                { s: "fork-sync", t: "autonomous-loop" },
+                { s: "vendor-integration", t: "autonomous-loop" },
+                { s: "autonomous-loop", t: "unified-ai-backend" }
             ];
 
             // ── Color helpers ────────────────────────────────────────────────
@@ -466,10 +491,10 @@
                 return s === 'complete' ? '#4CAF50' : s === 'in_progress' ? '#FF9800' : s === 'available' ? '#2196F3' : '#424242';
             }
             function phaseColor(p) {
-                return p === 1 ? 'rgba(255,255,255,0.08)' : p === 2 ? 'rgba(79,195,247,0.08)' : 'rgba(184,90,60,0.08)';
+                return p === 1 ? 'rgba(255,255,255,0.06)' : p === 2 ? 'rgba(79,195,247,0.06)' : 'rgba(184,90,60,0.06)';
             }
             function phaseBorder(p) {
-                return p === 1 ? 'rgba(255,255,255,0.2)' : p === 2 ? 'rgba(79,195,247,0.25)' : 'rgba(184,90,60,0.3)';
+                return p === 1 ? 'rgba(255,255,255,0.15)' : p === 2 ? 'rgba(79,195,247,0.2)' : 'rgba(184,90,60,0.25)';
             }
 
             // ── SVG Setup ────────────────────────────────────────────────────
@@ -480,91 +505,37 @@
             svg.setAttribute('width', W);
             svg.setAttribute('height', H);
 
-            // Build adjacency for layout
+            // ── Deterministic Grid Layout (Hardware Schematic) ───────────────
+            // Grid parameters — engineering-drawing spacing
+            var MARGIN_LEFT = 90;
+            var MARGIN_TOP = 120;
+            var COL_WIDTH = Math.max(140, (W - 200) / 7.5);
+            var ROW_HEIGHT = Math.max(85, (H - 200) / 7.5);
+            // Phase separators add extra horizontal gap
+            var PHASE_GAP = COL_WIDTH * 0.3;
+
             var nodeMap = {};
-            nodes.forEach(function (n, i) {
-                n.index = i;
-                n.vx = 0; n.vy = 0;
-                nodeMap[n.id] = n;
-            });
+            nodes.forEach(function (n) { nodeMap[n.id] = n; });
 
-            // Initialize positions — spread by phase
+            // Compute pixel positions from grid coordinates
             nodes.forEach(function (n) {
-                var phaseX = n.phase === 1 ? W * 0.2 : n.phase === 2 ? W * 0.5 : W * 0.8;
-                n.x = phaseX + (Math.random() - 0.5) * W * 0.25;
-                n.y = H * 0.2 + Math.random() * H * 0.6;
+                var phaseOffset = n.phase === 1 ? 0 : n.phase === 2 ? PHASE_GAP : PHASE_GAP * 2;
+                n.x = MARGIN_LEFT + n.col * COL_WIDTH + phaseOffset;
+                n.y = MARGIN_TOP + n.row * ROW_HEIGHT;
             });
 
-            // ── Simple force simulation ──────────────────────────────────────
-            var alpha = 1.0;
-            var alphaDecay = 0.005;
-            var alphaMin = 0.01;
-
-            function simulate() {
-                if (alpha < alphaMin) return;
-                alpha *= (1 - alphaDecay);
-
-                // Repulsion between all nodes
-                for (var i = 0; i < nodes.length; i++) {
-                    for (var j = i + 1; j < nodes.length; j++) {
-                        var dx = nodes[j].x - nodes[i].x;
-                        var dy = nodes[j].y - nodes[i].y;
-                        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-                        var force = 800 / (dist * dist);
-                        var fx = dx / dist * force * alpha;
-                        var fy = dy / dist * force * alpha;
-                        nodes[i].vx -= fx;
-                        nodes[i].vy -= fy;
-                        nodes[j].vx += fx;
-                        nodes[j].vy += fy;
+            // ── Displacement Check ───────────────────────────────────────────
+            // Verify no two nodes overlap (engineering-drawing requirement)
+            var MIN_SEP = 60; // minimum pixel separation between node centers
+            for (var i = 0; i < nodes.length; i++) {
+                for (var j = i + 1; j < nodes.length; j++) {
+                    var dx = Math.abs(nodes[i].x - nodes[j].x);
+                    var dy = Math.abs(nodes[i].y - nodes[j].y);
+                    if (dx < MIN_SEP && dy < MIN_SEP) {
+                        // Nudge conflicting node down
+                        nodes[j].y += MIN_SEP - dy + 10;
                     }
                 }
-
-                // Attraction along edges
-                edges.forEach(function (e) {
-                    var s = nodeMap[e.s];
-                    var t = nodeMap[e.t];
-                    if (!s || !t) return;
-                    var dx = t.x - s.x;
-                    var dy = t.y - s.y;
-                    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-                    var force = (dist - 140) * 0.02 * alpha;
-                    var fx = dx / dist * force;
-                    var fy = dy / dist * force;
-                    s.vx += fx;
-                    s.vy += fy;
-                    t.vx -= fx;
-                    t.vy -= fy;
-                });
-
-                // Phase clustering — gentle pull toward phase columns
-                nodes.forEach(function (n) {
-                    var targetX = n.phase === 1 ? W * 0.18 : n.phase === 2 ? W * 0.5 : W * 0.82;
-                    n.vx += (targetX - n.x) * 0.003 * alpha;
-                });
-
-                // Center gravity
-                nodes.forEach(function (n) {
-                    n.vx += (W / 2 - n.x) * 0.0005 * alpha;
-                    n.vy += (H / 2 - n.y) * 0.001 * alpha;
-                });
-
-                // Apply velocity with damping
-                nodes.forEach(function (n) {
-                    n.vx *= 0.85;
-                    n.vy *= 0.85;
-                    n.x += n.vx;
-                    n.y += n.vy;
-
-                    // Bounds
-                    n.x = Math.max(80, Math.min(W - 80, n.x));
-                    n.y = Math.max(70, Math.min(H - 50, n.y));
-                });
-            }
-
-            // Run simulation for stabilization
-            for (var step = 0; step < 300; step++) {
-                simulate();
             }
 
             // ── Defs ─────────────────────────────────────────────────────────
@@ -574,30 +545,83 @@
                 '<feGaussianBlur stdDeviation="3" result="b"/>' +
                 '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
                 '</filter>' +
-                '<marker id="arrow" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto">' +
-                '<path d="M0,0 L6,2 L0,4" fill="rgba(79,195,247,0.25)"/>' +
+                '<marker id="arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto">' +
+                '<path d="M0,0 L8,2.5 L0,5" fill="rgba(184,90,60,0.4)"/>' +
                 '</marker>';
             svg.appendChild(defs);
 
-            // ── Draw edges ───────────────────────────────────────────────────
+            // ── Phase Column Labels ──────────────────────────────────────────
+            var labelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            var phases = [
+                { label: 'PHASE 1 — FOUNDATION', col: 0.5, color: 'rgba(255,255,255,0.2)' },
+                { label: 'PHASE 2 — EXPANSION', col: 3.5, color: 'rgba(79,195,247,0.2)' },
+                { label: 'PHASE 3 — EVOLUTION', col: 6, color: 'rgba(184,90,60,0.25)' }
+            ];
+            phases.forEach(function (p) {
+                var phaseOffset = p.col < 2 ? 0 : p.col < 6 ? PHASE_GAP : PHASE_GAP * 2;
+                var lx = MARGIN_LEFT + p.col * COL_WIDTH + phaseOffset;
+                var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                txt.setAttribute('x', lx);
+                txt.setAttribute('y', MARGIN_TOP - 30);
+                txt.setAttribute('text-anchor', 'middle');
+                txt.setAttribute('fill', p.color);
+                txt.setAttribute('font-size', '10');
+                txt.setAttribute('font-family', "'JetBrains Mono', monospace");
+                txt.setAttribute('font-weight', '600');
+                txt.setAttribute('letter-spacing', '1.5');
+                txt.textContent = p.label;
+                labelGroup.appendChild(txt);
+            });
+            svg.appendChild(labelGroup);
+
+            // ── Draw Phase Separator Lines ────────────────────────────────────
+            var sepGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            [1.75, 5.5].forEach(function (colPos, idx) {
+                var phaseOffset = idx === 0 ? PHASE_GAP * 0.5 : PHASE_GAP * 1.5;
+                var sx = MARGIN_LEFT + colPos * COL_WIDTH + phaseOffset;
+                var sep = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                sep.setAttribute('x1', sx); sep.setAttribute('y1', MARGIN_TOP - 20);
+                sep.setAttribute('x2', sx); sep.setAttribute('y2', H - 30);
+                sep.setAttribute('stroke', 'rgba(184,90,60,0.08)');
+                sep.setAttribute('stroke-width', '1');
+                sep.setAttribute('stroke-dasharray', '8 4');
+                sepGroup.appendChild(sep);
+            });
+            svg.appendChild(sepGroup);
+
+            // ── Draw Edges (Orthogonal Traces) ───────────────────────────────
             var edgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             edges.forEach(function (e) {
                 var s = nodeMap[e.s];
                 var t = nodeMap[e.t];
                 if (!s || !t) return;
-                var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', s.x);
-                line.setAttribute('y1', s.y);
-                line.setAttribute('x2', t.x);
-                line.setAttribute('y2', t.y);
-                line.setAttribute('stroke', 'rgba(79,195,247,0.12)');
-                line.setAttribute('stroke-width', '1.2');
-                line.setAttribute('marker-end', 'url(#arrow)');
-                edgeGroup.appendChild(line);
+
+                var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                var d;
+                var dxAbs = Math.abs(t.x - s.x);
+                var dyAbs = Math.abs(t.y - s.y);
+
+                // Orthogonal routing: if mostly horizontal, go H then V; else V then H
+                if (dxAbs > dyAbs * 0.3) {
+                    // Route: horizontal to midpoint X, then vertical
+                    var midX = s.x + (t.x - s.x) * 0.5;
+                    d = 'M' + s.x + ',' + s.y + ' L' + midX + ',' + s.y + ' L' + midX + ',' + t.y + ' L' + t.x + ',' + t.y;
+                } else {
+                    // Route: vertical to midpoint Y, then horizontal
+                    var midY = s.y + (t.y - s.y) * 0.5;
+                    d = 'M' + s.x + ',' + s.y + ' L' + s.x + ',' + midY + ' L' + t.x + ',' + midY + ' L' + t.x + ',' + t.y;
+                }
+
+                path.setAttribute('d', d);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', 'rgba(184,90,60,0.12)');
+                path.setAttribute('stroke-width', '1');
+                path.setAttribute('marker-end', 'url(#arrow)');
+                edgeGroup.appendChild(path);
             });
             svg.appendChild(edgeGroup);
 
-            // ── Draw nodes ───────────────────────────────────────────────────
+            // ── Draw Nodes ───────────────────────────────────────────────────
             var nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             var tooltip = document.getElementById('tooltip');
             var ttName = document.getElementById('tt-name');
@@ -608,13 +632,13 @@
                 var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 g.style.cursor = 'pointer';
 
-                var r = node.id === 'core-sdk' ? 24 : (node.id.startsWith('specs') ? 16 : 18);
+                var r = node.id === 'core-sdk' ? 22 : (node.id.startsWith('specs') ? 14 : 16);
 
-                // Phase background glow
+                // Phase background glow ring
                 var bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 bg.setAttribute('cx', node.x);
                 bg.setAttribute('cy', node.y);
-                bg.setAttribute('r', r + 8);
+                bg.setAttribute('r', r + 6);
                 bg.setAttribute('fill', phaseColor(node.phase));
                 bg.setAttribute('stroke', phaseBorder(node.phase));
                 bg.setAttribute('stroke-width', '0.5');
@@ -625,9 +649,9 @@
                 circle.setAttribute('cx', node.x);
                 circle.setAttribute('cy', node.y);
                 circle.setAttribute('r', r);
-                circle.setAttribute('fill', 'rgba(13,27,42,0.85)');
+                circle.setAttribute('fill', 'rgba(15,13,12,0.9)');
                 circle.setAttribute('stroke', statusColor(node.status));
-                circle.setAttribute('stroke-width', node.status === 'complete' ? '2.5' : '1.8');
+                circle.setAttribute('stroke-width', node.status === 'complete' ? '2' : '1.5');
                 if (node.status === 'in_progress') {
                     circle.setAttribute('stroke-dasharray', '5 3');
                 }
@@ -640,30 +664,31 @@
                 var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 dot.setAttribute('cx', node.x);
                 dot.setAttribute('cy', node.y);
-                dot.setAttribute('r', '4');
+                dot.setAttribute('r', '3.5');
                 dot.setAttribute('fill', statusColor(node.status));
-                dot.setAttribute('opacity', node.status === 'complete' ? '0.9' : '0.6');
+                dot.setAttribute('opacity', node.status === 'complete' ? '0.85' : '0.5');
                 g.appendChild(dot);
 
-                // Label
+                // Label — positioned below node with proper spacing
                 var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 text.setAttribute('x', node.x);
                 text.setAttribute('y', node.y + r + 14);
                 text.setAttribute('text-anchor', 'middle');
-                text.setAttribute('fill', 'rgba(232,226,222,0.65)');
-                text.setAttribute('font-size', node.id === 'core-sdk' ? '11' : '9');
+                text.setAttribute('fill', 'rgba(232,226,222,0.6)');
+                text.setAttribute('font-size', node.id === 'core-sdk' ? '10' : '8.5');
                 text.setAttribute('font-family', "'Inter', system-ui, sans-serif");
                 text.setAttribute('font-weight', '500');
                 text.textContent = node.name;
                 g.appendChild(text);
 
-                // Hover
+                // Hover interactions
                 g.addEventListener('mouseenter', function (ev) {
                     ttName.textContent = node.name;
                     ttDesc.textContent = node.desc;
                     ttMeta.textContent = 'Phase ' + node.phase + ' | Status: ' + node.status;
                     tooltip.classList.add('visible');
-                    circle.setAttribute('stroke-width', '3.5');
+                    circle.setAttribute('stroke-width', '3');
+                    bg.setAttribute('r', r + 10);
                 });
                 g.addEventListener('mousemove', function (ev) {
                     tooltip.style.left = (ev.clientX + 16) + 'px';
@@ -671,21 +696,22 @@
                 });
                 g.addEventListener('mouseleave', function () {
                     tooltip.classList.remove('visible');
-                    circle.setAttribute('stroke-width', node.status === 'complete' ? '2.5' : '1.8');
+                    circle.setAttribute('stroke-width', node.status === 'complete' ? '2' : '1.5');
+                    bg.setAttribute('r', r + 6);
                 });
 
                 nodeGroup.appendChild(g);
             });
             svg.appendChild(nodeGroup);
 
-            // ── Slow drift animation ─────────────────────────────────────────
+            // ── Animated trace flow ──────────────────────────────────────────
             var flowOffset = 0;
             function drift() {
                 flowOffset += 0.3;
-                var lines = edgeGroup.querySelectorAll('line');
-                lines.forEach(function (l) {
-                    l.setAttribute('stroke-dasharray', '4 6');
-                    l.setAttribute('stroke-dashoffset', flowOffset);
+                var paths = edgeGroup.querySelectorAll('path');
+                paths.forEach(function (p) {
+                    p.setAttribute('stroke-dasharray', '6 8');
+                    p.setAttribute('stroke-dashoffset', flowOffset);
                 });
                 requestAnimationFrame(drift);
             }
@@ -693,11 +719,7 @@
 
             // ── Resize ───────────────────────────────────────────────────────
             window.addEventListener('resize', function () {
-                W = window.innerWidth;
-                H = window.innerHeight;
-                svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-                svg.setAttribute('width', W);
-                svg.setAttribute('height', H);
+                location.reload(); // Re-compute grid on resize
             });
 
         })();
