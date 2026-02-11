@@ -25,7 +25,11 @@ from pathlib import Path
 
 # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Container-aware status checks
 # AI Note: When modifying, add a comment with the current date, time, and a 'Gemini' marker.
-IS_DOCKER = os.environ.get("SLATE_DOCKER") == "1"
+# Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Harden Docker detection — require /.dockerenv or /proc/1/cgroup, not just env var
+IS_DOCKER = os.environ.get("SLATE_DOCKER") == "1" and (
+    os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv")
+    or (os.path.exists("/proc/1/cgroup") and "docker" in open("/proc/1/cgroup").read())
+)
 
 try:
     import psutil
