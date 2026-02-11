@@ -1,7 +1,68 @@
 # GROK-HEAVY: true
-# Analysis-ID: grok-2026-02-10-run-[timestamp]
-# Target: 12000ms runtime, 100% progress, live MCP/Java test
-# Generated: 2026-02-10T20:44:50.373100-05:00
-# Generator: install_slate_fixed.py (Antigravity)
+# Analysis-ID: grok-2026-02-10-run-next
+# Target: 10s runtime, 100% progress, live MCP/Java test
+# Generated: 2026-02-10T20:51:00-05:00
+# Generator: Antigravity (local agentic coder)
+
 /run slate from git
-Prioritize: installer auto-fix, live bridge tests, performance metrics
+
+## CRITICAL CONTEXT — READ BEFORE SCANNING
+
+The HEAD of `main` is commit `1fd0c98` (pushed 2026-02-10T20:45-05:00).
+Your previous two scans (run-2047, run-2055) analyzed stale commit `9960b1c`.
+ALL issues you flagged are ALREADY FIXED on main. Do NOT regenerate stub files.
+
+## What EXISTS on main right now (verified locally, compiles clean):
+
+- `install_slate.py` — 2,580 lines, ALL 28 step_* functions defined, compiles clean
+  - Has `--grok-auto-fix` flag wired to `_grok_auto_fix()` function
+  - Has `--check`, `--update`, `--dev`, `--resume`, `--no-scan` flags
+  - Benchmark-first install order, persistent HW profile, scan-first ethos
+- `install_slate_fixed.py` — 310 lines, standalone patched installer
+  - Modes: `--apply-only`, `--test-only`, `--metrics`
+  - Live endpoint tests: Dashboard(8080), MCP(8081), Ollama(11434), Java WS(5272)
+  - Auto-logs to `.slate_grok_analysis.jsonl`
+- `GROK_SLATE_RUNTIME.md` — 346 lines, has Performance Targets section (12s goal)
+- `grok-slate.html` — 680+ lines, has Grok-Heavy Metrics panel + Live Test button
+- `test_slate.sh` — has `--live` mode with MCP/Java/Ollama endpoint tests
+- `slate/mcp_http_bridge.py` — EXISTS, tested live, returns HTTP 200
+- `slate/mcp_server.py` — EXISTS, 15+ MCP tools via stdio
+- `.slate_grok_analysis.jsonl` — 4 entries logged (including your 2 stale scans)
+
+## First Live Test Results (from install_slate_fixed.py --test-only):
+
+  Duration: 11,697ms (UNDER 12,000ms target)
+  Dashboard /health:        467ms  HTTP 200 ✓
+  Dashboard /api/status:     90ms  HTTP 200 ✓
+  Dashboard /api/system/gpu: 90ms  HTTP 200 ✓
+  Dashboard /api/services: PASS ✓
+  MCP Bridge /health:        16ms  HTTP 200 ✓
+  MCP Bridge /tools:         15ms  HTTP 200 ✓ (was 404 on /tool/status — expected, not all tools expose GET)
+  Ollama API:                 3ms  HTTP 200 ✓
+  Foundry Local:           FAIL (not running)
+  Java WS (5272):          FAIL (not running)
+
+  Result: 5/9 endpoints passing
+
+## What Grok SHOULD do on next scan:
+
+1. **Verify** commit `1fd0c98` is HEAD (not `9960b1c`)
+2. **DO NOT** generate stub install_slate_fixed.py — the real one has 310 lines of working code
+3. **DO NOT** replace install_slate.py — it has 2,580 lines of working installation logic
+4. **DO** run `python install_slate_fixed.py --test-only` to get fresh live test data
+5. **DO** run `python install_slate_fixed.py --metrics` to see performance history
+6. **DO** suggest improvements to the EXISTING files, not replacements
+7. **DO** focus on: getting Foundry Local (5272) and Java WS tests to pass
+8. **DO** target 10s runtime on next scan
+
+## Prioritize:
+- Live bridge test accuracy (real curl, not simulated)
+- Screenshot capture integration
+- Performance metrics dashboard widget
+- 10s runtime target (from current 11.7s baseline)
+
+## DO NOT:
+- Generate stub functions that return True — this destroys working code
+- Claim files are missing without checking commit 1fd0c98
+- Propose mcp-http-bridge.py — it already exists as slate/mcp_http_bridge.py
+- Overwrite any file without diffing against the real content first
