@@ -52,18 +52,14 @@ jobs:
   build:
     name: Build Docker Images
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 30
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python PATH
-        shell: pwsh
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Docker metadata
         id: meta
@@ -102,17 +98,13 @@ jobs:
   security:
     name: Security Scan
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python PATH
-        shell: pwsh
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: ActionGuard scan
         shell: pwsh
@@ -130,6 +122,7 @@ jobs:
   deploy-kustomize:
     name: Deploy (Kustomize)
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 15
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'kustomize' || inputs.deploy_method == '' }}
     environment:
@@ -138,12 +131,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python PATH
-        shell: pwsh
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Validate manifests
         shell: pwsh
@@ -191,6 +179,7 @@ jobs:
   deploy-helm:
     name: Deploy (Helm)
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 15
     needs: [build, security]
     if: ${{ inputs.deploy_method == 'helm' }}
     environment:
@@ -231,18 +220,14 @@ jobs:
   validate:
     name: Post-Deploy Validation
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     needs: [deploy-kustomize, deploy-helm]
     if: always() && !inputs.dry_run && (needs.deploy-kustomize.result == 'success' || needs.deploy-helm.result == 'success')
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python PATH
-        shell: pwsh
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Verify pods
         shell: pwsh

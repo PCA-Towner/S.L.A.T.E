@@ -54,6 +54,7 @@ jobs:
   fork-sync:
     name: Dependency Fork Sync
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh

@@ -5,9 +5,10 @@
 name: Fork Intelligence
 
 on:
+  # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Stagger 15min to avoid colliding with ai-maintenance at :00
   schedule:
-    # Every 6 hours
-    - cron: '0 */6 * * *'
+    # Every 6 hours (offset 15min from ai-maintenance at :00)
+    - cron: '15 */6 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -91,14 +92,60 @@ jobs:
           }
         shell: pwsh
 
-      - name: Sync Forks (if scheduled)
+      - name: Sync Forks via merge-upstream API
+        if: github.event_name == 'schedule' || inputs.mode == 'sync'
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "Syncing all 35 upstream forks via GitHub merge-upstream API..."
+          Write-Host ""
+
+          $repos = @(
+            "accelerate", "agent-framework", "anthropic-sdk-python", "autogen",
+            "checkout", "chroma", "claude-code", "cli", "copilot-sdk",
+            "embedded-app-sdk", "fastapi", "graphrag", "LLMLingua", "markitdown",
+            "Megatron-LM", "NeMo-Agent-Toolkit", "nvidia-container-toolkit", "Olive",
+            "ollama", "onnxruntime", "openai-agents-python", "opentelemetry-python",
+            "peft", "playwright-mcp", "presidio", "pytorch", "runner",
+            "semantic-kernel", "spec-kit", "TensorRT-LLM", "transformers",
+            "TRELLIS.2", "upload-artifact", "uvicorn", "vscode"
+          )
+
+          $synced = 0
+          $current = 0
+          $failed = 0
+
+          foreach ($repo in $repos) {
+            $default_branch = gh api "repos/SynchronizedLivingArchitecture/$repo" --jq '.default_branch' 2>$null
+            if (-not $default_branch) { $default_branch = "main" }
+
+            $result = gh api "repos/SynchronizedLivingArchitecture/$repo/merge-upstream" -f branch="$default_branch" --jq '.message // .merge_type // "unknown"' 2>&1
+            if ($result -match "fast-forward") {
+              Write-Host "  [SYNCED] $repo ($default_branch)"
+              $synced++
+            } elseif ($result -match "not behind") {
+              Write-Host "  [OK]     $repo ($default_branch)"
+              $current++
+            } else {
+              Write-Host "  [WARN]   $repo - $result"
+              $failed++
+            }
+          }
+
+          Write-Host ""
+          Write-Host "Sync complete: $synced synced, $current already current, $failed issues"
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Python Fork Intelligence Sync
         if: github.event_name == 'schedule'
         continue-on-error: true
         run: |
           $python = ".\.venv\Scripts\python.exe"
 
           Write-Host ""
-          Write-Host "Scheduled sync of upstream forks..."
+          Write-Host "Running Python fork intelligence sync..."
           & $python slate/slate_fork_intelligence.py --sync
         shell: pwsh
 
@@ -170,7 +217,7 @@ jobs:
 
       - name: Upload Analysis Artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: fork-intelligence-${{ github.run_number }}
           path: |

@@ -209,3 +209,34 @@ temp_spec.json
 # Discord bot secrets
 .env
 
+# ═══════════════════════════════════════════════════════════════════════════
+# SLATE DEVELOPMENT (Local Only - Never Push to GitHub)
+# Modified: 2026-02-10 | Author: Claude Opus 4.5 | Change: Add SLATE hierarchy separation
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Development environment (SLATE Dev - local only)
+.slate_dev/
+slate_dev_only/
+.dev_tasks.json
+.dev_notes/
+
+# Development-specific configs and overrides
+*.dev.json
+*.dev.yaml
+dev_*.py
+experimental_*.py
+
+# Development cruft
+*.prof
+*.pstats
+debug_*.log
+trace_*.log
+dev_scratch/
+
+# SLATE project containers (user-specific)
+.slate_projects/
+
+# Local development state
+.slate_dev_state.json
+.slate_promote_queue.json
+

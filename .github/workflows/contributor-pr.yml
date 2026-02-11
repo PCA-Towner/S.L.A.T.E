@@ -27,6 +27,7 @@ jobs:
   detect-contributor:
     name: Detect Contributor Type
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     outputs:
       is_fork: ${{ steps.check.outputs.is_fork }}
       is_trusted: ${{ steps.check.outputs.is_trusted }}
@@ -51,6 +52,7 @@ jobs:
     needs: detect-contributor
     if: needs.detect-contributor.outputs.is_fork == 'true'
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     steps:
       - name: Check if first contribution
         id: first_time
@@ -87,6 +89,7 @@ jobs:
     name: Validate Contribution
     needs: detect-contributor
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -148,6 +151,7 @@ jobs:
     name: Label PR
     needs: [detect-contributor, validate-contribution]
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     if: always()
     steps:
       - name: Apply labels
@@ -172,6 +176,7 @@ jobs:
     name: Validation Summary
     needs: [detect-contributor, validate-contribution]
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     if: always()
     steps:
       - name: Post validation results

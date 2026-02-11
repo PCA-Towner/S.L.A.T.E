@@ -53,6 +53,7 @@ jobs:
   pii-scan:
     name: PII Security Scan
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     if: github.event_name == 'discussion' || github.event_name == 'discussion_comment'
     outputs:
       blocked: ${{ steps.scan.outputs.blocked }}
@@ -102,6 +103,7 @@ jobs:
   process-discussion:
     name: Process Discussion
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     needs: pii-scan
     if: |
       always() &&
@@ -199,6 +201,7 @@ jobs:
   manual-actions:
     name: Manual Discussion Actions
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
@@ -322,6 +325,7 @@ jobs:
   scheduled-processing:
     name: Scheduled Discussion Processing
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     if: github.event_name == 'schedule'
     steps:
       - uses: actions/checkout@v4

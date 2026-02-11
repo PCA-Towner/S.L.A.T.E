@@ -61,19 +61,14 @@ jobs:
   evaluate:
     name: Evaluate System State
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     outputs:
       mode: ${{ steps.evaluate.outputs.mode }}
       health: ${{ steps.evaluate.outputs.health }}
       agent_availability: ${{ steps.evaluate.outputs.agent_availability }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        run: |
-          # Use SLATE workspace venv (set by pre-job hook), fallback to checkout dir
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Evaluate instruction state
         id: evaluate
@@ -104,16 +99,12 @@ jobs:
   sync:
     name: Sync to K8s ConfigMap
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     needs: evaluate
     if: github.event.inputs.mode != 'evaluate-only'
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Sync adaptive instructions
         run: |
@@ -135,15 +126,11 @@ jobs:
   validate:
     name: Validate Instruction Integrity
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     needs: sync
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Validate instruction module
         run: |
@@ -197,16 +184,12 @@ jobs:
   report:
     name: Report Instruction State
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     needs: [evaluate, validate]
     if: always()
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        run: |
-          $venv = if ($env:SLATE_VENV) { "$env:SLATE_VENV\Scripts" } else { "E:\11132025\.venv\Scripts" }
-          if (Test-Path $venv) { $venv | Out-File -Append $env:GITHUB_PATH }
-          else { "$env:GITHUB_WORKSPACE\.venv\Scripts" | Out-File -Append $env:GITHUB_PATH }
+      - uses: ./.github/actions/setup-slate-python
 
       - name: Instruction sync report
         continue-on-error: true

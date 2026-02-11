@@ -43,6 +43,7 @@ on:
         default: false
         type: boolean
   push:
+    # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Only trigger on actual code changes (not AI-generated docs/plans)
     paths:
       - "slate/**/*.py"
       - "slate_core/**/*.py"
@@ -508,7 +509,7 @@ jobs:
 
       - name: Upload Analysis Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ai-maintenance-${{ github.run_number }}
           path: |
@@ -548,7 +549,7 @@ jobs:
         shell: pwsh
 
       - name: Upload Fork Analysis
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: fork-ai-analysis-${{ github.run_number }}
           path: fork_ai_analysis.json

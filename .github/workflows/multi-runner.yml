@@ -30,6 +30,7 @@ jobs:
   job-runner-1:
     name: 'Runner 1: SDK Validation'
     runs-on: [self-hosted, Windows, slate, cuda]
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -61,6 +62,7 @@ jobs:
   job-runner-2:
     name: 'Runner 2: Tests GPU 0'
     runs-on: [self-hosted, Windows, slate, gpu-0]
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -91,6 +93,7 @@ jobs:
   job-runner-3:
     name: 'Runner 3: Tests GPU 1'
     runs-on: [self-hosted, Windows, slate, gpu-1]
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -124,6 +127,7 @@ jobs:
   job-runner-4:
     name: 'Runner 4: Lint & Security'
     runs-on: [self-hosted, Windows, slate, cpu-only]
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -152,6 +156,7 @@ jobs:
   summary:
     name: 'Parallel Proof Summary'
     runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
     needs: [job-runner-1, job-runner-2, job-runner-3, job-runner-4]
     if: always()
     defaults:

@@ -55,16 +55,17 @@ on:
           - slate-coder # 12B code analysis
           - slate-fast # 3B fast tasks
           - mistral:latest # 12B general
+  # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Stagger schedules to prevent runner queue contention
   schedule:
-    # Full automation every 6 hours
-    - cron: "0 */6 * * *"
+    # Full automation every 6 hours (offset 30min from fork-intelligence at :15)
+    - cron: "30 */6 * * *"
     # Docs + pages update daily at midnight UTC
-    - cron: "0 0 * * *"
+    - cron: "30 0 * * *"
+  # Modified: 2026-02-10T23:00:00Z | Author: Claude Opus 4.6 | Change: Remove docs/** from push trigger to prevent cascade with ai-maintenance commits
   push:
     branches: [main]
     paths:
       - "slate/**/*.py"
-      - "docs/**"
       - "specs/**"
       - ".specify/**"
 

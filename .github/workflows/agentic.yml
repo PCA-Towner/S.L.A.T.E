@@ -26,9 +26,10 @@ on:
         required: false
         default: ""
         type: string
+  # Modified: 2026-02-10T23:05:00Z | Author: Claude Opus 4.6 | Change: Stagger 45min to avoid colliding with ai-maintenance at :00
   schedule:
-    # Run autonomous agent every 4 hours (was 6)
-    - cron: "0 */4 * * *"
+    # Run autonomous agent every 4 hours (offset 45min from ai-maintenance at :00)
+    - cron: "45 */4 * * *"
   push:
     branches: [main]
     paths:

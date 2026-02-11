@@ -136,7 +136,7 @@ Wiki pages auto-generated from 26+ specifications to `docs/wiki/`.
 .\.venv\Scripts\python.exe slate/slate_discussion_manager.py --sync-tasks
 ```
 
-### Fork Management (24 Dependencies)
+### Fork Management (35 Dependencies)
 
 ```powershell
 # Check all fork status
@@ -149,7 +149,7 @@ Wiki pages auto-generated from 26+ specifications to `docs/wiki/`.
 .\.venv\Scripts\python.exe slate/slate_fork_sync.py --analyze
 ```
 
-24 forked dependencies across Microsoft, NVIDIA, OpenAI, Anthropic, HuggingFace, and more.
+35 forked dependencies across Microsoft (12), NVIDIA (4), HuggingFace (3), Actions (3), Anthropic (2), GitHub (2), OpenAI, Discord, PyTorch, ChromaDB, Ollama, FastAPI, CLI, OpenTelemetry, and Uvicorn.
 
 ## Brand Identity
 
@@ -383,6 +383,51 @@ Only trusted publishers: Microsoft, NVIDIA, Meta, Google, Hugging Face.
 
 ### PII Scanner
 Scans for API keys, tokens, credentials before GitHub sync.
+
+### Attribution Analyzer
+Scans codebase for potential attribution issues in AI-generated code. Detects:
+- Stack Overflow / Gist / CodePen references
+- Unattributed external URLs in comments
+- Known algorithm patterns requiring citation
+- Missing AI authorship headers
+- Foreign copyright notices
+
+```powershell
+# Scan entire codebase
+.\.venv\Scripts\python.exe slate/slate_attribution_analyzer.py
+
+# Scan specific directory
+.\.venv\Scripts\python.exe slate/slate_attribution_analyzer.py --path docs/pages
+
+# JSON output for CI
+.\.venv\Scripts\python.exe slate/slate_attribution_analyzer.py --format json --ci
+```
+
+**AI Attribution Notice**: This project is developed by AI agents. If code inadvertently reproduces external patterns, we add proper attribution or rewrite. Report issues via GitHub.
+
+### Security Analyzer
+Comprehensive security scanning for the codebase. Detects OWASP Top 10 patterns:
+- Injection (SQL, Command, Code) — CWE-78, CWE-89, CWE-94
+- XSS (Cross-Site Scripting) — CWE-79
+- Hardcoded Secrets — CWE-798
+- Insecure Network Bindings — CWE-668
+- Path Traversal — CWE-22
+- Insecure Deserialization — CWE-502
+- Weak Cryptography — CWE-327, CWE-328
+
+```powershell
+# Scan entire codebase
+.\.venv\Scripts\python.exe slate/slate_security_analyzer.py
+
+# Scan specific directory
+.\.venv\Scripts\python.exe slate/slate_security_analyzer.py --path slate/
+
+# CI mode - fail on high severity
+.\.venv\Scripts\python.exe slate/slate_security_analyzer.py --ci --fail-on high
+
+# JSON output
+.\.venv\Scripts\python.exe slate/slate_security_analyzer.py --format json
+```
 
 ### Resource Limits
 - Max concurrent tasks enforced
@@ -777,6 +822,81 @@ helm upgrade slate ./helm -n slate -f custom-values.yaml
 | `slate/k8s_integration.py` | K8s-aware service discovery |
 | `helm/values.yaml` | Helm configuration |
 
+## SLATE Hierarchy (Spec 029)
+
+SLATE uses a three-tier hierarchy to separate development from stable releases:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  [SLATE] (Development)                                          │
+│  • LOCAL ONLY - never pushed to GitHub                         │
+│  • Contains experimental features, dev configs                  │
+│  • May be unstable                                              │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │ develops/promotes
+                            ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  [SLATE-USER] (Stable)                                          │
+│  • Pushed to GitHub - what users install                        │
+│  • Stable, tested, production-ready                            │
+│  • Adaptive to user's system requirements                      │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │ spawns/manages
+                            ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  [SLATE-PROJECT] (Isolated)                                     │
+│  • Runs in Docker container ("mini-SLATE")                     │
+│  • If SLATE drops, project waits (doesn't crash)               │
+│  • Examples: slate-game, user integrations                     │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Project Management Commands
+
+```powershell
+# Create a new isolated project
+python slate/slate_project_manager.py --create "my-project"
+
+# Create with GPU support
+python slate/slate_project_manager.py --create "ml-project" --gpu
+
+# Start/stop projects
+python slate/slate_project_manager.py --start "my-project"
+python slate/slate_project_manager.py --stop "my-project"
+
+# List all projects
+python slate/slate_project_manager.py --list
+
+# Check project health
+python slate/slate_project_manager.py --health "my-project"
+```
+
+### User Installation
+
+Users install SLATE with the main installer:
+
+```powershell
+# Full ecosystem install with dashboard
+python install_slate.py
+
+# Check dependencies only
+python install_slate.py --check
+
+# Skip GPU detection
+python install_slate.py --skip-gpu
+
+# Resume failed install
+python install_slate.py --resume
+```
+
+### Development Files (Local Only)
+
+These directories are gitignored and never pushed:
+- `.slate_dev/` - Development configs
+- `slate_dev_only/` - Experimental modules
+- `.dev_tasks.json` - Dev task queue
+- `.dev_notes/` - Development notes
+
 ## Project Structure
 
 ```text
@@ -1119,7 +1239,7 @@ Repository: https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.
 
 ## GitHub Pages
 
-SLATE has a public feature page deployed via GitHub Pages.
+SLATE has a public feature page deployed via GitHub Pages focused on **AI agent integration messaging**.
 
 | Resource | URL |
 |----------|-----|
@@ -1127,17 +1247,31 @@ SLATE has a public feature page deployed via GitHub Pages.
 | **Source** | `docs/pages/` |
 | **Workflow** | `pages.yml` |
 
-### Pages Structure
+### Pages Structure (v6.0)
 
 ```text
 docs/pages/
-├── index.html      # Main landing/feature page
-├── 404.html        # Custom 404 page
-└── assets/
-    └── slate-logo-v2.svg
+├── index.html        # Landing — AI agent integration (Claude Code, Copilot, Antigravity)
+├── how-it-works.html # Deep dive — architecture, agent roles, local AI
+├── status.html       # System status — GPU, services, metrics
+├── brand.html        # Design system — tokens, colors, typography
+├── tech-tree.html    # Progress — feature completion, roadmap
+├── avatar.html       # 3D avatar — TRELLIS.2 integration
+├── components.html   # UI library — reusable components
+├── forge.html        # Game engine — Project Phoenix
+├── 404.html          # Custom 404 page
+├── css/              # Shared stylesheets
+└── assets/           # Logos, schematics, images
 ```
 
-The pages match the SLATE dashboard theme (glassmorphism, organic earth tones, Segoe UI).
+### Key Messaging
+
+All pages communicate SLATE's core value proposition:
+- **SLATE interfaces with your local coding agents** (Claude Code, Copilot, Antigravity)
+- **Merges them with a locally-built AI system** (Ollama, Foundry Local, ChromaDB)
+- **Built by AI, constantly evolving** — expect instability
+
+The pages use the SLATE blueprint theme (copper accents, dark surface, engineering aesthetic).
 
 ### Deployment
 
