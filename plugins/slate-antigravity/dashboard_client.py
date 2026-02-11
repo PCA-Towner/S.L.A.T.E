@@ -212,6 +212,17 @@ class SlateDashboard:
         """Compact schematic widget."""
         return self._get("/api/schematic/widget/compact")
 
+    # ─── Deep Magic Integrator ───────────────────────────────────────────
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add DMI dashboard client methods
+
+    def dmi_status(self) -> dict:
+        """DMI status and configuration."""
+        return self._get("/api/dmi/status")
+
+    def dmi_classify(self, code: str, file_path: str = "") -> dict:
+        """Classify code for magic tier."""
+        return self._post("/api/dmi/classify", {"code": code, "file_path": file_path})
+
     # ─── Actions ─────────────────────────────────────────────────────────
 
     def slate_action(self, action: str) -> dict:

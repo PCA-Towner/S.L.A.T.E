@@ -246,6 +246,64 @@ def handle_task(task_payload: dict):
     }
 
 
+# Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add DMI handler for arcane code classification and protection
+
+def handle_dmi(action: str, payload: dict = None):
+    """Handle Deep Magic Integrator operations.
+    
+    Actions: classify, analyze, status, risk, integrate
+    Called when the @antigravity extension receives a slate_dmi tool invocation.
+    """
+    payload = payload or {}
+    
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from slate.deep_magic_integrator import DeepMagicIntegrator
+        
+        dmi = DeepMagicIntegrator()
+        
+        if action == "status":
+            result = dmi.status()
+        elif action == "classify":
+            code = payload.get("code", "")
+            file_path = payload.get("file_path", "")
+            result = dmi.classify(code, file_path=file_path)
+        elif action == "analyze":
+            result = dmi.analyze_codebase()
+        elif action == "risk" or action == "assess-risk":
+            code = payload.get("code", "")
+            file_path = payload.get("file_path", "")
+            is_mod = payload.get("is_modification", True)
+            result = dmi.assess_risk(code, file_path=file_path, is_modification=is_mod)
+        elif action == "integrate":
+            task_id = payload.get("task_id", f"dmi_{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}")
+            new_code = payload.get("new_code", payload.get("code", ""))
+            file_path = payload.get("file_path", "")
+            context = payload.get("context", "")
+            result = dmi.integrate(task_id=task_id, new_code=new_code, file_path=file_path, context=context)
+        elif action == "validate":
+            code = payload.get("code", "")
+            result = dmi.validate(code)
+        elif action == "merge":
+            original = payload.get("original", "")
+            modified = payload.get("modified", "")
+            result = dmi.safe_merge(original, modified)
+        else:
+            result = {"error": f"Unknown DMI action: {action}", "valid_actions": [
+                "classify", "analyze", "status", "risk", "integrate", "validate", "merge"
+            ]}
+        
+        append_forge_entry(f"DMI: {action}", f"**Result:** {str(result)[:300]}...")
+        return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "result": result}
+        
+    except ImportError as e:
+        return {"agent": AGENT_NAME, "tool": "dmi", "action": action, 
+                "error": f"DMI not available: {e}", "hint": "Ensure slate/deep_magic_integrator.py exists"}
+    except Exception as e:
+        return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "error": str(e)}
+
+
 def handle_prompt_exec(prompt_name: str, variables: dict = None):
     """Execute a super-prompt template with variable substitution."""
     prompt_data = load_prompt(prompt_name)
@@ -289,6 +347,9 @@ def query_dashboard(endpoint: str) -> dict:
         "report": d.full_report, "orchestrator": d.orchestrator,
         "multirunner": d.multirunner, "schematic": d.schematic_system,
     }
+    # DMI is handled separately — it's a code analysis tool, not a dashboard query
+    if endpoint == "dmi":
+        return handle_dmi("status")
     fn = commands.get(endpoint)
     if fn:
         return fn()
@@ -363,6 +424,11 @@ if __name__ == "__main__":
     parser.add_argument("--task", type=str, help="Handle a task (JSON payload)")
     parser.add_argument("--dashboard", type=str, nargs="?", const="status",
                         help="Query dashboard API (status, tasks, agents, gpu, runner, services, report, etc.)")
+    # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add DMI CLI option
+    parser.add_argument("--dmi", type=str, nargs="?", const="status",
+                        help="DMI action: classify, analyze, status, risk, integrate, validate, merge")
+    parser.add_argument("--dmi-code", type=str, help="Code input for DMI classify/risk/integrate")
+    parser.add_argument("--dmi-file", type=str, help="File path for DMI operations")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     args = parser.parse_args()
@@ -379,6 +445,13 @@ if __name__ == "__main__":
         result = handle_prompt_exec(args.exec_prompt)
     elif args.task:
         result = handle_task(json.loads(args.task))
+    elif args.dmi:
+        dmi_payload = {}
+        if args.dmi_code:
+            dmi_payload["code"] = args.dmi_code
+        if args.dmi_file:
+            dmi_payload["file_path"] = args.dmi_file
+        result = handle_dmi(args.dmi, dmi_payload)
     elif args.dashboard:
         result = query_dashboard(args.dashboard)
     else:

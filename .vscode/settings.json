@@ -38,7 +38,7 @@
 			"text": "Use isBackground=true for long-running terminal commands. Never use curl.exe. Never bind to 0.0.0.0."
 		},
 		{
-			"text": "This is the S.L.A.T.E. (Synchronized Living Architecture for Transformation and Evolution) project. Key modules: slate/ (core SDK), agents/ (API servers), plugins/ (VSCode extensions), slate_core/plugins/ (agent registry). 7 agents (ALPHA/BETA/GAMMA/DELTA/EPSILON/ZETA/COPILOT). Multi-runner system supports 50 parallel runners across 2 GPUs."
+			"text": "This is the S.L.A.T.E. (Synchronized Living Architecture for Transformation and Evolution) project v3.0.0-stable. Key modules: slate/ (core SDK, 30+ Python files), agents/ (API servers), plugins/ (VS Code extensions: slate-copilot, slate-antigravity), slate_core/plugins/ (agent registry). 8 agents (ALPHA/BETA/GAMMA/DELTA/COPILOT_CHAT/COPILOT/ANTIGRAVITY/CLAUDECODE). Dual-GPU system (2x RTX 5070 Ti). K8s container-first runtime. Multi-runner system supports 50 parallel runners."
 		}
 	],
 	"github.copilot.chat.testGeneration.instructions": [

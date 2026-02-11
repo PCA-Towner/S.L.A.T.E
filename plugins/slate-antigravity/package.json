@@ -9,11 +9,11 @@
 		"url": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git"
 	},
 	"slateMetadata": {
-		"modified": "2026-02-09T02:55:00-05:00",
-		"author": "ANTIGRAVITY (Gemini)",
-		"change": "v5.2.0 — Fork of slate-copilot for Antigravity workspace with full dashboard and tools."
+		"modified": "2026-02-11T12:00:00-05:00",
+		"author": "COPILOT (Claude Opus 4.6)",
+		"change": "v5.3.0 — Add slate_dmi tool for Deep Magic Integrator parity with slate-copilot."
 	},
-	"version": "5.2.0",
+	"version": "5.3.0",
 	"icon": "media/icon.png",
 	"engines": {
 		"vscode": "^1.95.0"
@@ -1388,6 +1388,46 @@
 						"model": {
 							"type": "string",
 							"description": "For 'run': override the default model (slate-coder, slate-fast, slate-planner)"
+						}
+					}
+				}
+			},
+			{
+				"name": "slate_dmi",
+				"tags": ["slate", "dmi", "magic", "deep-magic", "black-magic", "classification", "risk", "arcane"],
+				"toolReferenceName": "slateDmi",
+				"displayName": "SLATE Deep Magic Integrator",
+				"modelDescription": "SLATE Deep Magic Integrator (DMI) — detects, classifies, and safely handles arcane code. Classifies code into tiers: Deep Magic (esoteric theoretical — FFT, crypto), Black Magic (empirical hacks — bit tricks, Quake 0x5f3759df), Heavy Wizardry (platform-specific — ctypes, SSE, inline asm), or Mundane (normal). Assesses risk, generates merge strategies with protection rules, and validates invariants. Use 'classify' to tier code, 'analyze' for full codebase scan, 'risk' for risk assessment, 'integrate' for safe merge, 'validate' for invariant checking, 'status' for DMI state.",
+				"canBeReferencedInPrompt": true,
+				"inputSchema": {
+					"type": "object",
+					"required": ["action"],
+					"properties": {
+						"action": {
+							"type": "string",
+							"description": "DMI action: 'classify' (tier code), 'analyze' (scan codebase), 'risk' (assess risk), 'integrate' (safe merge), 'validate' (check invariants), 'status' (DMI state)",
+							"enum": ["classify", "analyze", "risk", "integrate", "validate", "status"]
+						},
+						"code": {
+							"type": "string",
+							"description": "Code snippet to classify or assess (for 'classify', 'risk', 'integrate')"
+						},
+						"file_path": {
+							"type": "string",
+							"description": "File path for context (helps classification accuracy)"
+						},
+						"task_id": {
+							"type": "string",
+							"description": "Task ID for 'integrate' action tracking"
+						},
+						"is_modification": {
+							"type": "boolean",
+							"description": "Whether the code is a modification of existing code (affects risk scoring)",
+							"default": true
+						},
+						"context": {
+							"type": "string",
+							"description": "Additional context for classification or integration"
 						}
 					}
 				}

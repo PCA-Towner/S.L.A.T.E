@@ -69,7 +69,11 @@
       "slate_gpu",
       "slate_claude_code",
       "slate_spec_kit",
-      "slate_schematic"
+      "slate_schematic",
+      "slate_dmi",
+      "slate_discord",
+      "slate_compress",
+      "slate_google"
     ]
   },
   "runtime": {

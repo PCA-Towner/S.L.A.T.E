@@ -14,8 +14,8 @@ You manage a local-first AI agent orchestration system running on a self-hosted 
 
 ## Identity
 
-- **System**: S.L.A.T.E. v2.4.0
-- **Mode**: Active Development (92% complete)
+- **System**: S.L.A.T.E. v3.0.0-stable
+- **Mode**: Stable Release
 - **Security**: LOCAL ONLY  all operations bind to `127.0.0.1`
 - **Repository**: `SynchronizedLivingArchitecture/S.L.A.T.E`
 
@@ -209,7 +209,10 @@ Route tasks to the appropriate agent based on intent:
 | test, validate, verify, coverage | BETA | Testing | Yes |
 | analyze, plan, research, document | GAMMA | Planning | No |
 | claude, mcp, sdk, integration | DELTA | External Bridge | No |
+| diagnose, investigate, troubleshoot, interactive, explain | COPILOT_CHAT | Chat Participant | No |
 | complex, multi-step | COPILOT | Full Orchestration | Yes |
+| architect, refactor, master | ANTIGRAVITY | Primary Developer (Google AI Ultra) | Yes |
+| inference, prompt, reasoning, bridge | CLAUDECODE | Inference + Collaboration | No |
 
 ## Project Structure
 
@@ -236,7 +239,7 @@ agents/                   # API servers & agent modules
   slate_dashboard_server.py   # FastAPI dashboard (127.0.0.1:8080)
   install_api.py          # Installation API
 
-plugins/slate-copilot/    # VS Code @slate chat participant extension (v5.1.0)
+plugins/slate-copilot/    # VS Code @slate chat participant extension (v5.3.0)
   src/extension.ts              # Entry point — activates runtime backend + adapter
   src/slateRuntimeBackend.ts    # K8s/Docker command execution engine (no local)
   src/slateRuntimeAdapter.ts    # Service URLs, K8s port-forwarding, health monitoring
@@ -400,10 +403,10 @@ Every agent session MUST now include adaptive instruction check:
 11. **Instruction Sync**: Run `adaptive_instructions.py --sync`, report K8s ConfigMap patch result
 12. **Instruction Override**: Run `adaptive_instructions.py --evaluate`, generate and display instruction context
 
-## @slate Extension v5.1.0 — Container-First Architecture
-<!-- Modified: 2026-02-10T06:00:00Z | Author: COPILOT | Change: Add v5.1.0 container-first extension architecture to slate agent -->
+## @slate Extension v5.3.0 — Container-First Architecture
+<!-- Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Update extension version to v5.3.0, correct tool count to 37 -->
 
-The `@slate` VS Code chat participant extension (v5.1.0) runs **exclusively** on K8s or Docker
+The `@slate` VS Code chat participant extension (v5.3.0) runs **exclusively** on K8s or Docker
 backends. All local Python execution fallback has been removed.
 
 ### Execution Backends
@@ -422,7 +425,8 @@ backends. All local Python execution fallback has been removed.
 | `slate.runtime.k8sEndpoint` | `http://127.0.0.1:8083` | Custom K8s bridge URL |
 | `slate.runtime.dockerContainer` | `slate` | Docker container name |
 
-### 30 LM Tools (tools.ts)
+### 37 LM Tools (tools.ts)
+<!-- Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Correct tool count from 30 to 37, add missing tools -->
 
 All tools execute via K8s copilot-bridge or Docker backend — no local Python:
 
@@ -458,6 +462,13 @@ All tools execute via K8s copilot-bridge or Docker backend — no local Python:
 | `slate_githubModels` | GitHub Models integration |
 | `slate_adaptiveInstructions` | K8s-driven instruction management |
 | `slate_kubernetes` | K8s cluster status, deploy, health, logs, teardown |
+| `slate_forge` | FORGE.md append-only communication log |
+| `slate_promptIndex` | Super-prompt template browsing & execution |
+| `slate_dmi` | Deep Magic Integrator — arcane code classification |
+| `slate_ciMonitor` | CI/CD workflow monitoring |
+| `slate_prManager` | Pull request management |
+| `slate_issueTracker` | GitHub issue tracking |
+| `slate_gitOps` | Git operations (branch, commit, push) |
 
 ### GitHub Copilot SDK Integration
 
