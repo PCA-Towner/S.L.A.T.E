@@ -3,6 +3,7 @@
 SLATE Workflow Manager
 ======================
 # Modified: 2026-02-06T22:00:00Z | Author: Claude | Change: Initial implementation
+# Modified: 2026-02-12T00:30:00Z | Author: COPILOT | Change: Spec 041 — emit TaskStateChangedEvent on status mutations
 
 Manages task lifecycle, PR workflows, and ensures work completion before new tasks.
 
@@ -49,6 +50,46 @@ class SlateWorkflowManager:
     def __init__(self):
         self.gh_cli = self._find_gh_cli()
         self._ensure_archive_dir()
+        self._event_writer = None  # Lazy-init for Spec 041 event emission
+
+    # ------------------------------------------------------------------
+    # Spec 041: Event emission helpers
+    # ------------------------------------------------------------------
+
+    def _get_event_writer(self):
+        """Lazy-initialise the event writer for Spec 041."""
+        if not hasattr(self, "_event_writer") or self._event_writer is None:
+            try:
+                from slate.security.events import EventWriter
+                self._event_writer = EventWriter()
+            except Exception:
+                pass  # Event emission is optional; never break workflow ops
+        return self._event_writer
+
+    def _emit_task_event(
+        self,
+        task_id: str,
+        previous_status: str,
+        new_status: str,
+        reason: str = "",
+        actor: str = "workflow_manager",
+    ):
+        """Emit a TaskStateChangedEvent. Failures are silently swallowed."""
+        writer = self._get_event_writer()
+        if writer is None:
+            return
+        try:
+            from slate.security.events import TaskStateChangedEvent
+            event = TaskStateChangedEvent(
+                task_id=str(task_id),
+                previous_status=previous_status,
+                new_status=new_status,
+                reason=reason,
+                actor=actor,
+            )
+            writer.append(event)
+        except Exception:
+            pass  # Event log must never break task operations
 
     def _find_gh_cli(self) -> str:
         """Find gh CLI path."""
@@ -299,8 +340,17 @@ class SlateWorkflowManager:
             if to_remove:
                 self._archive_tasks([t[0] for t in to_remove], "workflow_cleanup")
                 result["archived_count"] = len(to_remove)
+                # Spec 041: emit events for archived/removed tasks
+                for task, reason in to_remove:
+                    self._emit_task_event(
+                        task_id=task.get("id", "unknown"),
+                        previous_status=task.get("status", "unknown"),
+                        new_status="archived",
+                        reason=f"cleanup:{reason}",
+                    )
 
             for task in to_reset:
+                old_status = task.get("status", "unknown")
                 task["status"] = "pending"
                 task["reset_at"] = datetime.now(timezone.utc).isoformat()
                 task["reset_reason"] = "stale_auto_reset"
@@ -308,6 +358,13 @@ class SlateWorkflowManager:
                 task.pop("claimed_at", None)
                 task.pop("copilot_session_id", None)
                 to_keep.append(task)
+                # Spec 041: emit event for stale-reset
+                self._emit_task_event(
+                    task_id=task.get("id", "unknown"),
+                    previous_status=old_status,
+                    new_status="pending",
+                    reason="stale_auto_reset",
+                )
 
             data["tasks"] = to_keep
             data["last_cleaned"] = datetime.now(timezone.utc).isoformat()

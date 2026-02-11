@@ -513,12 +513,42 @@ class ActionGuard:
         return sum(1 for r in self._audit_log if not r.allowed)
 
     def _audit(self, result: ActionResult) -> None:
-        """Record action in audit log."""
+        """Record action in audit log (in-memory + persistent event log)."""
         self._audit_log.append(result)
         if not result.allowed:
             logger.warning(str(result))
         else:
             logger.debug(str(result))
+        # Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Spec 041 — emit SecurityDecisionEvent to persistent event log
+        self._emit_security_event(result)
+
+    def _emit_security_event(self, result: ActionResult) -> None:
+        """Emit a SecurityDecisionEvent to the persistent JSONL event log."""
+        try:
+            from slate.security.events import EventWriter, SecurityDecisionEvent
+            import hashlib as _hashlib
+
+            content_hash = ""
+            if hasattr(result, "action") and result.action:
+                content_hash = "sha256:" + _hashlib.sha256(
+                    (result.action + (result.reason or "")).encode("utf-8")
+                ).hexdigest()[:16]
+
+            event = SecurityDecisionEvent(
+                action_type=result.action,
+                content_hash=content_hash,
+                decision="allow" if result.allowed else "deny",
+                rule_matched=result.reason or "",
+                context="",
+            )
+
+            if not hasattr(self, "_event_writer"):
+                self._event_writer = EventWriter()
+
+            self._event_writer.append(event)
+        except Exception:
+            # Event emission must never break ActionGuard validation
+            pass
 
 
 # ── Module-Level Functions ──────────────────────────────────────────────
