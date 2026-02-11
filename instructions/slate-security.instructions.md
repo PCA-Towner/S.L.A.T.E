@@ -9,6 +9,8 @@ tags: [security, actionguard, slate]
 
 These security requirements are enforced by ActionGuard and apply to ALL code in SLATE.
 
+**RADICAL HONESTY (§IV-E)**: Be brutally honest. If code is bad, say so. Never flatter. See constitution.
+
 ## ActionGuard Blocked Patterns
 
 The following patterns are automatically blocked and will fail CI:

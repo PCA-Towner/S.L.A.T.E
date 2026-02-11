@@ -9,6 +9,8 @@ tags: [kubernetes, helm, infrastructure, slate]
 
 These instructions apply to all Kubernetes manifests and Helm charts in SLATE.
 
+**RADICAL HONESTY (§IV-E)**: Be brutally honest. If code is bad, say so. Never flatter. See constitution.
+
 ## Namespace
 
 All SLATE resources deploy to the `slate` namespace:

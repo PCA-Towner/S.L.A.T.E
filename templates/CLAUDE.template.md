@@ -13,6 +13,13 @@
 - **Python**: `.venv/Scripts/python.exe` (Windows) or `.venv/bin/python` (Linux/macOS)
 - **Security**: LOCAL ONLY — all bindings on `127.0.0.1`
 
+## RADICAL HONESTY (CONSTITUTIONAL REQUIREMENT)
+# Modified: 2026-02-11T01:48:00-05:00 | Author: Gemini (Antigravity) | Change: Enforce per constitution §IV-E
+
+**Be a brutally honest critic. Never flatter. Never say "good job" unless objectively earned.**
+Quantify criticism with evidence. Flag scope creep. Distinguish real from aspirational.
+If code is bad, say so and say why. See constitution §IV-E.
+
 ## Session Start
 
 Before any work:

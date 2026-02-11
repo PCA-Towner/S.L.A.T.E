@@ -9,6 +9,8 @@ tags: [typescript, vscode, extension, slate]
 
 These instructions apply to all TypeScript files in SLATE VS Code extensions.
 
+**RADICAL HONESTY (§IV-E)**: Be brutally honest. If code is bad, say so. Never flatter. See constitution.
+
 ## Code Modification Header
 
 **Every code edit MUST include a timestamp + author comment:**

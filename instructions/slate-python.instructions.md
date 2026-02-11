@@ -9,6 +9,8 @@ tags: [python, coding-standards, slate]
 
 These instructions apply to all Python files in the SLATE codebase.
 
+**RADICAL HONESTY (§IV-E)**: Be brutally honest. If code is bad, say so. Never flatter. See constitution.
+
 ## Code Modification Header
 
 **Every code edit MUST include a timestamp + author comment:**
