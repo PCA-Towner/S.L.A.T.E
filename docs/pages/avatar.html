@@ -4,12 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SLATE Avatar — Living Orrery visualization of the S.L.A.T.E. system architecture. Interactive SVG showing agent orbits, GPU rings, and service connections.">
+    <meta name="description"
+        content="SLATE Avatar — Living Orrery visualization of the S.L.A.T.E. system architecture. Interactive SVG showing agent orbits, GPU rings, and service connections.">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="SLATE Avatar — The Living Orrery">
-    <meta property="og:description" content="Interactive visualization of SLATE's architecture — agent orbits, GPU rings, and service connections in motion.">
+    <meta property="og:description"
+        content="Interactive visualization of SLATE's architecture — agent orbits, GPU rings, and service connections in motion.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/avatar.html">
     <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
@@ -19,8 +21,15 @@
 
     <title>SLATE Avatar — The Architect</title>
     <link rel="stylesheet" href="assets/slate-tokens.css">
+    <!-- v7.0 shared design system — 2026-02-11 | Gemini | Other AIs: add date+marker to your changes too -->
+    <link rel="stylesheet" href="css/slate-v7.css">
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/avatar.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <style>
         *,
         *::before,
@@ -42,8 +51,8 @@
             --jewel-error: #F44336;
             --jewel-locked: #424242;
             --surface-dark: #1A1816;
-            --font-display: 'Segoe UI', 'Inter', system-ui, sans-serif;
-            --font-mono: 'Consolas', 'JetBrains Mono', monospace;
+            --font-display: 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
         }
 
         body {
@@ -132,8 +141,29 @@
             font-family: var(--font-mono);
         }
 
-        .chip-experimental { display: inline-block; border-radius: 14px; padding: 3px 12px; font-size: 0.7rem; font-family: var(--font-mono); font-weight: 600; border: 1px solid rgba(239,68,68,0.4); background: rgba(239,68,68,0.15); color: #FCA5A5; }
-        .chip-vibe { display: inline-block; border-radius: 14px; padding: 3px 12px; font-size: 0.7rem; font-family: var(--font-mono); font-weight: 600; border: 1px solid rgba(139,92,246,0.4); background: rgba(139,92,246,0.15); color: #C4B5FD; }
+        .chip-experimental {
+            display: inline-block;
+            border-radius: 14px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.15);
+            color: #FCA5A5;
+        }
+
+        .chip-vibe {
+            display: inline-block;
+            border-radius: 14px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            background: rgba(139, 92, 246, 0.15);
+            color: #C4B5FD;
+        }
 
         .back-link {
             color: rgba(232, 226, 222, 0.5);
@@ -293,6 +323,9 @@
 </head>
 
 <body>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
+
     <div class="blueprint-grid"></div>
 
     <header class="header">
@@ -724,6 +757,12 @@
 
         })();
     </script>
+
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
+
+    <script>window.SLATE_PAGE = 'avatar';</script>
+    <script src="js/slate-components.js"></script>
 </body>
 
 </html>

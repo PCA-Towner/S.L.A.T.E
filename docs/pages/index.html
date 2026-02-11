@@ -75,12 +75,12 @@
 
         :root {
             /* Brand Colors — Copper + Slate */
-            --sl-copper: #B87333;
-            --sl-copper-light: #D4956B;
+            --sl-copper: #B85A3C;
+            --sl-copper-light: #D4785A;
             --sl-copper-glow: #E8A84C;
             --sl-copper-dark: #8B4530;
-            --sl-accent: #5D9CEC;
-            --sl-accent-dim: #3B7BD5;
+            --sl-accent: #98C1D9;
+            --sl-accent-dim: #7BA8C4;
 
             /* Agent Brand Colors */
             --agent-claude: #D4A27A;
@@ -96,7 +96,7 @@
             --sl-text-dim: #9CA3AF;
             --sl-text-muted: #6B7280;
             --sl-border: rgba(255, 255, 255, 0.06);
-            --sl-border-hover: rgba(184, 115, 51, 0.35);
+            --sl-border-hover: rgba(184, 90, 60, 0.35);
 
             /* Status */
             --sl-green: #22C55E;
@@ -157,8 +157,8 @@
             z-index: -2;
             pointer-events: none;
             background:
-                linear-gradient(90deg, rgba(184, 115, 51, 0.015) 1px, transparent 1px),
-                linear-gradient(rgba(184, 115, 51, 0.015) 1px, transparent 1px);
+                linear-gradient(90deg, rgba(184, 90, 60, 0.015) 1px, transparent 1px),
+                linear-gradient(rgba(184, 90, 60, 0.015) 1px, transparent 1px);
             background-size: 48px 48px;
         }
 
@@ -171,7 +171,7 @@
             height: 600px;
             z-index: -1;
             pointer-events: none;
-            background: radial-gradient(ellipse, rgba(184, 115, 51, 0.06) 0%, transparent 70%);
+            background: radial-gradient(ellipse, rgba(184, 90, 60, 0.06) 0%, transparent 70%);
             filter: blur(80px);
         }
 
@@ -323,7 +323,7 @@
             height: 80px;
             border-radius: 50%;
             background: radial-gradient(circle, var(--sl-copper), var(--sl-copper-dark));
-            box-shadow: 0 0 60px rgba(184, 115, 51, 0.3), 0 0 120px rgba(184, 115, 51, 0.1);
+            box-shadow: 0 0 60px rgba(184, 90, 60, 0.3), 0 0 120px rgba(184, 90, 60, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -340,7 +340,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            border: 1px solid rgba(184, 115, 51, 0.15);
+            border: 1px solid rgba(184, 90, 60, 0.15);
         }
 
         .hero-ring:nth-child(4) {
@@ -351,13 +351,13 @@
         .hero-ring:nth-child(5) {
             width: 260px;
             height: 260px;
-            border-color: rgba(184, 115, 51, 0.08);
+            border-color: rgba(184, 90, 60, 0.08);
         }
 
         .hero-ring:nth-child(6) {
             width: 320px;
             height: 320px;
-            border-color: rgba(184, 115, 51, 0.04);
+            border-color: rgba(184, 90, 60, 0.04);
         }
 
         @keyframes orbit {
@@ -374,11 +374,11 @@
 
             0%,
             100% {
-                box-shadow: 0 0 60px rgba(184, 115, 51, 0.3), 0 0 120px rgba(184, 115, 51, 0.1);
+                box-shadow: 0 0 60px rgba(184, 90, 60, 0.3), 0 0 120px rgba(184, 90, 60, 0.1);
             }
 
             50% {
-                box-shadow: 0 0 80px rgba(184, 115, 51, 0.4), 0 0 160px rgba(184, 115, 51, 0.15);
+                box-shadow: 0 0 80px rgba(184, 90, 60, 0.4), 0 0 160px rgba(184, 90, 60, 0.15);
             }
         }
 
@@ -429,12 +429,12 @@
         .btn-primary {
             background: linear-gradient(135deg, var(--sl-copper), var(--sl-copper-dark));
             color: #fff;
-            box-shadow: 0 4px 20px rgba(184, 115, 51, 0.25);
+            box-shadow: 0 4px 20px rgba(184, 90, 60, 0.25);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(184, 115, 51, 0.35);
+            box-shadow: 0 8px 30px rgba(184, 90, 60, 0.35);
         }
 
         .btn-ghost {
@@ -551,7 +551,7 @@
             align-items: center;
             justify-content: center;
             border-radius: var(--r-md);
-            background: rgba(184, 115, 51, 0.08);
+            background: rgba(184, 90, 60, 0.08);
         }
 
         .feature-card h3 {
@@ -757,7 +757,7 @@
         }
 
         .code-copy:hover {
-            background: rgba(184, 115, 51, 0.15);
+            background: rgba(184, 90, 60, 0.15);
             color: var(--sl-copper-light);
         }
 
@@ -977,25 +977,8 @@
     <div class="bg-grid"></div>
     <div class="bg-glow"></div>
 
-    <!-- Navigation (4 items — Miller's Law) -->
-    <nav class="nav" id="nav">
-        <div class="nav-inner">
-            <a href="index.html" class="nav-brand">
-                <img src="assets/slate-logo-v2.svg" alt="SLATE Logo">
-                <span>S.L.A.T.E.</span>
-            </a>
-            <button class="nav-toggle" onclick="document.getElementById('nav').classList.toggle('open')"
-                aria-label="Menu">☰</button>
-            <ul class="nav-links">
-                <li><a href="#features">Features</a></li>
-                <li><a href="#agents">Agents</a></li>
-                <li><a href="how-it-works.html">How It Works</a></li>
-                <li><a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub ↗</a>
-                </li>
-            </ul>
-            <a href="#install" class="nav-cta">Get Started</a>
-        </div>
-    </nav>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
 
     <main class="container">
         <!-- Experimental Badge -->
@@ -1217,47 +1200,12 @@
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-links">
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub</a>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/wiki" target="_blank">Wiki</a>
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/discussions"
-                    target="_blank">Discussions</a>
-                <a href="how-it-works.html">Architecture</a>
-                <a href="tech-tree.html">Tech Tree</a>
-                <a href="brand.html">Brand</a>
-            </div>
-            <p>
-                <strong>S.L.A.T.E.</strong> — Synchronized Living Architecture for Transformation and Evolution<br>
-                Created by Daniel Perry | Canadian Forces Veteran<br>
-                <span style="font-size:11px;">Open Source — Apache 2.0 License</span>
-            </p>
-            <p style="margin-top:8px;font-size:12px;">
-                Copyright &copy; 2024-2026 Daniel Perry. All Rights Reserved.
-            </p>
-            <p style="margin-top:8px;font-size:11px;color:var(--sl-text-muted);">
-                Built by Claude Code, GitHub Copilot, and Gemini working together.
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/blob/main/CONTRIBUTING.md">Contributions
-                    welcome</a>.
-            </p>
-        </div>
-    </footer>
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
 
-    <!-- Scroll Reveal Script -->
-    <script>
-        // Intersection Observer for scroll-reveal animations
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    </script>
+    <!-- Shared nav/footer + scroll-reveal -->
+    <script>window.SLATE_PAGE = 'home';</script>
+    <script src="js/slate-components.js"></script>
 </body>
 
 </html>

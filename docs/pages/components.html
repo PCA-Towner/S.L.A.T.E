@@ -6,12 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Watchmaker component showcase for SLATE. Complete UI component library including vendor SDK integration, multi-runner status, GPU workbench, K8s deployment, autonomous loop, custom models, and Claude Code integration.">
-    <meta name="keywords" content="slate components, ui library, design system, watchmaker theme, ai dashboard, gpu workbench, kubernetes visualization">
+    <meta name="keywords"
+        content="slate components, ui library, design system, watchmaker theme, ai dashboard, gpu workbench, kubernetes visualization">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="SLATE Watchmaker Components — UI Showcase">
-    <meta property="og:description" content="Complete UI component library for AI agent orchestration. GPU workbench, K8s deployment, autonomous loop, and more.">
+    <meta property="og:description"
+        content="Complete UI component library for AI agent orchestration. GPU workbench, K8s deployment, autonomous loop, and more.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/components.html">
     <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
@@ -30,14 +32,15 @@
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/components.html">
     <link rel="stylesheet" href="css/watchmaker.css">
-    <!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add status/brand nav links -->
+    <!-- v7.0 shared design system — 2026-02-11 | Gemini | Other AIs: add date+marker to your changes too -->
+    <link rel="stylesheet" href="css/slate-v7.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
         :root {
             /* Primary copper/rust palette */
-            --copper-primary: #B87333;
-            --copper-light: #C9956B;
+            --copper-primary: #B85A3C;
+            --copper-light: #D4785A;
             --copper-dark: #8B4530;
             --rust-accent: #B85A3C;
 
@@ -69,14 +72,14 @@
 
         body {
             margin: 0;
-            font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Inter', system-ui, sans-serif;
             background:
                 /* Major grid (64px) */
-                linear-gradient(90deg, rgba(184, 115, 51, 0.03) 1px, transparent 1px),
-                linear-gradient(rgba(184, 115, 51, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(184, 90, 60, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(184, 90, 60, 0.03) 1px, transparent 1px),
                 /* Minor grid (16px) */
-                linear-gradient(90deg, rgba(184, 115, 51, 0.015) 1px, transparent 1px),
-                linear-gradient(rgba(184, 115, 51, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(184, 90, 60, 0.015) 1px, transparent 1px),
+                linear-gradient(rgba(184, 90, 60, 0.015) 1px, transparent 1px),
                 radial-gradient(circle at 20% 10%, #1B2838 0%, #0A0A0A 40%, #050505 100%);
             background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px, 100% 100%;
             color: var(--slate-on-surface);
@@ -124,7 +127,7 @@
             text-decoration: none;
             color: var(--slate-on-surface);
             font-size: 0.85rem;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: 'JetBrains Mono', monospace;
             transition: all 0.2s;
         }
 
@@ -140,7 +143,7 @@
             border-radius: 12px;
             padding: 16px 20px;
             margin-bottom: 32px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
             line-height: 1.6;
         }
@@ -207,7 +210,7 @@
         }
 
         .toc a:hover {
-            background: rgba(184, 115, 51, 0.1);
+            background: rgba(184, 90, 60, 0.1);
             color: var(--copper-light);
         }
 
@@ -376,7 +379,7 @@
 
         .sdk-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(184, 115, 51, 0.15);
+            box-shadow: 0 8px 24px rgba(184, 90, 60, 0.15);
             border-color: var(--copper-primary);
         }
 
@@ -408,7 +411,7 @@
         }
 
         .sdk-icon.claude {
-            background: linear-gradient(135deg, #D4A054, #B87333);
+            background: linear-gradient(135deg, #D4A054, #B85A3C);
         }
 
         .sdk-info {
@@ -708,7 +711,7 @@
 
         .model-chip:hover {
             border-color: var(--copper-primary);
-            background: rgba(184, 115, 51, 0.1);
+            background: rgba(184, 90, 60, 0.1);
         }
 
         .model-chip.selected {
@@ -738,7 +741,7 @@
         }
 
         .claude-card {
-            background: linear-gradient(135deg, rgba(212, 160, 84, 0.1), rgba(184, 115, 51, 0.05));
+            background: linear-gradient(135deg, rgba(212, 160, 84, 0.1), rgba(184, 90, 60, 0.05));
             border: 1px solid var(--copper-primary);
             border-radius: 12px;
             padding: 16px;
@@ -821,7 +824,7 @@
             font-size: 1.5rem;
             font-weight: 700;
             color: var(--copper-light);
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: 'JetBrains Mono', monospace;
         }
 
         .metric-unit {
@@ -852,11 +855,11 @@
 
             0%,
             100% {
-                box-shadow: 0 0 8px rgba(184, 115, 51, 0.3);
+                box-shadow: 0 0 8px rgba(184, 90, 60, 0.3);
             }
 
             50% {
-                box-shadow: 0 0 16px rgba(184, 115, 51, 0.6);
+                box-shadow: 0 0 16px rgba(184, 90, 60, 0.6);
             }
         }
 
@@ -887,34 +890,46 @@
 </head>
 
 <body>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
+
     <div class="page-shell">
+        <!-- Modified: 2026-02-11T10:08:00-05:00 | Author: Gemini (Antigravity) | Change: Unified nav links -->
+        <!-- Other AIs: Add date+time+marker comments to any changes you make -->
         <div class="top-bar">
-            <div class="brand">
+            <a href="index.html" class="brand" style="text-decoration:none;color:var(--slate-on-surface);">
                 <img src="assets/slate-logo-v2.svg" alt="SLATE logo">
                 <span>S.L.A.T.E. Component Library</span>
-            </div>
+            </a>
             <div class="nav-links">
                 <a class="link-chip" href="index.html">Home</a>
+                <a class="link-chip" href="how-it-works.html">How It Works</a>
                 <a class="link-chip" href="status.html">Capabilities</a>
-                <a class="link-chip" href="how-it-works.html">Architecture</a>
                 <a class="link-chip" href="tech-tree.html">Tech Tree</a>
-                <a class="link-chip" href="brand.html">Brand</a>
-                <a class="link-chip" href="learn/index.html">Learn</a>
-                <a class="link-chip" href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub &#x2197;</a>
+                <a class="link-chip" href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E"
+                    target="_blank">GitHub &#x2197;</a>
             </div>
         </div>
 
         <!-- Experimental / Vibe Coded Warning -->
-        <div style="background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(184,115,51,0.08)); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid #EF4444; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; font-size: 13px; line-height: 1.6; color: var(--slate-on-surface-variant);">
-            <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);">⚠ Experimental</span>
-            <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(139,92,246,0.2);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);">🎨 Vibe Coded</span>
-            <strong style="color:#FCA5A5;">This project is experimental software</strong> — entirely built and maintained by AI agents through <strong style="color:#C4B5FD;">vibe coding</strong>. Breaking changes expected.
+        <div
+            style="background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(184,90,60,0.08)); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid #EF4444; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; font-size: 13px; line-height: 1.6; color: var(--slate-on-surface-variant);">
+            <span
+                style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);">⚠
+                Experimental</span>
+            <span
+                style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;background:rgba(139,92,246,0.2);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);">🎨
+                Vibe Coded</span>
+            <strong style="color:#FCA5A5;">This project is experimental software</strong> — entirely built and
+            maintained by AI agents through <strong style="color:#C4B5FD;">vibe coding</strong>. Breaking changes
+            expected.
         </div>
 
         <div class="hero">
             <h1>Watchmaker Component Showcase</h1>
             <p>Complete reference implementation for SLATE's UI design system. Explore the watchmaker primitives, vendor
-                SDK integration panels, multi-runner status grids, GPU workbench widgets, K8s deployment visualization, autonomous
+                SDK integration panels, multi-runner status grids, GPU workbench widgets, K8s deployment visualization,
+                autonomous
                 loop diagrams, custom model selectors, and Claude Code integration displays.</p>
             <p style="font-size:0.8rem;color:var(--copper-light);margin-top:8px">
                 All data shown below is <strong>sample/demo data</strong> for component reference purposes.
@@ -971,10 +986,10 @@
                     <svg class="gear gear-spin-reverse" viewBox="0 0 100 100" width="54" height="54"
                         xmlns="http://www.w3.org/2000/svg">
                         <g style="transform-origin:50% 50%">
-                            <circle cx="50" cy="50" r="20" fill="none" stroke="#B87333" stroke-width="2.5" />
+                            <circle cx="50" cy="50" r="20" fill="none" stroke="#B85A3C" stroke-width="2.5" />
                             <path
                                 d="M50,14 L53,24 L47,24Z M86,50 L76,53 L76,47Z M50,86 L47,76 L53,76Z M14,50 L24,47 L24,53Z M74,26 L68,32Z M74,74 L68,68Z M26,74 L32,68Z M26,26 L32,32Z"
-                                fill="#B87333" />
+                                fill="#B85A3C" />
                         </g>
                     </svg>
                 </div>
@@ -1946,23 +1961,14 @@
             </section>
         </div>
 
-        <footer>
-            <p>
-                SLATE Watchmaker Component Showcase — v3.0.0-stable<br>
-                <a href="index.html">Home</a> |
-                <a href="status.html">Capabilities</a> |
-                <a href="how-it-works.html">Architecture</a> |
-                <a href="tech-tree.html">Tech Tree</a> |
-                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank">GitHub &#x2197;</a>
-            </p>
-            <p style="margin-top:10px;color:#FCA5A5;font-size:0.8rem;">
-                ⚠️ Experimental Software — AI-built &amp; AI-maintained through vibe coding. Use at your own risk.
-            </p>
-            <p style="margin-top:8px;color:var(--slate-on-surface-variant)">
-                Open Source &mdash; Apache 2.0 License
-            </p>
-        </footer>
+        <!-- Footer replaced by shared component -->
     </div>
+
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
+
+    <script>window.SLATE_PAGE = 'components';</script>
+    <script src="js/slate-components.js"></script>
 </body>
 
 </html>

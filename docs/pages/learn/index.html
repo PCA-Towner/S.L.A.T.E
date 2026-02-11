@@ -1,29 +1,44 @@
 <!DOCTYPE html>
-<!-- Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Create SLATE Learn Center hub page with interactive lesson cards and progress tracking -->
+<!-- Modified: 2026-02-11T10:24:00-05:00 | Author: Gemini (Antigravity) | Change: v7.0 brand unification — shared nav component -->
+<!-- Previous: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Create SLATE Learn Center hub page -->
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learn — S.L.A.T.E. Interactive AI Lesson Center</title>
-    <meta name="description" content="Learn how to use AI safely and effectively with SLATE's interactive lesson center. Tutorials, quizzes, and hands-on exercises for beginners and practitioners.">
+    <meta name="description"
+        content="Learn how to use AI safely and effectively with SLATE's interactive lesson center. Tutorials, quizzes, and hands-on exercises for beginners and practitioners.">
     <meta property="og:title" content="SLATE Learn Center — AI Education Hub">
-    <meta property="og:description" content="Interactive lessons on AI fundamentals, safe prompting, SLATE workflows, and security ethics.">
+    <meta property="og:description"
+        content="Interactive lessons on AI fundamentals, safe prompting, SLATE workflows, and security ethics.">
     <meta property="og:type" content="website">
     <link rel="icon" href="../assets/slate-logo-v2.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/slate-tokens.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/slate-v7.css">
     <style>
         /* ═══ LEARN CENTER STYLES ═══ */
         :root {
-            --learn-ai:       #D4A27A;  /* warm copper — AI fundamentals */
-            --learn-prompt:   #6CC644;  /* copilot green — prompting */
-            --learn-slate:    #4285F4;  /* blue — SLATE tools */
-            --learn-security: #E53935;  /* red — security & ethics */
+            --learn-ai: #D4A27A;
+            /* warm copper — AI fundamentals */
+            --learn-prompt: #6CC644;
+            /* copilot green — prompting */
+            --learn-slate: #4285F4;
+            /* blue — SLATE tools */
+            --learn-security: #E53935;
+            /* red — security & ethics */
         }
 
-        body { margin: 0; font-family: var(--font-sans, 'Inter', sans-serif); color: #E8DED0; background: var(--sl-surface, #0A0F1A); }
+        body {
+            margin: 0;
+            font-family: var(--font-sans, 'Inter', sans-serif);
+            color: #E8DED0;
+            background: var(--sl-surface, #0A0F1A);
+        }
 
         /* ─── HERO ─── */
         .learn-hero {
@@ -32,110 +47,226 @@
             position: relative;
             overflow: hidden;
         }
+
         .learn-hero::before {
             content: '';
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(ellipse 600px 400px at 50% 40%, rgba(184,115,51,0.12) 0%, transparent 70%),
-                radial-gradient(ellipse 300px 300px at 30% 60%, rgba(66,133,244,0.06) 0%, transparent 70%),
-                radial-gradient(ellipse 300px 300px at 70% 60%, rgba(108,198,68,0.06) 0%, transparent 70%);
+                radial-gradient(ellipse 600px 400px at 50% 40%, rgba(184, 90, 60, 0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 300px 300px at 30% 60%, rgba(66, 133, 244, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 300px 300px at 70% 60%, rgba(108, 198, 68, 0.06) 0%, transparent 70%);
             pointer-events: none;
         }
+
         .learn-hero h1 {
             font-size: clamp(2rem, 5vw, 3.5rem);
             font-weight: 800;
             margin: 0 0 16px;
-            background: linear-gradient(135deg, #E8DED0, #B87333, #D4A27A);
-            -webkit-background-clip: text; background-clip: text;
+            background: linear-gradient(135deg, #E8DED0, #B85A3C, #D4A27A);
+            -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+
         .learn-hero p {
-            max-width: 600px; margin: 0 auto 32px;
-            font-size: 1.15rem; line-height: 1.6;
-            color: rgba(232,222,208,0.7);
+            max-width: 600px;
+            margin: 0 auto 32px;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: rgba(232, 222, 208, 0.7);
         }
 
         /* ─── ANIMATED HERO DIAGRAM ─── */
         .hero-diagram {
-            width: 340px; max-width: 90%; height: 200px;
+            width: 340px;
+            max-width: 90%;
+            height: 200px;
             margin: 0 auto 24px;
             position: relative;
         }
+
         .hero-node {
             position: absolute;
-            width: 64px; height: 64px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 1.5rem;
-            border: 2px solid rgba(184,115,51,0.3);
-            background: rgba(42,45,47,0.6);
+            border: 2px solid rgba(184, 90, 60, 0.3);
+            background: rgba(42, 45, 47, 0.6);
             animation: heroFloat 6s ease-in-out infinite;
         }
-        .hero-node:nth-child(1) { top: 20px; left: 50%; transform: translateX(-50%); animation-delay: 0s; border-color: var(--learn-ai); }
-        .hero-node:nth-child(2) { top: 100px; left: 15%; animation-delay: 1.5s; border-color: var(--learn-prompt); }
-        .hero-node:nth-child(3) { top: 100px; right: 15%; left: auto; animation-delay: 3s; border-color: var(--learn-slate); }
-        .hero-node:nth-child(4) { top: 140px; left: 50%; transform: translateX(-50%); animation-delay: 4.5s; border-color: var(--learn-security); }
+
+        .hero-node:nth-child(1) {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation-delay: 0s;
+            border-color: var(--learn-ai);
+        }
+
+        .hero-node:nth-child(2) {
+            top: 100px;
+            left: 15%;
+            animation-delay: 1.5s;
+            border-color: var(--learn-prompt);
+        }
+
+        .hero-node:nth-child(3) {
+            top: 100px;
+            right: 15%;
+            left: auto;
+            animation-delay: 3s;
+            border-color: var(--learn-slate);
+        }
+
+        .hero-node:nth-child(4) {
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation-delay: 4.5s;
+            border-color: var(--learn-security);
+        }
+
         .hero-pulse {
             position: absolute;
-            width: 6px; height: 6px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: #B87333;
+            background: #B85A3C;
             animation: heroPulseTravel 4s linear infinite;
         }
-        .hero-pulse:nth-of-type(5) { animation-delay: 0s; }
-        .hero-pulse:nth-of-type(6) { animation-delay: 1s; }
-        .hero-pulse:nth-of-type(7) { animation-delay: 2s; }
-        .hero-pulse:nth-of-type(8) { animation-delay: 3s; }
+
+        .hero-pulse:nth-of-type(5) {
+            animation-delay: 0s;
+        }
+
+        .hero-pulse:nth-of-type(6) {
+            animation-delay: 1s;
+        }
+
+        .hero-pulse:nth-of-type(7) {
+            animation-delay: 2s;
+        }
+
+        .hero-pulse:nth-of-type(8) {
+            animation-delay: 3s;
+        }
 
         @keyframes heroFloat {
-            0%, 100% { transform: translateY(0) translateX(-50%); }
-            50% { transform: translateY(-8px) translateX(-50%); }
+
+            0%,
+            100% {
+                transform: translateY(0) translateX(-50%);
+            }
+
+            50% {
+                transform: translateY(-8px) translateX(-50%);
+            }
         }
+
         @keyframes heroFloat2 {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
         }
-        .hero-node:nth-child(2), .hero-node:nth-child(3) { animation-name: heroFloat2; }
+
+        .hero-node:nth-child(2),
+        .hero-node:nth-child(3) {
+            animation-name: heroFloat2;
+        }
 
         @keyframes heroPulseTravel {
-            0%   { top: 84px; left: 50%; opacity: 0; }
-            10%  { opacity: 1; }
-            50%  { top: 120px; left: 30%; }
-            90%  { opacity: 1; }
-            100% { top: 160px; left: 50%; opacity: 0; }
+            0% {
+                top: 84px;
+                left: 50%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                top: 120px;
+                left: 30%;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 160px;
+                left: 50%;
+                opacity: 0;
+            }
         }
 
         /* ─── OVERALL PROGRESS ─── */
         .overall-progress {
-            max-width: 480px; margin: 0 auto 60px;
+            max-width: 480px;
+            margin: 0 auto 60px;
             padding: 20px 28px;
-            background: rgba(42,45,47,0.4);
-            border: 1px solid rgba(184,115,51,0.2);
+            background: rgba(42, 45, 47, 0.4);
+            border: 1px solid rgba(184, 90, 60, 0.2);
             border-radius: 12px;
         }
-        .overall-progress h3 { margin: 0 0 12px; font-size: 0.95rem; color: rgba(232,222,208,0.6); font-weight: 500; }
-        .overall-bar { height: 8px; border-radius: 4px; background: rgba(232,222,208,0.1); overflow: hidden; }
+
+        .overall-progress h3 {
+            margin: 0 0 12px;
+            font-size: 0.95rem;
+            color: rgba(232, 222, 208, 0.6);
+            font-weight: 500;
+        }
+
+        .overall-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(232, 222, 208, 0.1);
+            overflow: hidden;
+        }
+
         .overall-bar-fill {
-            height: 100%; border-radius: 4px;
-            background: linear-gradient(90deg, #B87333, #D4A27A);
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #B85A3C, #D4A27A);
             transition: width 0.6s ease;
         }
+
         .overall-stats {
-            display: flex; justify-content: space-between; margin-top: 8px;
-            font-size: 0.82rem; color: rgba(232,222,208,0.5);
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: rgba(232, 222, 208, 0.5);
         }
 
         /* ─── LESSON GRID ─── */
-        .lessons-container { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+        .lessons-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
         .lessons-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 24px;
         }
+
         .lesson-card {
-            background: rgba(42,45,47,0.4);
-            border: 1px solid rgba(184,115,51,0.15);
+            background: rgba(42, 45, 47, 0.4);
+            border: 1px solid rgba(184, 90, 60, 0.15);
             border-radius: 16px;
             padding: 28px;
             transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -146,153 +277,359 @@
             display: block;
             cursor: pointer;
         }
+
         .lesson-card:hover {
             transform: translateY(-4px);
-            border-color: rgba(184,115,51,0.4);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border-color: rgba(184, 90, 60, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
+
         .lesson-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: 3px;
         }
-        .lesson-card[data-color="ai"]::before       { background: var(--learn-ai); }
-        .lesson-card[data-color="prompt"]::before    { background: var(--learn-prompt); }
-        .lesson-card[data-color="slate"]::before     { background: var(--learn-slate); }
-        .lesson-card[data-color="security"]::before  { background: var(--learn-security); }
+
+        .lesson-card[data-color="ai"]::before {
+            background: var(--learn-ai);
+        }
+
+        .lesson-card[data-color="prompt"]::before {
+            background: var(--learn-prompt);
+        }
+
+        .lesson-card[data-color="slate"]::before {
+            background: var(--learn-slate);
+        }
+
+        .lesson-card[data-color="security"]::before {
+            background: var(--learn-security);
+        }
 
         .lesson-icon {
-            width: 56px; height: 56px;
+            width: 56px;
+            height: 56px;
             border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 1.6rem;
             margin-bottom: 16px;
         }
-        .lesson-card[data-color="ai"] .lesson-icon       { background: rgba(212,162,122,0.15); }
-        .lesson-card[data-color="prompt"] .lesson-icon    { background: rgba(108,198,68,0.15); }
-        .lesson-card[data-color="slate"] .lesson-icon     { background: rgba(66,133,244,0.15); }
-        .lesson-card[data-color="security"] .lesson-icon  { background: rgba(229,57,53,0.15); }
 
-        .lesson-num { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(232,222,208,0.4); margin-bottom: 6px; }
-        .lesson-title { font-size: 1.2rem; font-weight: 700; margin: 0 0 8px; color: #E8DED0; }
-        .lesson-desc { font-size: 0.9rem; line-height: 1.55; color: rgba(232,222,208,0.6); margin: 0 0 16px; }
+        .lesson-card[data-color="ai"] .lesson-icon {
+            background: rgba(212, 162, 122, 0.15);
+        }
+
+        .lesson-card[data-color="prompt"] .lesson-icon {
+            background: rgba(108, 198, 68, 0.15);
+        }
+
+        .lesson-card[data-color="slate"] .lesson-icon {
+            background: rgba(66, 133, 244, 0.15);
+        }
+
+        .lesson-card[data-color="security"] .lesson-icon {
+            background: rgba(229, 57, 53, 0.15);
+        }
+
+        .lesson-num {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(232, 222, 208, 0.4);
+            margin-bottom: 6px;
+        }
+
+        .lesson-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: #E8DED0;
+        }
+
+        .lesson-desc {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: rgba(232, 222, 208, 0.6);
+            margin: 0 0 16px;
+        }
 
         .lesson-meta {
-            display: flex; align-items: center; gap: 16px;
-            font-size: 0.78rem; color: rgba(232,222,208,0.4);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.78rem;
+            color: rgba(232, 222, 208, 0.4);
         }
-        .lesson-meta span { display: flex; align-items: center; gap: 4px; }
 
-        .card-progress { margin-top: 16px; }
-        .card-progress-bar { height: 4px; border-radius: 2px; background: rgba(232,222,208,0.08); overflow: hidden; }
-        .card-progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #B87333, #D4A27A); transition: width 0.4s ease; }
+        .lesson-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-progress {
+            margin-top: 16px;
+        }
+
+        .card-progress-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(232, 222, 208, 0.08);
+            overflow: hidden;
+        }
+
+        .card-progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #B85A3C, #D4A27A);
+            transition: width 0.4s ease;
+        }
 
         /* ─── SAFETY BANNER ─── */
         .safety-banner {
-            max-width: 960px; margin: 0 auto 40px; padding: 0 24px;
+            max-width: 960px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
         }
+
         .safety-banner-inner {
             padding: 24px 28px;
-            background: rgba(229,57,53,0.08);
-            border: 1px solid rgba(229,57,53,0.25);
+            background: rgba(229, 57, 53, 0.08);
+            border: 1px solid rgba(229, 57, 53, 0.25);
             border-radius: 12px;
-            display: flex; align-items: flex-start; gap: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
         }
-        .safety-banner-icon { font-size: 1.6rem; flex-shrink: 0; }
-        .safety-banner h3 { margin: 0 0 6px; font-size: 1rem; color: #E53935; }
-        .safety-banner p { margin: 0; font-size: 0.9rem; color: rgba(232,222,208,0.7); line-height: 1.5; }
+
+        .safety-banner-icon {
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .safety-banner h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: #E53935;
+        }
+
+        .safety-banner p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: rgba(232, 222, 208, 0.7);
+            line-height: 1.5;
+        }
 
         /* ─── ISSUE REPORT FLOATING BUTTON ─── */
         .issue-fab {
-            position: fixed; bottom: 24px; right: 24px;
-            width: 52px; height: 52px;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
-            background: rgba(184,115,51,0.9);
-            border: none; cursor: pointer;
-            color: #fff; font-size: 1.3rem;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            background: rgba(184, 90, 60, 0.9);
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
             transition: transform 0.2s ease, background 0.2s ease;
             z-index: 999;
         }
-        .issue-fab:hover { transform: scale(1.1); background: #B87333; }
+
+        .issue-fab:hover {
+            transform: scale(1.1);
+            background: #B85A3C;
+        }
 
         .issue-fab-badge {
-            position: absolute; top: -4px; right: -4px;
-            min-width: 18px; height: 18px;
-            background: #E53935; color: #fff;
-            border-radius: 9px; font-size: 0.65rem;
-            display: flex; align-items: center; justify-content: center;
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            background: #E53935;
+            color: #fff;
+            border-radius: 9px;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 0 4px;
         }
 
         /* ─── ISSUE MODAL ─── */
-        .issue-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
-        .issue-modal.open { pointer-events: auto; opacity: 1; }
-        .issue-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
+        .issue-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .issue-modal.open {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        .issue-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
         .issue-modal-content {
-            position: relative; width: 420px; max-width: 92vw;
-            background: #1A1D1F; border: 1px solid rgba(184,115,51,0.3); border-radius: 16px;
+            position: relative;
+            width: 420px;
+            max-width: 92vw;
+            background: #1A1D1F;
+            border: 1px solid rgba(184, 90, 60, 0.3);
+            border-radius: 16px;
             padding: 32px;
         }
-        .issue-modal-content h3 { margin: 0 0 8px; color: #E8DED0; font-size: 1.2rem; }
-        .issue-modal-hint { font-size: 0.82rem; color: rgba(232,222,208,0.5); margin: 0 0 20px; line-height: 1.4; }
-        .issue-modal-content label { display: block; font-size: 0.8rem; color: rgba(232,222,208,0.6); margin: 12px 0 4px; font-weight: 500; }
-        .issue-modal-content select, .issue-modal-content textarea {
-            width: 100%; padding: 10px 12px;
-            background: rgba(42,45,47,0.5); border: 1px solid rgba(184,115,51,0.2); border-radius: 8px;
-            color: #E8DED0; font-family: inherit; font-size: 0.9rem; resize: vertical;
+
+        .issue-modal-content h3 {
+            margin: 0 0 8px;
+            color: #E8DED0;
+            font-size: 1.2rem;
         }
-        .issue-modal-content select:focus, .issue-modal-content textarea:focus { border-color: #B87333; outline: none; }
-        .issue-modal-actions { display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end; }
-        .sat-btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
-        .sat-btn-primary { background: #B87333; color: #fff; }
-        .sat-btn-primary:hover { background: #a06228; }
-        .sat-btn-decline { background: transparent; color: rgba(232,222,208,0.6); border: 1px solid rgba(232,222,208,0.15); }
-        .sat-btn-decline:hover { border-color: rgba(232,222,208,0.3); }
-        .issue-confirm { margin-top: 12px; font-size: 0.85rem; min-height: 1.2em; }
-        .issue-confirm.success { color: #6CC644; }
-        .issue-confirm.warning { color: #FFA726; }
+
+        .issue-modal-hint {
+            font-size: 0.82rem;
+            color: rgba(232, 222, 208, 0.5);
+            margin: 0 0 20px;
+            line-height: 1.4;
+        }
+
+        .issue-modal-content label {
+            display: block;
+            font-size: 0.8rem;
+            color: rgba(232, 222, 208, 0.6);
+            margin: 12px 0 4px;
+            font-weight: 500;
+        }
+
+        .issue-modal-content select,
+        .issue-modal-content textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(42, 45, 47, 0.5);
+            border: 1px solid rgba(184, 90, 60, 0.2);
+            border-radius: 8px;
+            color: #E8DED0;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        .issue-modal-content select:focus,
+        .issue-modal-content textarea:focus {
+            border-color: #B85A3C;
+            outline: none;
+        }
+
+        .issue-modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .sat-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .sat-btn-primary {
+            background: #B85A3C;
+            color: #fff;
+        }
+
+        .sat-btn-primary:hover {
+            background: #a06228;
+        }
+
+        .sat-btn-decline {
+            background: transparent;
+            color: rgba(232, 222, 208, 0.6);
+            border: 1px solid rgba(232, 222, 208, 0.15);
+        }
+
+        .sat-btn-decline:hover {
+            border-color: rgba(232, 222, 208, 0.3);
+        }
+
+        .issue-confirm {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            min-height: 1.2em;
+        }
+
+        .issue-confirm.success {
+            color: #6CC644;
+        }
+
+        .issue-confirm.warning {
+            color: #FFA726;
+        }
 
         /* ─── FOOTER ─── */
         .learn-footer {
-            text-align: center; padding: 40px 24px;
-            color: rgba(232,222,208,0.35); font-size: 0.82rem;
-            border-top: 1px solid rgba(184,115,51,0.1);
+            text-align: center;
+            padding: 40px 24px;
+            color: rgba(232, 222, 208, 0.35);
+            font-size: 0.82rem;
+            border-top: 1px solid rgba(184, 90, 60, 0.1);
         }
-        .learn-footer a { color: #B87333; text-decoration: none; }
-        .learn-footer a:hover { text-decoration: underline; }
+
+        .learn-footer a {
+            color: #B85A3C;
+            text-decoration: none;
+        }
+
+        .learn-footer a:hover {
+            text-decoration: underline;
+        }
 
         /* ─── RESPONSIVE ─── */
         @media (max-width: 640px) {
-            .learn-hero { padding: 100px 16px 60px; }
-            .lessons-grid { grid-template-columns: 1fr; }
-            .safety-banner-inner { flex-direction: column; }
+            .learn-hero {
+                padding: 100px 16px 60px;
+            }
+
+            .lessons-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .safety-banner-inner {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
-<body>
-    <!-- NAVIGATION -->
-    <nav class="nav">
-        <div class="nav-inner">
-            <a class="nav-brand" href="../index.html">
-                <img src="../assets/slate-logo-v2.svg" alt="SLATE" width="32" height="32">
-                <span>S.L.A.T.E.</span>
-            </a>
-            <ul class="nav-links">
-                <li><a href="../index.html">Home</a></li>
-                <li><a href="../how-it-works.html">How It Works</a></li>
-                <li><a href="../architecture.html">Architecture</a></li>
-                <li><a href="index.html" class="active">Learn</a></li>
-                <li><a href="../status.html">Status</a></li>
-            </ul>
-        </div>
-    </nav>
 
-    <!-- BLUEPRINT BACKGROUND -->
-    <div class="slate-blueprint-bg"></div>
-    <div class="slate-top-accent"></div>
+<body>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
 
     <!-- HERO -->
     <section class="learn-hero">
@@ -307,7 +644,8 @@
             <div class="hero-pulse"></div>
         </div>
         <h1>SLATE Learn Center</h1>
-        <p>Interactive lessons on using AI safely, effectively, and responsibly. From fundamentals to advanced SLATE workflows — learn at your own pace with hands-on exercises and quizzes.</p>
+        <p>Interactive lessons on using AI safely, effectively, and responsibly. From fundamentals to advanced SLATE
+            workflows — learn at your own pace with hands-on exercises and quizzes.</p>
     </section>
 
     <!-- OVERALL PROGRESS -->
@@ -328,7 +666,9 @@
             <div class="safety-banner-icon">🛡️</div>
             <div>
                 <h3>Safety Is Built Into Every Lesson</h3>
-                <p>SLATE is designed with security and ethics at its core. Every lesson includes safety checkpoints — harm prevention isn't an afterthought, it's the foundation. AI tools should only be used to build, create, and help — never to harm.</p>
+                <p>SLATE is designed with security and ethics at its core. Every lesson includes safety checkpoints —
+                    harm prevention isn't an afterthought, it's the foundation. AI tools should only be used to build,
+                    create, and help — never to harm.</p>
             </div>
         </div>
     </div>
@@ -342,7 +682,8 @@
                 <div class="lesson-icon">🧠</div>
                 <div class="lesson-num">Lesson 1</div>
                 <div class="lesson-title">AI Fundamentals</div>
-                <div class="lesson-desc">What AI actually is, how language models work, and what they can (and can't) do. Build a mental model for understanding AI capabilities.</div>
+                <div class="lesson-desc">What AI actually is, how language models work, and what they can (and can't)
+                    do. Build a mental model for understanding AI capabilities.</div>
                 <div class="lesson-meta">
                     <span>📖 4 sections</span>
                     <span>⏱ ~15 min</span>
@@ -360,7 +701,8 @@
                 <div class="lesson-icon">💬</div>
                 <div class="lesson-num">Lesson 2</div>
                 <div class="lesson-title">Safe & Effective Prompting</div>
-                <div class="lesson-desc">Craft prompts that produce accurate, helpful results. Learn guardrails, avoid harmful outputs, and understand prompt injection risks.</div>
+                <div class="lesson-desc">Craft prompts that produce accurate, helpful results. Learn guardrails, avoid
+                    harmful outputs, and understand prompt injection risks.</div>
                 <div class="lesson-meta">
                     <span>📖 5 sections</span>
                     <span>⏱ ~20 min</span>
@@ -378,7 +720,8 @@
                 <div class="lesson-icon">⚙️</div>
                 <div class="lesson-num">Lesson 3</div>
                 <div class="lesson-title">Getting Started with SLATE</div>
-                <div class="lesson-desc">Install SLATE, run your first agent, understand the SDK modules, and learn how multi-agent orchestration works in practice.</div>
+                <div class="lesson-desc">Install SLATE, run your first agent, understand the SDK modules, and learn how
+                    multi-agent orchestration works in practice.</div>
                 <div class="lesson-meta">
                     <span>📖 5 sections</span>
                     <span>⏱ ~25 min</span>
@@ -396,7 +739,8 @@
                 <div class="lesson-icon">🛡️</div>
                 <div class="lesson-num">Lesson 4</div>
                 <div class="lesson-title">Security, Ethics &amp; Harm Prevention</div>
-                <div class="lesson-desc">How SLATE prevents misuse. ActionGuard, PII scanning, safe boundaries, and the ethical principles that ensure AI is only used to help — never to harm.</div>
+                <div class="lesson-desc">How SLATE prevents misuse. ActionGuard, PII scanning, safe boundaries, and the
+                    ethical principles that ensure AI is only used to help — never to harm.</div>
                 <div class="lesson-meta">
                     <span>📖 6 sections</span>
                     <span>⏱ ~20 min</span>
@@ -412,17 +756,18 @@
         </div>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="learn-footer">
-        <p>S.L.A.T.E. Learn Center — All data stored locally in your browser. No tracking. No telemetry.<br>
-        Found an issue? Click the ⚑ button to report it. • <a href="#" onclick="exportIssues(); return false;">Export issue log</a></p>
-    </footer>
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
 
     <!-- ISSUE REPORT FAB -->
     <button class="issue-fab" onclick="openIssueModal()" title="Report an issue with this page">
         ⚑
         <span class="issue-fab-badge" id="issue-count" style="display: none">0</span>
     </button>
+
+    <!-- Shared nav/footer component -->
+    <script>window.SLATE_PAGE = 'learn'; window.SLATE_SUBDIR = true;</script>
+    <script src="../js/slate-components.js"></script>
 
     <script src="learn-common.js"></script>
     <script>
@@ -463,4 +808,5 @@
         });
     </script>
 </body>
+
 </html>

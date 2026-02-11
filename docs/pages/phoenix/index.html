@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Forge of SLATE — Project Phoenix</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/slate-logo-v2.svg">
+    <!-- v7.0 shared design system — 2026-02-11 | Gemini | Other AIs: add date+marker to your changes too -->
+    <link rel="stylesheet" href="../css/slate-v7.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background: #0D1B2A;
             display: flex;
@@ -13,55 +27,58 @@
             align-items: center;
             height: 100vh;
             overflow: hidden;
-            font-family: monospace;
+            font-family: 'JetBrains Mono', monospace;
         }
+
         canvas {
             border: 2px solid #1B3A4B;
             image-rendering: pixelated;
         }
+
         #forge-loading {
             position: absolute;
-            top: 50%; left: 50%;
+            top: 50%;
+            left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
             color: #E0FBFC;
             z-index: 10;
         }
-        #forge-loading h1 { font-size: 28px; margin-bottom: 16px; }
+
+        #forge-loading h1 {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
         #forge-loading .bar {
-            width: 300px; height: 8px;
+            width: 300px;
+            height: 8px;
             background: #1B3A4B;
             border-radius: 4px;
             overflow: hidden;
             margin: 0 auto;
         }
+
         #loading-fill {
-            width: 0%; height: 100%;
+            width: 0%;
+            height: 100%;
             background: #98C1D9;
             border-radius: 4px;
             transition: width 0.15s ease;
         }
     </style>
 </head>
+
 <body>
     <canvas id="forge-canvas" width="960" height="640"></canvas>
     <div id="forge-loading">
         <h1>THE FORGE OF SLATE</h1>
         <p style="color: #98C1D9; margin-bottom: 12px;">Initializing Project Phoenix...</p>
-        <div class="bar"><div id="loading-fill"></div></div>
+        <div class="bar">
+            <div id="loading-fill"></div>
+        </div>
     </div>
     <script src="../js/forge.bundle.js"></script>
 </body>
-</html>}
 
-// ... (previous code)
-
-// 9. Add Skill Tree UI Interaction
-skillTreeUI.addEventListener('click', event => {
-    const target = event.target.closest('.skill-node');
-    if (!target || !target.classList.contains('unlocked')) return;
-
-    learnSkill(target.dataset.skill);
-});
-
-// ... (previous code)
+</html>

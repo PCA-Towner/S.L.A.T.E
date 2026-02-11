@@ -1,309 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: Rewrite with SLATE blueprint design, gear animation -->
-<!-- AI Note: When modifying this file, add a dated comment with your agent name. -->
+<!-- Modified: 2026-02-11T10:24:00-05:00 | Author: Gemini (Antigravity) | Change: v7.0 brand unification — shared CSS + nav -->
+<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, API endpoints. -->
+<!-- Other AIs: Add date+time+marker comments to any changes you make. -->
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Circuit Broken | S.L.A.T.E.</title>
-    <link rel="stylesheet" href="assets/slate-tokens.css">
-    <meta name="description" content="Page not found - S.L.A.T.E. local AI operations platform.">
+    <title>404 — Circuit Broken | S.L.A.T.E.</title>
+    <meta name="description" content="Page not found. The circuit is broken, but SLATE can guide you home.">
+    <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+
+    <!-- Shared v7.0 Design System -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="css/slate-v7.css">
+
     <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        /* ═══ Page-specific styles for 404 ═══ */
+        /* Modified: 2026-02-11T10:24:00-05:00 | Gemini (Antigravity) */
 
-        :root {
-            --copper-primary: #B87333;
-            --copper-light: #C9956B;
-            --copper-dark: #8B4530;
-            --surface: #0A0A0A;
-            --on-surface: #E7E0D8;
-            --on-surface-dim: #78716C;
-            --blueprint-bg: #0D1B2A;
-            --blueprint-grid: #1B3A4B;
-            --blueprint-accent: #98C1D9;
-            --status-error: #C47070;
-            --font-sans: 'Space Grotesk', system-ui, sans-serif;
-            --font-mono: 'IBM Plex Mono', monospace;
-        }
-
-        body {
-            font-family: var(--font-sans);
-            background:
-                radial-gradient(ellipse at 50% 40%, rgba(196, 112, 112, 0.06) 0%, transparent 60%),
-                linear-gradient(180deg, var(--blueprint-bg) 0%, var(--surface) 100%);
-            color: var(--on-surface);
-            min-height: 100vh;
+        .error-page {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            min-height: 100vh;
             text-align: center;
-            padding: 24px;
-            overflow: hidden;
+            padding: 120px 24px 60px;
         }
 
-        /* Blueprint grid */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                linear-gradient(rgba(27, 58, 75, 0.18) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(27, 58, 75, 0.18) 1px, transparent 1px);
-            background-size: 40px 40px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Broken gear animation */
-        .gear-container {
+        .error-visual {
             position: relative;
-            width: 180px;
-            height: 180px;
-            margin-bottom: 32px;
-            z-index: 1;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 40px;
         }
 
-        .gear-svg {
-            width: 180px;
-            height: 180px;
-            animation: gear-rotate 12s linear infinite;
+        /* Outer gear — rotating */
+        .gear-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px dashed rgba(184, 90, 60, 0.25);
+            animation: spin-slow 20s linear infinite;
         }
 
-        .gear-svg.broken {
-            animation: gear-stutter 2s ease-in-out infinite;
+        /* Inner gear — counter-rotating */
+        .gear-inner {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            right: 30px;
+            bottom: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(184, 90, 60, 0.15);
+            animation: spin-slow 12s linear infinite reverse;
         }
 
-        @keyframes gear-rotate {
-            0% {
+        /* Broken center */
+        .gear-break {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(184, 90, 60, 0.06);
+            border: 2px solid rgba(184, 90, 60, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            animation: pulse-break 3s ease-in-out infinite;
+        }
+
+        @keyframes spin-slow {
+            from {
                 transform: rotate(0deg);
             }
 
-            100% {
+            to {
                 transform: rotate(360deg);
             }
         }
 
-        @keyframes gear-stutter {
+        @keyframes pulse-break {
 
             0%,
             100% {
-                transform: rotate(0deg);
-            }
-
-            20% {
-                transform: rotate(12deg);
-            }
-
-            30% {
-                transform: rotate(8deg);
+                box-shadow: 0 0 40px rgba(184, 90, 60, 0.08);
             }
 
             50% {
-                transform: rotate(24deg);
-            }
-
-            60% {
-                transform: rotate(18deg);
-            }
-
-            80% {
-                transform: rotate(32deg);
-            }
-
-            90% {
-                transform: rotate(28deg);
+                box-shadow: 0 0 80px rgba(184, 90, 60, 0.15);
             }
         }
 
-        .error-label {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            letter-spacing: 0.2em;
-            color: var(--status-error);
-            text-transform: uppercase;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
+        /* Sparks (floating dots) */
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--sl-copper-light);
+            animation: spark-float 4s ease-in-out infinite;
+            opacity: 0.5;
+        }
+
+        .spark:nth-child(4) {
+            top: 15%;
+            left: 80%;
+            animation-delay: 0s;
+        }
+
+        .spark:nth-child(5) {
+            top: 70%;
+            left: 10%;
+            animation-delay: -1.5s;
+        }
+
+        .spark:nth-child(6) {
+            top: 85%;
+            left: 75%;
+            animation-delay: -3s;
+        }
+
+        @keyframes spark-float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.5);
+                opacity: 0.8;
+            }
         }
 
         .error-code {
-            font-size: clamp(5rem, 15vw, 9rem);
+            font-family: var(--font-mono);
+            font-size: clamp(4rem, 10vw, 7rem);
             font-weight: 800;
-            line-height: 1;
-            background: linear-gradient(135deg, var(--copper-primary) 0%, var(--status-error) 50%, var(--copper-dark) 100%);
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow), var(--sl-accent));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .error-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--sl-text);
             margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
         }
 
-        h1 {
-            font-size: clamp(1.2rem, 3vw, 1.6rem);
-            font-weight: 600;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
+        .error-desc {
+            font-size: 1rem;
+            color: var(--sl-text-dim);
+            max-width: 400px;
+            line-height: 1.7;
+            margin-bottom: 32px;
         }
 
-        .description {
-            color: var(--on-surface-dim);
-            font-size: 0.9rem;
-            max-width: 420px;
-            margin-bottom: 28px;
-            line-height: 1.6;
-            position: relative;
-            z-index: 1;
-        }
-
-        .actions {
+        .error-actions {
             display: flex;
-            gap: 12px;
+            gap: 14px;
             flex-wrap: wrap;
             justify-content: center;
-            position: relative;
-            z-index: 1;
         }
 
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-decoration: none;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--copper-primary), var(--copper-dark));
-            color: var(--on-surface);
-            border: 1px solid rgba(184, 115, 51, 0.4);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(184, 115, 51, 0.2);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: var(--blueprint-accent);
-            border: 1px solid rgba(152, 193, 217, 0.3);
-        }
-
-        .btn-secondary:hover {
-            transform: translateY(-2px);
-            border-color: rgba(152, 193, 217, 0.6);
-        }
-
-        .trace-line {
-            position: absolute;
-            width: 200px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(184, 115, 51, 0.15), transparent);
-            z-index: 0;
-        }
-
-        .trace-line:nth-child(1) {
-            top: 20%;
-            left: -5%;
-            transform: rotate(-15deg);
-        }
-
-        .trace-line:nth-child(2) {
-            top: 60%;
-            right: -5%;
-            transform: rotate(10deg);
-        }
-
-        .trace-line:nth-child(3) {
-            bottom: 15%;
-            left: 10%;
-            transform: rotate(-5deg);
-        }
-
-        .footer {
-            position: absolute;
-            bottom: 24px;
+        .error-meta {
+            margin-top: 40px;
             font-family: var(--font-mono);
-            font-size: 0.65rem;
-            color: var(--on-surface-dim);
-            z-index: 1;
+            font-size: 12px;
+            color: var(--sl-text-muted);
         }
 
-        .footer a {
-            color: var(--copper-light);
-            text-decoration: none;
+        @media (prefers-reduced-motion: reduce) {
+
+            .gear-outer,
+            .gear-inner,
+            .gear-break {
+                animation: none;
+            }
+
+            .spark {
+                animation: none;
+                opacity: 0.4;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="trace-line"></div>
-    <div class="trace-line"></div>
-    <div class="trace-line"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
 
-    <div class="gear-container">
-        <svg class="gear-svg broken" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Outer gear teeth -->
-            <path
-                d="M50 5 L55 18 L45 18Z M50 95 L55 82 L45 82Z M5 50 L18 45 L18 55Z M95 50 L82 45 L82 55Z
-                    M19.4 19.4 L30 25 L25 30Z M80.6 19.4 L75 30 L70 25Z M19.4 80.6 L25 70 L30 75Z M80.6 80.6 L70 75 L75 70Z"
-                fill="var(--status-error)" opacity="0.6" />
-            <!-- Outer ring -->
-            <circle cx="50" cy="50" r="28" stroke="var(--copper-primary)" stroke-width="3" fill="none" opacity="0.4"
-                stroke-dasharray="6 4" />
-            <!-- Inner ring -->
-            <circle cx="50" cy="50" r="16" stroke="var(--status-error)" stroke-width="2.5" fill="none" opacity="0.5" />
-            <!-- Center -->
-            <circle cx="50" cy="50" r="5" fill="var(--status-error)" opacity="0.7" />
-            <!-- Crack line -->
-            <path d="M42 30 L48 45 L44 50 L50 58 L46 70" stroke="var(--status-error)" stroke-width="1.5" fill="none"
-                opacity="0.6" stroke-linecap="round" />
-        </svg>
-    </div>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
 
-    <div class="error-label">&#x26A0; Circuit Broken</div>
-    <div class="error-code">404</div>
-    <h1>Trace Not Found</h1>
-    <p class="description">The circuit you're looking for has been disconnected or doesn't exist in this schematic.
-        Let's route you back to an active node.</p>
+    <main class="error-page">
+        <div class="error-visual">
+            <div class="gear-outer"></div>
+            <div class="gear-inner"></div>
+            <div class="gear-break">⚙️</div>
+            <div class="spark"></div>
+            <div class="spark"></div>
+            <div class="spark"></div>
+        </div>
 
-    <div class="actions">
-        <a href="./" class="btn btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3" />
-                <path
-                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            Return Home
-        </a>
-        <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="btn btn-secondary">View on
-            GitHub</a>
-    </div>
+        <div class="error-code">404</div>
+        <h1 class="error-title">Circuit Broken</h1>
+        <p class="error-desc">The page you're looking for has been moved, removed, or never existed. But the system is
+            still running.</p>
 
-    <div class="footer">
-        <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E">S.L.A.T.E.</a> v3.0.0-stable &bull;
-        Open Source &mdash; Apache 2.0 License
-        <br><span style="color:#FCA5A5;font-size:11px;">⚠️ Experimental Software — AI-built &amp; AI-maintained through vibe coding</span>
-    </div>
+        <div class="error-actions">
+            <a href="index.html" class="btn btn-primary">← Back to Home</a>
+            <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" class="btn btn-ghost"
+                target="_blank">GitHub ↗</a>
+        </div>
+
+        <p class="error-meta">S.L.A.T.E. — Synchronized Living Architecture</p>
+    </main>
+
+    <div id="slate-footer"></div>
+
+    <!-- Shared nav component -->
+    <script>window.SLATE_PAGE = '';</script>
+    <script src="js/slate-components.js"></script>
 </body>
 
 </html>

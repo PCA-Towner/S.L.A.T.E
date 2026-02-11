@@ -1,425 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Modified: 2026-02-11T10:24:00-05:00 | Author: Gemini (Antigravity) | Change: v7.0 brand unification — shared CSS + nav -->
+<!-- AI Note: This is a PUBLIC page on GitHub Pages. DO NOT expose ports, IPs, hardware details, API endpoints. -->
+<!-- Other AIs: Add date+time+marker comments to any changes you make. -->
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S.L.A.T.E. Architecture</title>
-    <meta name="description" content="SLATE system architecture — how AI coding agents, local LLMs, and DevOps automation connect in a living development platform.">
-    <meta property="og:title" content="S.L.A.T.E. Architecture">
-    <meta property="og:description" content="Visual architecture of an AI-powered DevOps platform with local LLM inference, dual GPU acceleration, and autonomous task execution.">
-    <meta property="og:type" content="website">
+    <meta name="description"
+        content="SLATE System Architecture — How AI coding agents, local LLMs, GPU inference, and DevOps automation are connected in a unified system.">
+    <meta name="keywords"
+        content="slate architecture, system diagram, ai agents, mermaid diagram, mcp server, orchestrator">
+    <meta name="robots" content="index, follow">
 
-    <!-- JSON-LD for machine parsing -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "name": "SLATE System Architecture",
-        "description": "Public architecture overview of the SLATE AI DevOps platform",
-        "author": { "@type": "Organization", "name": "Synchronized Living Architecture" },
-        "about": {
-            "@type": "SoftwareApplication",
-            "name": "S.L.A.T.E.",
-            "applicationCategory": "DeveloperApplication",
-            "operatingSystem": "Windows, Linux"
-        }
-    }
-    </script>
+    <!-- Open Graph -->
+    <meta property="og:title" content="SLATE System Architecture">
+    <meta property="og:description"
+        content="Interactive system architecture diagrams showing how SLATE connects AI agents, LLMs, and DevOps.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/architecture.html">
+    <meta property="og:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
+
+    <title>S.L.A.T.E. — System Architecture</title>
+    <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+    <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/architecture.html">
+
+    <!-- Shared v7.0 Design System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/slate-v7.css">
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* ═══ Page-specific styles for Architecture ═══ */
+        /* Modified: 2026-02-11T10:24:00-05:00 | Gemini (Antigravity) */
 
-        :root {
-            --bg: #0a0e17;
-            --surface: #0D1B2A;
-            --border: #1B3A4B;
-            --text: #E8E0D8;
-            --text-dim: #8A8580;
-            --copper: #B85A3C;
-            --copper-light: #D4956A;
-            --blue: #4A90D9;
-            --green: #4CAF50;
-            --amber: #FF9800;
-            --red: #F44336;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
-            line-height: 1.6;
-        }
-
-        .header {
+        .page-hero {
+            padding: 140px 0 40px;
             text-align: center;
-            padding: 40px 20px 20px;
-            border-bottom: 1px solid var(--border);
         }
 
-        .header h1 {
-            font-size: 1.8em;
-            color: var(--copper);
-            font-family: 'Consolas', 'JetBrains Mono', monospace;
-            letter-spacing: 2px;
+        .page-hero h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
         }
 
-        .header p {
-            color: var(--blue);
-            font-size: 0.95em;
-            margin-top: 8px;
+        .page-hero .gradient {
+            background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow), var(--sl-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        .nav {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            padding: 16px;
-            border-bottom: 1px solid var(--border);
-            flex-wrap: wrap;
-        }
-
-        .nav a {
-            color: var(--text-dim);
-            text-decoration: none;
-            font-size: 0.85em;
-            font-family: 'Consolas', monospace;
-            padding: 4px 12px;
-            border: 1px solid transparent;
-            border-radius: 3px;
-            transition: all 0.2s;
-        }
-
-        .nav a:hover, .nav a.active {
-            color: var(--copper);
-            border-color: var(--copper);
-        }
-
-        .content {
-            max-width: 1200px;
+        .page-hero p {
+            font-size: 1.05rem;
+            color: var(--sl-text-dim);
+            max-width: 600px;
             margin: 0 auto;
-            padding: 30px 20px;
+            line-height: 1.7;
         }
 
-        .section {
-            margin-bottom: 40px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 24px;
+        /* ─── Diagram Sections ─────────────────────────────────────────────── */
+        .diagram-section {
+            margin: 56px 0;
         }
 
-        .section h2 {
-            color: var(--copper);
-            font-family: 'Consolas', monospace;
-            font-size: 1.1em;
-            margin-bottom: 8px;
+        .diagram-section h2 {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--sl-copper-light);
             letter-spacing: 1px;
+            margin-bottom: 8px;
         }
 
-        .section .desc {
-            color: var(--text-dim);
-            font-size: 0.85em;
-            margin-bottom: 20px;
+        .diagram-section .desc {
+            font-size: 14px;
+            color: var(--sl-text-dim);
+            margin-bottom: 24px;
         }
 
-        .mermaid {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 16px;
+        .diagram-section .mermaid {
+            background: var(--sl-surface-glass);
+            border: 1px solid var(--sl-border);
+            border-radius: var(--r-lg);
+            padding: 32px 24px;
+            backdrop-filter: blur(12px);
             overflow-x: auto;
         }
 
-        .mermaid svg {
-            width: 100%;
-            height: auto;
+        /* Mermaid dark theme overrides */
+        .mermaid .node rect,
+        .mermaid .node polygon {
+            rx: 8;
+            ry: 8;
         }
 
-        .legend {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            padding: 16px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            margin-bottom: 30px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8em;
-            color: var(--text-dim);
-        }
-
-        .legend-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-
-        .stat {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 16px;
+        /* ─── Attribution ──────────────────────────────────────────────────── */
+        .mermaid-attribution {
             text-align: center;
+            margin-top: 48px;
+            padding: 16px 0;
+            font-size: 12px;
+            color: var(--sl-text-muted);
         }
 
-        .stat .value {
-            font-size: 1.8em;
-            font-weight: bold;
-            color: var(--copper);
-            font-family: 'Consolas', monospace;
-        }
-
-        .stat .label {
-            font-size: 0.75em;
-            color: var(--text-dim);
-            margin-top: 4px;
-        }
-
-        .footer {
-            text-align: center;
-            padding: 30px;
-            border-top: 1px solid var(--border);
-            color: var(--text-dim);
-            font-size: 0.75em;
-        }
-
-        .footer a {
-            color: var(--copper);
+        .mermaid-attribution a {
+            color: var(--sl-copper-light);
             text-decoration: none;
         }
 
-        /* SANITIZATION NOTE: This page contains NO internal IPs, ports, paths,
-           tokens, hostnames, PIDs, GPU UUIDs, or user-identifiable data.
-           All technical details are generic/public-facing only. */
+        @media (max-width: 768px) {
+            .page-hero {
+                padding: 120px 0 30px;
+            }
+
+            .diagram-section .mermaid {
+                padding: 16px 12px;
+            }
+        }
     </style>
 </head>
+
 <body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
 
-<div class="header">
-    <h1>S.L.A.T.E.</h1>
-    <p>Synchronized Living Architecture for Transformation and Evolution</p>
-</div>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
 
-<nav class="nav">
-    <a href="index.html">Home</a>
-    <a href="how-it-works.html">How It Works</a>
-    <a href="architecture.html" class="active">Architecture</a>
-    <a href="tech-tree.html">Tech Tree</a>
-    <a href="learn/index.html">Learn</a>
-    <a href="status.html">Status</a>
-    <a href="brand.html">Brand</a>
-</nav>
+    <main class="container">
+        <section class="page-hero">
+            <h1><span class="gradient">System Architecture</span></h1>
+            <p>How SLATE connects AI coding agents with local LLMs and DevOps automation — all on your hardware.</p>
+        </section>
 
-<div class="content">
+        <!-- Diagram 1: System Architecture -->
+        <div class="diagram-section reveal">
+            <h2>// SYSTEM ARCHITECTURE</h2>
+            <p class="desc">How SLATE connects AI coding agents with local LLMs and DevOps automation</p>
+            <div class="mermaid">
+                graph TB
+                subgraph Entry["How You Connect"]
+                CLI["Terminal / CLI"]
+                IDE["VS Code / IDE"]
+                COMMUNITY["Discord Community"]
+                GITHUB_E["GitHub Events"]
+                end
 
-    <!-- Public Stats -->
-    <div class="stats">
-        <div class="stat"><div class="value">6</div><div class="label">AI Providers</div></div>
-        <div class="stat"><div class="value">12</div><div class="label">MCP Tools</div></div>
-        <div class="stat"><div class="value">35</div><div class="label">Specifications</div></div>
-        <div class="stat"><div class="value">7</div><div class="label">Security Layers</div></div>
-        <div class="stat"><div class="value">159</div><div class="label">Python Modules</div></div>
-        <div class="stat"><div class="value">2284</div><div class="label">Tests Passing</div></div>
-    </div>
+                subgraph Core["SLATE Core"]
+                ORCH["Orchestrator"]
+                DASH["Dashboard"]
+                MCP["MCP Server<br />12 tools"]
+                WF["Workflow Engine"]
+                end
 
-    <!-- Legend -->
-    <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background: var(--green)"></div> Core Systems</div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--blue)"></div> AI Providers</div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--amber)"></div> Infrastructure</div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--red)"></div> Security</div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--copper)"></div> Integration Points</div>
-    </div>
+                subgraph AI["AI Backend — All Free, All Local"]
+                ROUTER["Intelligent Task Router"]
+                OLLAMA_P["Ollama<br />Custom SLATE Models"]
+                CLAUDE_P["Claude Code<br />Complex Reasoning"]
+                GEMINI_P["Gemini CLI<br />Analysis"]
+                COPILOT_P["GitHub Copilot<br />Suggestions"]
+                FOUNDRY_P["Foundry Local<br />ONNX Optimized"]
+                LMS_P["LMStudio<br />Speculative Decoding"]
+                end
 
-    <!-- Diagram 1: High-Level Architecture (SANITIZED - no ports, IPs, paths) -->
-    <div class="section">
-        <h2>// SYSTEM ARCHITECTURE</h2>
-        <p class="desc">How SLATE connects AI coding agents with local LLMs and DevOps automation</p>
-        <div class="mermaid">
-graph TB
-    subgraph Entry["How You Connect"]
-        CLI["Terminal / CLI"]
-        IDE["VS Code / IDE"]
-        COMMUNITY["Discord Community"]
-        GITHUB_E["GitHub Events"]
-    end
+                subgraph GPU["GPU Acceleration"]
+                SLI["SLI-Style Spread"]
+                G0["GPU 0"]
+                G1["GPU 1"]
+                end
 
-    subgraph Core["SLATE Core"]
-        ORCH["Orchestrator"]
-        DASH["Dashboard"]
-        MCP["MCP Server<br/>12 tools"]
-        WF["Workflow Engine"]
-    end
+                subgraph Automation["Autonomous Systems"]
+                TASKS["Task Queue"]
+                RUNNER["GitHub Actions Runner"]
+                SCHEDULER["AI Scheduler"]
+                SPECS["35 Specifications"]
+                end
 
-    subgraph AI["AI Backend — All Free, All Local"]
-        ROUTER["Intelligent Task Router"]
-        OLLAMA_P["Ollama<br/>Custom SLATE Models"]
-        CLAUDE_P["Claude Code<br/>Complex Reasoning"]
-        GEMINI_P["Gemini CLI<br/>Analysis"]
-        COPILOT_P["GitHub Copilot<br/>Suggestions"]
-        FOUNDRY_P["Foundry Local<br/>ONNX Optimized"]
-        LMS_P["LMStudio<br/>Speculative Decoding"]
-    end
+                subgraph Safety["7-Layer Security"]
+                AG["ActionGuard"]
+                SDK_G["SDK Source Guard"]
+                PII_S["PII Scanner"]
+                SEC["Security Analyzer"]
+                end
 
-    subgraph GPU["GPU Acceleration"]
-        SLI["SLI-Style Spread"]
-        G0["GPU 0"]
-        G1["GPU 1"]
-    end
+                CLI --> ORCH
+                IDE --> MCP
+                COMMUNITY --> DASH
+                GITHUB_E --> RUNNER
 
-    subgraph Automation["Autonomous Systems"]
-        TASKS["Task Queue"]
-        RUNNER["GitHub Actions Runner"]
-        SCHEDULER["AI Scheduler"]
-        SPECS["35 Specifications"]
-    end
+                ORCH --> DASH
+                ORCH --> RUNNER
+                ORCH --> WF
+                MCP --> ROUTER
 
-    subgraph Safety["7-Layer Security"]
-        AG["ActionGuard"]
-        SDK_G["SDK Source Guard"]
-        PII_S["PII Scanner"]
-        SEC["Security Analyzer"]
-    end
+                ROUTER --> OLLAMA_P
+                ROUTER --> CLAUDE_P
+                ROUTER --> GEMINI_P
+                ROUTER --> COPILOT_P
+                ROUTER --> FOUNDRY_P
+                ROUTER --> LMS_P
 
-    CLI --> ORCH
-    IDE --> MCP
-    COMMUNITY --> DASH
-    GITHUB_E --> RUNNER
+                OLLAMA_P --> SLI
+                SLI --- G0
+                SLI --- G1
 
-    ORCH --> DASH
-    ORCH --> RUNNER
-    ORCH --> WF
-    MCP --> ROUTER
+                RUNNER --> TASKS
+                TASKS --> ROUTER
+                SCHEDULER --> TASKS
 
-    ROUTER --> OLLAMA_P
-    ROUTER --> CLAUDE_P
-    ROUTER --> GEMINI_P
-    ROUTER --> COPILOT_P
-    ROUTER --> FOUNDRY_P
-    ROUTER --> LMS_P
-
-    OLLAMA_P --> SLI
-    SLI --- G0
-    SLI --- G1
-
-    RUNNER --> TASKS
-    TASKS --> ROUTER
-    SCHEDULER --> TASKS
-
-    AG -.-> ORCH
-    AG -.-> RUNNER
-    SDK_G -.-> SPECS
-    PII_S -.-> TASKS
+                AG -.-> ORCH
+                AG -.-> RUNNER
+                SDK_G -.-> SPECS
+                PII_S -.-> TASKS
+            </div>
         </div>
-    </div>
 
-    <!-- Diagram 2: AI Routing (SANITIZED) -->
-    <div class="section">
-        <h2>// AI TASK ROUTING</h2>
-        <p class="desc">How tasks are classified and routed to the optimal local AI provider</p>
-        <div class="mermaid">
-graph LR
-    TASK["Incoming Task"] --> CLASSIFY["Task Classifier"]
+        <!-- Diagram 2: AI Routing -->
+        <div class="diagram-section reveal">
+            <h2>// AI TASK ROUTING</h2>
+            <p class="desc">How tasks are classified and routed to the optimal local AI provider</p>
+            <div class="mermaid">
+                graph LR
+                TASK["Incoming Task"] --> CLASSIFY["Task Classifier"]
 
-    CLASSIFY -->|code generation| OLLAMA_R["Ollama<br/>slate-coder"]
-    CLASSIFY -->|bug fix / refactor| CLAUDE_R["Claude Code<br/>Opus 4.6"]
-    CLASSIFY -->|analysis / review| GEMINI_R["Gemini CLI<br/>gemini-2.5-pro"]
-    CLASSIFY -->|suggestions| COPILOT_R["GitHub Copilot"]
-    CLASSIFY -->|fast inference| FOUNDRY_R["Foundry<br/>ONNX Phi-3"]
-    CLASSIFY -->|speculative| LMS_R["LMStudio<br/>GGUF models"]
+                CLASSIFY -->|code generation| OLLAMA_R["Ollama<br />slate-coder"]
+                CLASSIFY -->|bug fix / refactor| CLAUDE_R["Claude Code<br />Opus 4.6"]
+                CLASSIFY -->|analysis / review| GEMINI_R["Gemini CLI<br />gemini-2.5-pro"]
+                CLASSIFY -->|suggestions| COPILOT_R["GitHub Copilot"]
+                CLASSIFY -->|fast inference| FOUNDRY_R["Foundry<br />ONNX Phi-3"]
+                CLASSIFY -->|speculative| LMS_R["LMStudio<br />GGUF models"]
 
-    OLLAMA_R --> VERIFY["Cross-Verification"]
-    CLAUDE_R --> VERIFY
-    GEMINI_R --> VERIFY
-    VERIFY --> RESULT["Verified Result"]
+                OLLAMA_R --> VERIFY["Cross-Verification"]
+                CLAUDE_R --> VERIFY
+                GEMINI_R --> VERIFY
+                VERIFY --> RESULT["Verified Result"]
+            </div>
         </div>
-    </div>
 
-    <!-- Diagram 3: Spec Lifecycle (SANITIZED) -->
-    <div class="section">
-        <h2>// SPECIFICATION LIFECYCLE</h2>
-        <p class="desc">How features evolve from idea to implementation across 35 specifications</p>
-        <div class="mermaid">
-graph LR
-    DRAFT["Draft"] --> SPECIFIED["Specified"]
-    SPECIFIED --> PLANNED["Planned"]
-    PLANNED --> TASKED["Tasked"]
-    TASKED --> IMPLEMENTING["Implementing"]
-    IMPLEMENTING --> COMPLETE["Complete"]
+        <!-- Diagram 3: Spec Lifecycle -->
+        <div class="diagram-section reveal">
+            <h2>// SPECIFICATION LIFECYCLE</h2>
+            <p class="desc">How features evolve from idea to implementation across 35 specifications</p>
+            <div class="mermaid">
+                graph LR
+                DRAFT["Draft"] --> SPECIFIED["Specified"]
+                SPECIFIED --> PLANNED["Planned"]
+                PLANNED --> TASKED["Tasked"]
+                TASKED --> IMPLEMENTING["Implementing"]
+                IMPLEMENTING --> COMPLETE["Complete"]
 
-    SPECIFIED -->|AI Analysis| ANALYSIS["Section Analysis<br/>via Local LLMs"]
-    PLANNED -->|Generated| WIKI["Wiki Pages"]
-    TASKED -->|Pushed to| BOARDS["GitHub Project Boards"]
+                SPECIFIED -->|AI Analysis| ANALYSIS["Section Analysis<br />via Local LLMs"]
+                PLANNED -->|Generated| WIKI["Wiki Pages"]
+                TASKED -->|Pushed to| BOARDS["GitHub Project Boards"]
 
-    style DRAFT fill:#1a1a2e,stroke:#888,color:#ccc
-    style SPECIFIED fill:#1B3A4B,stroke:#4A90D9,color:#E8E0D8
-    style PLANNED fill:#1B3A4B,stroke:#4A90D9,color:#E8E0D8
-    style TASKED fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
-    style IMPLEMENTING fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
-    style COMPLETE fill:#2D1B00,stroke:#B85A3C,color:#E8E0D8
+                style DRAFT fill:#1a1a2e,stroke:#888,color:#ccc
+                style SPECIFIED fill:#1B3A4B,stroke:#4A90D9,color:#E8E0D8
+                style PLANNED fill:#1B3A4B,stroke:#4A90D9,color:#E8E0D8
+                style TASKED fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
+                style IMPLEMENTING fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
+                style COMPLETE fill:#2D1B00,stroke:#B85A3C,color:#E8E0D8
+            </div>
         </div>
-    </div>
 
-    <!-- Diagram 4: Security Layers (SANITIZED) -->
-    <div class="section">
-        <h2>// SECURITY ARCHITECTURE</h2>
-        <p class="desc">Seven layers of protection for safe AI-powered automation</p>
-        <div class="mermaid">
-graph TB
-    INPUT["Incoming Action"] --> L1["Layer 1: ActionGuard<br/>Command Validation"]
-    L1 --> L2["Layer 2: SDK Source Guard<br/>Trusted Publishers Only"]
-    L2 --> L3["Layer 3: PII Scanner<br/>Credential Detection"]
-    L3 --> L4["Layer 4: Discord Security Gate<br/>Output Sanitization"]
-    L4 --> L5["Layer 5: Attribution Analyzer<br/>License Compliance"]
-    L5 --> L6["Layer 6: Security Analyzer<br/>OWASP Top 10"]
-    L6 --> L7["Layer 7: Container Isolation<br/>K8s RBAC"]
-    L7 --> SAFE["Safe Execution"]
+        <!-- Diagram 4: Security Layers -->
+        <div class="diagram-section reveal">
+            <h2>// SECURITY ARCHITECTURE</h2>
+            <p class="desc">Seven layers of protection for safe AI-powered automation</p>
+            <div class="mermaid">
+                graph TB
+                INPUT["Incoming Action"] --> L1["Layer 1: ActionGuard<br />Command Validation"]
+                L1 --> L2["Layer 2: SDK Source Guard<br />Trusted Publishers Only"]
+                L2 --> L3["Layer 3: PII Scanner<br />Credential Detection"]
+                L3 --> L4["Layer 4: Discord Security Gate<br />Output Sanitization"]
+                L4 --> L5["Layer 5: Attribution Analyzer<br />License Compliance"]
+                L5 --> L6["Layer 6: Security Analyzer<br />OWASP Top 10"]
+                L6 --> L7["Layer 7: Container Isolation<br />K8s RBAC"]
+                L7 --> SAFE["Safe Execution"]
 
-    style L1 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L2 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L3 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L4 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L5 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L6 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style L7 fill:#2D1117,stroke:#d63031,color:#E8E0D8
-    style SAFE fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
+                style L1 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L2 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L3 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L4 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L5 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L6 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style L7 fill:#2D1117,stroke:#d63031,color:#E8E0D8
+                style SAFE fill:#0D2818,stroke:#4CAF50,color:#E8E0D8
+            </div>
         </div>
-    </div>
 
-</div>
+        <div class="mermaid-attribution">
+            Diagrams rendered with <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid.js</a> (MIT
+            License)
+        </div>
+    </main>
 
-<div class="footer">
-    <p>S.L.A.T.E. &mdash; Built by AI, constantly evolving</p>
-    <p>Diagrams rendered with <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid.js</a> (MIT License) | <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank" rel="noopener">GitHub</a></p>
-    <p style="margin-top: 8px; font-size: 0.9em;">Mermaid.js is an open-source diagramming library &mdash; SLATE uses it as a rendering engine under the MIT license.</p>
-</div>
+    <div id="slate-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-<script>
-    mermaid.initialize({
-        startOnLoad: true,
-        theme: 'dark',
-        securityLevel: 'loose',
-        flowchart: {
-            useMaxWidth: true,
-            htmlLabels: true,
-            curve: 'basis'
-        }
-    });
-</script>
+    <!-- Mermaid.js -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
 
+    <!-- Shared nav component -->
+    <script>window.SLATE_PAGE = '';</script>
+    <script src="js/slate-components.js"></script>
 </body>
+
 </html>

@@ -1,149 +1,661 @@
 <!DOCTYPE html>
 <!-- Modified: 2026-02-11T06:05:00Z | Author: COPILOT | Change: Create SLATE Getting Started lesson with installation walkthrough, agent overview, SDK modules, and hands-on exercises -->
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lesson 3: Getting Started with SLATE — SLATE Learn Center</title>
-    <meta name="description" content="Install SLATE, run your first agent, understand the SDK modules, and learn multi-agent orchestration.">
+    <meta name="description"
+        content="Install SLATE, run your first agent, understand the SDK modules, and learn multi-agent orchestration.">
     <link rel="icon" href="../assets/slate-logo-v2.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="../assets/slate-tokens.css">
+    <!-- v7.0 shared design system — 2026-02-11 | Gemini | Other AIs: add date+marker to your changes too -->
+    <link rel="stylesheet" href="../css/slate-v7.css">
     <style>
-        :root { --lesson-color: #4285F4; --lesson-color-dim: rgba(66,133,244,0.15); }
-        body { margin: 0; font-family: var(--font-sans, 'Inter', sans-serif); color: #E8DED0; background: var(--sl-surface, #0A0F1A); }
-        .lesson-container { max-width: 740px; margin: 0 auto; padding: 100px 24px 80px; }
-        .lesson-header { margin-bottom: 48px; }
-        .lesson-breadcrumb { font-size: 0.82rem; color: rgba(232,222,208,0.4); margin-bottom: 16px; }
-        .lesson-breadcrumb a { color: #B87333; text-decoration: none; }
-        .lesson-breadcrumb a:hover { text-decoration: underline; }
-        .lesson-label { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; background: var(--lesson-color-dim); color: var(--lesson-color); margin-bottom: 12px; }
-        .lesson-header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin: 0 0 12px; color: #E8DED0; }
-        .lesson-header p { font-size: 1.05rem; line-height: 1.6; color: rgba(232,222,208,0.6); margin: 0; }
-        .lesson-progress { margin-bottom: 40px; }
-        .lesson-progress-bar { height: 6px; border-radius: 3px; background: rgba(232,222,208,0.08); overflow: hidden; }
-        .lesson-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--lesson-color), #2a6dd4); transition: width 0.4s ease; }
-        .progress-label { font-size: 0.78rem; color: rgba(232,222,208,0.4); margin-top: 6px; display: block; }
-        .lesson-section { margin-bottom: 56px; padding-bottom: 40px; border-bottom: 1px solid rgba(184,115,51,0.1); }
-        .lesson-section:last-of-type { border-bottom: none; }
-        .section-title { font-size: 1.4rem; font-weight: 700; margin: 0 0 16px; color: #E8DED0; display: flex; align-items: center; gap: 10px; }
-        .section-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lesson-color-dim); color: var(--lesson-color); font-size: 0.82rem; font-weight: 700; flex-shrink: 0; }
-        .lesson-text { font-size: 0.95rem; line-height: 1.75; color: rgba(232,222,208,0.8); margin-bottom: 20px; }
-        .lesson-text strong { color: #E8DED0; }
-        .lesson-text ul, .lesson-text ol { padding-left: 24px; }
-        .lesson-text li { margin-bottom: 6px; }
-        .callout { padding: 20px 24px; border-radius: 10px; margin: 20px 0; border-left: 3px solid; }
-        .callout.info { background: rgba(66,133,244,0.08); border-color: #4285F4; }
-        .callout.warning { background: rgba(255,167,38,0.08); border-color: #FFA726; }
-        .callout.safety { background: rgba(229,57,53,0.08); border-color: #E53935; }
-        .callout.success { background: rgba(108,198,68,0.08); border-color: #6CC644; }
-        .callout-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
-        .callout.info .callout-title { color: #4285F4; }
-        .callout.warning .callout-title { color: #FFA726; }
-        .callout.safety .callout-title { color: #E53935; }
-        .callout.success .callout-title { color: #6CC644; }
-        .callout p, .callout ul { font-size: 0.88rem; color: rgba(232,222,208,0.7); line-height: 1.55; margin: 0; }
-        .callout ul { margin-top: 8px; }
+        :root {
+            --lesson-color: #4285F4;
+            --lesson-color-dim: rgba(66, 133, 244, 0.15);
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans, 'Inter', sans-serif);
+            color: #E8DED0;
+            background: var(--sl-surface, #0A0F1A);
+        }
+
+        .lesson-container {
+            max-width: 740px;
+            margin: 0 auto;
+            padding: 100px 24px 80px;
+        }
+
+        .lesson-header {
+            margin-bottom: 48px;
+        }
+
+        .lesson-breadcrumb {
+            font-size: 0.82rem;
+            color: rgba(232, 222, 208, 0.4);
+            margin-bottom: 16px;
+        }
+
+        .lesson-breadcrumb a {
+            color: #B85A3C;
+            text-decoration: none;
+        }
+
+        .lesson-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .lesson-label {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--lesson-color-dim);
+            color: var(--lesson-color);
+            margin-bottom: 12px;
+        }
+
+        .lesson-header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 800;
+            margin: 0 0 12px;
+            color: #E8DED0;
+        }
+
+        .lesson-header p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: rgba(232, 222, 208, 0.6);
+            margin: 0;
+        }
+
+        .lesson-progress {
+            margin-bottom: 40px;
+        }
+
+        .lesson-progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(232, 222, 208, 0.08);
+            overflow: hidden;
+        }
+
+        .lesson-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--lesson-color), #2a6dd4);
+            transition: width 0.4s ease;
+        }
+
+        .progress-label {
+            font-size: 0.78rem;
+            color: rgba(232, 222, 208, 0.4);
+            margin-top: 6px;
+            display: block;
+        }
+
+        .lesson-section {
+            margin-bottom: 56px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(184, 90, 60, 0.1);
+        }
+
+        .lesson-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0 0 16px;
+            color: #E8DED0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--lesson-color-dim);
+            color: var(--lesson-color);
+            font-size: 0.82rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .lesson-text {
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: rgba(232, 222, 208, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .lesson-text strong {
+            color: #E8DED0;
+        }
+
+        .lesson-text ul,
+        .lesson-text ol {
+            padding-left: 24px;
+        }
+
+        .lesson-text li {
+            margin-bottom: 6px;
+        }
+
+        .callout {
+            padding: 20px 24px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 3px solid;
+        }
+
+        .callout.info {
+            background: rgba(66, 133, 244, 0.08);
+            border-color: #4285F4;
+        }
+
+        .callout.warning {
+            background: rgba(255, 167, 38, 0.08);
+            border-color: #FFA726;
+        }
+
+        .callout.safety {
+            background: rgba(229, 57, 53, 0.08);
+            border-color: #E53935;
+        }
+
+        .callout.success {
+            background: rgba(108, 198, 68, 0.08);
+            border-color: #6CC644;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .callout.info .callout-title {
+            color: #4285F4;
+        }
+
+        .callout.warning .callout-title {
+            color: #FFA726;
+        }
+
+        .callout.safety .callout-title {
+            color: #E53935;
+        }
+
+        .callout.success .callout-title {
+            color: #6CC644;
+        }
+
+        .callout p,
+        .callout ul {
+            font-size: 0.88rem;
+            color: rgba(232, 222, 208, 0.7);
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .callout ul {
+            margin-top: 8px;
+        }
 
         /* Code blocks */
-        .code-block { background: rgba(10,15,26,0.7); border: 1px solid rgba(184,115,51,0.15); border-radius: 10px; padding: 20px; margin: 20px 0; position: relative; overflow-x: auto; }
-        .code-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(232,222,208,0.3); margin-bottom: 10px; display: block; }
-        .code-block pre { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.6; color: rgba(232,222,208,0.85); white-space: pre-wrap; word-wrap: break-word; }
-        .code-block .comment { color: rgba(108,198,68,0.6); }
-        .code-block .keyword { color: #4285F4; }
-        .code-block .string { color: #D4A27A; }
-        .code-block .cmd { color: #6CC644; }
+        .code-block {
+            background: rgba(10, 15, 26, 0.7);
+            border: 1px solid rgba(184, 90, 60, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .code-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(232, 222, 208, 0.3);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: rgba(232, 222, 208, 0.85);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-block .comment {
+            color: rgba(108, 198, 68, 0.6);
+        }
+
+        .code-block .keyword {
+            color: #4285F4;
+        }
+
+        .code-block .string {
+            color: #D4A27A;
+        }
+
+        .code-block .cmd {
+            color: #6CC644;
+        }
 
         /* Animated: Agent routing diagram */
-        .anim-diagram { background: rgba(42,45,47,0.4); border: 1px solid rgba(184,115,51,0.15); border-radius: 12px; padding: 32px; margin: 24px 0; position: relative; overflow: hidden; }
-        .diagram-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(232,222,208,0.3); margin-bottom: 16px; }
+        .anim-diagram {
+            background: rgba(42, 45, 47, 0.4);
+            border: 1px solid rgba(184, 90, 60, 0.15);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+            position: relative;
+            overflow: hidden;
+        }
 
-        .agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
-        .agent-card { padding: 16px; border-radius: 10px; text-align: center; opacity: 0; transform: translateY(20px); }
-        .anim-diagram.animate .agent-card { animation: agentPop 0.4s forwards; }
-        .agent-card:nth-child(1) { background: rgba(212,162,122,0.1); border: 1px solid rgba(212,162,122,0.3); animation-delay: 0.2s; }
-        .agent-card:nth-child(2) { background: rgba(108,198,68,0.1); border: 1px solid rgba(108,198,68,0.3); animation-delay: 0.4s; }
-        .agent-card:nth-child(3) { background: rgba(66,133,244,0.1); border: 1px solid rgba(66,133,244,0.3); animation-delay: 0.6s; }
-        .agent-card:nth-child(4) { background: rgba(229,57,53,0.1); border: 1px solid rgba(229,57,53,0.3); animation-delay: 0.8s; }
-        .agent-card:nth-child(5) { background: rgba(123,31,162,0.1); border: 1px solid rgba(123,31,162,0.3); animation-delay: 1.0s; }
-        .agent-card:nth-child(6) { background: rgba(255,167,38,0.1); border: 1px solid rgba(255,167,38,0.3); animation-delay: 1.2s; }
-        .agent-icon { font-size: 1.8rem; margin-bottom: 8px; }
-        .agent-name { font-size: 0.78rem; font-weight: 700; color: #E8DED0; }
-        .agent-role { font-size: 0.68rem; color: rgba(232,222,208,0.5); margin-top: 2px; }
+        .diagram-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(232, 222, 208, 0.3);
+            margin-bottom: 16px;
+        }
 
-        @keyframes agentPop { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .agent-card {
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .anim-diagram.animate .agent-card {
+            animation: agentPop 0.4s forwards;
+        }
+
+        .agent-card:nth-child(1) {
+            background: rgba(212, 162, 122, 0.1);
+            border: 1px solid rgba(212, 162, 122, 0.3);
+            animation-delay: 0.2s;
+        }
+
+        .agent-card:nth-child(2) {
+            background: rgba(108, 198, 68, 0.1);
+            border: 1px solid rgba(108, 198, 68, 0.3);
+            animation-delay: 0.4s;
+        }
+
+        .agent-card:nth-child(3) {
+            background: rgba(66, 133, 244, 0.1);
+            border: 1px solid rgba(66, 133, 244, 0.3);
+            animation-delay: 0.6s;
+        }
+
+        .agent-card:nth-child(4) {
+            background: rgba(229, 57, 53, 0.1);
+            border: 1px solid rgba(229, 57, 53, 0.3);
+            animation-delay: 0.8s;
+        }
+
+        .agent-card:nth-child(5) {
+            background: rgba(123, 31, 162, 0.1);
+            border: 1px solid rgba(123, 31, 162, 0.3);
+            animation-delay: 1.0s;
+        }
+
+        .agent-card:nth-child(6) {
+            background: rgba(255, 167, 38, 0.1);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+            animation-delay: 1.2s;
+        }
+
+        .agent-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .agent-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #E8DED0;
+        }
+
+        .agent-role {
+            font-size: 0.68rem;
+            color: rgba(232, 222, 208, 0.5);
+            margin-top: 2px;
+        }
+
+        @keyframes agentPop {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
         /* Module grid */
-        .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
-        .module-card { padding: 16px; background: rgba(42,45,47,0.3); border: 1px solid rgba(184,115,51,0.12); border-radius: 10px; }
-        .module-name { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #4285F4; margin-bottom: 4px; }
-        .module-desc { font-size: 0.78rem; color: rgba(232,222,208,0.6); line-height: 1.4; }
+        .module-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .module-card {
+            padding: 16px;
+            background: rgba(42, 45, 47, 0.3);
+            border: 1px solid rgba(184, 90, 60, 0.12);
+            border-radius: 10px;
+        }
+
+        .module-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #4285F4;
+            margin-bottom: 4px;
+        }
+
+        .module-desc {
+            font-size: 0.78rem;
+            color: rgba(232, 222, 208, 0.6);
+            line-height: 1.4;
+        }
 
         /* Step list */
-        .step-list { list-style: none; padding: 0; margin: 20px 0; counter-reset: steps; }
-        .step-list li { counter-increment: steps; padding: 16px 16px 16px 56px; background: rgba(42,45,47,0.2); border: 1px solid rgba(184,115,51,0.08); border-radius: 10px; margin-bottom: 8px; position: relative; font-size: 0.9rem; color: rgba(232,222,208,0.8); line-height: 1.5; }
-        .step-list li::before { content: counter(steps); position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--lesson-color-dim); color: var(--lesson-color); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; }
+        .step-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            counter-reset: steps;
+        }
 
-        .section-complete-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; background: transparent; border: 1px solid rgba(184,115,51,0.3); color: rgba(232,222,208,0.6); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.3s; }
-        .section-complete-btn:hover { border-color: var(--lesson-color); color: var(--lesson-color); }
-        .section-complete-btn.completed { background: rgba(66,133,244,0.1); border-color: #4285F4; color: #4285F4; cursor: default; }
+        .step-list li {
+            counter-increment: steps;
+            padding: 16px 16px 16px 56px;
+            background: rgba(42, 45, 47, 0.2);
+            border: 1px solid rgba(184, 90, 60, 0.08);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            position: relative;
+            font-size: 0.9rem;
+            color: rgba(232, 222, 208, 0.8);
+            line-height: 1.5;
+        }
 
-        .quiz { background: rgba(42,45,47,0.3); border: 1px solid rgba(184,115,51,0.15); border-radius: 12px; padding: 28px; margin: 28px 0; }
-        .quiz h3 { margin: 0 0 16px; font-size: 1rem; color: #E8DED0; }
-        .quiz-question { margin-bottom: 20px; }
-        .quiz-question p { font-size: 0.9rem; color: rgba(232,222,208,0.8); margin: 0 0 10px; font-weight: 500; }
-        .quiz-option { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; transition: background 0.2s; }
-        .quiz-option:hover { background: rgba(66,133,244,0.06); }
-        .quiz-option input { accent-color: #4285F4; }
-        .quiz-option label { font-size: 0.88rem; color: rgba(232,222,208,0.7); cursor: pointer; }
-        .quiz-feedback { font-size: 0.82rem; margin-top: 6px; }
-        .quiz-feedback.correct { color: #6CC644; } .quiz-feedback.incorrect { color: #E53935; } .quiz-feedback.warning { color: #FFA726; }
-        .quiz-result { font-size: 1rem; font-weight: 700; margin-top: 16px; }
-        .quiz-result.pass { color: #6CC644; } .quiz-result.partial { color: #FFA726; } .quiz-result.fail { color: #E53935; }
-        .quiz-submit { margin-top: 16px; padding: 10px 24px; background: #4285F4; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-        .quiz-submit:hover { background: #3275e4; }
-        .quiz-question.correct { border-left: 3px solid #6CC644; padding-left: 12px; }
-        .quiz-question.incorrect { border-left: 3px solid #E53935; padding-left: 12px; }
+        .step-list li::before {
+            content: counter(steps);
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--lesson-color-dim);
+            color: var(--lesson-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
 
-        .lesson-nav { display: flex; justify-content: space-between; align-items: center; padding: 32px 0; border-top: 1px solid rgba(184,115,51,0.1); margin-top: 20px; }
-        .lesson-nav a { color: #B87333; text-decoration: none; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
-        .lesson-nav a:hover { text-decoration: underline; }
+        .section-complete-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid rgba(184, 90, 60, 0.3);
+            color: rgba(232, 222, 208, 0.6);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
 
-        .issue-fab { position: fixed; bottom: 24px; right: 24px; width: 52px; height: 52px; border-radius: 50%; background: rgba(184,115,51,0.9); border: none; cursor: pointer; color: #fff; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.4); transition: transform 0.2s, background 0.2s; z-index: 999; }
-        .issue-fab:hover { transform: scale(1.1); background: #B87333; }
+        .section-complete-btn:hover {
+            border-color: var(--lesson-color);
+            color: var(--lesson-color);
+        }
+
+        .section-complete-btn.completed {
+            background: rgba(66, 133, 244, 0.1);
+            border-color: #4285F4;
+            color: #4285F4;
+            cursor: default;
+        }
+
+        .quiz {
+            background: rgba(42, 45, 47, 0.3);
+            border: 1px solid rgba(184, 90, 60, 0.15);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 28px 0;
+        }
+
+        .quiz h3 {
+            margin: 0 0 16px;
+            font-size: 1rem;
+            color: #E8DED0;
+        }
+
+        .quiz-question {
+            margin-bottom: 20px;
+        }
+
+        .quiz-question p {
+            font-size: 0.9rem;
+            color: rgba(232, 222, 208, 0.8);
+            margin: 0 0 10px;
+            font-weight: 500;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: rgba(66, 133, 244, 0.06);
+        }
+
+        .quiz-option input {
+            accent-color: #4285F4;
+        }
+
+        .quiz-option label {
+            font-size: 0.88rem;
+            color: rgba(232, 222, 208, 0.7);
+            cursor: pointer;
+        }
+
+        .quiz-feedback {
+            font-size: 0.82rem;
+            margin-top: 6px;
+        }
+
+        .quiz-feedback.correct {
+            color: #6CC644;
+        }
+
+        .quiz-feedback.incorrect {
+            color: #E53935;
+        }
+
+        .quiz-feedback.warning {
+            color: #FFA726;
+        }
+
+        .quiz-result {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 16px;
+        }
+
+        .quiz-result.pass {
+            color: #6CC644;
+        }
+
+        .quiz-result.partial {
+            color: #FFA726;
+        }
+
+        .quiz-result.fail {
+            color: #E53935;
+        }
+
+        .quiz-submit {
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: #4285F4;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .quiz-submit:hover {
+            background: #3275e4;
+        }
+
+        .quiz-question.correct {
+            border-left: 3px solid #6CC644;
+            padding-left: 12px;
+        }
+
+        .quiz-question.incorrect {
+            border-left: 3px solid #E53935;
+            padding-left: 12px;
+        }
+
+        .lesson-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 32px 0;
+            border-top: 1px solid rgba(184, 90, 60, 0.1);
+            margin-top: 20px;
+        }
+
+        .lesson-nav a {
+            color: #B85A3C;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lesson-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .issue-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(184, 90, 60, 0.9);
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s, background 0.2s;
+            z-index: 999;
+        }
+
+        .issue-fab:hover {
+            transform: scale(1.1);
+            background: #B85A3C;
+        }
 
         @media (max-width: 640px) {
-            .lesson-container { padding: 90px 16px 60px; }
-            .module-grid { grid-template-columns: 1fr; }
-            .agent-grid { grid-template-columns: repeat(2, 1fr); }
+            .lesson-container {
+                padding: 90px 16px 60px;
+            }
+
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .agent-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
     </style>
 </head>
+
 <body>
-    <nav class="nav"><div class="nav-inner">
-        <a class="nav-brand" href="../index.html"><img src="../assets/slate-logo-v2.svg" alt="SLATE" width="32" height="32"><span>S.L.A.T.E.</span></a>
-        <ul class="nav-links">
-            <li><a href="../index.html">Home</a></li>
-            <li><a href="index.html" class="active">Learn</a></li>
-            <li><a href="../architecture.html">Architecture</a></li>
-            <li><a href="../status.html">Status</a></li>
-        </ul>
-    </div></nav>
-    <div class="slate-blueprint-bg"></div>
-    <div class="slate-top-accent"></div>
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
 
     <main class="lesson-container">
         <div class="lesson-header">
             <div class="lesson-breadcrumb"><a href="index.html">Learn Center</a> → Lesson 3</div>
             <span class="lesson-label">Lesson 3 • Intermediate</span>
             <h1>Getting Started with SLATE</h1>
-            <p>Install the framework, understand the agent system, explore SDK modules, and run your first multi-agent orchestration.</p>
+            <p>Install the framework, understand the agent system, explore SDK modules, and run your first multi-agent
+                orchestration.</p>
         </div>
 
         <div class="lesson-progress">
-            <div class="lesson-progress-bar"><div class="lesson-progress-fill" data-lesson="slate-start" style="width: 0%"></div></div>
+            <div class="lesson-progress-bar">
+                <div class="lesson-progress-fill" data-lesson="slate-start" style="width: 0%"></div>
+            </div>
             <span class="progress-label" data-lesson="slate-start">0% Complete</span>
         </div>
 
@@ -151,92 +663,133 @@
         <section class="lesson-section">
             <h2 class="section-title"><span class="section-num">1</span> What is SLATE?</h2>
             <div class="lesson-text">
-                <p><strong>S.L.A.T.E.</strong> stands for <strong>Synchronized Living Architecture for Transformation and Evolution</strong>. It's a local-first AI agent orchestration framework that runs entirely on your own machine — no cloud dependency, no data leaving your system.</p>
+                <p><strong>S.L.A.T.E.</strong> stands for <strong>Synchronized Living Architecture for Transformation
+                        and Evolution</strong>. It's a local-first AI agent orchestration framework that runs entirely
+                    on your own machine — no cloud dependency, no data leaving your system.</p>
                 <p>Key principles:</p>
                 <ul>
-                    <li><strong>Local-first</strong> — Everything runs on 127.0.0.1. Your data never leaves your machine.</li>
+                    <li><strong>Local-first</strong> — Everything runs on 127.0.0.1. Your data never leaves your
+                        machine.</li>
                     <li><strong>Multi-agent</strong> — Multiple specialized AI agents collaborate on complex tasks.</li>
-                    <li><strong>Self-healing</strong> — The system monitors itself and recovers from failures automatically.</li>
-                    <li><strong>Security-by-default</strong> — ActionGuard, PII scanning, and SDK Source Guard are always active.</li>
+                    <li><strong>Self-healing</strong> — The system monitors itself and recovers from failures
+                        automatically.</li>
+                    <li><strong>Security-by-default</strong> — ActionGuard, PII scanning, and SDK Source Guard are
+                        always active.</li>
                 </ul>
             </div>
 
             <div class="callout info">
                 <div class="callout-title">💡 Why Local-First Matters</div>
-                <p>Unlike cloud AI services, SLATE never sends your code, data, or prompts to external servers (unless you explicitly use a cloud provider). This means:<br>
-                • Your proprietary code stays private<br>
-                • No per-token API costs for local inference<br>
-                • Works offline — no internet required for core features<br>
-                • Full control over what AI models run and how</p>
+                <p>Unlike cloud AI services, SLATE never sends your code, data, or prompts to external servers (unless
+                    you explicitly use a cloud provider). This means:<br>
+                    • Your proprietary code stays private<br>
+                    • No per-token API costs for local inference<br>
+                    • Works offline — no internet required for core features<br>
+                    • Full control over what AI models run and how</p>
             </div>
 
-            <button class="section-complete-btn" data-lesson="slate-start" data-section="what-is">Mark Section Complete</button>
+            <button class="section-complete-btn" data-lesson="slate-start" data-section="what-is">Mark Section
+                Complete</button>
         </section>
 
         <!-- SECTION 2: Installation -->
         <section class="lesson-section">
             <h2 class="section-title"><span class="section-num">2</span> Installation</h2>
             <div class="lesson-text">
-                <p>Getting SLATE up and running requires Python 3.11+, Ollama (for local LLM inference), and optionally Docker/Kubernetes for containerized deployment.</p>
+                <p>Getting SLATE up and running requires Python 3.11+, Ollama (for local LLM inference), and optionally
+                    Docker/Kubernetes for containerized deployment.</p>
             </div>
 
             <ol class="step-list">
-                <li><strong>Clone the repository</strong><br><code>git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git</code></li>
+                <li><strong>Clone the
+                        repository</strong><br><code>git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git</code>
+                </li>
                 <li><strong>Create a virtual environment</strong><br><code>python -m venv .venv</code></li>
-                <li><strong>Activate it</strong><br>Windows: <code>.venv\Scripts\activate</code><br>Linux/macOS: <code>source .venv/bin/activate</code></li>
+                <li><strong>Activate it</strong><br>Windows: <code>.venv\Scripts\activate</code><br>Linux/macOS:
+                    <code>source .venv/bin/activate</code></li>
                 <li><strong>Install dependencies</strong><br><code>pip install -e .</code></li>
                 <li><strong>Run a health check</strong><br><code>python slate/slate_status.py --quick</code></li>
-                <li><strong>Install Ollama</strong> from <a href="https://ollama.com" style="color:#4285F4">ollama.com</a> — required for local AI inference</li>
+                <li><strong>Install Ollama</strong> from <a href="https://ollama.com"
+                        style="color:#4285F4">ollama.com</a> — required for local AI inference</li>
             </ol>
 
             <div class="callout success">
                 <div class="callout-title">✓ Expected Output</div>
                 <p>After running the health check, you should see:<br>
-                <code style="font-size:0.82rem">✅ Python 3.11+  ✅ Virtual Env  ✅ Ollama  ✅ ChromaDB</code><br>
-                Some integrations (GPU, Kubernetes) may show as inactive if not configured.</p>
+                    <code style="font-size:0.82rem">✅ Python 3.11+  ✅ Virtual Env  ✅ Ollama  ✅ ChromaDB</code><br>
+                    Some integrations (GPU, Kubernetes) may show as inactive if not configured.
+                </p>
             </div>
 
-            <button class="section-complete-btn" data-lesson="slate-start" data-section="install">Mark Section Complete</button>
+            <button class="section-complete-btn" data-lesson="slate-start" data-section="install">Mark Section
+                Complete</button>
         </section>
 
         <!-- SECTION 3: The Agent System -->
         <section class="lesson-section">
             <h2 class="section-title"><span class="section-num">3</span> The Agent System</h2>
             <div class="lesson-text">
-                <p>SLATE uses specialized AI agents, each designed for a specific type of work. Tasks are automatically routed to the best agent using pattern matching.</p>
+                <p>SLATE uses specialized AI agents, each designed for a specific type of work. Tasks are automatically
+                    routed to the best agent using pattern matching.</p>
             </div>
 
             <!-- Animated: Agent Grid -->
             <div class="anim-diagram">
                 <div class="diagram-label">▸ Animated: SLATE Agent Roster</div>
                 <div class="agent-grid">
-                    <div class="agent-card"><div class="agent-icon">⚡</div><div class="agent-name">ALPHA</div><div class="agent-role">Coding Agent</div></div>
-                    <div class="agent-card"><div class="agent-icon">🧪</div><div class="agent-name">BETA</div><div class="agent-role">Testing Agent</div></div>
-                    <div class="agent-card"><div class="agent-icon">🔬</div><div class="agent-name">GAMMA</div><div class="agent-role">Planning Agent</div></div>
-                    <div class="agent-card"><div class="agent-icon">🔗</div><div class="agent-name">DELTA</div><div class="agent-role">External Bridge</div></div>
-                    <div class="agent-card"><div class="agent-icon">🤖</div><div class="agent-name">COPILOT</div><div class="agent-role">Orchestrator</div></div>
-                    <div class="agent-card"><div class="agent-icon">🛡️</div><div class="agent-name">ActionGuard</div><div class="agent-role">Security Gate</div></div>
+                    <div class="agent-card">
+                        <div class="agent-icon">⚡</div>
+                        <div class="agent-name">ALPHA</div>
+                        <div class="agent-role">Coding Agent</div>
+                    </div>
+                    <div class="agent-card">
+                        <div class="agent-icon">🧪</div>
+                        <div class="agent-name">BETA</div>
+                        <div class="agent-role">Testing Agent</div>
+                    </div>
+                    <div class="agent-card">
+                        <div class="agent-icon">🔬</div>
+                        <div class="agent-name">GAMMA</div>
+                        <div class="agent-role">Planning Agent</div>
+                    </div>
+                    <div class="agent-card">
+                        <div class="agent-icon">🔗</div>
+                        <div class="agent-name">DELTA</div>
+                        <div class="agent-role">External Bridge</div>
+                    </div>
+                    <div class="agent-card">
+                        <div class="agent-icon">🤖</div>
+                        <div class="agent-name">COPILOT</div>
+                        <div class="agent-role">Orchestrator</div>
+                    </div>
+                    <div class="agent-card">
+                        <div class="agent-icon">🛡️</div>
+                        <div class="agent-name">ActionGuard</div>
+                        <div class="agent-role">Security Gate</div>
+                    </div>
                 </div>
             </div>
 
             <div class="callout info">
                 <div class="callout-title">How Routing Works</div>
                 <p>When a task arrives, SLATE classifies it by keyword patterns:<br>
-                • "implement", "code", "build", "fix" → <strong>ALPHA</strong> (Coding)<br>
-                • "test", "validate", "verify" → <strong>BETA</strong> (Testing)<br>
-                • "analyze", "plan", "research" → <strong>GAMMA</strong> (Planning)<br>
-                • "complex", "multi-step" → <strong>COPILOT</strong> (Full Orchestration)<br><br>
-                Every task passes through <strong>ActionGuard</strong> before execution.</p>
+                    • "implement", "code", "build", "fix" → <strong>ALPHA</strong> (Coding)<br>
+                    • "test", "validate", "verify" → <strong>BETA</strong> (Testing)<br>
+                    • "analyze", "plan", "research" → <strong>GAMMA</strong> (Planning)<br>
+                    • "complex", "multi-step" → <strong>COPILOT</strong> (Full Orchestration)<br><br>
+                    Every task passes through <strong>ActionGuard</strong> before execution.</p>
             </div>
 
-            <button class="section-complete-btn" data-lesson="slate-start" data-section="agents">Mark Section Complete</button>
+            <button class="section-complete-btn" data-lesson="slate-start" data-section="agents">Mark Section
+                Complete</button>
         </section>
 
         <!-- SECTION 4: SDK Modules -->
         <section class="lesson-section">
             <h2 class="section-title"><span class="section-num">4</span> SDK Modules Overview</h2>
             <div class="lesson-text">
-                <p>SLATE's SDK is organized into focused modules under the <code>slate/</code> directory. Here are the most important ones:</p>
+                <p>SLATE's SDK is organized into focused modules under the <code>slate/</code> directory. Here are the
+                    most important ones:</p>
             </div>
 
             <div class="module-grid">
@@ -289,7 +842,8 @@
 <span class="cmd">python</span> slate/action_guard.py --scan</pre>
             </div>
 
-            <button class="section-complete-btn" data-lesson="slate-start" data-section="sdk">Mark Section Complete</button>
+            <button class="section-complete-btn" data-lesson="slate-start" data-section="sdk">Mark Section
+                Complete</button>
         </section>
 
         <!-- SECTION 5: Knowledge Check -->
@@ -300,40 +854,55 @@
 
                 <div class="quiz-question">
                     <p>1. What does "local-first" mean in SLATE?</p>
-                    <div class="quiz-option"><input type="radio" name="q1" id="q1a" data-correct="true"><label for="q1a">Everything runs on your own machine (127.0.0.1) — data never leaves your system by default</label></div>
-                    <div class="quiz-option"><input type="radio" name="q1" id="q1b" data-correct="false"><label for="q1b">It runs locally first, then uploads results to the cloud</label></div>
-                    <div class="quiz-option"><input type="radio" name="q1" id="q1c" data-correct="false"><label for="q1c">It saves files to your local disk before processing them online</label></div>
+                    <div class="quiz-option"><input type="radio" name="q1" id="q1a" data-correct="true"><label
+                            for="q1a">Everything runs on your own machine (127.0.0.1) — data never leaves your system by
+                            default</label></div>
+                    <div class="quiz-option"><input type="radio" name="q1" id="q1b" data-correct="false"><label
+                            for="q1b">It runs locally first, then uploads results to the cloud</label></div>
+                    <div class="quiz-option"><input type="radio" name="q1" id="q1c" data-correct="false"><label
+                            for="q1c">It saves files to your local disk before processing them online</label></div>
                     <div class="quiz-feedback"></div>
                 </div>
 
                 <div class="quiz-question">
                     <p>2. Which agent handles coding tasks like "implement a feature" or "fix a bug"?</p>
-                    <div class="quiz-option"><input type="radio" name="q2" id="q2a" data-correct="false"><label for="q2a">GAMMA</label></div>
-                    <div class="quiz-option"><input type="radio" name="q2" id="q2b" data-correct="true"><label for="q2b">ALPHA</label></div>
-                    <div class="quiz-option"><input type="radio" name="q2" id="q2c" data-correct="false"><label for="q2c">DELTA</label></div>
+                    <div class="quiz-option"><input type="radio" name="q2" id="q2a" data-correct="false"><label
+                            for="q2a">GAMMA</label></div>
+                    <div class="quiz-option"><input type="radio" name="q2" id="q2b" data-correct="true"><label
+                            for="q2b">ALPHA</label></div>
+                    <div class="quiz-option"><input type="radio" name="q2" id="q2c" data-correct="false"><label
+                            for="q2c">DELTA</label></div>
                     <div class="quiz-feedback"></div>
                 </div>
 
                 <div class="quiz-question">
                     <p>3. What is ActionGuard's role in SLATE?</p>
-                    <div class="quiz-option"><input type="radio" name="q3" id="q3a" data-correct="false"><label for="q3a">It manages GPU memory allocation</label></div>
-                    <div class="quiz-option"><input type="radio" name="q3" id="q3b" data-correct="false"><label for="q3b">It routes tasks to the correct agent</label></div>
-                    <div class="quiz-option"><input type="radio" name="q3" id="q3c" data-correct="true"><label for="q3c">It intercepts and blocks dangerous commands and patterns before execution</label></div>
+                    <div class="quiz-option"><input type="radio" name="q3" id="q3a" data-correct="false"><label
+                            for="q3a">It manages GPU memory allocation</label></div>
+                    <div class="quiz-option"><input type="radio" name="q3" id="q3b" data-correct="false"><label
+                            for="q3b">It routes tasks to the correct agent</label></div>
+                    <div class="quiz-option"><input type="radio" name="q3" id="q3c" data-correct="true"><label
+                            for="q3c">It intercepts and blocks dangerous commands and patterns before execution</label>
+                    </div>
                     <div class="quiz-feedback"></div>
                 </div>
 
                 <div class="quiz-question">
                     <p>4. Which command checks SLATE's system health?</p>
-                    <div class="quiz-option"><input type="radio" name="q4" id="q4a" data-correct="false"><label for="q4a">python slate/slate_workflow_manager.py --status</label></div>
-                    <div class="quiz-option"><input type="radio" name="q4" id="q4b" data-correct="true"><label for="q4b">python slate/slate_status.py --quick</label></div>
-                    <div class="quiz-option"><input type="radio" name="q4" id="q4c" data-correct="false"><label for="q4c">python slate/ml_orchestrator.py --status</label></div>
+                    <div class="quiz-option"><input type="radio" name="q4" id="q4a" data-correct="false"><label
+                            for="q4a">python slate/slate_workflow_manager.py --status</label></div>
+                    <div class="quiz-option"><input type="radio" name="q4" id="q4b" data-correct="true"><label
+                            for="q4b">python slate/slate_status.py --quick</label></div>
+                    <div class="quiz-option"><input type="radio" name="q4" id="q4c" data-correct="false"><label
+                            for="q4c">python slate/ml_orchestrator.py --status</label></div>
                     <div class="quiz-feedback"></div>
                 </div>
 
                 <button class="quiz-submit" onclick="SlateQuiz.check('quiz-slate-start')">Check Answers</button>
                 <div class="quiz-result"></div>
             </div>
-            <button class="section-complete-btn" data-lesson="slate-start" data-section="quiz">Mark Section Complete</button>
+            <button class="section-complete-btn" data-lesson="slate-start" data-section="quiz">Mark Section
+                Complete</button>
         </section>
 
         <div class="lesson-nav">
@@ -343,6 +912,12 @@
     </main>
 
     <button class="issue-fab" onclick="openIssueModal()" title="Report an issue">⚑</button>
+
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
+
+    <script>window.SLATE_PAGE = 'learn'; window.SLATE_SUBDIR = true;</script>
+    <script src="../js/slate-components.js"></script>
     <script src="learn-common.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -350,4 +925,5 @@
         });
     </script>
 </body>
+
 </html>

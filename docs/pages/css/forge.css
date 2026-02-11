@@ -14,7 +14,7 @@
     --forge-accent: #98C1D9;
     --forge-surface: #0A0A0A;
     --forge-surface-elevated: #1A1A1A;
-    --forge-text: #E7E0D8;
+    --forge-text: #E8E2DE;
     --forge-text-dim: #78716C;
     --forge-jewel-active: #22C55E;
     --forge-jewel-pending: #D4A054;
@@ -23,8 +23,8 @@
     --forge-glass-bg: rgba(26, 26, 26, 0.75);
     --forge-glass-border: rgba(184, 90, 60, 0.2);
     --forge-glass-blur: 12px;
-    --forge-font-display: 'Segoe UI', 'Inter', system-ui, sans-serif;
-    --forge-font-mono: 'Consolas', 'JetBrains Mono', monospace;
+    --forge-font-display: 'Inter', system-ui, -apple-system, sans-serif;
+    --forge-font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */

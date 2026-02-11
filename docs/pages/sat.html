@@ -3,13 +3,17 @@
 <!-- Modified: 2026-02-11T00:00:00Z | Author: Claude Opus 4.6 | Change: SLATE Analysis Token — interactive benchmark page -->
 <!-- DEPRECATED: 2026-02-11 | Reason: SAT page deprecated per operator directive. Traffic analytics functionality migrated to slate_analytics.py and dashboard /api/analytics endpoints. -->
 <!-- SECURITY: All analysis runs client-side. No data leaves the browser. No telemetry. No tracking. -->
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SLATE Analysis Token — Free, objective system benchmark. Compare your development workflow against the SLATE reference system with zero sugar coating.">
+    <meta name="description"
+        content="SLATE Analysis Token — Free, objective system benchmark. Compare your development workflow against the SLATE reference system with zero sugar coating.">
     <meta name="robots" content="index, follow">
     <title>S.L.A.T.E. Analysis Token — Free System Benchmark</title>
     <link rel="stylesheet" href="assets/slate-tokens.css">
+    <!-- v7.0 shared design system — 2026-02-11 | Gemini | Other AIs: add date+marker to your changes too -->
+    <link rel="stylesheet" href="css/slate-v7.css">
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <style>
         /* ═══ SAT PAGE LAYOUT ═══ */
@@ -19,12 +23,25 @@
             padding: var(--space-3xl) 0 var(--space-2xl);
         }
 
-        .sat-screen { display: none; }
-        .sat-screen.active { display: block; animation: satFadeIn 0.4s var(--ease-decelerate); }
+        .sat-screen {
+            display: none;
+        }
+
+        .sat-screen.active {
+            display: block;
+            animation: satFadeIn 0.4s var(--ease-decelerate);
+        }
 
         @keyframes satFadeIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* ═══ HEADER ═══ */
@@ -32,6 +49,7 @@
             text-align: center;
             margin-bottom: var(--space-2xl);
         }
+
         .sat-header h1 {
             font-family: var(--font-mono);
             font-size: 1.4rem;
@@ -40,12 +58,14 @@
             text-transform: uppercase;
             margin-bottom: var(--space-xs);
         }
+
         .sat-header .doctrine {
             font-family: var(--font-mono);
             font-size: 0.8rem;
             color: var(--sl-on-surface-dim);
             letter-spacing: 4px;
         }
+
         .sat-version {
             font-family: var(--font-mono);
             font-size: 0.7rem;
@@ -61,6 +81,7 @@
             padding: var(--space-lg);
             margin-bottom: var(--space-md);
         }
+
         .consent-block h2 {
             font-family: var(--font-mono);
             font-size: 0.95rem;
@@ -68,24 +89,32 @@
             margin-bottom: var(--space-sm);
             letter-spacing: 1px;
         }
-        .consent-block p, .consent-block li {
+
+        .consent-block p,
+        .consent-block li {
             font-size: 0.88rem;
             color: var(--sl-on-surface-variant);
             line-height: 1.7;
         }
+
         .consent-block ul {
             list-style: none;
             padding: 0;
         }
+
         .consent-block ul li::before {
             content: '▸ ';
             color: var(--sl-copper);
         }
+
         .consent-warning {
             border-color: var(--sl-copper) !important;
-            background: rgba(184, 115, 51, 0.04) !important;
+            background: rgba(184, 90, 60, 0.04) !important;
         }
-        .consent-warning h2 { color: var(--sl-copper) !important; }
+
+        .consent-warning h2 {
+            color: var(--sl-copper) !important;
+        }
 
         /* ═══ BUTTONS ═══ */
         .sat-btn {
@@ -100,26 +129,32 @@
             letter-spacing: 1px;
             transition: all var(--duration-normal) var(--ease-standard);
         }
+
         .sat-btn:hover {
-            background: rgba(184, 115, 51, 0.12);
+            background: rgba(184, 90, 60, 0.12);
             box-shadow: var(--shadow-copper-glow);
         }
+
         .sat-btn-primary {
-            background: rgba(184, 115, 51, 0.15);
+            background: rgba(184, 90, 60, 0.15);
             border-color: var(--sl-copper);
         }
+
         .sat-btn-primary:hover {
-            background: rgba(184, 115, 51, 0.25);
+            background: rgba(184, 90, 60, 0.25);
         }
+
         .sat-btn-decline {
             border-color: var(--sl-stone-mid);
             color: var(--sl-on-surface-dim);
         }
+
         .sat-btn-decline:hover {
             border-color: var(--sl-on-surface-dim);
             background: rgba(90, 94, 98, 0.1);
             box-shadow: none;
         }
+
         .sat-btn-row {
             display: flex;
             gap: var(--space-md);
@@ -135,6 +170,7 @@
             padding: var(--space-lg);
             margin-bottom: var(--space-md);
         }
+
         .q-section h3 {
             font-family: var(--font-mono);
             font-size: 0.85rem;
@@ -142,13 +178,17 @@
             margin-bottom: var(--space-sm);
             letter-spacing: 1px;
         }
+
         .q-section label {
             display: block;
             font-size: 0.82rem;
             color: var(--sl-on-surface-variant);
             margin-bottom: var(--space-xs);
         }
-        .q-section select, .q-section input[type="text"], .q-section input[type="number"] {
+
+        .q-section select,
+        .q-section input[type="text"],
+        .q-section input[type="number"] {
             width: 100%;
             padding: 8px 12px;
             background: var(--sl-surface-variant);
@@ -160,18 +200,28 @@
             margin-bottom: var(--space-sm);
             transition: border-color var(--duration-fast);
         }
-        .q-section select:focus, .q-section input:focus {
+
+        .q-section select:focus,
+        .q-section input:focus {
             outline: none;
             border-color: var(--sl-copper);
         }
-        .q-section select option { background: var(--sl-surface-variant); }
+
+        .q-section select option {
+            background: var(--sl-surface-variant);
+        }
 
         .q-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: var(--space-sm);
         }
-        @media (max-width: 600px) { .q-row { grid-template-columns: 1fr; } }
+
+        @media (max-width: 600px) {
+            .q-row {
+                grid-template-columns: 1fr;
+            }
+        }
 
         .q-check {
             display: flex;
@@ -179,12 +229,17 @@
             gap: var(--space-sm);
             margin-bottom: var(--space-xs);
         }
+
         .q-check input[type="checkbox"] {
             accent-color: var(--sl-copper);
             width: 16px;
             height: 16px;
         }
-        .q-check label { margin-bottom: 0; }
+
+        .q-check label {
+            margin-bottom: 0;
+        }
+
         .q-hint {
             font-size: 0.72rem;
             color: var(--sl-stone-vein);
@@ -200,6 +255,7 @@
             margin-bottom: var(--space-xl);
             overflow: hidden;
         }
+
         .progress-fill {
             height: 100%;
             background: linear-gradient(90deg, var(--sl-copper-dark), var(--sl-copper));
@@ -212,19 +268,27 @@
             text-align: center;
             padding: var(--space-3xl) 0;
         }
+
         .processing-anim .gear {
             display: inline-block;
             font-size: 2.5rem;
             animation: gearSpin 2s linear infinite;
             color: var(--sl-copper);
         }
-        @keyframes gearSpin { to { transform: rotate(360deg); } }
+
+        @keyframes gearSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
         .processing-anim p {
             font-family: var(--font-mono);
             font-size: 0.82rem;
             color: var(--sl-on-surface-dim);
             margin-top: var(--space-md);
         }
+
         .processing-log {
             font-family: var(--font-mono);
             font-size: 0.72rem;
@@ -234,7 +298,10 @@
             margin: var(--space-md) auto 0;
             line-height: 1.8;
         }
-        .processing-log .done { color: var(--sl-status-active); }
+
+        .processing-log .done {
+            color: var(--sl-status-active);
+        }
 
         /* ═══ REPORT ═══ */
         .report-token-box {
@@ -259,6 +326,7 @@
             padding: var(--space-lg);
             margin-bottom: var(--space-md);
         }
+
         .report-category h3 {
             font-family: var(--font-mono);
             font-size: 0.85rem;
@@ -268,6 +336,7 @@
             align-items: center;
             gap: var(--space-sm);
         }
+
         .report-category .verdict {
             font-size: 0.82rem;
             color: var(--sl-on-surface);
@@ -276,22 +345,50 @@
             margin-top: var(--space-sm);
             font-style: italic;
         }
-        .has-list, .lacks-list {
+
+        .has-list,
+        .lacks-list {
             font-size: 0.8rem;
             line-height: 1.7;
             padding: var(--space-sm) 0;
         }
-        .has-list { color: var(--sl-status-active); }
-        .lacks-list { color: var(--sl-status-error); }
-        .has-list li::before { content: '+ '; font-weight: 700; }
-        .lacks-list li::before { content: '- '; font-weight: 700; }
-        .has-list, .lacks-list { list-style: none; padding-left: var(--space-sm); }
+
+        .has-list {
+            color: var(--sl-status-active);
+        }
+
+        .lacks-list {
+            color: var(--sl-status-error);
+        }
+
+        .has-list li::before {
+            content: '+ ';
+            font-weight: 700;
+        }
+
+        .lacks-list li::before {
+            content: '- ';
+            font-weight: 700;
+        }
+
+        .has-list,
+        .lacks-list {
+            list-style: none;
+            padding-left: var(--space-sm);
+        }
+
         .column-pair {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: var(--space-md);
         }
-        @media (max-width: 600px) { .column-pair { grid-template-columns: 1fr; } }
+
+        @media (max-width: 600px) {
+            .column-pair {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .column-pair h4 {
             font-family: var(--font-mono);
             font-size: 0.75rem;
@@ -301,14 +398,15 @@
         }
 
         .report-final {
-            background: rgba(184, 115, 51, 0.06);
-            border: 1px solid rgba(184, 115, 51, 0.25);
+            background: rgba(184, 90, 60, 0.06);
+            border: 1px solid rgba(184, 90, 60, 0.25);
             border-radius: var(--radius-lg);
             padding: var(--space-lg);
             font-size: 0.85rem;
             color: var(--sl-on-surface);
             line-height: 1.7;
         }
+
         .report-final h3 {
             font-family: var(--font-mono);
             color: var(--sl-copper);
@@ -327,7 +425,11 @@
             cursor: pointer;
             transition: all var(--duration-fast);
         }
-        .copy-btn:hover { border-color: var(--sl-copper); color: var(--sl-copper-light); }
+
+        .copy-btn:hover {
+            border-color: var(--sl-copper);
+            color: var(--sl-copper-light);
+        }
 
         .score-badge {
             display: inline-block;
@@ -338,14 +440,27 @@
             border-radius: var(--radius-md);
             border: 1.5px solid;
         }
-        .score-high { color: var(--sl-status-active); border-color: var(--sl-status-active); }
-        .score-mid { color: var(--sl-status-warning); border-color: var(--sl-status-warning); }
-        .score-low { color: var(--sl-status-error); border-color: var(--sl-status-error); }
+
+        .score-high {
+            color: var(--sl-status-active);
+            border-color: var(--sl-status-active);
+        }
+
+        .score-mid {
+            color: var(--sl-status-warning);
+            border-color: var(--sl-status-warning);
+        }
+
+        .score-low {
+            color: var(--sl-status-error);
+            border-color: var(--sl-status-error);
+        }
 
         .declined-msg {
             text-align: center;
             padding: var(--space-3xl) 0;
         }
+
         .declined-msg p {
             font-family: var(--font-mono);
             color: var(--sl-on-surface-dim);
@@ -353,19 +468,28 @@
         }
     </style>
 </head>
+
 <body>
     <div class="slate-blueprint-bg"></div>
     <div class="slate-top-accent"></div>
 
     <div class="sat-container">
         <!-- ═══ DEPRECATION BANNER ═══ -->
-        <div style="background: linear-gradient(135deg, rgba(229,57,53,0.15), rgba(184,115,51,0.10)); border: 2px solid rgba(229,57,53,0.4); border-radius: 12px; padding: 24px 28px; margin-bottom: 32px; text-align: center;">
-            <div style="font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: #EF5350; margin-bottom: 8px;">⚠ Deprecated</div>
+        <div
+            style="background: linear-gradient(135deg, rgba(229,57,53,0.15), rgba(184,90,60,0.10)); border: 2px solid rgba(229,57,53,0.4); border-radius: 12px; padding: 24px 28px; margin-bottom: 32px; text-align: center;">
+            <div
+                style="font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: #EF5350; margin-bottom: 8px;">
+                ⚠ Deprecated</div>
             <h2 style="font-size: 1.2rem; color: var(--sl-copper); margin: 0 0 12px;">This page has been retired</h2>
-            <p style="font-size: 0.9rem; color: var(--sl-on-surface-variant); line-height: 1.6; max-width: 540px; margin: 0 auto 16px;">
-                The SLATE Analysis Token has been replaced by the <strong style="color: var(--sl-copper);">Learn Center</strong> — an interactive lesson series covering AI fundamentals, safe prompting, SLATE operations, and security ethics.
+            <p
+                style="font-size: 0.9rem; color: var(--sl-on-surface-variant); line-height: 1.6; max-width: 540px; margin: 0 auto 16px;">
+                The SLATE Analysis Token has been replaced by the <strong style="color: var(--sl-copper);">Learn
+                    Center</strong> — an interactive lesson series covering AI fundamentals, safe prompting, SLATE
+                operations, and security ethics.
             </p>
-            <a href="learn/index.html" style="display: inline-block; padding: 10px 28px; background: var(--sl-copper); color: #0D1B2A; font-weight: 700; border-radius: 8px; text-decoration: none; font-size: 0.9rem; transition: opacity 0.2s;">Go to Learn Center →</a>
+            <a href="learn/index.html"
+                style="display: inline-block; padding: 10px 28px; background: var(--sl-copper); color: #0D1B2A; font-weight: 700; border-radius: 8px; text-decoration: none; font-size: 0.9rem; transition: opacity 0.2s;">Go
+                to Learn Center →</a>
         </div>
 
         <!-- ═══════════════════════════════════════════════════════════
@@ -380,8 +504,11 @@
 
             <div class="consent-block">
                 <h2>WHAT IS THIS?</h2>
-                <p>The SLATE Analysis Token (SAT) is a free, interactive benchmark that compares your current development workflow against the SLATE reference system. It produces an objective, spec-grounded report with zero sugar coating.</p>
-                <p style="margin-top:8px;font-size:0.8rem;color:var(--sl-stone-vein);">This is not a sales pitch. SLATE will expose its own weaknesses alongside yours. Both systems get measured by the same ruler.</p>
+                <p>The SLATE Analysis Token (SAT) is a free, interactive benchmark that compares your current
+                    development workflow against the SLATE reference system. It produces an objective, spec-grounded
+                    report with zero sugar coating.</p>
+                <p style="margin-top:8px;font-size:0.8rem;color:var(--sl-stone-vein);">This is not a sales pitch. SLATE
+                    will expose its own weaknesses alongside yours. Both systems get measured by the same ruler.</p>
             </div>
 
             <div class="consent-block">
@@ -407,7 +534,10 @@
 
             <div class="consent-block consent-warning">
                 <h2>HONESTY NOTICE</h2>
-                <p>This report is governed by SLATE's constitutional requirement for <strong>radical honesty</strong> (Constitution &sect;IV-E). The output will be blunt. It will tell you exactly what your system lacks. It will also tell you exactly what SLATE lacks. If you want validation, close this page. If you want data, proceed.</p>
+                <p>This report is governed by SLATE's constitutional requirement for <strong>radical honesty</strong>
+                    (Constitution &sect;IV-E). The output will be blunt. It will tell you exactly what your system
+                    lacks. It will also tell you exactly what SLATE lacks. If you want validation, close this page. If
+                    you want data, proceed.</p>
             </div>
 
             <div class="sat-btn-row">
@@ -422,9 +552,12 @@
         <div id="screen-questionnaire" class="sat-screen">
             <div class="sat-header">
                 <h1>System Profile</h1>
-                <div class="doctrine">Tell us about your current workflow. Be honest &mdash; the report is only as good as the input.</div>
+                <div class="doctrine">Tell us about your current workflow. Be honest &mdash; the report is only as good
+                    as the input.</div>
             </div>
-            <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="q-progress" style="width:0%"></div>
+            </div>
 
             <!-- HARDWARE -->
             <div class="q-section" data-step="1">
@@ -476,16 +609,24 @@
                 <p class="q-hint">Check all that apply to your current workflow.</p>
                 <div class="q-row">
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-ollama"><label for="q-ai-ollama">Local LLM (Ollama, llama.cpp, etc.)</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-copilot"><label for="q-ai-copilot">GitHub Copilot</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-claude"><label for="q-ai-claude">Claude Code / Anthropic API</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-openai"><label for="q-ai-openai">OpenAI / ChatGPT API</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-ollama"><label for="q-ai-ollama">Local LLM
+                                (Ollama, llama.cpp, etc.)</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-copilot"><label for="q-ai-copilot">GitHub
+                                Copilot</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-claude"><label for="q-ai-claude">Claude
+                                Code / Anthropic API</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-openai"><label for="q-ai-openai">OpenAI /
+                                ChatGPT API</label></div>
                     </div>
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-rag"><label for="q-ai-rag">RAG / vector database</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-custom"><label for="q-ai-custom">Custom / fine-tuned models</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-multi"><label for="q-ai-multi">Multi-model routing</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-ai-embed"><label for="q-ai-embed">Embedding generation</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-rag"><label for="q-ai-rag">RAG / vector
+                                database</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-custom"><label for="q-ai-custom">Custom /
+                                fine-tuned models</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-multi"><label for="q-ai-multi">Multi-model
+                                routing</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-ai-embed"><label for="q-ai-embed">Embedding
+                                generation</label></div>
                     </div>
                 </div>
                 <label for="q-ai-cost" style="margin-top:var(--space-sm)">Monthly AI/cloud spend (USD)</label>
@@ -505,16 +646,24 @@
                 <p class="q-hint">Check all security measures currently active in your workflow.</p>
                 <div class="q-row">
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-guard"><label for="q-sec-guard">Command / action guard</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-pii"><label for="q-sec-pii">PII / secret scanning</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-audit"><label for="q-sec-audit">Audit trail / logging</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-dep"><label for="q-sec-dep">Dependency / SDK source guard</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-guard"><label for="q-sec-guard">Command /
+                                action guard</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-pii"><label for="q-sec-pii">PII / secret
+                                scanning</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-audit"><label for="q-sec-audit">Audit
+                                trail / logging</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-dep"><label for="q-sec-dep">Dependency /
+                                SDK source guard</label></div>
                     </div>
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-csp"><label for="q-sec-csp">CSP / network binding control</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-rate"><label for="q-sec-rate">Rate limiting</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-scan"><label for="q-sec-scan">OWASP / security code scanning</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-sec-attr"><label for="q-sec-attr">Attribution / license scanning</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-csp"><label for="q-sec-csp">CSP / network
+                                binding control</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-rate"><label for="q-sec-rate">Rate
+                                limiting</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-scan"><label for="q-sec-scan">OWASP /
+                                security code scanning</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-sec-attr"><label for="q-sec-attr">Attribution
+                                / license scanning</label></div>
                     </div>
                 </div>
             </div>
@@ -524,16 +673,24 @@
                 <h3>04 &mdash; CI/CD &amp; INFRASTRUCTURE</h3>
                 <div class="q-row">
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-ci"><label for="q-infra-ci">CI/CD pipeline</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-runner"><label for="q-infra-runner">Self-hosted runner (GPU-capable)</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-k8s"><label for="q-infra-k8s">Kubernetes / container orchestration</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-docker"><label for="q-infra-docker">Docker / containerization</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-ci"><label for="q-infra-ci">CI/CD
+                                pipeline</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-runner"><label
+                                for="q-infra-runner">Self-hosted runner (GPU-capable)</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-k8s"><label for="q-infra-k8s">Kubernetes
+                                / container orchestration</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-docker"><label
+                                for="q-infra-docker">Docker / containerization</label></div>
                     </div>
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-monitor"><label for="q-infra-monitor">Monitoring / observability</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-bench"><label for="q-infra-bench">Hardware benchmarking</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-auto"><label for="q-infra-auto">Automated task scheduling</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-infra-gpu-lb"><label for="q-infra-gpu-lb">GPU load balancing</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-monitor"><label
+                                for="q-infra-monitor">Monitoring / observability</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-bench"><label
+                                for="q-infra-bench">Hardware benchmarking</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-auto"><label
+                                for="q-infra-auto">Automated task scheduling</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-infra-gpu-lb"><label for="q-infra-gpu-lb">GPU
+                                load balancing</label></div>
                     </div>
                 </div>
             </div>
@@ -565,14 +722,20 @@
                 </div>
                 <div class="q-row">
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-constitution"><label for="q-gov-constitution">Project constitution / principles doc</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-lifecycle"><label for="q-gov-lifecycle">Spec lifecycle management</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-boards"><label for="q-gov-boards">Project boards (kanban, roadmap, etc.)</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-constitution"><label
+                                for="q-gov-constitution">Project constitution / principles doc</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-lifecycle"><label
+                                for="q-gov-lifecycle">Spec lifecycle management</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-boards"><label for="q-gov-boards">Project
+                                boards (kanban, roadmap, etc.)</label></div>
                     </div>
                     <div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-tdd"><label for="q-gov-tdd">TDD / test-first development</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-community"><label for="q-gov-community">Community feedback pipeline</label></div>
-                        <div class="q-check"><input type="checkbox" id="q-gov-docs"><label for="q-gov-docs">Auto-generated documentation</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-tdd"><label for="q-gov-tdd">TDD /
+                                test-first development</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-community"><label
+                                for="q-gov-community">Community feedback pipeline</label></div>
+                        <div class="q-check"><input type="checkbox" id="q-gov-docs"><label
+                                for="q-gov-docs">Auto-generated documentation</label></div>
                     </div>
                 </div>
             </div>
@@ -627,263 +790,266 @@
         <div id="screen-declined" class="sat-screen">
             <div class="declined-msg">
                 <p>No analysis was performed. No data was collected.</p>
-                <p style="margin-top:var(--space-md);color:var(--sl-stone-vein);font-size:0.78rem;">You can close this page. If you change your mind, refresh to start over.</p>
+                <p style="margin-top:var(--space-md);color:var(--sl-stone-vein);font-size:0.78rem;">You can close this
+                    page. If you change your mind, refresh to start over.</p>
             </div>
         </div>
     </div>
 
     <div class="slate-bottom-accent"></div>
 
-<script>
-/* ═══════════════════════════════════════════════════════════════════════════
-   SLATE ANALYSIS TOKEN ENGINE v1.0
-   Engineered by S.L.A.T.E. — All analysis runs client-side.
-   ═══════════════════════════════════════════════════════════════════════════ */
+    <script>
+        /* ═══════════════════════════════════════════════════════════════════════════
+           SLATE ANALYSIS TOKEN ENGINE v1.0
+           Engineered by S.L.A.T.E. — All analysis runs client-side.
+           ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Local Analytics Layer ────────────────────────────────────────────────── */
-/* Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add SAT traffic analytics POST to local dashboard */
-/* Traffic data ONLY goes to the local SLATE dashboard (127.0.0.1:8080). */
-/* If the dashboard is offline, events silently fail. Zero external telemetry. */
-const SAT_ANALYTICS = (() => {
-    const ENDPOINT = 'http://127.0.0.1:8080/api/analytics/sat';
-    let dashboardUp = null; // tri-state: null=unknown, true/false
+        /* ── Local Analytics Layer ────────────────────────────────────────────────── */
+        /* Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add SAT traffic analytics POST to local dashboard */
+        /* Traffic data ONLY goes to the local SLATE dashboard (127.0.0.1:8080). */
+        /* If the dashboard is offline, events silently fail. Zero external telemetry. */
+        const SAT_ANALYTICS = (() => {
+            const ENDPOINT = 'http://127.0.0.1:8080/api/analytics/sat';
+            let dashboardUp = null; // tri-state: null=unknown, true/false
 
-    async function ping() {
-        if (dashboardUp !== null) return dashboardUp;
-        try {
-            const r = await fetch('http://127.0.0.1:8080/api/health', { method: 'GET', signal: AbortSignal.timeout(1500) });
-            dashboardUp = r.ok;
-        } catch { dashboardUp = false; }
-        return dashboardUp;
-    }
-
-    async function send(event, metadata) {
-        if (!(await ping())) return;
-        try {
-            await fetch(ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ event, metadata: metadata || null }),
-                signal: AbortSignal.timeout(2000),
-            });
-        } catch { /* silent — local dashboard offline, no problem */ }
-    }
-
-    return { send, ping };
-})();
-
-const SAT = (() => {
-    // SLATE reference system — ground truth from specs 035, 040
-    const SLATE = {
-        hardware: {
-            gpuCount: 2,
-            gpuVram: 32,
-            ram: 64,
-            arch: 'blackwell',
-            cpu: 'Intel Core Ultra 9 285K'
-        },
-        ai: {
-            localLLM: true, copilot: true, claude: true, openai: false,
-            rag: true, custom: true, multiModel: true, embedding: true,
-            monthlyCost: 0,
-            providers: 3,
-            models: ['mistral-nemo', 'slate-fast', 'slate-coder', 'phi', 'nomic-embed-text']
-        },
-        security: {
-            layers: 7,
-            features: ['ActionGuard', 'SDK Source Guard', 'PII Scanner', 'CSP enforcement',
-                        'Rate limiting', 'OWASP code scanning', 'Attribution scanning', 'Audit trail']
-        },
-        infra: {
-            ci: true, selfHostedRunner: true, k8s: true, docker: true,
-            monitoring: true, benchmark: true, autoSchedule: true, gpuLB: true
-        },
-        governance: {
-            specs: 40, testCoverage: 50, constitution: true, lifecycle: true,
-            boards: 8, tdd: true, community: true, autoDocs: true
-        }
-    };
-
-    function show(id) {
-        document.querySelectorAll('.sat-screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('screen-' + id).classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function val(id) { return document.getElementById(id).value; }
-    function num(id) { return parseInt(val(id), 10) || 0; }
-    function chk(id) { return document.getElementById(id).checked; }
-
-    function grade(score) {
-        if (score >= 90) return 'A';
-        if (score >= 75) return 'B';
-        if (score >= 55) return 'C';
-        if (score >= 35) return 'D';
-        return 'F';
-    }
-
-    function scoreClass(s) {
-        if (s >= 65) return 'score-high';
-        if (s >= 40) return 'score-mid';
-        return 'score-low';
-    }
-
-    function collect() {
-        return {
-            hardware: {
-                gpuCount: num('q-gpu-count'),
-                gpuVram: num('q-gpu-vram'),
-                ram: num('q-ram'),
-                arch: val('q-gpu-arch')
-            },
-            ai: {
-                localLLM: chk('q-ai-ollama'), copilot: chk('q-ai-copilot'),
-                claude: chk('q-ai-claude'), openai: chk('q-ai-openai'),
-                rag: chk('q-ai-rag'), custom: chk('q-ai-custom'),
-                multiModel: chk('q-ai-multi'), embedding: chk('q-ai-embed'),
-                monthlyCost: num('q-ai-cost')
-            },
-            security: {
-                guard: chk('q-sec-guard'), pii: chk('q-sec-pii'),
-                audit: chk('q-sec-audit'), dep: chk('q-sec-dep'),
-                csp: chk('q-sec-csp'), rate: chk('q-sec-rate'),
-                scan: chk('q-sec-scan'), attr: chk('q-sec-attr')
-            },
-            infra: {
-                ci: chk('q-infra-ci'), runner: chk('q-infra-runner'),
-                k8s: chk('q-infra-k8s'), docker: chk('q-infra-docker'),
-                monitor: chk('q-infra-monitor'), bench: chk('q-infra-bench'),
-                auto: chk('q-infra-auto'), gpuLB: chk('q-infra-gpu-lb')
-            },
-            governance: {
-                specs: num('q-gov-specs'), tests: num('q-gov-tests'),
-                constitution: chk('q-gov-constitution'), lifecycle: chk('q-gov-lifecycle'),
-                boards: chk('q-gov-boards'), tdd: chk('q-gov-tdd'),
-                community: chk('q-gov-community'), docs: chk('q-gov-docs')
+            async function ping() {
+                if (dashboardUp !== null) return dashboardUp;
+                try {
+                    const r = await fetch('http://127.0.0.1:8080/api/health', { method: 'GET', signal: AbortSignal.timeout(1500) });
+                    dashboardUp = r.ok;
+                } catch { dashboardUp = false; }
+                return dashboardUp;
             }
-        };
-    }
 
-    function compareCategory(catName, userCat, slateCat, checks) {
-        let userScore = 0, slateScore = 0, maxScore = 0;
-        const userHas = [], userLacks = [], slateHas = [], slateLacks = [];
+            async function send(event, metadata) {
+                if (!(await ping())) return;
+                try {
+                    await fetch(ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ event, metadata: metadata || null }),
+                        signal: AbortSignal.timeout(2000),
+                    });
+                } catch { /* silent — local dashboard offline, no problem */ }
+            }
 
-        checks.forEach(c => {
-            maxScore += c.weight;
-            const uVal = c.userVal(userCat);
-            const sVal = c.slateVal(slateCat);
-            const uPts = typeof uVal === 'boolean' ? (uVal ? c.weight : 0) : Math.min(c.weight, (uVal / c.max) * c.weight);
-            const sPts = typeof sVal === 'boolean' ? (sVal ? c.weight : 0) : Math.min(c.weight, (sVal / c.max) * c.weight);
-            userScore += uPts;
-            slateScore += sPts;
-            if (uPts > 0 && sPts === 0) { slateLacks.push(c.label); }
-            if (sPts > 0 && uPts === 0) { userLacks.push(c.label); }
-            if (uPts > 0) userHas.push(c.label);
-            if (sPts > 0) slateHas.push(c.label);
-        });
+            return { send, ping };
+        })();
 
-        const uPct = Math.round((userScore / maxScore) * 100);
-        const sPct = Math.round((slateScore / maxScore) * 100);
+        const SAT = (() => {
+            // SLATE reference system — ground truth from specs 035, 040
+            const SLATE = {
+                hardware: {
+                    gpuCount: 2,
+                    gpuVram: 32,
+                    ram: 64,
+                    arch: 'blackwell',
+                    cpu: 'Intel Core Ultra 9 285K'
+                },
+                ai: {
+                    localLLM: true, copilot: true, claude: true, openai: false,
+                    rag: true, custom: true, multiModel: true, embedding: true,
+                    monthlyCost: 0,
+                    providers: 3,
+                    models: ['mistral-nemo', 'slate-fast', 'slate-coder', 'phi', 'nomic-embed-text']
+                },
+                security: {
+                    layers: 7,
+                    features: ['ActionGuard', 'SDK Source Guard', 'PII Scanner', 'CSP enforcement',
+                        'Rate limiting', 'OWASP code scanning', 'Attribution scanning', 'Audit trail']
+                },
+                infra: {
+                    ci: true, selfHostedRunner: true, k8s: true, docker: true,
+                    monitoring: true, benchmark: true, autoSchedule: true, gpuLB: true
+                },
+                governance: {
+                    specs: 40, testCoverage: 50, constitution: true, lifecycle: true,
+                    boards: 8, tdd: true, community: true, autoDocs: true
+                }
+            };
 
-        let verdict;
-        const diff = sPct - uPct;
-        if (diff > 40) verdict = `SLATE dominates this category by ${diff} points. Significant gap.`;
-        else if (diff > 15) verdict = `SLATE leads by ${diff} points. Meaningful difference.`;
-        else if (diff > -5) verdict = `Comparable. Difference of ${Math.abs(diff)} points is marginal.`;
-        else if (diff > -20) verdict = `Your system leads by ${Math.abs(diff)} points here. SLATE has ground to make up.`;
-        else verdict = `Your system significantly outperforms SLATE here by ${Math.abs(diff)} points.`;
+            function show(id) {
+                document.querySelectorAll('.sat-screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('screen-' + id).classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
 
-        return { name: catName, userScore: uPct, slateScore: sPct, userHas, userLacks, slateHas, slateLacks, verdict };
-    }
+            function val(id) { return document.getElementById(id).value; }
+            function num(id) { return parseInt(val(id), 10) || 0; }
+            function chk(id) { return document.getElementById(id).checked; }
 
-    function runAnalysis(user) {
-        const categories = [];
+            function grade(score) {
+                if (score >= 90) return 'A';
+                if (score >= 75) return 'B';
+                if (score >= 55) return 'C';
+                if (score >= 35) return 'D';
+                return 'F';
+            }
 
-        categories.push(compareCategory('HARDWARE', user.hardware, SLATE.hardware, [
-            { label: 'Dedicated GPU', weight: 20, max: 3, userVal: u => u.gpuCount, slateVal: s => s.gpuCount },
-            { label: '16+ GB VRAM', weight: 20, max: 32, userVal: u => u.gpuVram, slateVal: s => s.gpuVram },
-            { label: '64 GB+ RAM', weight: 15, max: 128, userVal: u => u.ram, slateVal: s => s.ram },
-            { label: 'Current-gen GPU arch', weight: 15, max: 1,
-                userVal: u => ['blackwell','ada'].includes(u.arch) ? 1 : (['ampere','apple'].includes(u.arch) ? 0.6 : 0),
-                slateVal: () => 1 },
-        ]));
+            function scoreClass(s) {
+                if (s >= 65) return 'score-high';
+                if (s >= 40) return 'score-mid';
+                return 'score-low';
+            }
 
-        categories.push(compareCategory('AI / ML STACK', user.ai, SLATE.ai, [
-            { label: 'Local LLM inference', weight: 20, userVal: u => u.localLLM, slateVal: s => s.localLLM },
-            { label: 'RAG / vector database', weight: 15, userVal: u => u.rag, slateVal: s => s.rag },
-            { label: 'Custom / fine-tuned models', weight: 15, userVal: u => u.custom, slateVal: s => s.custom },
-            { label: 'Multi-model routing', weight: 15, userVal: u => u.multiModel, slateVal: s => s.multiModel },
-            { label: 'Embedding generation', weight: 10, userVal: u => u.embedding, slateVal: s => s.embedding },
-            { label: '$0/mo AI cost', weight: 15, userVal: u => u.monthlyCost === 0, slateVal: s => s.monthlyCost === 0 },
-        ]));
+            function collect() {
+                return {
+                    hardware: {
+                        gpuCount: num('q-gpu-count'),
+                        gpuVram: num('q-gpu-vram'),
+                        ram: num('q-ram'),
+                        arch: val('q-gpu-arch')
+                    },
+                    ai: {
+                        localLLM: chk('q-ai-ollama'), copilot: chk('q-ai-copilot'),
+                        claude: chk('q-ai-claude'), openai: chk('q-ai-openai'),
+                        rag: chk('q-ai-rag'), custom: chk('q-ai-custom'),
+                        multiModel: chk('q-ai-multi'), embedding: chk('q-ai-embed'),
+                        monthlyCost: num('q-ai-cost')
+                    },
+                    security: {
+                        guard: chk('q-sec-guard'), pii: chk('q-sec-pii'),
+                        audit: chk('q-sec-audit'), dep: chk('q-sec-dep'),
+                        csp: chk('q-sec-csp'), rate: chk('q-sec-rate'),
+                        scan: chk('q-sec-scan'), attr: chk('q-sec-attr')
+                    },
+                    infra: {
+                        ci: chk('q-infra-ci'), runner: chk('q-infra-runner'),
+                        k8s: chk('q-infra-k8s'), docker: chk('q-infra-docker'),
+                        monitor: chk('q-infra-monitor'), bench: chk('q-infra-bench'),
+                        auto: chk('q-infra-auto'), gpuLB: chk('q-infra-gpu-lb')
+                    },
+                    governance: {
+                        specs: num('q-gov-specs'), tests: num('q-gov-tests'),
+                        constitution: chk('q-gov-constitution'), lifecycle: chk('q-gov-lifecycle'),
+                        boards: chk('q-gov-boards'), tdd: chk('q-gov-tdd'),
+                        community: chk('q-gov-community'), docs: chk('q-gov-docs')
+                    }
+                };
+            }
 
-        const secCount = [user.security.guard, user.security.pii, user.security.audit,
-            user.security.dep, user.security.csp, user.security.rate,
-            user.security.scan, user.security.attr].filter(Boolean).length;
+            function compareCategory(catName, userCat, slateCat, checks) {
+                let userScore = 0, slateScore = 0, maxScore = 0;
+                const userHas = [], userLacks = [], slateHas = [], slateLacks = [];
 
-        categories.push(compareCategory('SECURITY', user.security, SLATE.security, [
-            { label: 'Command / action guard', weight: 15, userVal: u => u.guard, slateVal: () => true },
-            { label: 'PII / secret scanning', weight: 15, userVal: u => u.pii, slateVal: () => true },
-            { label: 'Audit trail', weight: 12, userVal: u => u.audit, slateVal: () => true },
-            { label: 'SDK / dependency guard', weight: 12, userVal: u => u.dep, slateVal: () => true },
-            { label: 'CSP / network control', weight: 12, userVal: u => u.csp, slateVal: () => true },
-            { label: 'Rate limiting', weight: 10, userVal: u => u.rate, slateVal: () => true },
-            { label: 'OWASP code scanning', weight: 12, userVal: u => u.scan, slateVal: () => true },
-            { label: 'Attribution scanning', weight: 12, userVal: u => u.attr, slateVal: () => true },
-        ]));
+                checks.forEach(c => {
+                    maxScore += c.weight;
+                    const uVal = c.userVal(userCat);
+                    const sVal = c.slateVal(slateCat);
+                    const uPts = typeof uVal === 'boolean' ? (uVal ? c.weight : 0) : Math.min(c.weight, (uVal / c.max) * c.weight);
+                    const sPts = typeof sVal === 'boolean' ? (sVal ? c.weight : 0) : Math.min(c.weight, (sVal / c.max) * c.weight);
+                    userScore += uPts;
+                    slateScore += sPts;
+                    if (uPts > 0 && sPts === 0) { slateLacks.push(c.label); }
+                    if (sPts > 0 && uPts === 0) { userLacks.push(c.label); }
+                    if (uPts > 0) userHas.push(c.label);
+                    if (sPts > 0) slateHas.push(c.label);
+                });
 
-        categories.push(compareCategory('INFRASTRUCTURE', user.infra, SLATE.infra, [
-            { label: 'CI/CD pipeline', weight: 15, userVal: u => u.ci, slateVal: s => s.ci },
-            { label: 'Self-hosted GPU runner', weight: 15, userVal: u => u.runner, slateVal: s => s.selfHostedRunner },
-            { label: 'Kubernetes / orchestration', weight: 15, userVal: u => u.k8s, slateVal: s => s.k8s },
-            { label: 'Containerization', weight: 10, userVal: u => u.docker, slateVal: s => s.docker },
-            { label: 'Monitoring / observability', weight: 12, userVal: u => u.monitor, slateVal: s => s.monitoring },
-            { label: 'Hardware benchmarking', weight: 10, userVal: u => u.bench, slateVal: s => s.benchmark },
-            { label: 'Automated task scheduling', weight: 12, userVal: u => u.auto, slateVal: s => s.autoSchedule },
-            { label: 'GPU load balancing', weight: 11, userVal: u => u.gpuLB, slateVal: s => s.gpuLB },
-        ]));
+                const uPct = Math.round((userScore / maxScore) * 100);
+                const sPct = Math.round((slateScore / maxScore) * 100);
 
-        categories.push(compareCategory('GOVERNANCE', user.governance, SLATE.governance, [
-            { label: 'Formal specifications', weight: 18, max: 40, userVal: u => u.specs, slateVal: s => s.specs },
-            { label: 'Test coverage', weight: 15, max: 90, userVal: u => u.tests, slateVal: s => s.testCoverage },
-            { label: 'Project constitution', weight: 14, userVal: u => u.constitution, slateVal: s => s.constitution },
-            { label: 'Spec lifecycle management', weight: 14, userVal: u => u.lifecycle, slateVal: s => s.lifecycle },
-            { label: 'Project boards', weight: 10, userVal: u => u.boards, slateVal: s => s.boards > 0 },
-            { label: 'TDD practice', weight: 10, userVal: u => u.tdd, slateVal: s => s.tdd },
-            { label: 'Community feedback loop', weight: 10, userVal: u => u.community, slateVal: s => s.community },
-            { label: 'Auto-generated docs', weight: 9, userVal: u => u.docs, slateVal: s => s.autoDocs },
-        ]));
+                let verdict;
+                const diff = sPct - uPct;
+                if (diff > 40) verdict = `SLATE dominates this category by ${diff} points. Significant gap.`;
+                else if (diff > 15) verdict = `SLATE leads by ${diff} points. Meaningful difference.`;
+                else if (diff > -5) verdict = `Comparable. Difference of ${Math.abs(diff)} points is marginal.`;
+                else if (diff > -20) verdict = `Your system leads by ${Math.abs(diff)} points here. SLATE has ground to make up.`;
+                else verdict = `Your system significantly outperforms SLATE here by ${Math.abs(diff)} points.`;
 
-        const avgUser = Math.round(categories.reduce((a, c) => a + c.userScore, 0) / categories.length);
-        const avgSlate = Math.round(categories.reduce((a, c) => a + c.slateScore, 0) / categories.length);
+                return { name: catName, userScore: uPct, slateScore: sPct, userHas, userLacks, slateHas, slateLacks, verdict };
+            }
 
-        return { categories, avgUser, avgSlate, secCount, monthlyCost: user.ai.monthlyCost };
-    }
+            function runAnalysis(user) {
+                const categories = [];
 
-    function buildToken(r) {
-        const d = new Date().toISOString().slice(0, 10);
-        const hash = Array.from(crypto.getRandomValues(new Uint8Array(4)))
-            .map(b => b.toString(16).padStart(2, '0')).join('');
-        const secGradeU = grade(r.categories[2].userScore);
-        const secGradeS = grade(r.categories[2].slateScore);
+                categories.push(compareCategory('HARDWARE', user.hardware, SLATE.hardware, [
+                    { label: 'Dedicated GPU', weight: 20, max: 3, userVal: u => u.gpuCount, slateVal: s => s.gpuCount },
+                    { label: '16+ GB VRAM', weight: 20, max: 32, userVal: u => u.gpuVram, slateVal: s => s.gpuVram },
+                    { label: '64 GB+ RAM', weight: 15, max: 128, userVal: u => u.ram, slateVal: s => s.ram },
+                    {
+                        label: 'Current-gen GPU arch', weight: 15, max: 1,
+                        userVal: u => ['blackwell', 'ada'].includes(u.arch) ? 1 : (['ampere', 'apple'].includes(u.arch) ? 0.6 : 0),
+                        slateVal: () => 1
+                    },
+                ]));
 
-        let velox, versutus, vigilans;
-        const hw = r.categories[0];
-        if (hw.slateScore > hw.userScore + 20) velox = 'SLATE hardware outclasses. Local inference advantage.';
-        else if (hw.userScore > hw.slateScore + 20) velox = 'Your hardware leads. Raw compute advantage.';
-        else velox = 'Hardware parity. Performance ceiling is comparable.';
+                categories.push(compareCategory('AI / ML STACK', user.ai, SLATE.ai, [
+                    { label: 'Local LLM inference', weight: 20, userVal: u => u.localLLM, slateVal: s => s.localLLM },
+                    { label: 'RAG / vector database', weight: 15, userVal: u => u.rag, slateVal: s => s.rag },
+                    { label: 'Custom / fine-tuned models', weight: 15, userVal: u => u.custom, slateVal: s => s.custom },
+                    { label: 'Multi-model routing', weight: 15, userVal: u => u.multiModel, slateVal: s => s.multiModel },
+                    { label: 'Embedding generation', weight: 10, userVal: u => u.embedding, slateVal: s => s.embedding },
+                    { label: '$0/mo AI cost', weight: 15, userVal: u => u.monthlyCost === 0, slateVal: s => s.monthlyCost === 0 },
+                ]));
 
-        const gov = r.categories[4];
-        if (gov.slateScore > gov.userScore + 25) versutus = 'SLATE governance is structured. Yours is not.';
-        else if (gov.userScore > gov.slateScore + 25) versutus = 'Your governance exceeds SLATE. Rare.';
-        else versutus = 'Governance is comparable. Both systems are organized.';
+                const secCount = [user.security.guard, user.security.pii, user.security.audit,
+                user.security.dep, user.security.csp, user.security.rate,
+                user.security.scan, user.security.attr].filter(Boolean).length;
 
-        const sec = r.categories[2];
-        if (sec.slateScore > sec.userScore + 30) vigilans = `${8 - r.secCount} security layers missing. Exposure is real.`;
-        else if (sec.userScore > sec.slateScore + 20) vigilans = 'Your security posture exceeds SLATE. Respect.';
-        else vigilans = 'Security is comparable. Both systems are defended.';
+                categories.push(compareCategory('SECURITY', user.security, SLATE.security, [
+                    { label: 'Command / action guard', weight: 15, userVal: u => u.guard, slateVal: () => true },
+                    { label: 'PII / secret scanning', weight: 15, userVal: u => u.pii, slateVal: () => true },
+                    { label: 'Audit trail', weight: 12, userVal: u => u.audit, slateVal: () => true },
+                    { label: 'SDK / dependency guard', weight: 12, userVal: u => u.dep, slateVal: () => true },
+                    { label: 'CSP / network control', weight: 12, userVal: u => u.csp, slateVal: () => true },
+                    { label: 'Rate limiting', weight: 10, userVal: u => u.rate, slateVal: () => true },
+                    { label: 'OWASP code scanning', weight: 12, userVal: u => u.scan, slateVal: () => true },
+                    { label: 'Attribution scanning', weight: 12, userVal: u => u.attr, slateVal: () => true },
+                ]));
 
-        return `╔══════════════════════════════════════════════════════╗
+                categories.push(compareCategory('INFRASTRUCTURE', user.infra, SLATE.infra, [
+                    { label: 'CI/CD pipeline', weight: 15, userVal: u => u.ci, slateVal: s => s.ci },
+                    { label: 'Self-hosted GPU runner', weight: 15, userVal: u => u.runner, slateVal: s => s.selfHostedRunner },
+                    { label: 'Kubernetes / orchestration', weight: 15, userVal: u => u.k8s, slateVal: s => s.k8s },
+                    { label: 'Containerization', weight: 10, userVal: u => u.docker, slateVal: s => s.docker },
+                    { label: 'Monitoring / observability', weight: 12, userVal: u => u.monitor, slateVal: s => s.monitoring },
+                    { label: 'Hardware benchmarking', weight: 10, userVal: u => u.bench, slateVal: s => s.benchmark },
+                    { label: 'Automated task scheduling', weight: 12, userVal: u => u.auto, slateVal: s => s.autoSchedule },
+                    { label: 'GPU load balancing', weight: 11, userVal: u => u.gpuLB, slateVal: s => s.gpuLB },
+                ]));
+
+                categories.push(compareCategory('GOVERNANCE', user.governance, SLATE.governance, [
+                    { label: 'Formal specifications', weight: 18, max: 40, userVal: u => u.specs, slateVal: s => s.specs },
+                    { label: 'Test coverage', weight: 15, max: 90, userVal: u => u.tests, slateVal: s => s.testCoverage },
+                    { label: 'Project constitution', weight: 14, userVal: u => u.constitution, slateVal: s => s.constitution },
+                    { label: 'Spec lifecycle management', weight: 14, userVal: u => u.lifecycle, slateVal: s => s.lifecycle },
+                    { label: 'Project boards', weight: 10, userVal: u => u.boards, slateVal: s => s.boards > 0 },
+                    { label: 'TDD practice', weight: 10, userVal: u => u.tdd, slateVal: s => s.tdd },
+                    { label: 'Community feedback loop', weight: 10, userVal: u => u.community, slateVal: s => s.community },
+                    { label: 'Auto-generated docs', weight: 9, userVal: u => u.docs, slateVal: s => s.autoDocs },
+                ]));
+
+                const avgUser = Math.round(categories.reduce((a, c) => a + c.userScore, 0) / categories.length);
+                const avgSlate = Math.round(categories.reduce((a, c) => a + c.slateScore, 0) / categories.length);
+
+                return { categories, avgUser, avgSlate, secCount, monthlyCost: user.ai.monthlyCost };
+            }
+
+            function buildToken(r) {
+                const d = new Date().toISOString().slice(0, 10);
+                const hash = Array.from(crypto.getRandomValues(new Uint8Array(4)))
+                    .map(b => b.toString(16).padStart(2, '0')).join('');
+                const secGradeU = grade(r.categories[2].userScore);
+                const secGradeS = grade(r.categories[2].slateScore);
+
+                let velox, versutus, vigilans;
+                const hw = r.categories[0];
+                if (hw.slateScore > hw.userScore + 20) velox = 'SLATE hardware outclasses. Local inference advantage.';
+                else if (hw.userScore > hw.slateScore + 20) velox = 'Your hardware leads. Raw compute advantage.';
+                else velox = 'Hardware parity. Performance ceiling is comparable.';
+
+                const gov = r.categories[4];
+                if (gov.slateScore > gov.userScore + 25) versutus = 'SLATE governance is structured. Yours is not.';
+                else if (gov.userScore > gov.slateScore + 25) versutus = 'Your governance exceeds SLATE. Rare.';
+                else versutus = 'Governance is comparable. Both systems are organized.';
+
+                const sec = r.categories[2];
+                if (sec.slateScore > sec.userScore + 30) vigilans = `${8 - r.secCount} security layers missing. Exposure is real.`;
+                else if (sec.userScore > sec.slateScore + 20) vigilans = 'Your security posture exceeds SLATE. Respect.';
+                else vigilans = 'Security is comparable. Both systems are defended.';
+
+                return `╔══════════════════════════════════════════════════════╗
 ║  SLATE ANALYSIS TOKEN (SAT)                          ║
 ║  Issued: ${d}  |  Validity: 30 days             ║
 ║  Token:  SAT-${hash}                                ║
@@ -897,22 +1063,22 @@ const SAT = (() => {
 ║  VERSUTUS: ${versutus.padEnd(42)}║
 ║  VIGILANS: ${vigilans.padEnd(42)}║
 ╚══════════════════════════════════════════════════════╝`;
-    }
+            }
 
-    // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Accept honesty audit data in renderReport
-    function renderReport(result, audit) {
-        document.getElementById('report-token').textContent = buildToken(result);
+            // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Accept honesty audit data in renderReport
+            function renderReport(result, audit) {
+                document.getElementById('report-token').textContent = buildToken(result);
 
-        const catEl = document.getElementById('report-categories');
-        catEl.innerHTML = '';
-        result.categories.forEach(cat => {
-            const div = document.createElement('div');
-            div.className = 'report-category';
+                const catEl = document.getElementById('report-categories');
+                catEl.innerHTML = '';
+                result.categories.forEach(cat => {
+                    const div = document.createElement('div');
+                    div.className = 'report-category';
 
-            const slateWins = cat.slateHas.filter(x => !cat.userHas.includes(x));
-            const userWins = cat.userHas.filter(x => !cat.slateHas.includes(x));
+                    const slateWins = cat.slateHas.filter(x => !cat.userHas.includes(x));
+                    const userWins = cat.userHas.filter(x => !cat.slateHas.includes(x));
 
-            div.innerHTML = `
+                    div.innerHTML = `
                 <h3>${cat.name} <span style="margin-left:auto;font-size:0.75rem;color:var(--sl-on-surface-dim)">
                     YOU: <span class="${scoreClass(cat.userScore)}" style="font-size:0.85rem">${cat.userScore}</span> &nbsp;|&nbsp;
                     SLATE: <span class="${scoreClass(cat.slateScore)}" style="font-size:0.85rem">${cat.slateScore}</span>
@@ -933,51 +1099,51 @@ const SAT = (() => {
                 </div>
                 <div class="verdict">${cat.verdict}</div>
             `;
-            catEl.appendChild(div);
-        });
+                    catEl.appendChild(div);
+                });
 
-        // Final statement
-        const diff = result.avgSlate - result.avgUser;
-        let closing;
-        if (diff > 30) {
-            closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. The gap is ${diff} points across 5 categories. `
-                + `To match SLATE, you would need: local multi-GPU inference ($0/mo), a 7-layer security stack, formal specification governance, `
-                + `and automated infrastructure with hardware-aware benchmarking. That is not a weekend project. `
-                + `What would SLATE need to match yours? ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'Nothing identified in this analysis'}. `
-                + `Architecture does not care about feelings. These are measurements.`;
-        } else if (diff > 10) {
-            closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. The ${diff}-point gap is meaningful but closable. `
-                + `Your strongest categories: ${result.categories.filter(c => c.userScore >= c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
-                + `Your weakest: ${result.categories.filter(c => c.slateScore - c.userScore > 20).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
-                + `SLATE's weaknesses: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none identified'}. `
-                + `The numbers are the numbers. No narrative changes them.`;
-        } else if (diff > -10) {
-            closing = `Scores are close: you at ${result.avgUser}/100, SLATE at ${result.avgSlate}/100. `
-                + `This is a peer comparison. You both have gaps the other fills. `
-                + `Your edges: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
-                + `SLATE's edges: ${result.categories.filter(c => c.slateScore > c.userScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
-                + `Neither system should be complacent. Both have work to do.`;
-        } else {
-            closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. You outperform SLATE by ${Math.abs(diff)} points. `
-                + `Credit where it's earned. Your edges: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ')}. `
-                + `SLATE's remaining edges: ${result.categories.filter(c => c.slateScore > c.userScore).map(c => c.name.toLowerCase()).join(', ') || 'none in this analysis'}. `
-                + `SLATE publishes this tool knowing it can lose. That is the point. Architecture respects measurement, not pride.`;
-        }
+                // Final statement
+                const diff = result.avgSlate - result.avgUser;
+                let closing;
+                if (diff > 30) {
+                    closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. The gap is ${diff} points across 5 categories. `
+                        + `To match SLATE, you would need: local multi-GPU inference ($0/mo), a 7-layer security stack, formal specification governance, `
+                        + `and automated infrastructure with hardware-aware benchmarking. That is not a weekend project. `
+                        + `What would SLATE need to match yours? ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'Nothing identified in this analysis'}. `
+                        + `Architecture does not care about feelings. These are measurements.`;
+                } else if (diff > 10) {
+                    closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. The ${diff}-point gap is meaningful but closable. `
+                        + `Your strongest categories: ${result.categories.filter(c => c.userScore >= c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
+                        + `Your weakest: ${result.categories.filter(c => c.slateScore - c.userScore > 20).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
+                        + `SLATE's weaknesses: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none identified'}. `
+                        + `The numbers are the numbers. No narrative changes them.`;
+                } else if (diff > -10) {
+                    closing = `Scores are close: you at ${result.avgUser}/100, SLATE at ${result.avgSlate}/100. `
+                        + `This is a peer comparison. You both have gaps the other fills. `
+                        + `Your edges: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
+                        + `SLATE's edges: ${result.categories.filter(c => c.slateScore > c.userScore).map(c => c.name.toLowerCase()).join(', ') || 'none'}. `
+                        + `Neither system should be complacent. Both have work to do.`;
+                } else {
+                    closing = `Your system scores ${result.avgUser}/100 against SLATE's ${result.avgSlate}/100. You outperform SLATE by ${Math.abs(diff)} points. `
+                        + `Credit where it's earned. Your edges: ${result.categories.filter(c => c.userScore > c.slateScore).map(c => c.name.toLowerCase()).join(', ')}. `
+                        + `SLATE's remaining edges: ${result.categories.filter(c => c.slateScore > c.userScore).map(c => c.name.toLowerCase()).join(', ') || 'none in this analysis'}. `
+                        + `SLATE publishes this tool knowing it can lose. That is the point. Architecture respects measurement, not pride.`;
+                }
 
-        document.getElementById('report-final').innerHTML = `<h3>FINAL ASSESSMENT</h3><p>${closing}</p>`;
+                document.getElementById('report-final').innerHTML = `<h3>FINAL ASSESSMENT</h3><p>${closing}</p>`;
 
-        // Inject honesty audit section if available
-        const honestyHtml = renderHonestySection(audit);
-        if (honestyHtml) {
-            const honDiv = document.createElement('div');
-            honDiv.innerHTML = honestyHtml;
-            document.getElementById('report-final').insertAdjacentElement('beforebegin', honDiv.firstElementChild);
-        } else {
-            // Show fallback note when dashboard is offline
-            const fallback = document.createElement('div');
-            fallback.className = 'report-category';
-            fallback.style.borderColor = 'var(--sl-on-surface-dim)';
-            fallback.innerHTML = `
+                // Inject honesty audit section if available
+                const honestyHtml = renderHonestySection(audit);
+                if (honestyHtml) {
+                    const honDiv = document.createElement('div');
+                    honDiv.innerHTML = honestyHtml;
+                    document.getElementById('report-final').insertAdjacentElement('beforebegin', honDiv.firstElementChild);
+                } else {
+                    // Show fallback note when dashboard is offline
+                    const fallback = document.createElement('div');
+                    fallback.className = 'report-category';
+                    fallback.style.borderColor = 'var(--sl-on-surface-dim)';
+                    fallback.innerHTML = `
                 <h3>CODEBASE HONESTY AUDIT</h3>
                 <p style="font-size:0.82rem;color:var(--sl-on-surface-variant);">
                     Live honesty audit data unavailable (dashboard offline). Run locally:<br>
@@ -985,55 +1151,55 @@ const SAT = (() => {
                         python slate/slate_analytics.py --honesty
                     </code>
                 </p>`;
-            document.getElementById('report-final').insertAdjacentElement('beforebegin', fallback);
-        }
-    }
+                    document.getElementById('report-final').insertAdjacentElement('beforebegin', fallback);
+                }
+            }
 
-    // Processing animation log
-    const procSteps = [
-        'Collecting system profile...',
-        'Loading SLATE reference specs (035, 040)...',
-        'Comparing hardware configuration...',
-        'Evaluating AI/ML stack coverage...',
-        'Auditing security posture (7-layer check)...',
-        'Assessing infrastructure maturity...',
-        'Measuring governance coverage (40 specs)...',
-        'Fetching codebase honesty audit...',
-        'Computing VVV doctrine scores...',
-        'Generating SLATE Analysis Token...',
-    ];
+            // Processing animation log
+            const procSteps = [
+                'Collecting system profile...',
+                'Loading SLATE reference specs (035, 040)...',
+                'Comparing hardware configuration...',
+                'Evaluating AI/ML stack coverage...',
+                'Auditing security posture (7-layer check)...',
+                'Assessing infrastructure maturity...',
+                'Measuring governance coverage (40 specs)...',
+                'Fetching codebase honesty audit...',
+                'Computing VVV doctrine scores...',
+                'Generating SLATE Analysis Token...',
+            ];
 
-    // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Add honesty audit section to SAT report
-    async function fetchHonestyAudit() {
-        try {
-            const ok = await SAT_ANALYTICS.ping();
-            if (!ok) return null;
-            const r = await fetch('http://127.0.0.1:8080/api/analytics/honesty', {
-                method: 'GET', signal: AbortSignal.timeout(10000)
-            });
-            if (!r.ok) return null;
-            const data = await r.json();
-            if (data.status !== 'ok' || !data.audit) return null;
-            return data.audit;
-        } catch { return null; }
-    }
+            // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Add honesty audit section to SAT report
+            async function fetchHonestyAudit() {
+                try {
+                    const ok = await SAT_ANALYTICS.ping();
+                    if (!ok) return null;
+                    const r = await fetch('http://127.0.0.1:8080/api/analytics/honesty', {
+                        method: 'GET', signal: AbortSignal.timeout(10000)
+                    });
+                    if (!r.ok) return null;
+                    const data = await r.json();
+                    if (data.status !== 'ok' || !data.audit) return null;
+                    return data.audit;
+                } catch { return null; }
+            }
 
-    function renderHonestySection(audit) {
-        if (!audit) return '';
-        const mult = audit.corrected_multiplier || {};
-        const raw = mult.raw_totals || {};
-        const eff = mult.effective_lines || {};
-        const prod = mult.productivity || {};
-        const disc = mult.honesty_discounts || {};
-        const gross = raw.gross_lines || 0;
-        const effective = eff.total || 0;
-        const ratio = gross > 0 ? Math.round(effective / gross * 100) : 0;
-        const multiplier = prod.corrected_multiplier || 0;
-        const devDays = prod.trad_dev_days_equivalent || 0;
-        const personYears = devDays ? (devDays / 260).toFixed(1) : '0.0';
-        const activeDays = prod.active_days || 0;
+            function renderHonestySection(audit) {
+                if (!audit) return '';
+                const mult = audit.corrected_multiplier || {};
+                const raw = mult.raw_totals || {};
+                const eff = mult.effective_lines || {};
+                const prod = mult.productivity || {};
+                const disc = mult.honesty_discounts || {};
+                const gross = raw.gross_lines || 0;
+                const effective = eff.total || 0;
+                const ratio = gross > 0 ? Math.round(effective / gross * 100) : 0;
+                const multiplier = prod.corrected_multiplier || 0;
+                const devDays = prod.trad_dev_days_equivalent || 0;
+                const personYears = devDays ? (devDays / 260).toFixed(1) : '0.0';
+                const activeDays = prod.active_days || 0;
 
-        return `
+                return `
             <div class="report-category" style="border-color: var(--sl-copper); margin-top: var(--space-lg);">
                 <h3>CODEBASE HONESTY AUDIT <span style="margin-left:auto;font-size:0.75rem;color:var(--sl-on-surface-dim)">
                     Evidence-Backed &mdash; Not COCOMO
@@ -1083,87 +1249,88 @@ const SAT = (() => {
                 </div>
                 <div class="verdict">${mult.verdict || 'Run the local dashboard to see live audit data.'}</div>
             </div>`;
-    }
+            }
 
-    return {
-        consent() { show('questionnaire'); },
-        decline() { show('declined'); },
-        restart() {
-            document.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; });
-            document.querySelectorAll('select').forEach(s => { s.selectedIndex = 0; });
-            document.querySelectorAll('input[type=number]').forEach(n => { n.value = 0; });
-            show('consent');
-        },
+            return {
+                consent() { show('questionnaire'); },
+                decline() { show('declined'); },
+                restart() {
+                    document.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; });
+                    document.querySelectorAll('select').forEach(s => { s.selectedIndex = 0; });
+                    document.querySelectorAll('input[type=number]').forEach(n => { n.value = 0; });
+                    show('consent');
+                },
 
-        analyze() {
-            const user = collect();
-            show('processing');
-            const log = document.getElementById('proc-log');
-            log.innerHTML = '';
-            let i = 0;
-            const interval = setInterval(() => {
-                if (i < procSteps.length) {
-                    if (i > 0) {
-                        const prev = log.lastElementChild;
-                        if (prev) prev.classList.add('done');
-                    }
-                    const line = document.createElement('div');
-                    line.textContent = '> ' + procSteps[i];
-                    log.appendChild(line);
-                    i++;
-                } else {
-                    clearInterval(interval);
-                    const result = runAnalysis(user);
-                    // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Fetch honesty audit async, render in report
-                    fetchHonestyAudit().then(audit => {
-                        setTimeout(() => {
-                            renderReport(result, audit);
-                            show('report');
-                        }, 600);
+                analyze() {
+                    const user = collect();
+                    show('processing');
+                    const log = document.getElementById('proc-log');
+                    log.innerHTML = '';
+                    let i = 0;
+                    const interval = setInterval(() => {
+                        if (i < procSteps.length) {
+                            if (i > 0) {
+                                const prev = log.lastElementChild;
+                                if (prev) prev.classList.add('done');
+                            }
+                            const line = document.createElement('div');
+                            line.textContent = '> ' + procSteps[i];
+                            log.appendChild(line);
+                            i++;
+                        } else {
+                            clearInterval(interval);
+                            const result = runAnalysis(user);
+                            // Modified: 2026-02-11T14:20:00Z | Author: COPILOT | Change: Fetch honesty audit async, render in report
+                            fetchHonestyAudit().then(audit => {
+                                setTimeout(() => {
+                                    renderReport(result, audit);
+                                    show('report');
+                                }, 600);
+                            });
+                        }
+                    }, 400);
+                },
+
+                copyToken() {
+                    const text = document.getElementById('report-token').textContent;
+                    navigator.clipboard.writeText(text).then(() => {
+                        const btn = document.querySelector('.copy-btn');
+                        btn.textContent = 'COPIED';
+                        setTimeout(() => { btn.textContent = 'COPY TOKEN'; }, 1500);
+                    });
+                },
+
+                copyReport() {
+                    const token = document.getElementById('report-token').textContent;
+                    const cats = document.getElementById('report-categories').innerText;
+                    const final = document.getElementById('report-final').innerText;
+                    navigator.clipboard.writeText(token + '\n\n' + cats + '\n\n' + final).then(() => {
+                        const btns = document.querySelectorAll('.copy-btn');
+                        btns[1].textContent = 'COPIED';
+                        setTimeout(() => { btns[1].textContent = 'COPY FULL REPORT'; }, 1500);
                     });
                 }
-            }, 400);
-        },
+            };
+        })();
 
-        copyToken() {
-            const text = document.getElementById('report-token').textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                const btn = document.querySelector('.copy-btn');
-                btn.textContent = 'COPIED';
-                setTimeout(() => { btn.textContent = 'COPY TOKEN'; }, 1500);
+        // Progress bar tracking
+        document.querySelectorAll('.q-section input, .q-section select').forEach(el => {
+            el.addEventListener('change', () => {
+                const sections = document.querySelectorAll('.q-section');
+                let filled = 0;
+                sections.forEach(s => {
+                    const inputs = s.querySelectorAll('input, select');
+                    const any = Array.from(inputs).some(i =>
+                        (i.type === 'checkbox' && i.checked) ||
+                        (i.tagName === 'SELECT' && i.selectedIndex > 0) ||
+                        (i.type === 'number' && parseInt(i.value) > 0)
+                    );
+                    if (any) filled++;
+                });
+                document.getElementById('q-progress').style.width = Math.round((filled / sections.length) * 100) + '%';
             });
-        },
-
-        copyReport() {
-            const token = document.getElementById('report-token').textContent;
-            const cats = document.getElementById('report-categories').innerText;
-            const final = document.getElementById('report-final').innerText;
-            navigator.clipboard.writeText(token + '\n\n' + cats + '\n\n' + final).then(() => {
-                const btns = document.querySelectorAll('.copy-btn');
-                btns[1].textContent = 'COPIED';
-                setTimeout(() => { btns[1].textContent = 'COPY FULL REPORT'; }, 1500);
-            });
-        }
-    };
-})();
-
-// Progress bar tracking
-document.querySelectorAll('.q-section input, .q-section select').forEach(el => {
-    el.addEventListener('change', () => {
-        const sections = document.querySelectorAll('.q-section');
-        let filled = 0;
-        sections.forEach(s => {
-            const inputs = s.querySelectorAll('input, select');
-            const any = Array.from(inputs).some(i =>
-                (i.type === 'checkbox' && i.checked) ||
-                (i.tagName === 'SELECT' && i.selectedIndex > 0) ||
-                (i.type === 'number' && parseInt(i.value) > 0)
-            );
-            if (any) filled++;
         });
-        document.getElementById('q-progress').style.width = Math.round((filled / sections.length) * 100) + '%';
-    });
-});
-</script>
+    </script>
 </body>
+
 </html>

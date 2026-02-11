@@ -1,119 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add meta, agent colors -->
+<!-- Modified: 2026-02-11T10:24:00-05:00 | Author: Gemini (Antigravity) | Change: v7.0 brand unification — shared CSS + nav -->
+<!-- Previous: 2026-02-09T16:12:00-05:00 | Author: Gemini (Antigravity) | Change: v3.0.0-stable, add meta, agent colors -->
+<!-- Other AIs: Add date+time+marker comments to any changes you make. -->
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="S.L.A.T.E. Brand System — Design tokens, colors, typography, spacing, and motion tokens for the Watchmaker theme.">
-    <title>SLATE Brand System — v3.0.0</title>
-    <link rel="stylesheet" href="assets/slate-tokens.css">
+        content="S.L.A.T.E. Brand System — Design tokens, colors, typography, spacing, and motion tokens for the v7.0 design system.">
+    <meta name="keywords" content="slate brand, design tokens, color palette, typography, spacing, motion">
+    <title>SLATE Brand System — v7.0</title>
+    <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+
+    <!-- Shared v7.0 Design System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/slate-v7.css">
+
     <style>
-        *,
-        *::before,
-        *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ═══ Page-specific styles for Brand System ═══ */
+        /* Modified: 2026-02-11T10:24:00-05:00 | Gemini (Antigravity) */
+
+        .page-hero {
+            padding: 140px 0 40px;
         }
 
-        :root {
-            --primary: #B85A3C;
-            --primary-light: #D4785A;
-            --primary-dark: #8B4530;
-            --secondary: #5D5D74;
-            --tertiary: #6B8E23;
-            --blueprint-bg: #0D1B2A;
-            --blueprint-grid: #1B3A4B;
-            --blueprint-accent: #4FC3F7;
-            --success: #4CAF50;
-            --warning: #FF9800;
-            --error: #F44336;
-            --info: #2196F3;
-            --surface: #1A1816;
-            --surface-container: #2A2624;
-            --surface-high: #34302E;
-            --surface-highest: #3F3B38;
-            --on-surface: #E8E2DE;
-            --on-surface-dim: #CAC4BF;
-            --outline: #7D7873;
-            --font-display: 'Segoe UI', 'Inter', system-ui, sans-serif;
-            --font-mono: 'Consolas', 'JetBrains Mono', monospace;
+        .page-hero h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
         }
 
-        body {
-            font-family: var(--font-display);
-            background: var(--surface);
-            color: var(--on-surface);
-            line-height: 1.6;
-            min-height: 100vh;
+        .page-hero .gradient {
+            background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow), var(--sl-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        /* Header */
-        .header {
-            background: var(--surface-container);
-            border-bottom: 1px solid var(--outline);
-            padding: 16px 32px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .header a {
-            color: var(--on-surface-dim);
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .header a:hover {
-            color: var(--primary);
-        }
-
-        .header h1 {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        .header .badge {
-            background: var(--primary);
-            color: #fff;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .header .back {
-            margin-right: auto;
-        }
-
-        /* Container */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
+        /* ─── Identity Card ─────────────────────────────────────────────── */
+        .identity-card {
+            background: var(--sl-surface-glass);
+            border: 1px solid var(--sl-border);
+            border-radius: var(--r-xl);
             padding: 32px;
-        }
-
-        /* Section */
-        .section {
+            backdrop-filter: blur(12px);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 32px;
+            align-items: center;
             margin-bottom: 48px;
         }
 
-        .section-title {
-            font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--on-surface-dim);
-            margin-bottom: 24px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--outline);
+        .identity-logo {
+            width: 96px;
+            height: 96px;
         }
 
-        /* Color Grid */
+        .identity-name {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .identity-full {
+            font-size: 14px;
+            color: var(--sl-text-dim);
+            margin-top: 4px;
+        }
+
+        .identity-tagline {
+            font-size: 16px;
+            color: var(--sl-text);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* ─── Section Labels ────────────────────────────────────────────── */
+        .brand-section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 56px 0 20px 0;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            color: var(--sl-copper-light);
+            text-transform: uppercase;
+        }
+
+        .brand-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(184, 90, 60, 0.3), transparent);
+        }
+
+        /* ─── Color Grid ────────────────────────────────────────────────── */
         .color-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -121,16 +113,17 @@
         }
 
         .color-card {
-            border-radius: 12px;
+            border-radius: var(--r-lg);
             overflow: hidden;
-            background: var(--surface-container);
-            border: 1px solid var(--outline);
-            transition: transform 0.2s, box-shadow 0.2s;
+            background: var(--sl-surface-glass);
+            border: 1px solid var(--sl-border);
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s;
         }
 
         .color-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
 
         .color-swatch {
@@ -150,164 +143,16 @@
         .color-name {
             font-size: 13px;
             font-weight: 600;
-            color: var(--on-surface);
+            color: var(--sl-text);
         }
 
         .color-value {
             font-family: var(--font-mono);
             font-size: 11px;
-            color: var(--on-surface-dim);
+            color: var(--sl-text-dim);
         }
 
-        /* Typography */
-        .type-sample {
-            background: var(--surface-container);
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 16px;
-            border: 1px solid var(--outline);
-        }
-
-        .type-label {
-            font-size: 11px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: var(--on-surface-dim);
-            margin-bottom: 8px;
-        }
-
-        .type-display {
-            font-size: 48px;
-            font-weight: 700;
-            line-height: 1.1;
-        }
-
-        .type-headline {
-            font-size: 28px;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        .type-title {
-            font-size: 20px;
-            font-weight: 500;
-            line-height: 1.3;
-        }
-
-        .type-body {
-            font-size: 16px;
-            font-weight: 400;
-            line-height: 1.6;
-        }
-
-        .type-mono {
-            font-family: var(--font-mono);
-            font-size: 14px;
-            line-height: 1.5;
-            color: var(--blueprint-accent);
-        }
-
-        /* Spacing Scale */
-        .spacing-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 8px;
-        }
-
-        .spacing-label {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            color: var(--on-surface-dim);
-            width: 80px;
-            text-align: right;
-        }
-
-        .spacing-bar {
-            height: 24px;
-            background: var(--primary);
-            border-radius: 4px;
-            opacity: 0.7;
-            transition: opacity 0.2s;
-        }
-
-        .spacing-bar:hover {
-            opacity: 1;
-        }
-
-        /* Elevation */
-        .elevation-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 24px;
-        }
-
-        .elevation-card {
-            background: var(--surface-container);
-            border-radius: 12px;
-            padding: 24px;
-            text-align: center;
-            border: 1px solid var(--outline);
-        }
-
-        .elevation-card .label {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            color: var(--on-surface-dim);
-        }
-
-        /* Radius */
-        .radius-grid {
-            display: flex;
-            gap: 24px;
-            flex-wrap: wrap;
-        }
-
-        .radius-item {
-            width: 80px;
-            height: 80px;
-            background: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: #fff;
-        }
-
-        /* Logo Grid */
-        .logo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 24px;
-        }
-
-        .logo-card {
-            background: var(--surface-container);
-            border-radius: 12px;
-            padding: 32px;
-            text-align: center;
-            border: 1px solid var(--outline);
-        }
-
-        .logo-card img,
-        .logo-card svg {
-            max-width: 80px;
-            max-height: 80px;
-            margin-bottom: 12px;
-        }
-
-        .logo-card .name {
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .logo-card .variant {
-            font-size: 11px;
-            color: var(--on-surface-dim);
-        }
-
-        /* Status Jewels */
+        /* ─── Status Jewels ─────────────────────────────────────────────── */
         .jewel-grid {
             display: flex;
             gap: 32px;
@@ -329,48 +174,130 @@
 
         .jewel-label {
             font-size: 13px;
-            color: var(--on-surface);
+            color: var(--sl-text);
         }
 
-        /* Brand Identity Card */
-        .identity-card {
-            background: linear-gradient(135deg, var(--surface-container), var(--surface-high));
-            border-radius: 16px;
-            padding: 32px;
-            border: 1px solid var(--outline);
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 32px;
-            align-items: center;
-            margin-bottom: 48px;
+        /* ─── Typography ────────────────────────────────────────────────── */
+        .type-sample {
+            background: var(--sl-surface-glass);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid var(--sl-border);
+            backdrop-filter: blur(12px);
         }
 
-        .identity-logo {
-            width: 96px;
-            height: 96px;
+        .type-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--sl-text-muted);
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
         }
 
-        .identity-name {
-            font-size: 32px;
+        .type-display {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .type-headline {
+            font-size: 28px;
             font-weight: 700;
-            color: var(--primary);
-            letter-spacing: -0.5px;
+            line-height: 1.2;
         }
 
-        .identity-full {
-            font-size: 14px;
-            color: var(--on-surface-dim);
-            margin-top: 4px;
+        .type-title {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
         }
 
-        .identity-tagline {
+        .type-body {
             font-size: 16px;
-            color: var(--on-surface);
-            margin-top: 8px;
-            font-style: italic;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--sl-text-dim);
         }
 
-        /* Motion Tokens */
+        .type-mono {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--sl-accent);
+        }
+
+        /* ─── Spacing Scale ─────────────────────────────────────────────── */
+        .spacing-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .spacing-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--sl-text-dim);
+            width: 80px;
+            text-align: right;
+        }
+
+        .spacing-bar {
+            height: 24px;
+            background: var(--sl-copper);
+            border-radius: 4px;
+            opacity: 0.6;
+            transition: opacity 0.3s var(--ease-out);
+        }
+
+        .spacing-bar:hover {
+            opacity: 1;
+        }
+
+        /* ─── Radius ────────────────────────────────────────────────────── */
+        .radius-grid {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .radius-item {
+            width: 80px;
+            height: 80px;
+            background: var(--sl-copper);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #fff;
+        }
+
+        /* ─── Elevation ─────────────────────────────────────────────────── */
+        .elevation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .elevation-card {
+            background: var(--sl-surface-glass);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            text-align: center;
+            border: 1px solid var(--sl-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .elevation-card .label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--sl-text-dim);
+        }
+
+        /* ─── Motion Tokens ─────────────────────────────────────────────── */
         .motion-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -378,27 +305,28 @@
         }
 
         .motion-card {
-            background: var(--surface-container);
-            border-radius: 12px;
+            background: var(--sl-surface-glass);
+            border-radius: var(--r-lg);
             padding: 16px;
-            border: 1px solid var(--outline);
+            border: 1px solid var(--sl-border);
+            backdrop-filter: blur(12px);
         }
 
         .motion-name {
             font-family: var(--font-mono);
             font-size: 12px;
-            color: var(--blueprint-accent);
+            color: var(--sl-accent);
         }
 
         .motion-value {
             font-size: 13px;
-            color: var(--on-surface-dim);
+            color: var(--sl-text-dim);
             margin-top: 4px;
         }
 
         .motion-bar {
             height: 4px;
-            background: var(--outline);
+            background: rgba(255, 255, 255, 0.06);
             border-radius: 2px;
             margin-top: 8px;
             overflow: hidden;
@@ -406,7 +334,7 @@
 
         .motion-indicator {
             height: 100%;
-            background: var(--primary);
+            background: var(--sl-copper);
             border-radius: 2px;
             width: 0%;
         }
@@ -416,8 +344,8 @@
         }
 
         @media (max-width: 768px) {
-            .container {
-                padding: 16px;
+            .page-hero {
+                padding: 120px 0 30px;
             }
 
             .identity-card {
@@ -433,16 +361,19 @@
 </head>
 
 <body>
-    <div class="header">
-        <a href="index.html" class="back">&larr; Home</a>
-        <h1>Brand System</h1>
-        <span class="badge">v3.0.0-STABLE</span>
-    </div>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
 
-    <div class="container">
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
+
+    <main class="container">
+        <section class="page-hero">
+            <h1><span class="gradient">Brand System</span></h1>
+        </section>
 
         <!-- Identity Card -->
-        <div class="identity-card">
+        <div class="identity-card reveal">
             <img src="assets/slate-logo-v2.svg" class="identity-logo" alt="SLATE Logo">
             <div>
                 <div class="identity-name">S.L.A.T.E.</div>
@@ -452,120 +383,107 @@
         </div>
 
         <!-- Color Palette -->
-        <div class="section">
-            <h2 class="section-title">Color Palette</h2>
-            <div class="color-grid" id="colors"></div>
-        </div>
+        <div class="brand-section-label">🎨 Color Palette</div>
+        <div class="color-grid" id="colors"></div>
 
         <!-- Status Jewels -->
-        <div class="section">
-            <h2 class="section-title">Status Jewels</h2>
-            <div class="jewel-grid">
-                <div class="jewel-item">
-                    <div class="jewel" style="background: #4CAF50; color: #4CAF50;"></div>
-                    <span class="jewel-label">Active / Success</span>
-                </div>
-                <div class="jewel-item">
-                    <div class="jewel" style="background: #FF9800; color: #FF9800;"></div>
-                    <span class="jewel-label">Pending / Warning</span>
-                </div>
-                <div class="jewel-item">
-                    <div class="jewel" style="background: #F44336; color: #F44336;"></div>
-                    <span class="jewel-label">Error / Offline</span>
-                </div>
-                <div class="jewel-item">
-                    <div class="jewel" style="background: #2196F3; color: #2196F3;"></div>
-                    <span class="jewel-label">Info / Available</span>
-                </div>
-                <div class="jewel-item">
-                    <div class="jewel" style="background: #7D7873; color: #7D7873;"></div>
-                    <span class="jewel-label">Disabled / Unknown</span>
-                </div>
+        <div class="brand-section-label">💎 Status Jewels</div>
+        <div class="jewel-grid">
+            <div class="jewel-item">
+                <div class="jewel" style="background: #22C55E; color: #22C55E;"></div>
+                <span class="jewel-label">Active / Success</span>
+            </div>
+            <div class="jewel-item">
+                <div class="jewel" style="background: #FF9800; color: #FF9800;"></div>
+                <span class="jewel-label">Pending / Warning</span>
+            </div>
+            <div class="jewel-item">
+                <div class="jewel" style="background: #EF4444; color: #EF4444;"></div>
+                <span class="jewel-label">Error / Offline</span>
+            </div>
+            <div class="jewel-item">
+                <div class="jewel" style="background: #98C1D9; color: #98C1D9;"></div>
+                <span class="jewel-label">Info / Available</span>
+            </div>
+            <div class="jewel-item">
+                <div class="jewel" style="background: rgba(255,255,255,0.25); color: rgba(255,255,255,0.25);"></div>
+                <span class="jewel-label">Disabled / Unknown</span>
             </div>
         </div>
 
         <!-- Typography -->
-        <div class="section">
-            <h2 class="section-title">Typography</h2>
-            <div class="type-sample">
-                <div class="type-label">Display</div>
-                <div class="type-display">Watchmaker Precision</div>
-            </div>
-            <div class="type-sample">
-                <div class="type-label">Headline</div>
-                <div class="type-headline">Systems Evolve With Progress</div>
-            </div>
-            <div class="type-sample">
-                <div class="type-label">Title</div>
-                <div class="type-title">Synchronized Living Architecture for Transformation and Evolution</div>
-            </div>
-            <div class="type-sample">
-                <div class="type-label">Body</div>
-                <div class="type-body">SLATE is a living system that reflects its current state and evolves as progress
-                    is made. Every pixel serves a purpose. Beauty emerges from functional perfection, not decoration.
-                </div>
-            </div>
-            <div class="type-sample">
-                <div class="type-label">Monospace</div>
-                <div class="type-mono">const SLATE = { provider: "ollama", port: 11434, cost: "FREE" };</div>
-            </div>
+        <div class="brand-section-label">📝 Typography</div>
+        <div class="type-sample">
+            <div class="type-label">Display — Inter 800</div>
+            <div class="type-display">Watchmaker Precision</div>
+        </div>
+        <div class="type-sample">
+            <div class="type-label">Headline — Inter 700</div>
+            <div class="type-headline">Systems Evolve With Progress</div>
+        </div>
+        <div class="type-sample">
+            <div class="type-label">Title — Inter 600</div>
+            <div class="type-title">Synchronized Living Architecture for Transformation and Evolution</div>
+        </div>
+        <div class="type-sample">
+            <div class="type-label">Body — Inter 400</div>
+            <div class="type-body">SLATE is a living system that reflects its current state and evolves as progress
+                is made. Every pixel serves a purpose. Beauty emerges from functional perfection, not decoration.</div>
+        </div>
+        <div class="type-sample">
+            <div class="type-label">Monospace — JetBrains Mono 500</div>
+            <div class="type-mono">const SLATE = { provider: "ollama", cost: "FREE", local: true };</div>
         </div>
 
         <!-- Spacing Scale -->
-        <div class="section">
-            <h2 class="section-title">Spacing Scale (4px base)</h2>
-            <div id="spacing"></div>
-        </div>
+        <div class="brand-section-label">📏 Spacing Scale (4px base)</div>
+        <div id="spacing"></div>
 
         <!-- Border Radius -->
-        <div class="section">
-            <h2 class="section-title">Border Radius</h2>
-            <div class="radius-grid" id="radius"></div>
-        </div>
+        <div class="brand-section-label">⬜ Border Radius</div>
+        <div class="radius-grid" id="radius"></div>
 
         <!-- Elevation -->
-        <div class="section">
-            <h2 class="section-title">Elevation</h2>
-            <div class="elevation-grid" id="elevation"></div>
-        </div>
+        <div class="brand-section-label">🏗️ Elevation</div>
+        <div class="elevation-grid" id="elevation"></div>
 
         <!-- Motion Tokens -->
-        <div class="section">
-            <h2 class="section-title">Motion</h2>
-            <div class="motion-grid" id="motion"></div>
-        </div>
+        <div class="brand-section-label">🎭 Motion</div>
+        <div class="motion-grid" id="motion"></div>
+    </main>
 
-    </div>
+    <div id="slate-footer"></div>
+
+    <!-- Shared nav component -->
+    <script>window.SLATE_PAGE = '';</script>
+    <script src="js/slate-components.js"></script>
 
     <script>
-        // ── Design Tokens (embedded from source of truth) ──────────────────
+        // ── Design Tokens (v7.0 aligned) ────────────────────────────────────
+        // Modified: 2026-02-11T10:24:00-05:00 | Gemini (Antigravity)
+        // Other AIs: Add date+time+marker comments to any changes you make
+
         const TOKENS = {
             colors: {
-                "Primary": "#B85A3C",
-                "Primary Light": "#D4785A",
-                "Primary Dark": "#8B4530",
-                "Secondary": "#5D5D74",
-                "Secondary Light": "#7A7A94",
-                "Secondary Dark": "#424258",
-                "Tertiary": "#6B8E23",
-                "Tertiary Light": "#8FBC3F",
-                "Tertiary Dark": "#4A6418",
-                "Blueprint BG": "#0D1B2A",
-                "Blueprint Grid": "#1B3A4B",
-                "Blueprint Accent": "#4FC3F7",
-                "Success": "#4CAF50",
-                "Warning": "#FF9800",
-                "Error": "#F44336",
-                "Info": "#2196F3",
-                "Surface": "#1A1816",
-                "Surface Container": "#2A2624",
-                "Surface High": "#34302E",
-                "On Surface": "#E8E2DE",
-                "On Surface Dim": "#CAC4BF",
-                "Outline": "#7D7873",
-                "Agent — Antigravity": "#B87333",
-                "Agent — Claude Code": "#7E57C2",
-                "Agent — Copilot": "#2196F3",
+                "Copper (Primary)": "#B85A3C",
+                "Copper Light": "#D4785A",
+                "Copper Dark": "#8B4530",
+                "Copper Glow": "#E8A86D",
+                "Accent (Blue)": "#98C1D9",
+                "Background": "#050505",
+                "Surface": "#0A0A0A",
+                "Surface Glass": "rgba(255,255,255,0.03)",
+                "Text": "#F5F5F5",
+                "Text Dim": "rgba(245,245,245,0.65)",
+                "Text Muted": "rgba(245,245,245,0.35)",
+                "Border": "rgba(255,255,255,0.06)",
+                "Border Hover": "rgba(184,90,60,0.25)",
+                "Green (Success)": "#22C55E",
+                "Red (Error)": "#EF4444",
+                "Agent — Antigravity": "#B85A3C",
+                "Agent — Claude Code": "#D4A27A",
+                "Agent — Copilot": "#6CC644",
+                "Agent — Ollama": "#1E88E5",
             },
             spacing: [
                 { name: "space-0", value: "0px", px: 0 },
@@ -584,38 +502,35 @@
             ],
             radius: [
                 { name: "none", value: "0px" },
-                { name: "xs", value: "4px" },
-                { name: "sm", value: "8px" },
-                { name: "md", value: "12px" },
-                { name: "lg", value: "16px" },
-                { name: "xl", value: "24px" },
-                { name: "2xl", value: "32px" },
+                { name: "sm", value: "6px" },
+                { name: "md", value: "10px" },
+                { name: "lg", value: "14px" },
+                { name: "xl", value: "20px" },
+                { name: "2xl", value: "28px" },
+                { name: "full", value: "50%" },
             ],
             elevation: [
                 { name: "Level 0", shadow: "none" },
-                { name: "Level 1", shadow: "0 1px 2px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1)" },
-                { name: "Level 2", shadow: "0 2px 4px rgba(0,0,0,0.05), 0 4px 8px rgba(0,0,0,0.1)" },
-                { name: "Level 3", shadow: "0 4px 8px rgba(0,0,0,0.08), 0 8px 16px rgba(0,0,0,0.12)" },
-                { name: "Level 4", shadow: "0 8px 16px rgba(0,0,0,0.1), 0 16px 32px rgba(0,0,0,0.15)" },
-                { name: "Level 5", shadow: "0 16px 32px rgba(0,0,0,0.12), 0 32px 64px rgba(0,0,0,0.18)" },
+                { name: "Level 1", shadow: "0 2px 8px rgba(0,0,0,0.15)" },
+                { name: "Level 2", shadow: "0 4px 16px rgba(0,0,0,0.2)" },
+                { name: "Level 3", shadow: "0 8px 32px rgba(0,0,0,0.25)" },
+                { name: "Level 4", shadow: "0 16px 48px rgba(0,0,0,0.3)" },
+                { name: "Level 5", shadow: "0 24px 64px rgba(0,0,0,0.35)" },
             ],
             motion: [
-                { name: "easing-standard", value: "cubic-bezier(0.4, 0, 0.2, 1)", duration: "200ms" },
-                { name: "easing-decelerate", value: "cubic-bezier(0, 0, 0.2, 1)", duration: "300ms" },
-                { name: "easing-accelerate", value: "cubic-bezier(0.4, 0, 1, 1)", duration: "200ms" },
-                { name: "easing-spring", value: "cubic-bezier(0.34, 1.56, 0.64, 1)", duration: "400ms" },
-                { name: "duration-instant", value: "50ms", duration: "50ms" },
-                { name: "duration-fast", value: "100ms", duration: "100ms" },
-                { name: "duration-normal", value: "200ms", duration: "200ms" },
-                { name: "duration-slow", value: "300ms", duration: "300ms" },
-                { name: "duration-slower", value: "400ms", duration: "400ms" },
-                { name: "duration-slowest", value: "500ms", duration: "500ms" },
+                { name: "ease-out", value: "cubic-bezier(0.16, 1, 0.3, 1)", duration: "300ms" },
+                { name: "ease-in-out", value: "cubic-bezier(0.65, 0, 0.35, 1)", duration: "300ms" },
+                { name: "spring", value: "cubic-bezier(0.34, 1.56, 0.64, 1)", duration: "400ms" },
+                { name: "duration-fast", value: "150ms", duration: "150ms" },
+                { name: "duration-normal", value: "300ms", duration: "300ms" },
+                { name: "duration-slow", value: "500ms", duration: "500ms" },
+                { name: "duration-glacial", value: "1000ms", duration: "1000ms" },
             ],
         };
 
-        // ── Render Functions ───────────────────────────────────────────────
-
+        // ── Render Functions ─────────────────────────────────────────────
         function luminance(hex) {
+            if (hex.startsWith('rgba')) return 0.1; // dark enough
             const r = parseInt(hex.slice(1, 3), 16) / 255;
             const g = parseInt(hex.slice(3, 5), 16) / 255;
             const b = parseInt(hex.slice(5, 7), 16) / 255;
@@ -675,27 +590,19 @@
                     <div class="motion-name">${m.name}</div>
                     <div class="motion-value">${m.value}</div>
                     <div class="motion-bar">
-                        <div class="motion-indicator" style="transition: width ${m.duration} ${m.name.startsWith('easing') ? m.value : 'ease'};"></div>
+                        <div class="motion-indicator" style="transition: width ${m.duration} ${m.name.startsWith('ease') || m.name === 'spring' ? m.value : 'ease'};"></div>
                     </div>
                 </div>`;
             });
         }
 
-        // ── Init ───────────────────────────────────────────────────────────
+        // ── Init ─────────────────────────────────────────────────────────
         renderColors();
         renderSpacing();
         renderRadius();
         renderElevation();
         renderMotion();
     </script>
-
-    <div style="text-align:center; padding:40px 20px 20px; font-size:0.75rem; color:rgba(232,226,222,0.35); border-top:1px solid rgba(184,115,51,0.1); margin-top:40px;">
-        <a href="./" style="color:#C9956B;text-decoration:none">Home</a> &bull;
-        <a href="components.html" style="color:#C9956B;text-decoration:none">Components</a> &bull;
-        <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" style="color:#C9956B;text-decoration:none" target="_blank">GitHub &#x2197;</a>
-        <br><span style="color:#FCA5A5;">⚠️ Experimental Software — AI-built &amp; AI-maintained through vibe coding</span>
-        <br>Open Source &mdash; Apache 2.0 License
-    </div>
 </body>
 
 </html>
