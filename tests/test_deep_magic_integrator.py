@@ -14,7 +14,6 @@ Covers:
   - CLI entry point
 """
 
-import json
 import sys
 import textwrap
 from pathlib import Path
@@ -33,9 +32,7 @@ from slate.dmi_patterns import (
 )
 from slate.deep_magic_integrator import (
     DeepMagicIntegrator,
-    MagicClassification,
     MergeStrategy,
-    RiskAssessment,
     IntegrationResult,
 )
 

@@ -29,9 +29,8 @@ import json
 import subprocess
 import sys
 import logging
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent

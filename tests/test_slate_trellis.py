@@ -1,6 +1,5 @@
 # tests/test_slate_trellis.py
 
-import pytest
 from slate.slate_trellis import TrellisServiceStatus, GenerationRequest, DEFAULT_CONFIG, SUPPORTED_FORMATS
 
 def test_TrellisServiceStatus_to_dict():

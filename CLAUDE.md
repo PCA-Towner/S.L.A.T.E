@@ -984,16 +984,19 @@ All UI and image design follows the **Watchmaker Design Philosophy** (spec 012):
 - **3D Cards**: Depth on hover with perspective transforms
 - **Schematic Layout**: Blueprint-style organization with visible connections
 
-### Design Tokens (LOCKED)
+### Design Tokens (LOCKED — design-tokens.json v3.1.0)
 ```css
-/* Primary: Anthropic-inspired warm rust */
+/* Primary: Warm rust brand identity */
 --slate-primary: #B85A3C;
+--slate-primary-light: #D4785A;
+--slate-primary-dark: #8B4530;
 /* Blueprint: Technical precision */
 --blueprint-bg: #0D1B2A;
 --blueprint-grid: #1B3A4B;
-/* Typography: System fonts only */
---font-display: 'Segoe UI', 'Inter', system-ui, sans-serif;
---font-mono: 'Consolas', 'JetBrains Mono', monospace;
+--blueprint-accent: #98C1D9;
+/* Typography: Inter + JetBrains Mono */
+--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+--font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
 /* Grid: Precision alignment */
 --grid-unit: 4px;
 ```

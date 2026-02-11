@@ -17,7 +17,6 @@ and exposes the MCP tool layer (slate_status, slate_workflow, etc.) as REST.
 
 import argparse
 import asyncio
-import json
 import os
 import subprocess
 import sys

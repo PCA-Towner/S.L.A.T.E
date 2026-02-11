@@ -15,8 +15,7 @@ Source of truth for colors: .slate_identity/design-tokens.json
 """
 
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Dict, List, Optional, Any
+from typing import Dict, Optional
 
 
 # Agentic subsystem SVG icons

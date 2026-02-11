@@ -44,7 +44,6 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
 
 # Modified: 2026-02-09T23:00:00Z | Author: COPILOT | Change: Initial updater module
 

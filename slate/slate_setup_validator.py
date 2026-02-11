@@ -40,7 +40,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Modified: 2026-02-09T23:30:00Z | Author: COPILOT | Change: Initial setup validator
 
@@ -467,7 +467,6 @@ class SlateSetupValidator:
                                 continue
                             # Skip lines where 0.0.0.0 only appears inside string quotes
                             # (e.g. ("0.0.0.0", "description") or fix="...0.0.0.0...")
-                            import re
                             code_without_strings = re.sub(r'''(["'])(?:(?!\1).)*\1''', '', stripped)
                             if "0.0.0.0" not in code_without_strings:
                                 continue

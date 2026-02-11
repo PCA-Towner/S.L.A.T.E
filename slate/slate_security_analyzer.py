@@ -13,7 +13,7 @@ Scans for:
 - Dependency vulnerabilities
 - Path traversal risks
 
-Modified: 2026-02-11T10:00:00Z | Author: Claude Opus 4.6 | Change: Fix Unicode crash on full codebase scan + add string-context filtering to reduce false positives
+Modified: 2026-02-11T12:30:00Z | Author: Claude Opus 4.6 | Change: Expand context-aware false positive filtering (test fixtures, example keys, setup guides)
 """
 
 import argparse
@@ -241,6 +241,19 @@ class SecurityAnalyzer:
                 return True
         # Line contains "Blocked pattern:" indicating an ActionGuard definition
         if "blocked pattern" in line_lower or "block list" in line_lower:
+            return True
+        # Line is a test fixture / self-test tuple (test data containing example secrets)
+        if any(kw in line_lower for kw in ["self-test", "self_test", "test_data", "expected_safe"]):
+            return True
+        # Line is a test case tuple: ("description", "type", "test content", True/False)
+        stripped_nows = line.replace(" ", "")
+        if stripped_nows.startswith('("') and stripped_nows.rstrip(",").endswith(("True)", "False)")):
+            return True
+        # Line contains well-known example/placeholder values (AWS example key, 'your-key', etc.)
+        if any(kw in line for kw in ["EXAMPLE", "your-key", "your-token", "placeholder", "example.com"]):
+            return True
+        # Line is part of a user setup guide / documentation string in code
+        if any(kw in line_lower for kw in ["set env var", "setup", "guide", "$env:"]):
             return True
         return False
 

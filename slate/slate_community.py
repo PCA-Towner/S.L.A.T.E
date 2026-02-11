@@ -427,9 +427,7 @@ class CommunityManager:
                 "http://127.0.0.1:11434/api/tags", method="GET"
             )
             with urllib.request.urlopen(req, timeout=2) as resp:
-                if resp.status == 200:
-                    multiplier = 1.0  # Ollama is up — baseline
-                else:
+                if resp.status != 200:
                     return 0.0  # Ollama degraded
         except Exception:
             return 0.0  # Ollama is down — inference unavailable

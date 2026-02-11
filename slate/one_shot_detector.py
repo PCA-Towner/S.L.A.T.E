@@ -21,11 +21,9 @@ Integration Points:
 
 import json
 import re
-import os
 from pathlib import Path
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 
@@ -413,7 +411,6 @@ def _print_status():
 
 def _print_json():
     """Output detector config as JSON."""
-    import json
     data = {
         "one_shot_patterns": len(ONE_SHOT_PATTERNS),
         "multi_step_patterns": len(MULTI_STEP_PATTERNS),

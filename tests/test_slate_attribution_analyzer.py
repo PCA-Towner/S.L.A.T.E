@@ -3,8 +3,6 @@
 # Actual API: scan_file(Path) returns list[AttributionIssue], generate_report() returns str.
 # Other AIs: include your own timestamp when modifying this file.
 
-import pytest
-from pathlib import Path
 from slate.slate_attribution_analyzer import AttributionAnalyzer, AttributionIssue, AttributionReport
 
 

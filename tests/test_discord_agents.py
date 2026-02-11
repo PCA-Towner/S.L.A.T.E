@@ -7,12 +7,9 @@ and model selection WITHOUT requiring a live Discord connection or Ollama.
 """
 # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Create test suite for discord_agents.py and discord_ai_router.py
 
-import json
 import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
-
-import pytest
+from unittest.mock import patch
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))

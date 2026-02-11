@@ -1,9 +1,9 @@
 # tests/test_slate_dashboard_server.py
 
 import sys
+import os
 import pytest
-from pathlib import Path
-from agents.slate_dashboard_server import WORKSPACE_ROOT, OLLAMA_URL, CHROMADB_URL, FOUNDRY_URL, LMSTUDIO_URL, K8S_MODE
+from agents.slate_dashboard_server import WORKSPACE_ROOT, K8S_MODE
 
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
@@ -29,10 +29,10 @@ def test_normalize_host():
     from agents.slate_dashboard_server import _normalize_host  # noqa: F401
 
     # Act & Assert
-    assert _normalize_host("http://example.com") == "http://example.com"
-    assert _normalize_host("https://example.com") == "https://example.com"
-    assert _normalize_host("example.com") == "http://example.com"
-    assert _normalize_host("127.0.0.1:8080") == "http://127.0.0.1:8080"
+    assert _normalize_host("http://example.com", 80) == "http://example.com"
+    assert _normalize_host("https://example.com", 443) == "https://example.com"
+    assert _normalize_host("example.com", 80) == "http://example.com"
+    assert _normalize_host("127.0.0.1:8080", 8080) == "http://127.0.0.1:8080"
 
 def test_k8s_mode_env_var():
     """Test K8S_MODE is correctly set based on environment variable."""

@@ -23,9 +23,7 @@ Hardware: 2x RTX 5070 Ti (16GB each, 504 GB/s bandwidth each)
 """
 
 import json
-import os
 import subprocess
-import sys
 import time
 import urllib.request
 import urllib.error

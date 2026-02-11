@@ -57,10 +57,8 @@ Security:
 import asyncio
 import json
 import logging
-import os
 import re
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -78,7 +76,7 @@ except ImportError:
     DISCORD_AVAILABLE = False
 
 from slate.discord_security import get_security_gate
-from slate.slate_community import get_community_manager, TIERS
+from slate.slate_community import get_community_manager
 
 # ── Constants ─────────────────────────────────────────────────────────
 

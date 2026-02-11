@@ -2019,8 +2019,6 @@ def step_github_pages(tracker, args):
                               details=f"Pages setup needs manual config: Settings → Pages → Source: GitHub Actions")
     return True
 
-    return True
-
 
 def step_setup_validate(tracker, args):
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add pre-flight validation via slate_setup_validator.py

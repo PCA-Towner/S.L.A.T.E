@@ -564,6 +564,7 @@ class DeepMagicIntegrator:
 
         # Classify both sides
         new_class = self.classify_magic_type(proposed_changes, file_path)
+        orig_class = None  # Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Initialize orig_class to fix CodeQL uninitialized-local-variable alert
 
         if original_code:
             orig_class = self.classify_magic_type(original_code, file_path)
@@ -611,7 +612,7 @@ class DeepMagicIntegrator:
             "valid": len(violations) == 0,
             "violations": violations,
             "warnings": warnings,
-            "original_classification": orig_class.type if original_code else None,
+            "original_classification": orig_class.type if orig_class else None,
             "new_classification": new_class.type,
         }
 

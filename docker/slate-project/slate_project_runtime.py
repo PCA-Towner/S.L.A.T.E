@@ -9,10 +9,8 @@ Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: Initial imple
 """
 
 import asyncio
-import json
 import os
 import signal
-import sys
 from datetime import datetime
 from pathlib import Path
 

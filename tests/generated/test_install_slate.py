@@ -23,6 +23,7 @@ def test_dependency_resolver_init():
 def test_environment_scanner_find_python():
     """Test finding Python environments."""
     global _dependency_resolver
+    python_envs = []
     try:
         python_envs = EnvironmentScanner(_dependency_resolver).find_python()
     except Exception as e:
@@ -46,6 +47,7 @@ def test_dependency_linker_link_package():
 def test_slate_installer_init():
     """Test initializing SlateInstaller."""
     global _dependency_resolver
+    installer = None
     try:
         installer = SlateInstaller(_dependency_resolver)
     except Exception as e:
