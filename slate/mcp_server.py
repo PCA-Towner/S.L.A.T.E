@@ -103,6 +103,7 @@ def _validate_mcp_token(arguments: dict[str, Any], tool_name: str) -> dict[str, 
         )
     return result
 
+# Modified: 2026-02-14T06:00:00Z | Author: COPILOT | Change: Replace sys.exit(1) with ImportError — sys.exit kills CI import audit
 # MCP Protocol imports
 try:
     from mcp.server import Server
@@ -110,8 +111,7 @@ try:
     from mcp.types import Tool, TextContent
 except ImportError:
     # Fallback for when mcp package not installed
-    print("MCP package not installed. Install with: pip install mcp", file=sys.stderr)
-    sys.exit(1)
+    raise ImportError("MCP package not installed. Install with: pip install mcp")
 
 
 # Initialize MCP server

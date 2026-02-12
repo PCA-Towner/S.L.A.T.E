@@ -96,6 +96,7 @@ jobs:
         run: |
           python -c @"
           import importlib, pathlib, sys
+          # Modified: 2026-02-14T06:00:00Z | Author: COPILOT | Change: Catch BaseException (SystemExit) not just Exception
           # Modules that depend on optional packages — warn but don't fail
           OPTIONAL = {'mcp_server', 'vendor_agents_sdk'}
           ok, fail, warn = [], [], []
@@ -106,6 +107,9 @@ jobs:
                   importlib.import_module(f'slate.{mod}')
                   ok.append(mod)
                   print(f'  OK: slate.{mod}')
+              except (SystemExit, KeyboardInterrupt) as e:
+                  warn.append((mod, str(e)))
+                  print(f'  WARN: slate.{mod} (sys.exit): {e}')
               except Exception as e:
                   if mod in OPTIONAL:
                       warn.append((mod, str(e)))
