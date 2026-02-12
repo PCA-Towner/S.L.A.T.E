@@ -1,3 +1,4 @@
+// Modified: 2026-02-12T03:05:00-05:00 | Author: Gemini (Antigravity) | Change: Register SpecScene — theory + benchmarks
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Register commercial marketing scenes (Spec 044)
 // Modified: 2026-02-11T19:25:00-05:00 | Author: Gemini (Antigravity) | Change: Register gamified learning scenes (Spec 029)
 // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Register all dashboard scenes + NavBar, boot into dashboard mode
@@ -21,6 +22,7 @@ import { AchievementScene } from './scenes/AchievementScene';
 import { FeaturesScene } from './scenes/FeaturesScene';
 import { HowItWorksScene } from './scenes/HowItWorksScene';
 import { SocialProofScene } from './scenes/SocialProofScene';
+import { SpecScene } from './scenes/SpecScene';
 // Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Remove unused SLATE_TOKENS import — Aurora unified theme
 
 // Modified: 2026-02-12T01:04:00-05:00 | Author: Gemini (Antigravity) | Change: Mobile autodetection, adaptive resolution, multi-touch
@@ -67,6 +69,7 @@ const config: Phaser.Types.Core.GameConfig = {
         OnboardingScene,
         LearnScene,
         AchievementScene,
+        SpecScene,
     ],
     fps: {
         // Uncapped on desktop; cap at 60 on mobile for battery

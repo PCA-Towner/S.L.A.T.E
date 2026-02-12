@@ -8,7 +8,7 @@
   "missions_failed": 0,
   "freezes_recovered": 0,
   "faults_recovered": 0,
-  "current_mission": "Runtime Integration Verification",
+  "current_mission": "System Health Check",
   "last_mission_time": null,
   "total_runtime_sec": 0.0,
   "avg_mission_ms": 0.0,

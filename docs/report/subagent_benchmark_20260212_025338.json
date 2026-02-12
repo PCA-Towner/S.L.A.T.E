@@ -1,0 +1,344 @@
+{
+  "timestamp": "2026-02-12T02:53:38.630415",
+  "slate_results": [
+    {
+      "task_id": "T1-classify",
+      "task_name": "Issue Classification",
+      "category": "triage",
+      "model": "slate-fast",
+      "wall_time_s": 0.383,
+      "prompt_tokens": 255,
+      "completion_tokens": 2,
+      "total_tokens": 257,
+      "tokens_per_second": 29.3,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.003975,
+      "quality": {
+        "keyword_match_pct": 100.0,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 100.0,
+        "response_length_chars": 11,
+        "keywords_hit": 1,
+        "keywords_total": 1
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": -4,
+        "gpu0_temp_c": 48,
+        "gpu0_util_pct": 2,
+        "gpu1_mem_delta_mb": 0,
+        "gpu1_temp_c": 35,
+        "gpu1_util_pct": 7
+      },
+      "response_preview": "performance",
+      "error": null
+    },
+    {
+      "task_id": "T2-summarize",
+      "task_name": "Log Summarization",
+      "category": "summarize",
+      "model": "slate-fast",
+      "wall_time_s": 0.628,
+      "prompt_tokens": 307,
+      "completion_tokens": 53,
+      "total_tokens": 360,
+      "tokens_per_second": 140.6,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.00858,
+      "quality": {
+        "keyword_match_pct": 66.7,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 83.3,
+        "response_length_chars": 206,
+        "keywords_hit": 2,
+        "keywords_total": 3
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": 0,
+        "gpu0_temp_c": 49,
+        "gpu0_util_pct": 1,
+        "gpu1_mem_delta_mb": 0,
+        "gpu1_temp_c": 36,
+        "gpu1_util_pct": 7
+      },
+      "response_preview": "* The build failed due to an unresolvable dependency on `torch==2.10.0+cu128`.\n* This is because the required version of PyTorch with CUDA support (`cu128`) was not found in the cache or package repos",
+      "error": null
+    },
+    {
+      "task_id": "T3-plan",
+      "task_name": "Task Decomposition",
+      "category": "planning",
+      "model": "slate-planner",
+      "wall_time_s": 1.121,
+      "prompt_tokens": 421,
+      "completion_tokens": 150,
+      "total_tokens": 571,
+      "tokens_per_second": 151.4,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.017565,
+      "quality": {
+        "keyword_match_pct": 100.0,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 100.0,
+        "response_length_chars": 651,
+        "keywords_hit": 3,
+        "keywords_total": 3
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": 0,
+        "gpu0_temp_c": 56,
+        "gpu0_util_pct": 47,
+        "gpu1_mem_delta_mb": 0,
+        "gpu1_temp_c": 42,
+        "gpu1_util_pct": 44
+      },
+      "response_preview": " **Assessment**: Feature request for adding real-time GPU temperature monitoring to SLATE dashboard\n\n**Details**:\n1. Research existing libraries for temperature monitoring on NVIDIA GPUs (M)\n2. Integr",
+      "error": null
+    },
+    {
+      "task_id": "T4-codegen",
+      "task_name": "Function Generation",
+      "category": "code",
+      "model": "slate-coder",
+      "wall_time_s": 11.923,
+      "prompt_tokens": 2331,
+      "completion_tokens": 301,
+      "total_tokens": 2632,
+      "tokens_per_second": 96.2,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.05754,
+      "quality": {
+        "keyword_match_pct": 100.0,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 100.0,
+        "response_length_chars": 1271,
+        "keywords_hit": 3,
+        "keywords_total": 3
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": 3909,
+        "gpu0_temp_c": 57,
+        "gpu0_util_pct": 45,
+        "gpu1_mem_delta_mb": 4046,
+        "gpu1_temp_c": 42,
+        "gpu1_util_pct": 46
+      },
+      "response_preview": "```python\nimport urllib.request\nimport json\nfrom typing import Dict, List, Optional\nimport time\n\ndef check_ollama_health() -> Dict[str, Optional[object]]:\n    \"\"\"\n    Checks the health of Ollama API a",
+      "error": null
+    },
+    {
+      "task_id": "T5-review",
+      "task_name": "Code Review",
+      "category": "review",
+      "model": "slate-coder",
+      "wall_time_s": 3.484,
+      "prompt_tokens": 2315,
+      "completion_tokens": 307,
+      "total_tokens": 2622,
+      "tokens_per_second": 96.4,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.05775,
+      "quality": {
+        "keyword_match_pct": 100.0,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 100.0,
+        "response_length_chars": 1351,
+        "keywords_hit": 2,
+        "keywords_total": 2
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": -9,
+        "gpu0_temp_c": 58,
+        "gpu0_util_pct": 45,
+        "gpu1_mem_delta_mb": 0,
+        "gpu1_temp_c": 44,
+        "gpu1_util_pct": 45
+      },
+      "response_preview": "**Score: 6/10**\n\n**Issues:**\n\n1. **Security**: The function uses `shell=True` which can be a security risk if the command is constructed from user input. It's better to use `subprocess.run()` with a l",
+      "error": null
+    },
+    {
+      "task_id": "T6-test",
+      "task_name": "Test Generation",
+      "category": "testing",
+      "model": "slate-coder",
+      "wall_time_s": 4.804,
+      "prompt_tokens": 2360,
+      "completion_tokens": 425,
+      "total_tokens": 2785,
+      "tokens_per_second": 96.5,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.067275,
+      "quality": {
+        "keyword_match_pct": 100.0,
+        "structural_score_pct": 100.0,
+        "overall_quality_pct": 100.0,
+        "response_length_chars": 1858,
+        "keywords_hit": 3,
+        "keywords_total": 3
+      },
+      "gpu": {
+        "gpu0_mem_delta_mb": -6,
+        "gpu0_temp_c": 58,
+        "gpu0_util_pct": 46,
+        "gpu1_mem_delta_mb": 0,
+        "gpu1_temp_c": 45,
+        "gpu1_util_pct": 43
+      },
+      "response_preview": "Here are three pytest test functions for the `load_config` function:\n\n```python\nimport pytest\nfrom unittest.mock import patch, mock_open\nfrom pathlib import Path\n\ndef test_load_config_happy_path():\n  ",
+      "error": null
+    },
+    {
+      "task_id": "T7-chain",
+      "task_name": "Chained Pipeline (classify\u2192plan\u2192code)",
+      "category": "pipeline",
+      "model": "chain (slate-fast\u2192slate-planner\u2192slate-coder)",
+      "wall_time_s": 21.06,
+      "prompt_tokens": 2979,
+      "completion_tokens": 598,
+      "total_tokens": 3577,
+      "tokens_per_second": 28.4,
+      "local_cost_usd": 0.0,
+      "cloud_equivalent_cost_usd": 0.089535,
+      "quality": {
+        "overall_quality_pct": 100.0
+      },
+      "gpu": {},
+      "stages": [
+        {
+          "stage": "classify",
+          "model": "slate-fast",
+          "wall_time_s": 7.295,
+          "prompt_tokens": 236,
+          "completion_tokens": 2,
+          "tokens_per_second": 320.6
+        },
+        {
+          "stage": "plan",
+          "model": "slate-planner",
+          "wall_time_s": 1.781,
+          "prompt_tokens": 398,
+          "completion_tokens": 256,
+          "tokens_per_second": 151.5
+        },
+        {
+          "stage": "code",
+          "model": "slate-coder",
+          "wall_time_s": 11.983,
+          "prompt_tokens": 2345,
+          "completion_tokens": 340,
+          "tokens_per_second": 96.4
+        }
+      ],
+      "response_preview": "```python\n# Modified: 2023-09-14T15:46:22Z | Author: AGENT | Change: Update GPU temperature polling to every 2 seconds\n\nimport time\nfrom typing import Dict, Any\nimport subprocess\n\ndef get_gpu_temperat",
+      "error": null
+    }
+  ],
+  "vanilla_estimates": [
+    {
+      "task_id": "T1-classify",
+      "task_name": "Issue Classification",
+      "category": "triage",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 1.525,
+      "prompt_tokens": 6255,
+      "completion_tokens": 2,
+      "total_tokens": 6257,
+      "tokens_per_second": 80,
+      "cost_usd": 0.007839,
+      "quality_pct": 98.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T2-summarize",
+      "task_name": "Log Summarization",
+      "category": "summarize",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 2.163,
+      "prompt_tokens": 6307,
+      "completion_tokens": 53,
+      "total_tokens": 6360,
+      "tokens_per_second": 80,
+      "cost_usd": 0.008414,
+      "quality_pct": 81.6,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T3-plan",
+      "task_name": "Task Decomposition",
+      "category": "planning",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 3.375,
+      "prompt_tokens": 6421,
+      "completion_tokens": 150,
+      "total_tokens": 6571,
+      "tokens_per_second": 80,
+      "cost_usd": 0.009526,
+      "quality_pct": 100.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T4-codegen",
+      "task_name": "Function Generation",
+      "category": "code",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 5.263,
+      "prompt_tokens": 8331,
+      "completion_tokens": 301,
+      "total_tokens": 8632,
+      "tokens_per_second": 80,
+      "cost_usd": 0.013424,
+      "quality_pct": 100.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T5-review",
+      "task_name": "Code Review",
+      "category": "review",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 5.338,
+      "prompt_tokens": 8315,
+      "completion_tokens": 307,
+      "total_tokens": 8622,
+      "tokens_per_second": 80,
+      "cost_usd": 0.013464,
+      "quality_pct": 100.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T6-test",
+      "task_name": "Test Generation",
+      "category": "testing",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 6.812,
+      "prompt_tokens": 8360,
+      "completion_tokens": 425,
+      "total_tokens": 8785,
+      "tokens_per_second": 80,
+      "cost_usd": 0.0147,
+      "quality_pct": 100.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    },
+    {
+      "task_id": "T7-chain",
+      "task_name": "Chained Pipeline (classify\u2192plan\u2192code)",
+      "category": "pipeline",
+      "model": "gemini-2.5-pro (cloud)",
+      "wall_time_s": 8.975,
+      "prompt_tokens": 8979,
+      "completion_tokens": 598,
+      "total_tokens": 9577,
+      "tokens_per_second": 80,
+      "cost_usd": 0.017204,
+      "quality_pct": 100.0,
+      "notes": "Estimated. Context overhead: 6000 tokens. Network: 1.5s."
+    }
+  ],
+  "summary": {
+    "slate_total_time_s": 43.403000000000006,
+    "slate_total_tokens": 12804,
+    "slate_total_cost_usd": 0.0,
+    "vanilla_total_time_s": 33.451,
+    "vanilla_total_tokens": 54804,
+    "vanilla_total_cost_usd": 0.08457100000000001
+  }
+}

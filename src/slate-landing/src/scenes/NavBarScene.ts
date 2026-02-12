@@ -22,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
     { key: 'features', label: 'Features', icon: '✦', scene: 'FeaturesScene' },
     { key: 'how', label: 'How', icon: '⚙', scene: 'HowItWorksScene' },
     { key: 'community', label: 'Community', icon: '◉', scene: 'SocialProofScene' },
+    { key: 'specs', label: 'Specs', icon: '📐', scene: 'SpecScene' },
     { key: 'dashboard', label: 'Dashboard', icon: '◫', scene: 'DashboardScene' },
     { key: 'gpu', label: 'GPU', icon: '◧', scene: 'GPUScene' },
     { key: 'workflow', label: 'Workflow', icon: '◨', scene: 'WorkflowScene' },

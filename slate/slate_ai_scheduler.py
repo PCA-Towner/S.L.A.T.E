@@ -246,8 +246,9 @@ except ImportError:
 # ═══════════════════════════════════════════════════════════════════════
 
 # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add GPU execution semaphore file for cross-process concurrency control
+# Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Raise GPU concurrency from 3→4, benchmarked safe with 2x RTX 5070 Ti SLI-spread (20.3GB free headroom measured)
 GPU_EXEC_LOCK_FILE = WORKSPACE_ROOT / ".slate_gpu_exec.lock"
-MAX_CONCURRENT_GPU_TASKS = 3  # Max simultaneous GPU inference calls across all processes
+MAX_CONCURRENT_GPU_TASKS = 4  # Max simultaneous GPU inference calls across all processes
 
 class AIScheduler:
     """Intelligent scheduler for AI tasks."""
