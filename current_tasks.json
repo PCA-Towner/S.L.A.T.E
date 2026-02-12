@@ -1667,21 +1667,10 @@
       "started_by": "autonomous_loop",
       "completed_at": "2026-02-12T06:09:23.532372+00:00",
       "completed_by": "autonomous_loop"
-    },
-    {
-      "id": "kanban_PVTI_lAH",
-      "title": "chore: Push workflow file updates (aurora_core \u2192 slate unification)",
-      "description": "Synced from KANBAN project board (item type: unknown)",
-      "priority": "medium",
-      "assigned_to": "workflow",
-      "source": "project_board",
-      "project_item_id": "PVTI_lAHODaoBEM4BOh0Wzgk_v-U",
-      "status": "pending",
-      "created_at": "2026-02-12T06:39:29.843681+00:00"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
-  "last_cleaned": "2026-02-12T06:39:21.534838+00:00",
+  "last_cleaned": "2026-02-12T06:54:25.159392+00:00",
   "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
-  "last_updated": "2026-02-12T06:39:29.844686+00:00"
+  "last_updated": "2026-02-12T06:54:25.159396+00:00"
 }
