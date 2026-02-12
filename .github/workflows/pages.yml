@@ -1,7 +1,7 @@
 # Modified: 2026-02-11T00:00:00Z | Author: Claude Opus 4.6 | Change: Add Phaser 3 build step for Forge game
 # DEPRECATED: 2026-02-12 | Reason: Old docs/pages static site replaced by Phaser 3 slate-landing app
 # Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Deploy Phaser 3 slate-landing as main GitHub Pages site
-# Modified: 2026-02-15T02:00:00Z | Author: COPILOT | Change: Switch to forge-of-slate (13 scenes, hash routing, WorkflowMLPlugin)
+# Modified: 2026-02-12T00:29:00-05:00 | Author: Gemini (Antigravity) | Change: Fix deployment — restore slate-landing (forge-of-slate was dead project)
 
 name: Deploy Pages
 
@@ -9,8 +9,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/forge-of-slate/**'
-      - '.github/workflows/pages.yml'
+      - "src/slate-landing/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 # Sets permissions for GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -40,24 +40,24 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: src/forge-of-slate/package-lock.json
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: src/slate-landing/package-lock.json
 
       - name: Build Phaser landing (TypeScript + Vite)
         run: |
-          cd src/forge-of-slate
+          cd src/slate-landing
           npm ci
-          SLATE_PAGES=1 npm run build
-          echo "Forge-of-SLATE build complete:"
+          npm run build
+          echo "SLATE Landing build complete:"
           ls -la dist/
 
       - name: Prepare _site
         run: |
           mkdir -p _site
 
-          # Copy Forge-of-SLATE build as root site
-          cp -r src/forge-of-slate/dist/* _site/
+          # Copy SLATE Landing build as root site
+          cp -r src/slate-landing/dist/* _site/
 
           # Create .nojekyll to prevent Jekyll processing
           touch _site/.nojekyll
@@ -77,7 +77,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: '_site'
+          path: "_site"
 
   # Deployment job
   deploy:
