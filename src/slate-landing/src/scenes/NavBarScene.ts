@@ -147,8 +147,13 @@ export class NavBarScene extends Scene {
             letterSpacing: Math.round(2 * rs),
         }).setOrigin(1, 0.5).setDepth(101);
 
-        // Listen for resize
-        this.scale.on('resize', () => this.scene.restart());
+        // Debounced resize handler
+        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        this.scale.on('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => this.scene.restart(), 300);
+        });
+        this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
     }
 
     private switchTo(idx: number): void {

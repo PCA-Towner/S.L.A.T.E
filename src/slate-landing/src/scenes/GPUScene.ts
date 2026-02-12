@@ -80,7 +80,12 @@ export class GPUScene extends Scene {
         this.fetchGpuData();
         this.time.addEvent({ delay: 2000, loop: true, callback: () => this.fetchGpuData() });
 
-        this.scale.on('resize', () => this.scene.restart());
+        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        this.scale.on('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => this.scene.restart(), 300);
+        });
+        this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
     }
 
     update(_time: number, delta: number): void {

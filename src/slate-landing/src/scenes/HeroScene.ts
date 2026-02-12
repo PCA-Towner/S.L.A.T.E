@@ -278,6 +278,7 @@ export class HeroScene extends Scene {
 
     // ── AMBIENT PARTICLES ──────────────────────────────────────
     private initParticles(width: number, height: number): void {
+        this.particles.length = 0; // Clear from previous restart
         this.particleGraphics = this.add.graphics();
         for (let i = 0; i < 50; i++) {
             this.particles.push({

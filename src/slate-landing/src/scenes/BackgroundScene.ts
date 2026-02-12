@@ -1,5 +1,6 @@
 // Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Animated blueprint grid + floating particles background
 // Modified: 2026-02-11T23:15:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora integration — slider-responsive colors, aurora particles, engineering grid
+// Modified: 2026-02-12T01:37:00-05:00 | Author: Gemini (Antigravity) | Change: Fix particle duplication on resize — clear + debounce
 // NOTE: All AIs modifying this file must add a dated comment.
 import { Scene } from 'phaser';
 import { aurora, sampleAurora, hslToHex, FIFTH } from '../systems/AuroraTheme';
@@ -22,6 +23,7 @@ export class BackgroundScene extends Scene {
     private gridGraphics!: Phaser.GameObjects.Graphics;
     private particleGraphics!: Phaser.GameObjects.Graphics;
     private elapsed = 0;
+    private resizeTimer: number | null = null;
 
     constructor() {
         super('BackgroundScene');
@@ -29,6 +31,9 @@ export class BackgroundScene extends Scene {
 
     create(): void {
         const { width, height } = this.scale;
+
+        // *** FIX: Clear particles from previous create() calls (resize restarts) ***
+        this.particles.length = 0;
 
         // Set background color from aurora
         this.cameras.main.setBackgroundColor(aurora.getBackground());
@@ -48,7 +53,7 @@ export class BackgroundScene extends Scene {
                 pulseSpeed: Phaser.Math.FloatBetween(0.5, 2.0),
                 pulseOffset: Phaser.Math.FloatBetween(0, Math.PI * 2),
                 size: Phaser.Math.FloatBetween(0.5, 2.0),
-                huePos: Math.random(), // random aurora position
+                huePos: Math.random(),
             });
         }
 
@@ -62,8 +67,14 @@ export class BackgroundScene extends Scene {
         this.events.once('shutdown', () => window.removeEventListener('aurora-slider', onSlider));
         this.events.once('destroy', () => window.removeEventListener('aurora-slider', onSlider));
 
-        // Resize handler
-        this.scale.on('resize', () => this.scene.restart());
+        // Debounced resize handler — prevents cascade restarts when dragging window
+        this.scale.on('resize', () => {
+            if (this.resizeTimer !== null) clearTimeout(this.resizeTimer);
+            this.resizeTimer = window.setTimeout(() => {
+                this.resizeTimer = null;
+                this.scene.restart();
+            }, 300);
+        });
     }
 
     update(_time: number, delta: number): void {

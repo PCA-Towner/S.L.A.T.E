@@ -169,7 +169,12 @@ export class WorkflowScene extends Scene {
         // ─── Data ──────────────────────────────────────────────────────
         this.fetchTasks();
         this.time.addEvent({ delay: 5000, loop: true, callback: () => this.fetchTasks() });
-        this.scale.on('resize', () => this.scene.restart());
+        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        this.scale.on('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => this.scene.restart(), 300);
+        });
+        this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
     }
 
     update(_time: number, delta: number): void {

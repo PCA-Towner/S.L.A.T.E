@@ -49,7 +49,7 @@ const config: Phaser.Types.Core.GameConfig = {
     transparent: false,
     backgroundColor: 0x000000, // Pure black — Aurora theme
     scale: {
-        mode: Phaser.Scale.FIT,
+        mode: Phaser.Scale.RESIZE,       // Canvas tracks browser viewport size
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     scene: [
