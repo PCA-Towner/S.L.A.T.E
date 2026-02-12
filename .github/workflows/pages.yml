@@ -1,5 +1,6 @@
-# Modified: 2026-02-07T14:00:00Z | Author: Claude | Change: Add GitHub Pages deployment workflow
-# GitHub Pages Deployment for S.L.A.T.E. Feature Page
+# Modified: 2026-02-11T00:00:00Z | Author: Claude Opus 4.6 | Change: Add Phaser 3 build step for Forge game
+# DEPRECATED: 2026-02-12 | Reason: Old docs/pages static site replaced by Phaser 3 slate-landing app
+# Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Deploy Phaser 3 slate-landing as main GitHub Pages site
 
 name: Deploy Pages
 
@@ -7,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/pages/**'
+      - 'src/slate-landing/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   # Build job
   build:
-    name: Build Pages
+    name: Build Phaser Landing
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,17 +36,27 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Build with static files
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/slate-landing/package-lock.json
+
+      - name: Build Phaser landing (TypeScript + Vite)
         run: |
-          # Create _site directory for GitHub Pages
+          cd src/slate-landing
+          npm ci
+          npm run build
+          echo "Phaser landing build complete:"
+          ls -la dist/
+
+      - name: Prepare _site
+        run: |
           mkdir -p _site
 
-          # Copy pages content
-          cp -r docs/pages/* _site/
-
-          # Ensure assets are in place
-          mkdir -p _site/assets
-          cp docs/assets/slate-logo-v2.svg _site/assets/ 2>/dev/null || true
+          # Copy Phaser landing as root site
+          cp -r src/slate-landing/dist/* _site/
 
           # Create .nojekyll to prevent Jekyll processing
           touch _site/.nojekyll
@@ -54,6 +65,10 @@ jobs:
           if [ -f CNAME ]; then
             cp CNAME _site/
           fi
+
+          # Copy robots.txt and sitemap from old pages if they exist
+          cp docs/pages/robots.txt _site/ 2>/dev/null || true
+          cp docs/pages/sitemap.xml _site/ 2>/dev/null || true
 
           echo "Build complete. Contents of _site:"
           ls -la _site/
@@ -67,6 +82,8 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     timeout-minutes: 10
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
