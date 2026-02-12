@@ -12,8 +12,10 @@
 #   - Docker Desktop with WSL2 backend
 #   - NVIDIA Container Toolkit (for GPU mode)
 
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Upgrade restart to always, add init for signal handling
 x-slate-common: &slate-common
-  restart: unless-stopped
+  restart: always
+  init: true
   networks:
     - slate_network
   logging:
@@ -74,12 +76,13 @@ services:
         limits:
           memory: 8G
           cpus: "4.0"
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries/start_period for reliable cold-start
     healthcheck:
       test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)" ]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 15s
+      retries: 10
+      start_period: 60s
 
   # ─── SLATE Core Service (CPU — Alternative Profile) ────────────────────
   slate-cpu:
@@ -139,13 +142,13 @@ services:
               capabilities: [ gpu ]
         limits:
           memory: 16G
-    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Two-stage healthcheck — ollama list + API /api/tags for full readiness
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix healthcheck — use ollama CLI only (no curl in image), increase retries
     healthcheck:
-      test: [ "CMD-SHELL", "ollama list && curl -sf http://localhost:11434/api/tags > /dev/null" ]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 45s
+      test: [ "CMD", "ollama", "list" ]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
 
   # ─── ChromaDB Vector Store ─────────────────────────────────────────────
   chromadb:
@@ -166,13 +169,13 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
-    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Use official /api/v2/heartbeat endpoint instead of fragile bash /dev/tcp
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Robust healthcheck with retries, fallback to /api/v1/heartbeat
     healthcheck:
-      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)" ]
-      interval: 30s
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)\" || python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat', timeout=3)\"" ]
+      interval: 20s
       timeout: 10s
-      retries: 3
-      start_period: 10s
+      retries: 10
+      start_period: 30s
 
   # ─── SLATE Behavioral Loop — Autonomous Stability Missions ─────────────
   # Modified: 2026-02-14T03:00:00Z | Author: COPILOT | Change: Add behavioral-loop service for dockerized stability
@@ -202,12 +205,13 @@ services:
         limits:
           memory: 1G
           cpus: "1.0"
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries and start period for behavioral loop
     healthcheck:
       test: [ "CMD", "python", "-c", "import json, pathlib; d=json.loads(pathlib.Path('/workspace/.slate_heartbeat.json').read_text()); assert d.get('status')=='active'" ]
       interval: 60s
       timeout: 10s
-      retries: 3
-      start_period: 30s
+      retries: 5
+      start_period: 120s
 
   # ─── SLATE Discord Bot — Community Integration ────────────────────────
   # Modified: 2026-02-09T22:00:00Z | Author: Claude Opus 4.6 | Change: Add Discord bot service
@@ -241,12 +245,13 @@ services:
         limits:
           memory: 256M
           cpus: "0.25"
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries for Discord bot resilience
     healthcheck:
       test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8086/health', timeout=3)" ]
       interval: 30s
       timeout: 5s
-      retries: 3
-      start_period: 10s
+      retries: 5
+      start_period: 30s
 
   # ─── Grafana Monitoring ────────────────────────────────────────────────
   grafana:

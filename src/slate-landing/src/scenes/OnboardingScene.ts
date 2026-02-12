@@ -7,6 +7,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { ProgressBridge } from '../systems/ProgressBridge';
 import { XPSystem } from '../systems/XPSystem';
 
@@ -87,6 +88,7 @@ export class OnboardingScene extends Scene {
     create(): void {
         const { width, height } = this.scale;
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         // Reset state for re-entry
         this.scanBars = [];

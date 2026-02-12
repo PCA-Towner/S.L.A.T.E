@@ -7,6 +7,7 @@
 
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
 import { SimulationEngine } from '../systems/SimulationEngine';
 
@@ -83,6 +84,7 @@ export class DashboardScene extends Scene {
         const { width, height } = this.scale;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         // Subtle background grid
         this.drawGrid(width, height);

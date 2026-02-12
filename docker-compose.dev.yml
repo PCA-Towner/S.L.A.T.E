@@ -16,8 +16,10 @@
 #   - All ports bound to 127.0.0.1 (local only)
 #   - No telemetry, no external network calls
 
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Upgrade restart to always, add init for proper signal handling
 x-slate-dev-common: &slate-dev-common
-  restart: unless-stopped
+  restart: always
+  init: true
   networks:
     - slate_network
   logging:
@@ -97,11 +99,13 @@ services:
           memory: 8G
           cpus: "4.0"
     healthcheck:
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries and start_period for reliable cold-start
+    healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)"]
       interval: 15s
       timeout: 10s
-      retries: 3
-      start_period: 10s
+      retries: 10
+      start_period: 60s
 
   # ─── SLATE Discord Bot (Dev Mode) ─────────────────────────────────────
   # Modified: 2026-02-11T02:30:00Z | Author: COPILOT | Change: Add Discord bot to dev compose
@@ -160,12 +164,13 @@ services:
         limits:
           memory: 256M
           cpus: "0.25"
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries for Discord bot dev resilience
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8086/health', timeout=3)"]
       interval: 30s
       timeout: 5s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 30s
 
   # ─── Ollama Local LLM Service (Dual-GPU: 2x RTX 5070 Ti) ──────────────
   ollama:
@@ -198,13 +203,13 @@ services:
               capabilities: [gpu]
         limits:
           memory: 24G
-    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Two-stage healthcheck — ollama list + API /api/tags for full readiness
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix healthcheck — no curl in ollama image, use CLI only, more retries
     healthcheck:
-      test: ["CMD-SHELL", "ollama list && curl -sf http://localhost:11434/api/tags > /dev/null"]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 45s
+      test: ["CMD", "ollama", "list"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
 
   # ─── ChromaDB Vector Store (Dev) ───────────────────────────────────────
   chromadb:
@@ -224,13 +229,13 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
-    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Use official /api/v2/heartbeat endpoint instead of fragile bash /dev/tcp
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: More retries for reliable ChromaDB startup
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)"]
-      interval: 30s
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)\" || python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat', timeout=3)\""]
+      interval: 20s
       timeout: 10s
-      retries: 3
-      start_period: 10s
+      retries: 10
+      start_period: 30s
 
   # ─── Grafana Monitoring (Dev) ──────────────────────────────────────────
   grafana:

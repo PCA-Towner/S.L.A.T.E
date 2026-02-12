@@ -7,6 +7,7 @@
 
 import { Scene } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
 
@@ -29,6 +30,7 @@ export class SocialProofScene extends Scene {
         const cx = width * 0.5;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         // ── Section header ─────────────────────────────────────
         const label = this.add.text(cx, height * 0.04, 'BUILT IN THE OPEN', {

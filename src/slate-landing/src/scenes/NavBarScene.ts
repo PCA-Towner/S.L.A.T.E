@@ -6,6 +6,7 @@
 // NOTE: All AIs modifying this file must add a dated comment.
 import { Scene, GameObjects } from 'phaser';
 import { aurora, hexToCSS, FONTS, WEIGHT, playSoundCue, SOUND_CUES } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { DASHBOARD_CONFIG } from '../config';
 
 interface NavItem {
@@ -43,6 +44,7 @@ export class NavBarScene extends Scene {
 
         // Reset state for re-entry
         this.buttons = [];
+        AuroraSliderBridge.wire(this);
 
         // Listen for programmatic navigation
         const navHandler = (idx: number) => this.switchTo(idx);

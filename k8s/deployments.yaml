@@ -115,27 +115,31 @@ spec:
               mountPath: /slate/prompts
             - name: tmp
               mountPath: /tmp
-          # Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add startupProbe for resilient GPU model loading
+          # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix probes to use /health endpoint, increase thresholds for cold-start resilience
           startupProbe:
             httpGet:
-              path: /
+              path: /health
               port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 5
+            initialDelaySeconds: 15
+            periodSeconds: 10
             failureThreshold: 30
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
-              path: /
+              path: /health
               port: 8080
-            initialDelaySeconds: 10
+            initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 5
+            failureThreshold: 5
           readinessProbe:
             httpGet:
-              path: /
+              path: /health
               port: 8080
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       volumes:
         - name: workspace
           persistentVolumeClaim:

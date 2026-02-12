@@ -4,6 +4,7 @@
 
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, FONTS, WEIGHT } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
 
 interface AgentNode {
@@ -36,6 +37,7 @@ export class AgentMapScene extends Scene {
 
         // Fade in for smooth transition
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         // Connection lines (drawn behind nodes)
         this.connectionGraphics = this.add.graphics();

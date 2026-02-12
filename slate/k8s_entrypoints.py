@@ -46,7 +46,8 @@ def _json_handler_factory(component: str, port: int, extra_routes: dict = None):
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             request_count[0] += 1
-            if self.path in ("/", "/api/health"):
+            # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add /health route for K8s probe compatibility
+            if self.path in ("/", "/health", "/api/health"):
                 self._respond(200, {
                     "status": "ok",
                     "component": component,

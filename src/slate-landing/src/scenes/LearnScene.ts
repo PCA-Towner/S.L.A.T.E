@@ -5,6 +5,7 @@
 
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
 import { QUEST_LINES, QuestLine, QuestNode, QuestState, QuestSystem } from '../systems/QuestSystem';
 import { XPSystem } from '../systems/XPSystem';
@@ -59,6 +60,7 @@ export class LearnScene extends Scene {
     create(): void {
         const { width, height } = this.scale;
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         this.nodeSprites.clear();
         this.isDialogueVisible = false;

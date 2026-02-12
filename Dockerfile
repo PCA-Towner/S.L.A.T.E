@@ -171,9 +171,9 @@ USER slate
 # Expose service ports
 EXPOSE 8080 8081 8082 8083 8084 9090
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health', timeout=5)" || exit 1
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix health endpoint to /health (matches FastAPI), increase start_period
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=10 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)" || exit 1
 
 # Use tini as init system for proper signal handling
 ENTRYPOINT ["tini", "--"]

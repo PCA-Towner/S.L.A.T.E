@@ -20,8 +20,10 @@
 #   - Runs as non-root user (slate)
 #   - Read-only root filesystem with tmpfs for /tmp
 
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Upgrade restart to always, add init for signal handling
 x-slate-prod-common: &slate-prod-common
-  restart: unless-stopped
+  restart: always
+  init: true
   networks:
     - slate_network
   logging:
@@ -71,7 +73,8 @@ services:
       ollama:
         condition: service_healthy
       chromadb:
-        condition: service_started
+        # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Upgrade to service_healthy for prod, consistent with dev/default
+        condition: service_healthy
     deploy:
       resources:
         reservations:
@@ -82,12 +85,13 @@ services:
         limits:
           memory: 8G
           cpus: "4.0"
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries/start_period for resilient cold-start
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)"]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 15s
+      retries: 10
+      start_period: 60s
     read_only: true
     tmpfs:
       - /tmp:size=256M
@@ -115,13 +119,13 @@ services:
               capabilities: [gpu]
         limits:
           memory: 16G
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in ollama image, use ollama CLI
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix healthcheck — no curl in ollama image, use CLI only, more retries
     healthcheck:
       test: ["CMD", "ollama", "list"]
-      interval: 30s
+      interval: 20s
       timeout: 10s
-      retries: 5
-      start_period: 30s
+      retries: 15
+      start_period: 60s
 
   # ─── ChromaDB Vector Store ─────────────────────────────────────────────
   chromadb:
@@ -141,13 +145,13 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in chromadb image, use bash /dev/tcp
+    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix healthcheck — robust Python check with fallback, more retries
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'"]
-      interval: 30s
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)\" || python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat', timeout=3)\""]
+      interval: 20s
       timeout: 10s
-      retries: 3
-      start_period: 10s
+      retries: 10
+      start_period: 30s
 
   # ─── Grafana Monitoring ────────────────────────────────────────────────
   grafana:

@@ -8,6 +8,7 @@
 
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FIFTH, ENGINEERING, FONTS, WEIGHT, BRANDS } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { AuroraLogoRenderer, LogoInstance } from '../systems/AuroraLogoRenderer';
 import { LANDING_CONFIG, COMMERCIAL_CONFIG, DASHBOARD_CONFIG } from '../config';
 
@@ -38,6 +39,7 @@ export class HeroScene extends Scene {
 
         // Fade in from black
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         // ── ANIMATED AURORA HERO LOGO ────────────────────────────
         this.heroLogo = AuroraLogoRenderer.createHeroLogo(

@@ -7,6 +7,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { DASHBOARD_CONFIG, MOTION } from '../config';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { XPSystem, ACHIEVEMENTS } from '../systems/XPSystem';
 import { ProgressBridge } from '../systems/ProgressBridge';
 import { QuestSystem } from '../systems/QuestSystem';
@@ -20,6 +21,7 @@ export class AchievementScene extends Scene {
     create(): void {
         const { width, height } = this.scale;
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
+        AuroraSliderBridge.wire(this);
 
         const xpData = ProgressBridge.getXP();
         const level = XPSystem.calculateLevel(xpData.xp);
