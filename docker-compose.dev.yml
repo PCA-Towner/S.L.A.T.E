@@ -98,8 +98,7 @@ services:
         limits:
           memory: 8G
           cpus: "4.0"
-    healthcheck:
-    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Increase retries and start_period for reliable cold-start
+    # Modified: 2026-02-13T22:00:00Z | Author: COPILOT | Change: Fix duplicate healthcheck key, increase retries/start_period
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)"]
       interval: 15s

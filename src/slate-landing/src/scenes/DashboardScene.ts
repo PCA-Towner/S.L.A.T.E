@@ -130,14 +130,17 @@ export class DashboardScene extends Scene {
         const col2W = Math.floor(width * 0.35);
         const col3W = width - col1W - col2W - 70;
 
+        // Row 4 layout (computed here so panels can reference)
+        const row4Y = 525;
+        const sysW = Math.floor(width * 0.25);
+        const mlW = Math.floor(width * 0.35);
+        const logW = width - sysW - mlW - 70;
+        const logX = 50 + sysW + mlW;
+
         this.missionPanel = new MissionPanel(this,
             { x: 30, y: row3Y, width: col1W, height: 175 },
-            { x: 0, y: 0, width: 0, height: 0 } // log panel set below
+            { x: logX, y: row4Y, width: logW, height: 75 }
         );
-        // Override log config after construction
-        (this.missionPanel as any).logConfig = { x: 50 + col1W + col2W + col3W + 10, y: 525, width: 0, height: 75 };
-
-        // Actually create category panel with frame
         this.missionPanel.init('◉ MISSION CATEGORIES');
 
         this.taskPanel = new TaskQueuePanel(this, { x: 40 + col1W, y: row3Y, width: col2W, height: 175 });
@@ -147,23 +150,24 @@ export class DashboardScene extends Scene {
         this.agentPanel.init('AGENT ROSTER');
 
         // Row 4
-        const row4Y = 525;
-        const sysW = Math.floor(width * 0.25);
-        const mlW = Math.floor(width * 0.35);
-        const logW = width - sysW - mlW - 70;
-
         this.systemPanel = new SystemPanel(this,
             { x: 30, y: row4Y, width: sysW, height: 75 },
             { x: 40 + sysW, y: row4Y, width: mlW, height: 75 }
         );
         this.systemPanel.init('SYSTEM');
 
-        // Mission log panel (part of MissionPanel)
-        const logPanel = this.add.rectangle(
-            50 + sysW + mlW + logW / 2, row4Y + 75 / 2,
-            logW, 75, aurora.getSurface(), 0.8
-        ).setStrokeStyle(1, aurora.getBorderColor(), 0.3);
-        this.add.text(50 + sysW + mlW + 15, row4Y + 8, '⏱ RECENT MISSIONS', {
+        // ML Inference frame (orchestrator draws, SystemPanel fills content)
+        this.add.rectangle(40 + sysW + mlW / 2, row4Y + 75 / 2, mlW, 75, aurora.getSurface(), 0.8)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+        this.add.text(40 + sysW + 15, row4Y + 8, 'ML INFERENCE', {
+            fontFamily: FONTS.MONO, fontSize: '10px',
+            color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
+        });
+
+        // Mission log frame (orchestrator draws, MissionPanel fills content)
+        this.add.rectangle(logX + logW / 2, row4Y + 75 / 2, logW, 75, aurora.getSurface(), 0.8)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+        this.add.text(logX + 15, row4Y + 8, '⏱ RECENT MISSIONS', {
             fontFamily: FONTS.MONO, fontSize: '10px',
             color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
         });

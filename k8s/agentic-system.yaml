@@ -185,19 +185,23 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
             failureThreshold: 24
-          # Modified: 2026-02-08T21:30:00Z | Author: COPILOT | Change: Use HTTP probes for real agent router
+          # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add failureThreshold/timeoutSeconds for stability
           livenessProbe:
             httpGet:
               path: /api/health
               port: 8081
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           readinessProbe:
             httpGet:
               path: /api/health
               port: 8081
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       volumes:
         - name: workspace
           persistentVolumeClaim:
@@ -749,18 +753,23 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
             failureThreshold: 12
+          # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add failureThreshold/timeoutSeconds for stability
           livenessProbe:
             httpGet:
               path: /api/health
               port: 8083
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           readinessProbe:
             httpGet:
               path: /api/health
               port: 8083
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       volumes:
         - name: workspace
           persistentVolumeClaim:
@@ -894,19 +903,23 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
             failureThreshold: 12
-          # Modified: 2026-02-08T21:30:00Z | Author: COPILOT | Change: Use HTTP probes for real workflow service
+          # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add failureThreshold/timeoutSeconds for stability
           livenessProbe:
             httpGet:
               path: /api/health
               port: 8084
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           readinessProbe:
             httpGet:
               path: /api/health
               port: 8084
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       volumes:
         - name: workspace
           persistentVolumeClaim:

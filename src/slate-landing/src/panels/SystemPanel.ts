@@ -40,25 +40,29 @@ export class SystemPanel extends DashboardPanel {
             this.sysTexts.set(`sys_${items[i].toLowerCase()}`, valText);
         }
 
-        // ── ML Inference (separate panel) ───────────────────
-        this.createFrame.call({ scene: this.scene, config: this.mlConfig } as any, 'ML INFERENCE');
-        const mx = this.mlConfig.x + 15;
-        const my = this.mlConfig.y + 35;
-        const mw = this.mlConfig.width - 30;
+        // ── ML Inference (frame drawn by DashboardScene orchestrator) ──
+        if (this.mlConfig.width > 0) {
+            const mx = this.mlConfig.x + 15;
+            const my = this.mlConfig.y + 35;
+            const mw = this.mlConfig.width - 30;
 
-        // Pre-create 3 model slots + 1 ChromaDB
-        const modelSpacing = mw / 4;
-        const greenCSS = hexToCSS(hslToHex(sampleAurora(0.33)));
-        for (let i = 0; i < 3; i++) {
-            const mt = this.scene.add.text(mx + i * modelSpacing, my, '', {
-                fontFamily: FONTS.MONO, fontSize: '9px', color: greenCSS, lineSpacing: 2,
+            // Pre-create 3 model slots + 1 ChromaDB
+            const modelSpacing = mw / 4;
+            const greenCSS = hexToCSS(hslToHex(sampleAurora(0.33)));
+            for (let i = 0; i < 3; i++) {
+                const mt = this.scene.add.text(mx + i * modelSpacing, my, '', {
+                    fontFamily: FONTS.MONO, fontSize: '9px', color: greenCSS, lineSpacing: 2,
+                });
+                this.modelTexts.push(mt);
+            }
+            this.chromaText = this.scene.add.text(mx + 3 * modelSpacing, my, 'ChromaDB\n—', {
+                fontFamily: FONTS.MONO, fontSize: '9px',
+                color: hexToCSS(aurora.getBrandColors('slate').accent), lineSpacing: 2,
             });
-            this.modelTexts.push(mt);
+        } else {
+            // Fallback — create hidden placeholder so applyData doesn't crash
+            this.chromaText = this.scene.add.text(-999, -999, '');
         }
-        this.chromaText = this.scene.add.text(mx + 3 * modelSpacing, my, 'ChromaDB\n—', {
-            fontFamily: FONTS.MONO, fontSize: '9px',
-            color: hexToCSS(aurora.getBrandColors('slate').accent), lineSpacing: 2,
-        });
     }
 
     applyData(data: {

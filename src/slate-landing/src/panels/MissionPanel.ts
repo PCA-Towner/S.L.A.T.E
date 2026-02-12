@@ -60,14 +60,14 @@ export class MissionPanel extends DashboardPanel {
             this.categoryTexts.push(text);
         }
 
-        // ── Mission Log (separate panel) ────────────────────
-        this.createFrame.call({ scene: this.scene, config: this.logConfig } as any, '⏱ RECENT MISSIONS');
-        const lx = this.logConfig.x + 15;
-        const ly = this.logConfig.y + 32;
-
-        for (let i = 0; i < 3; i++) {
-            const text = this.mono(lx, ly + i * 14, '—');
-            this.missionLogTexts.push(text);
+        // ── Mission Log texts (frame is drawn by DashboardScene orchestrator) ─
+        if (this.logConfig.width > 0) {
+            const lx = this.logConfig.x + 15;
+            const ly = this.logConfig.y + 32;
+            for (let i = 0; i < 3; i++) {
+                const text = this.mono(lx, ly + i * 14, '—');
+                this.missionLogTexts.push(text);
+            }
         }
     }
 

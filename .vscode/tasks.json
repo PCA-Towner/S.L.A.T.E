@@ -741,6 +741,30 @@
 			"detail": "Clean up unused Docker images and stopped containers"
 		},
 		{
+			"label": "SLATE: Docker Watchdog",
+			"type": "shell",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": [
+				"${workspaceFolder}/slate/docker_watchdog.py",
+				"--start"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"detail": "Self-healing watchdog — ensures Docker + containers always running"
+		},
+		{
+			"label": "SLATE: Docker Ensure Up",
+			"type": "shell",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": [
+				"${workspaceFolder}/slate/docker_watchdog.py",
+				"--ensure-up"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"detail": "One-shot: start Docker Desktop + bring up containers"
+		},
+		{
 			"label": "SLATE: GitHub Models Status",
 			"type": "shell",
 			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
