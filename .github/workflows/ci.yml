@@ -18,8 +18,8 @@ name: SLATE CI
 
 on:
   push:
-    branches: [main, develop, 'feature/*']
-    paths-ignore: ['*.md', 'docs/**', '.github/*.md', 'specs/**']
+    branches: [main, develop]
+    paths-ignore: ["*.md", "docs/**", ".github/*.md", "specs/**"]
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
@@ -39,7 +39,7 @@ defaults:
 jobs:
   lint:
     name: Lint & Format
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -67,15 +67,13 @@ jobs:
           - ml
         include:
           - suite: core
-            pattern: 'test_slate_runtime or test_slate_workflow or test_feature_flags or test_install_tracker or test_slate_benchmark or test_watcher or test_module_registry or test_slate_terminal_monitor or test_runner_cost_tracker or test_runner_fallback'
+            pattern: "test_slate_runtime or test_slate_workflow or test_feature_flags or test_install_tracker or test_slate_benchmark or test_watcher or test_module_registry or test_slate_terminal_monitor or test_runner_cost_tracker or test_runner_fallback"
           - suite: security
-            pattern: 'test_pii_scanner or test_action_guard or test_sdk_source_guard or test_slate_workflow_analyzer'
+            pattern: "test_pii_scanner or test_action_guard or test_sdk_source_guard or test_slate_workflow_analyzer"
           - suite: agents
-            pattern: 'test_agent_registry or test_agent_plugins or test_slate_runner_manager or test_slate_runner_benchmark or test_slate_real_multi_runner or test_copilot_slate_runner or test_slate_discussion_manager or test_slate_project_board'
+            pattern: "test_agent_registry or test_agent_plugins or test_slate_runner_manager or test_slate_runner_benchmark or test_slate_real_multi_runner or test_copilot_slate_runner or test_slate_discussion_manager or test_slate_project_board"
           - suite: ml
-            pattern: 'test_ml_orchestrator or test_slate_model_trainer or test_slate_gpu_manager or test_slate_warmup or test_slate_unified_autonomous or test_integrated_autonomous_loop or test_slate_hardware_optimizer'
-          - suite: semantic-kernel
-            pattern: 'test_slate_semantic_kernel'
+            pattern: "test_ml_orchestrator or test_slate_model_trainer or test_slate_gpu_manager or test_slate_warmup or test_slate_unified_autonomous or test_integrated_autonomous_loop or test_slate_hardware_optimizer"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
@@ -88,17 +86,36 @@ jobs:
 
   sdk-validation:
     name: SDK Validation
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
-      - name: Verify SDK imports
+      # Modified: 2026-02-11T16:20:00Z | Author: Gemini (Antigravity) | Change: Ported robust SDK validation from slate.yml
+      - name: Import all modules
         run: |
-          python -c "import slate; print(f'SDK v{slate.__version__}')"
-          python -c "import slate.slate_status; print('slate_status OK')"
-          python -c "import slate.slate_runtime; print('slate_runtime OK')"
-          python -c "import slate.slate_hardware_optimizer; print('hardware_optimizer OK')"
+          python -c @"
+          import importlib, pathlib, sys
+          # Modules that depend on optional packages — warn but don't fail
+          OPTIONAL = {'mcp_server', 'vendor_agents_sdk'}
+          ok, fail, warn = [], [], []
+          for f in sorted(pathlib.Path('slate').glob('*.py')):
+              mod = f.stem
+              if mod.startswith('_'): continue
+              try:
+                  importlib.import_module(f'slate.{mod}')
+                  ok.append(mod)
+                  print(f'  OK: slate.{mod}')
+              except Exception as e:
+                  if mod in OPTIONAL:
+                      warn.append((mod, str(e)))
+                      print(f'  WARN: slate.{mod} (optional): {e}')
+                  else:
+                      fail.append((mod, str(e)))
+                      print(f'  FAIL: slate.{mod}: {e}')
+          print(f'Audit: {len(ok)} OK, {len(warn)} optional-skip, {len(fail)} failed')
+          if fail: sys.exit(1)
+          "@
       - name: Version sync
         run: |
           python -c @"
@@ -113,7 +130,7 @@ jobs:
 
   security:
     name: Security Scan
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +143,7 @@ jobs:
 
   slate-checks:
     name: SLATE Quick Checks
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -165,92 +182,7 @@ jobs:
           print(f'Project: {name} v{ver}')
           "@
 
-  gpu-validation:
-    name: GPU Compute Validation
-    runs-on: [self-hosted, Windows, slate, gpu]
-    timeout-minutes: 10
-    env:
-      CUDA_VISIBLE_DEVICES: '0,1'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: CUDA Environment Check
-        run: |
-          nvidia-smi --query-gpu=index,name,driver_version,memory.total --format=csv
-      - name: GPU Compute Validation
-        run: |
-          python tests/test_gpu_compute.py
-
-  # Modified: 2026-02-09T04:30:00Z | Author: COPILOT | Change: Add K8s manifest validation job
-  k8s-validation:
-    name: K8s Manifest Validation
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Validate YAML manifests
-        run: |
-          python -c @"
-          import yaml, pathlib, sys
-          errors = 0
-          for f in pathlib.Path('k8s').rglob('*.yaml'):
-              try:
-                  list(yaml.safe_load_all(f.read_text(encoding='utf-8')))
-                  print(f'  OK  {f}')
-              except Exception as e:
-                  print(f'  FAIL {f}: {e}')
-                  errors += 1
-          print(f'\\nValidated {len(list(pathlib.Path("k8s").rglob("*.yaml")))} manifests, {errors} errors')
-          sys.exit(1 if errors else 0)
-          "@
-      - name: Validate Helm chart
-        run: |
-          $helmPath = "$env:GITHUB_WORKSPACE\tools\helm.exe"
-          if (Test-Path $helmPath) {
-            & $helmPath lint helm/ --strict
-          } else {
-            Write-Host "::warning::Helm not found, skipping chart validation"
-          }
-        continue-on-error: true
-      - name: K8s cluster connectivity
-        run: |
-          kubectl cluster-info 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            python slate/slate_k8s_deploy.py --health
-          } else {
-            Write-Host "::warning::No K8s cluster available, skipping health check"
-          }
-        continue-on-error: true
-
-  # Modified: 2026-02-11T14:15:00Z | Author: COPILOT | Change: Add codebase honesty audit CI job — verifies multiplier stays within evidence-backed bounds
-  honesty-audit:
-    name: Codebase Honesty Audit
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Run honesty audit
-        run: |
-          python -c @"
-          import json, sys
-          from slate.codebase_honesty_audit import run_full_audit
-          audit = run_full_audit(run_tests=False)
-          mult = audit['corrected_multiplier']['productivity']
-          m = mult['corrected_multiplier']
-          eff = audit['corrected_multiplier']['effective_lines']['total']
-          gross = audit['corrected_multiplier']['raw_totals']['gross_lines']
-          ratio = round(eff / gross * 100, 1) if gross > 0 else 0
-          print(f'Gross lines:     {gross:>10,}')
-          print(f'Effective lines: {eff:>10,}')
-          print(f'Honesty ratio:   {ratio:>9.1f}%')
-          print(f'Multiplier:      {m:>10.0f}x')
-          if m < 10 or m > 500:
-              print(f'FAIL: Multiplier {m}x is outside evidence-backed bounds [10x, 500x]')
-              sys.exit(1)
-          print('PASS: Multiplier is within evidence-backed bounds')
-          "@
+  # Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Removed gpu-validation, k8s-validation, honesty-audit — moved to nightly.yml/agentic.yml to reduce single-runner queue pressure
 
   ai-code-review:
     name: AI Code Review
@@ -299,267 +231,23 @@ jobs:
           "**Files Analyzed**: $($review.files_analyzed)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "**Issues Found**: $($review.issues_found)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
 
-  # ------------ AI Inference on Code Changes (GPU) ------------
-  ai-inference:
-    name: AI Code Inference
-    runs-on: [self-hosted, Windows, slate, gpu]
-    timeout-minutes: 20
-    env:
-      CUDA_VISIBLE_DEVICES: '0,1'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - uses: ./.github/actions/setup-slate-python
-      - name: Verify Ollama + GPU
-        id: ollama
-        run: |
-          $available = $false
-          try {
-            $response = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 5
-            if ($response) {
-              $available = $true
-              $models = $response.models.name -join ','
-              Write-Host "Ollama: RUNNING ($($response.models.Count) models)"
-            }
-          } catch { Write-Host "Ollama: not available" }
-          "available=$available" | Out-File -Append $env:GITHUB_OUTPUT
-      - name: GPU Status
-        run: nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader
-      - name: AI Analyze Changed Files
-        if: steps.ollama.outputs.available == 'True'
-        run: |
-          Write-Host ""
-          Write-Host "═══════════════════════════════════════════════════════════════"
-          Write-Host "  AI Inference on Changed Files (Local GPU)"
-          Write-Host "═══════════════════════════════════════════════════════════════"
-          Write-Host ""
-
-          # Run AI analysis on recently changed files
-          python slate/slate_ai_orchestrator.py --analyze-recent --json > ai_inference.json
-
-          $result = Get-Content ai_inference.json -Raw | ConvertFrom-Json -ErrorAction SilentlyContinue
-          if ($result) {
-            Write-Host "Files analyzed: $($result.files_analyzed)"
-            Write-Host "Issues found: $($result.issues_found)"
-
-            "## AI Code Inference (GPU)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-            "**Files Analyzed**: $($result.files_analyzed)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-            "**Issues Found**: $($result.issues_found)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-            "**GPU**: NVIDIA RTX 5070 Ti x2" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          }
-      - name: Update ChromaDB Index
-        if: steps.ollama.outputs.available == 'True' && github.event_name == 'push'
-        run: |
-          python slate/slate_chromadb.py --index
-        continue-on-error: true
-      - name: Upload AI Results
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: ai-inference-${{ github.run_number }}
-          path: ai_inference.json
-          retention-days: 30
-          if-no-files-found: ignore
-
-  # Modified: 2026-02-08T22:00:00Z | Author: COPILOT | Change: Add Semantic Kernel validation job
-  # ------------ Semantic Kernel Validation ------------
-  semantic-kernel:
-    name: Semantic Kernel Validation
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Verify SK Import
-        run: |
-          python -c @"
-          import semantic_kernel
-          print(f'Semantic Kernel: v{semantic_kernel.__version__}')
-          assert int(semantic_kernel.__version__.split('.')[0]) >= 1
-          print('SK import: PASSED')
-          "@
-      - name: Verify SK Module
-        run: |
-          python -c @"
-          from slate.slate_semantic_kernel import get_sk_status
-          import json
-          status = get_sk_status()
-          print(json.dumps(status, indent=2))
-          assert status['semantic_kernel']['available'], 'SK not available'
-          assert len(status['plugins']) >= 3, 'Missing SK plugins'
-          assert 'ActionGuard' in status['security'], 'ActionGuard not enforced'
-          print('SK module validation: PASSED')
-          "@
-      - name: Verify SK Plugins
-        run: |
-          python -c @"
-          from semantic_kernel import Kernel
-          from slate.slate_semantic_kernel import _register_slate_plugins
-          kernel = Kernel()
-          _register_slate_plugins(kernel)
-          plugin_names = list(kernel.plugins.keys())
-          assert 'slate_system' in plugin_names, 'Missing slate_system plugin'
-          assert 'slate_search' in plugin_names, 'Missing slate_search plugin'
-          assert 'slate_agents' in plugin_names, 'Missing slate_agents plugin'
-          total_funcs = sum(len(p) for p in kernel.plugins.values())
-          print(f'SK Plugins: {len(plugin_names)} plugins, {total_funcs} functions')
-          print('SK plugin validation: PASSED')
-          "@
-      - name: SK Model Resolution
-        run: |
-          python -c @"
-          from slate.slate_semantic_kernel import _resolve_model, SK_MODEL_MAP
-          for role in SK_MODEL_MAP:
-              model = _resolve_model(role)
-              print(f'  {role:12s} -> {model}')
-          print('SK model resolution: PASSED')
-          "@
-      - name: SK Status Summary
-        run: python slate/slate_semantic_kernel.py --status
-
-  # ------------ Copilot SDK Validation ------------
-  copilot-sdk:
-    name: Copilot SDK Integration
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Validate Copilot Instructions
-        run: |
-          python -c @"
-          import pathlib, sys
-          instructions = pathlib.Path('.github/copilot-instructions.md')
-          if not instructions.exists():
-              print('FAIL: copilot-instructions.md not found')
-              sys.exit(1)
-          content = instructions.read_text(encoding='utf-8')
-          required = ['MANDATORY PROTOCOL', 'Agent Routing', 'Security Rules', 'Terminal Rules']
-          for r in required:
-              assert r in content, f'Missing section: {r}'
-              print(f'  OK: {r}')
-          print(f'Copilot instructions: {len(content)} chars, all sections present')
-          "@
-      - name: Validate Agent Definition
-        run: |
-          python -c @"
-          import pathlib, sys
-          agents_md = pathlib.Path('AGENTS.md')
-          if not agents_md.exists():
-              print('FAIL: AGENTS.md not found')
-              sys.exit(1)
-          content = agents_md.read_text(encoding='utf-8')
-          required = ['MANDATORY PROTOCOL', 'Agent Routing', 'Bridge Architecture']
-          for r in required:
-              assert r in content, f'Missing section in AGENTS.md: {r}'
-              print(f'  OK: {r}')
-          print('AGENTS.md validation: PASSED')
-          "@
-      - name: Validate Skills
-        run: |
-          python -c @"
-          import pathlib, json
-          skills_dir = pathlib.Path('skills')
-          if skills_dir.exists():
-              skills = [p for p in skills_dir.iterdir() if p.is_dir()]
-              print(f'Skills found: {len(skills)}')
-              for s in skills:
-                  skill_file = s / 'skill.json'
-                  if skill_file.exists():
-                      data = json.loads(skill_file.read_text(encoding='utf-8'))
-                      print(f'  OK: {s.name} - {data.get(\"name\", \"unnamed\")}')
-                  else:
-                      print(f'  WARN: {s.name} has no skill.json')
-          else:
-              print('No skills directory found')
-          "@
-      - name: Validate @slate Extension
-        run: |
-          $extensionPath = "plugins/slate-copilot/package.json"
-          if (Test-Path $extensionPath) {
-            $pkg = Get-Content $extensionPath -Raw | ConvertFrom-Json
-            Write-Host "Extension: $($pkg.displayName) v$($pkg.version)"
-
-            # Verify chat participant exists
-            $participants = $pkg.contributes.chatParticipants
-            if ($participants) {
-              Write-Host "Chat Participant: $($participants[0].id)"
-              Write-Host "Full Name: $($participants[0].fullName)"
-            }
-
-            # Verify LM tools
-            $tools = $pkg.contributes.languageModelTools
-            if ($tools) {
-              Write-Host "LM Tools: $($tools.Count)"
-              foreach ($t in $tools) { Write-Host "  $($t.name): $($t.displayName)" }
-            }
-          } else {
-            Write-Host "WARN: @slate extension not found"
-          }
-      - name: Validate Copilot Agent Bridge
-        run: |
-          python -c @"
-          import importlib
-          # Verify bridge module exists
-          bridge = importlib.import_module('slate.copilot_agent_bridge')
-          print(f'Copilot Agent Bridge: OK')
-
-          # Verify copilot runner exists
-          runner = importlib.import_module('slate.copilot_slate_runner')
-          print(f'Copilot Slate Runner: OK')
-
-          print('Copilot SDK integration: PASSED')
-          "@
-
-  # ------------ Transformer Pipeline Validation (Matrix across analysis types) ------------
-  transformer-analysis:
-    name: Transformer (${{ matrix.analysis }})
-    runs-on: [self-hosted, Windows, slate, gpu]
-    timeout-minutes: 15
-    env:
-      CUDA_VISIBLE_DEVICES: '0,1'
-    strategy:
-      fail-fast: false
-      matrix:
-        analysis:
-          - status
-          - security-scan
-          - commit-classify
-        include:
-          - analysis: status
-            script: 'python slate/slate_transformers.py --status'
-          - analysis: security-scan
-            script: >-
-              python -c "
-              from slate.slate_transformers import SlateTransformerPipeline;
-              import json;
-              p = SlateTransformerPipeline();
-              r = p.security_scan('import os; os.system(input())');
-              print(json.dumps(r, indent=2))
-              "
-          - analysis: commit-classify
-            script: >-
-              python -c "
-              from slate.slate_transformers import SlateTransformerPipeline;
-              import json, subprocess;
-              log = subprocess.run(['git', 'log', '--max-count=5', '--pretty=format:%s'],
-                capture_output=True, text=True).stdout.strip().split('\n');
-              p = SlateTransformerPipeline();
-              r = p.classify_commits(log);
-              print(json.dumps(r, indent=2))
-              "
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Run ${{ matrix.analysis }}
-        run: ${{ matrix.script }}
-        continue-on-error: true
+  # Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Removed ai-inference, ml-quality-gate, semantic-kernel, copilot-sdk, transformer-analysis
+  # These GPU-heavy/duplicate jobs moved to nightly.yml and agentic.yml to prevent single-runner queue congestion.
+  # Coverage: nightly.yml runs SK nightly, transformer nightly, ML drift detection, AI codebase analysis.
+  # Coverage: agentic.yml runs inference health, model quality, full benchmarks.
 
   summary:
     name: CI Summary
     runs-on: [self-hosted, Windows, slate]
-    needs: [lint, unit-tests, sdk-validation, security, slate-checks, gpu-validation, ai-code-review, ai-inference, copilot-sdk, semantic-kernel, transformer-analysis]
+    needs:
+      [
+        lint,
+        unit-tests,
+        sdk-validation,
+        security,
+        slate-checks,
+        ai-code-review,
+      ]
     if: always()
     steps:
       - name: Generate summary
@@ -572,9 +260,7 @@ jobs:
           "| SDK Validation | ${{ needs.sdk-validation.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Security | ${{ needs.security.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| SLATE Checks | ${{ needs.slate-checks.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| GPU Validation | ${{ needs.gpu-validation.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| AI Code Review | ${{ needs.ai-code-review.result || 'skipped' }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| AI Inference | ${{ needs.ai-inference.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| Copilot SDK | ${{ needs.copilot-sdk.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| Semantic Kernel | ${{ needs.semantic-kernel.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| Transformer Analysis (matrix) | ${{ needs.transformer-analysis.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "**Note**: GPU validation, AI inference, ML quality gate, SK, Copilot SDK, and Transformer" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "analysis run in nightly.yml and agentic.yml to prevent single-runner queue congestion." | Out-File -Append $env:GITHUB_STEP_SUMMARY

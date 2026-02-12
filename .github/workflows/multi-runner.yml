@@ -1,9 +1,10 @@
 # Modified: 2026-02-07T04:56:45Z | Author: COPILOT | Change: Normalize paths and clean workflow artifacts
-# S.L.A.T.E. Multi-Runner Parallel Proof Workflow
-# Proves REAL parallel execution across 4 registered runner instances with GPU compute
-# Modified: 2026-02-07T02:00:00Z | Author: COPILOT | Change: Added real GPU compute to GPU jobs
+# Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Fix labels to match actual runner (slate-runner). Only 1 runner registered — sequential validation, not parallel proof.
+# S.L.A.T.E. Runner Validation Workflow
+# Validates all GPU and CPU workloads on the self-hosted runner
+# Note: True parallel proof requires registering additional runners with distinct labels
 
-name: Multi-Runner Parallel Proof
+name: Runner Validation
 
 on:
   workflow_dispatch:
@@ -11,175 +12,134 @@ on:
       mode:
         description: 'Execution mode'
         required: true
-        default: 'parallel-proof'
+        default: 'full-suite'
         type: choice
         options:
-          - parallel-proof
           - full-suite
+          - gpu-only
+          - cpu-only
 
 concurrency:
-  group: multi-runner-${{ github.ref }}
+  group: runner-validation-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
-# All 4 jobs launch simultaneously - each targets a DIFFERENT runner via labels
+# Jobs run sequentially on the single registered runner (slate-runner)
 jobs:
-  # ------------ JOB 1: slate-runner (primary, has cuda label) ------------
-  job-runner-1:
-    name: 'Runner 1: SDK Validation'
-    runs-on: [self-hosted, Windows, slate, cuda]
-    timeout-minutes: 15
+  # ------------ JOB 1: SDK + CUDA Validation ------------
+  sdk-validation:
+    name: 'SDK + CUDA Validation'
+    runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
-      - name: Record start
+      - name: Runner info
         run: |
-          Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "Started: $(Get-Date -Format 'HH:mm:ss.fff')"
       - name: SDK Validation
         run: |
           python -c "import slate; print(f'SLATE v{slate.__version__}')"
           python -c "from slate.slate_status import main; print('Status module OK')"
-          python -c "from slate.slate_real_multi_runner import RealMultiRunnerManager; print('Real Multi-runner module OK')"
           python -c "from agents.runner_api import RunnerAPI; print('RunnerAPI OK')"
       - name: GPU Check
-        run: |
-          nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
-      - name: GPU Compute - SDK + CUDA Validation
-        run: |
-          python tests/test_gpu_compute.py
-      - name: Record end
-        run: |
-          Write-Host "JOB END: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
+        run: nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
+      - name: GPU Compute Test
+        run: python tests/test_gpu_compute.py
 
-  # ------------ JOB 2: slate-runner-2 (GPU 0 label) ------------
-  job-runner-2:
-    name: 'Runner 2: Tests GPU 0'
-    runs-on: [self-hosted, Windows, slate, gpu-0]
+  # ------------ JOB 2: Tests on GPU 0 ------------
+  tests-gpu0:
+    name: 'Tests (GPU 0)'
+    runs-on: [self-hosted, Windows, slate]
+    needs: sdk-validation
+    if: inputs.mode != 'cpu-only'
     timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
+    env:
+      CUDA_VISIBLE_DEVICES: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
-      - name: Record start
+      - name: Tests (GPU 0 only)
         run: |
-          Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
-      - name: Tests (GPU 0)
-        env:
-          CUDA_VISIBLE_DEVICES: '0'
-        run: |
-          python -m pytest tests/ -v --tb=short -x -k "not integration" 2>&1 | Select-Object -First 30
+          python -m pytest tests/ -v --tb=short -x -k "not integration" 2>&1 | Select-Object -First 50
         continue-on-error: true
-      - name: GPU 0 Compute Benchmark
-        env:
-          CUDA_VISIBLE_DEVICES: '0'
-        run: |
-          python tests/test_gpu_compute.py
-      - name: Record end
-        run: |
-          Write-Host "JOB END: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
+      - name: GPU 0 Compute
+        run: python tests/test_gpu_compute.py
 
-  # ------------ JOB 3: slate-runner-3 (GPU 1 label) ------------
-  job-runner-3:
-    name: 'Runner 3: Tests GPU 1'
-    runs-on: [self-hosted, Windows, slate, gpu-1]
+  # ------------ JOB 3: Tests on GPU 1 ------------
+  tests-gpu1:
+    name: 'Tests (GPU 1)'
+    runs-on: [self-hosted, Windows, slate]
+    needs: tests-gpu0
+    if: inputs.mode != 'cpu-only'
     timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
+    env:
+      CUDA_VISIBLE_DEVICES: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
-      - name: Record start
-        run: |
-          Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
-      - name: GPU 1 Compute Benchmark
-        env:
-          CUDA_VISIBLE_DEVICES: '1'
-        run: |
-          python tests/test_gpu_compute.py
+      - name: GPU 1 Compute
+        run: python tests/test_gpu_compute.py
       - name: Embedding Generation Test
-        env:
-          CUDA_VISIBLE_DEVICES: '1'
         run: |
           python -c "import torch; dev=torch.device('cuda:0'); e=torch.randn(64,512,768,device=dev); w=torch.randn(768,768,device=dev); torch.cuda.synchronize(); import time; t=time.perf_counter(); p=torch.matmul(e,w); p=torch.nn.functional.normalize(p,dim=-1); torch.cuda.synchronize(); print(f'Embedding: {(time.perf_counter()-t)*1000:.1f}ms, shape={p.shape}'); del e,w,p; torch.cuda.empty_cache()"
       - name: Benchmark
-        run: |
-          python slate/slate_benchmark.py 2>&1 | Select-Object -First 20
+        run: python slate/slate_benchmark.py 2>&1 | Select-Object -First 20
         continue-on-error: true
-      - name: Record end
-        run: |
-          Write-Host "JOB END: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
 
-  # ------------ JOB 4: slate-runner-4 (CPU only label) ------------
-  job-runner-4:
-    name: 'Runner 4: Lint & Security'
-    runs-on: [self-hosted, Windows, slate, cpu-only]
-    timeout-minutes: 15
+  # ------------ JOB 4: Lint & Security (CPU) ------------
+  lint-security:
+    name: 'Lint & Security (CPU)'
+    runs-on: [self-hosted, Windows, slate]
+    needs: sdk-validation
+    timeout-minutes: 10
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
-      - name: Record start
-        run: |
-          Write-Host "JOB START: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
       - name: Lint
         run: |
-          python -m ruff check slate/ agents/ --output-format=text 2>&1 | Select-Object -First 20
+          python -m ruff check slate/ agents/ --output-format=text 2>&1 | Select-Object -First 30
         continue-on-error: true
       - name: Security scan
         run: |
           python -c "from slate.pii_scanner import PIIScanner; s=PIIScanner(); print('PII Scanner OK')"
           python -c "from slate.action_guard import ActionGuard; print('Action Guard OK')"
-        continue-on-error: true
-      - name: Record end
-        run: |
-          Write-Host "JOB END: $(Get-Date -Format 'HH:mm:ss.fff')"
-          Write-Host "RUNNER: $env:RUNNER_NAME"
 
-  # ------------ SUMMARY: Proves all 4 ran on different runners ------------
+  # ------------ SUMMARY ------------
   summary:
-    name: 'Parallel Proof Summary'
+    name: 'Validation Summary'
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
-    needs: [job-runner-1, job-runner-2, job-runner-3, job-runner-4]
+    needs: [sdk-validation, tests-gpu0, tests-gpu1, lint-security]
     if: always()
     defaults:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Multi-Runner Status
-        run: |
-          python slate/slate_real_multi_runner.py --status
       - name: Generate Summary
         run: |
-          Write-Host "============================================"
-          Write-Host "  MULTI-RUNNER PARALLEL PROOF COMPLETE"
-          Write-Host "============================================"
-          Write-Host ""
-          Write-Host "Job Results:"
-          Write-Host "  Runner 1 (SDK):      ${{ needs.job-runner-1.result }}"
-          Write-Host "  Runner 2 (GPU 0):    ${{ needs.job-runner-2.result }}"
-          Write-Host "  Runner 3 (GPU 1):    ${{ needs.job-runner-3.result }}"
-          Write-Host "  Runner 4 (CPU):      ${{ needs.job-runner-4.result }}"
-          Write-Host ""
-          Write-Host "All 4 jobs ran on SEPARATE runner instances"
-          Write-Host "with DIFFERENT labels targeting DIFFERENT hardware."
-          Write-Host "============================================"
+          "## Runner Validation Results" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Job | Status |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "|-----|--------|" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| SDK + CUDA | ${{ needs.sdk-validation.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Tests GPU 0 | ${{ needs.tests-gpu0.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Tests GPU 1 | ${{ needs.tests-gpu1.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Lint & Security | ${{ needs.lint-security.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "**Runner**: $env:RUNNER_NAME (single runner)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "**Note**: True parallel proof requires registering additional runners." | Out-File -Append $env:GITHUB_STEP_SUMMARY

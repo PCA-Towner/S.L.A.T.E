@@ -95,31 +95,22 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+  # Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Move notify job to ubuntu-latest — no self-hosted runner needed for status write
   # Notify SLATE system
   notify:
     name: Notify SLATE
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: ubuntu-latest
     needs: deploy
     if: success()
     continue-on-error: true
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Update SLATE status
+      - name: Log deployment
         run: |
-          $timestamp = Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ"
-          $statusFile = "$env:GITHUB_WORKSPACE/.slate_identity/pages_status.json"
-
-          $status = @{
-            last_deployed = $timestamp
-            url = "${{ needs.deploy.outputs.page_url }}"
-            workflow_run = "${{ github.run_id }}"
-            status = "deployed"
-          } | ConvertTo-Json
-
-          New-Item -ItemType Directory -Force -Path (Split-Path $statusFile) | Out-Null
-          $status | Out-File -FilePath $statusFile -Encoding utf8
-
-          Write-Host "Pages deployed at: $timestamp"
-        shell: pwsh
+          echo "Pages deployed at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "URL: ${{ needs.deploy.outputs.page_url }}"
+          echo "Run: ${{ github.run_id }}"
+          echo ""
+          echo "## Pages Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL**: ${{ needs.deploy.outputs.page_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Run**: ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Time**: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_STEP_SUMMARY

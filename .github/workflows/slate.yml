@@ -1,13 +1,15 @@
 # Modified: 2026-02-07T15:45:00Z | Author: COPILOT | Change: Add AI inference validation to integration tests
+# Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Remove push trigger — ci.yml handles push validation. This workflow runs on PRs and dispatch only.
 name: SLATE Integration
 
 on:
-  push:
-    branches: [main, develop, 'feature/*']
+  pull_request:
+    branches: [main, develop]
+    paths-ignore: ["*.md", "docs/**", ".github/*.md", "specs/**"]
   workflow_dispatch:
 
 concurrency:
-  group: slate-${{ github.ref }}
+  group: slate-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -20,7 +22,7 @@ defaults:
 jobs:
   slate-status:
     name: SLATE Status Check
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -28,64 +30,9 @@ jobs:
       - name: SLATE Status
         run: python slate/slate_status.py --quick
 
-  sdk-validation:
-    name: SDK Validation
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Make SDK import check graceful for optional deps (mcp, torch)
-      - name: Import all modules
-        run: |
-          python -c @"
-          import importlib, pathlib, sys
-          # Modules that depend on optional packages — warn but don't fail
-          OPTIONAL = {'mcp_server', 'vendor_agents_sdk'}
-          ok, fail, warn = [], [], []
-          for f in sorted(pathlib.Path('slate').glob('*.py')):
-              mod = f.stem
-              if mod.startswith('_'): continue
-              try:
-                  importlib.import_module(f'slate.{mod}')
-                  ok.append(mod)
-                  print(f'  OK: slate.{mod}')
-              except Exception as e:
-                  if mod in OPTIONAL:
-                      warn.append((mod, str(e)))
-                      print(f'  WARN: slate.{mod} (optional): {e}')
-                  else:
-                      fail.append((mod, str(e)))
-                      print(f'  FAIL: slate.{mod}: {e}')
-          print(f'Audit: {len(ok)} OK, {len(warn)} optional-skip, {len(fail)} failed')
-          if fail: sys.exit(1)
-          "@
-
-  tech-tree:
-    name: Tech Tree Validation
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Validate tech tree
-        run: |
-          python -c @"
-          import json, pathlib
-          p = pathlib.Path('.slate_tech_tree/tech_tree.json')
-          if p.exists():
-              tree = json.loads(p.read_text())
-              nodes = tree.get('nodes', [])
-              total = len(nodes)
-              complete = sum(1 for n in nodes if n.get('status') == 'complete')
-              print(f'Tech Tree: {complete}/{total} nodes complete')
-          else:
-              print('No tech tree found')
-          "@
-
   dashboard:
     name: Dashboard Smoke Test
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +44,7 @@ jobs:
 
   agents:
     name: Agent Module Test
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -111,7 +58,7 @@ jobs:
 
   slate-agent:
     name: SLATE Agent Validation
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -165,7 +112,7 @@ jobs:
 
   extension-build:
     name: Extension Build Check
-    runs-on: [self-hosted, Windows, slate]
+    runs-on: [self-hosted, slate]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -195,37 +142,19 @@ jobs:
           }
           Write-Host 'Extension build: PASSED'
 
-  task-queue:
-    name: Task Queue Validation
-    runs-on: [self-hosted, Windows, slate]
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-slate-python
-      - name: Validate task queue
-        run: |
-          python -c @"
-          import json, pathlib
-          p = pathlib.Path('current_tasks.json')
-          if p.exists():
-              data = json.loads(p.read_text())
-              tasks = data.get('tasks', data) if isinstance(data, dict) else data
-              if isinstance(tasks, list):
-                  print(f'Task queue: {len(tasks)} tasks')
-                  for t in tasks[:5]:
-                      status = t.get('status', 'unknown')
-                      title = t.get('title', t.get('name', 'unnamed'))
-                      print(f'  [{status}] {title}')
-              else:
-                  print('Task queue format OK')
-          else:
-              print('No task queue found')
-          "@
-
   summary:
     name: SLATE Summary
     runs-on: [self-hosted, Windows, slate]
-    needs: [slate-status, sdk-validation, tech-tree, dashboard, agents, slate-agent, extension-build, task-queue, ai-inference-validation, semantic-kernel-integration]
+    needs:
+      [
+        slate-status,
+        dashboard,
+        agents,
+        slate-agent,
+        extension-build,
+        ai-inference-validation,
+        semantic-kernel-integration,
+      ]
     if: always()
     steps:
       - name: Generate summary
@@ -234,13 +163,10 @@ jobs:
           "| Check | Status |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "|-------|--------|" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| SLATE Status | ${{ needs.slate-status.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| SDK Validation | ${{ needs.sdk-validation.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| Tech Tree | ${{ needs.tech-tree.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Dashboard | ${{ needs.dashboard.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Agents | ${{ needs.agents.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| SLATE Agent | ${{ needs.slate-agent.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Extension Build | ${{ needs.extension-build.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          "| Task Queue | ${{ needs.task-queue.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| AI Inference | ${{ needs.ai-inference-validation.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Semantic Kernel | ${{ needs.semantic-kernel-integration.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
 
@@ -251,7 +177,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
@@ -295,7 +221,7 @@ jobs:
           kernel = Kernel()
           _register_slate_plugins(kernel)
           agent_plugin = kernel.plugins['slate_agents']
-          
+
           test_cases = [
               ('implement a new feature', 'ALPHA'),
               ('test the workflow', 'BETA'),
@@ -362,7 +288,7 @@ jobs:
     runs-on: [self-hosted, Windows, slate, gpu]
     timeout-minutes: 15
     env:
-      CUDA_VISIBLE_DEVICES: '0,1'
+      CUDA_VISIBLE_DEVICES: "0,1"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python

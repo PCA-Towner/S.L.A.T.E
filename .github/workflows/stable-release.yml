@@ -46,16 +46,8 @@ on:
         type: boolean
         default: false
 
-  # Auto-validate on pushes to main (but don't release)
-  push:
-    branches: [main]
-    paths:
-      - 'slate/**'
-      - 'agents/**'
-      - 'slate_core/**'
-      - 'install_slate.py'
-      - 'pyproject.toml'
-      - 'requirements.txt'
+  # Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Remove push trigger — ci.yml handles push. Stable release only on dispatch/schedule.
+  # Auto-validate removed: push trigger was causing 3-workflow pile-up on single runner
 
   # Nightly stability check
   schedule:

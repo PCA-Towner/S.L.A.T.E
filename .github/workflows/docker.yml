@@ -9,6 +9,8 @@
 # Coordinates with: stable-release.yml, cd.yml, service-management.yml
 # Reference: https://github.com/features/actions
 
+# Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Narrow push trigger to Docker-specific files only — remove slate/agents paths that ci.yml already covers
+
 name: Docker Build
 
 on:
@@ -16,11 +18,8 @@ on:
     branches: [main]
     paths:
       - "Dockerfile*"
+      - "docker-compose*.yml"
       - "requirements.txt"
-      - "slate/**"
-      - "agents/**"
-      - "slate_core/**"
-      - "docker-compose.yml"
   pull_request:
     branches: [main]
     paths:
