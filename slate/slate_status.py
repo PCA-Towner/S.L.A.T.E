@@ -148,29 +148,15 @@ def get_pytorch_info():
 def get_ollama_info():
     """Check Ollama status."""
     # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Use HTTP in Docker/K8s
-    if IS_DOCKER:
-        try:
-            host = os.environ.get("OLLAMA_HOST", "localhost:11434")
-            if not host.startswith("http"):
-                host = f"http://{host}"
-            req = urllib.request.urlopen(f"{host}/api/tags", timeout=5)
-            data = json.loads(req.read().decode())
-            models = [m.get("name", "unknown") for m in data.get("models", [])]
-            return {"available": True, "model_count": len(models), "models": models[:10]}
-        except Exception:
-            return {"available": False, "model_count": 0}
+    # Modified: 2026-02-12T05:45:00Z | Author: COPILOT | Change: Always use HTTP API — subprocess hangs on Windows
     try:
-        result = subprocess.run(
-            ["ollama", "list"],
-            capture_output=True,
-            text=True,
-            timeout=5
-        )
-        if result.returncode == 0:
-            lines = result.stdout.strip().split("\n")
-            models = [line.split()[0] for line in lines[1:] if line.strip()]
-            return {"available": True, "model_count": len(models), "models": models[:10]}
-        return {"available": False, "model_count": 0}
+        host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+        if not host.startswith("http"):
+            host = f"http://{host}"
+        req = urllib.request.urlopen(f"{host}/api/tags", timeout=5)
+        data = json.loads(req.read().decode())
+        models = [m.get("name", "unknown") for m in data.get("models", [])]
+        return {"available": True, "model_count": len(models), "models": models[:10]}
     except Exception:
         return {"available": False, "model_count": 0}
 

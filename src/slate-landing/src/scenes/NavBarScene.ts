@@ -3,6 +3,7 @@
 // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Persistent NavBar scene — scene switcher overlay
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix lifecycle re-entry + nav-switch event listener for back buttons
 // Modified: 2026-02-11T23:15:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora integration — fonts, brand colors, slider-responsive theme
+// Modified: 2026-02-12T01:04:00-05:00 | Author: Gemini (Antigravity) | Change: Resolution-aware scaling, mobile touch targets
 // NOTE: All AIs modifying this file must add a dated comment.
 import { Scene, GameObjects } from 'phaser';
 import { aurora, hexToCSS, FONTS, WEIGHT, playSoundCue, SOUND_CUES } from '../systems/AuroraTheme';
@@ -28,11 +29,17 @@ const NAV_ITEMS: NavItem[] = [
     { key: 'learn', label: 'Learn', icon: '📖', scene: 'LearnScene' },
 ];
 
+// Resolution scale factor — base design is 1920×1080
+function getRS(w: number, h: number): number {
+    return Math.min(w / 1920, h / 1080);
+}
+
 export class NavBarScene extends Scene {
     private buttons: GameObjects.Container[] = [];
     private indicator!: GameObjects.Rectangle;
     private activeIdx = 0;
     private barBg!: GameObjects.Rectangle;
+    private rs = 1;
 
     constructor() {
         super('NavBarScene');
@@ -40,7 +47,11 @@ export class NavBarScene extends Scene {
 
     create(): void {
         const { width, height } = this.scale;
-        const barH = DASHBOARD_CONFIG.NAV_BAR_HEIGHT;
+        this.rs = getRS(width, height);
+        const rs = this.rs;
+
+        // Scale bar height with resolution, minimum 36px equivalent for touch
+        const barH = Math.max(Math.round(DASHBOARD_CONFIG.NAV_BAR_HEIGHT * rs), 36);
 
         // Reset state for re-entry
         this.buttons = [];
@@ -62,33 +73,40 @@ export class NavBarScene extends Scene {
         this.barBg.setDepth(100);
 
         // ─── Active indicator ─────────────────────────────────────
-        const btnW = (width - 40) / NAV_ITEMS.length;
+        const marginX = Math.round(20 * rs);
+        const btnW = (width - marginX * 2) / NAV_ITEMS.length;
         this.indicator = this.add.rectangle(
-            0, barY + barH / 2, btnW - 10, barH - 6,
+            0, barY + barH / 2, btnW - Math.round(10 * rs), barH - Math.round(6 * rs),
             brand.primary, 0.15,
         ).setStrokeStyle(1, brand.primary, 0.4).setDepth(101);
 
         // ─── Buttons ──────────────────────────────────────────────
+        const iconSize = Math.round(14 * rs);
+        const labelSize = Math.round(8 * rs);
+
         for (let i = 0; i < NAV_ITEMS.length; i++) {
             const item = NAV_ITEMS[i];
-            const bx = 20 + i * btnW + btnW / 2;
+            const bx = marginX + i * btnW + btnW / 2;
             const isActive = i === 0;
 
-            const icon = this.add.text(0, -6, item.icon, {
+            const icon = this.add.text(0, Math.round(-6 * rs), item.icon, {
                 fontFamily: FONTS.BODY,
-                fontSize: '14px',
+                fontSize: `${iconSize}px`,
                 color: isActive ? hexToCSS(brand.primary) : aurora.getTextSecondary(),
             }).setOrigin(0.5).setDepth(102);
 
-            const label = this.add.text(0, 10, item.label.toUpperCase(), {
+            const label = this.add.text(0, Math.round(10 * rs), item.label.toUpperCase(), {
                 fontFamily: FONTS.MONO,
-                fontSize: '8px',
+                fontSize: `${labelSize}px`,
                 fontStyle: WEIGHT.MEDIUM,
                 color: isActive ? aurora.getTextPrimary() : aurora.getTextSecondary(),
-                letterSpacing: 1,
+                letterSpacing: Math.round(1 * rs),
             }).setOrigin(0.5).setDepth(102);
 
-            const hitArea = this.add.rectangle(0, 0, btnW - 4, barH, 0xffffff, 0)
+            // Touch target — minimum 44px for mobile accessibility (Apple HIG)
+            const hitW = Math.max(btnW - Math.round(4 * rs), 44);
+            const hitH = Math.max(barH, 44);
+            const hitArea = this.add.rectangle(0, 0, hitW, hitH, 0xffffff, 0)
                 .setInteractive({ useHandCursor: true })
                 .setDepth(103);
 
@@ -121,12 +139,12 @@ export class NavBarScene extends Scene {
         this.moveIndicator(0, false);
 
         // ─── SLATE AURORA branding in the bar ─────────────────────
-        this.add.text(width - 10, barY + barH / 2, 'S.L.A.T.E. AURORA', {
+        this.add.text(width - Math.round(10 * rs), barY + barH / 2, 'S.L.A.T.E. AURORA', {
             fontFamily: FONTS.MONO,
-            fontSize: '8px',
+            fontSize: `${labelSize}px`,
             fontStyle: WEIGHT.MEDIUM,
             color: aurora.getTextSecondary(),
-            letterSpacing: 2,
+            letterSpacing: Math.round(2 * rs),
         }).setOrigin(1, 0.5).setDepth(101);
 
         // Listen for resize
@@ -176,8 +194,9 @@ export class NavBarScene extends Scene {
 
     private moveIndicator(idx: number, animate: boolean): void {
         const { width } = this.scale;
-        const btnW = (width - 40) / NAV_ITEMS.length;
-        const targetX = 20 + idx * btnW + btnW / 2;
+        const marginX = Math.round(20 * this.rs);
+        const btnW = (width - marginX * 2) / NAV_ITEMS.length;
+        const targetX = marginX + idx * btnW + btnW / 2;
 
         if (animate) {
             this.tweens.add({

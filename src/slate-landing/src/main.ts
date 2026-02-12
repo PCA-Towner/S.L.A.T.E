@@ -23,10 +23,23 @@ import { HowItWorksScene } from './scenes/HowItWorksScene';
 import { SocialProofScene } from './scenes/SocialProofScene';
 // Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Remove unused SLATE_TOKENS import — Aurora unified theme
 
-// ─── Performance: detect native resolution ─────────────────────────────────
+// Modified: 2026-02-12T01:04:00-05:00 | Author: Gemini (Antigravity) | Change: Mobile autodetection, adaptive resolution, multi-touch
+// NOTE: All AIs modifying this file must add a dated comment.
+
+// ─── Device autodetection ───────────────────────────────────────────────────
+// Mobile = must be a phone/tablet user agent AND small screen.
+// Touchscreen desktops stay full-power (uncapped FPS, full AA).
+const mobileUA = /Android|iPhone|iPad|iPod|webOS|BlackBerry|Opera Mini|IEMobile/i.test(navigator.userAgent);
+const smallScreen = window.innerWidth < 768 || window.innerHeight < 600;
+const isMobile = mobileUA && smallScreen;
 const dpr = window.devicePixelRatio || 1;
-const nativeWidth = Math.min(window.innerWidth * dpr, 3840);   // Cap at 4K
-const nativeHeight = Math.min(window.innerHeight * dpr, 2160);
+
+// Mobile: cap at 1080p to avoid GPU overload on phones/tablets
+// Desktop: allow up to 4K for crisp rendering
+const maxW = isMobile ? 1920 : 3840;
+const maxH = isMobile ? 1080 : 2160;
+const nativeWidth = Math.min(window.innerWidth * dpr, maxW);
+const nativeHeight = Math.min(window.innerHeight * dpr, maxH);
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.WEBGL,   // Force WebGL for GPU acceleration
@@ -56,24 +69,26 @@ const config: Phaser.Types.Core.GameConfig = {
         AchievementScene,
     ],
     fps: {
-        // Uncapped — let the GPU run at maximum (200+ on modern hardware)
-        target: 0,
+        // Uncapped on desktop; cap at 60 on mobile for battery
+        target: isMobile ? 60 : 0,
         forceSetTimeOut: false,
         smoothStep: false,
     },
     render: {
-        antialias: true,
+        antialias: !isMobile,  // Disable AA on mobile for perf
         pixelArt: false,
         roundPixels: false,
         // WebGL performance settings
         desynchronized: true,       // Reduce input latency
         powerPreference: 'high-performance',  // Request discrete GPU
-        batchSize: 8192,            // Larger batch = fewer draw calls
-        maxLights: 16,
-        maxTextures: 16,
+        batchSize: isMobile ? 4096 : 8192,   // Smaller batch on mobile
+        maxLights: isMobile ? 8 : 16,
+        maxTextures: isMobile ? 8 : 16,
     },
     input: {
-        activePointers: 2,
+        // Multi-touch: 4 pointers for gestures (pinch, swipe, etc.)
+        activePointers: isMobile ? 4 : 2,
+        touch: { capture: true },
     },
     // Disable audio context creation until needed (perf)
     audio: {

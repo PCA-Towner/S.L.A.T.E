@@ -1,13 +1,13 @@
 {
-  "total_compressions": 117,
-  "total_original_tokens": 472029,
-  "total_compressed_tokens": 82996,
-  "avg_ratio": 5.69,
+  "total_compressions": 184,
+  "total_original_tokens": 492092,
+  "total_compressed_tokens": 92298,
+  "avg_ratio": 5.33,
   "best_ratio": 7.95,
   "strategy_counts": {
     "whitespace+boilerplate+comments+imports+importance": 27,
-    "abbreviation+whitespace+boilerplate+comments+imports+importance": 53,
-    "abbreviation": 37
+    "abbreviation+whitespace+boilerplate+comments+imports+importance": 87,
+    "abbreviation": 70
   },
-  "updated": "2026-02-12T05:15:08.335968+00:00"
+  "updated": "2026-02-12T06:09:18.723254+00:00"
 }

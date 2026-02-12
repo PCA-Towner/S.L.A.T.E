@@ -42,16 +42,16 @@ const BOOT_STAGES: BootStage[] = [
     { label: 'ALL SYSTEMS NOMINAL', detail: 'Aurora is online', duration: 540 },
 ];
 
-// ─── Aurora Particle ───────────────────────────────────────────────────────
+// ─── Aurora Curtain Band ──────────────────────────────────────────────────
 
-interface AuroraParticle {
-    x: number; y: number;
-    vx: number; vy: number;
-    size: number;
-    huePos: number;
-    alpha: number; targetAlpha: number;
-    life: number; maxLife: number;
-    wave: number;
+interface AuroraBand {
+    hueOffset: number;   // position on aurora spectrum (0-1)
+    yBase: number;       // base Y position (0-1 normalized)
+    height: number;      // band height in pixels
+    speed: number;       // wave animation speed
+    segments: number;    // number of horizontal segments
+    amplitude: number;   // wave amplitude in pixels
+    phase: number;       // initial phase offset
 }
 
 // ─── Scene ─────────────────────────────────────────────────────────────────
@@ -63,6 +63,7 @@ export class AuroraBootScene extends Scene {
     private stageStarted = false;
     private bootComplete = false;
     private fadeOutTimer = 0;
+    private transitioning = false;
 
     // Graphics layers
     private bgGraphics!: GameObjects.Graphics;      // Stars + halftone
@@ -81,8 +82,8 @@ export class AuroraBootScene extends Scene {
     private progressBarBg!: GameObjects.Rectangle;
     private progressBar!: GameObjects.Rectangle;
 
-    // Particles
-    private particles: AuroraParticle[] = [];
+    // Aurora curtain bands
+    private bands: AuroraBand[] = [];
 
     // Star field cache
     private stars: { x: number; y: number; size: number; alpha: number }[] = [];
@@ -111,22 +112,15 @@ export class AuroraBootScene extends Scene {
             });
         }
 
-        // ─── Pre-generate aurora particles ─────────────────────
-        for (let i = 0; i < 100; i++) {
-            this.particles.push({
-                x: Math.random() * W,
-                y: H + Math.random() * 200,
-                vx: (Math.random() - 0.5) * 0.3,
-                vy: -(0.4 + Math.random() * 0.7),
-                size: 1 + Math.random() * 2.5,
-                huePos: Math.random(),
-                alpha: 0,
-                targetAlpha: 0.15 + Math.random() * 0.5,
-                life: 0,
-                maxLife: 6 + Math.random() * 10,
-                wave: Math.random() * Math.PI * 2,
-            });
-        }
+        // ─── Pre-generate aurora curtain bands ────────────────
+        this.bands = [
+            { hueOffset: 0.00, yBase: 0.70, height: 180, speed: 0.15, segments: 24, amplitude: 30, phase: 0 },
+            { hueOffset: 0.15, yBase: 0.60, height: 140, speed: 0.20, segments: 20, amplitude: 40, phase: 1.2 },
+            { hueOffset: 0.30, yBase: 0.75, height: 160, speed: 0.12, segments: 22, amplitude: 25, phase: 2.5 },
+            { hueOffset: 0.50, yBase: 0.55, height: 120, speed: 0.25, segments: 18, amplitude: 35, phase: 3.8 },
+            { hueOffset: 0.70, yBase: 0.65, height: 150, speed: 0.18, segments: 20, amplitude: 45, phase: 5.0 },
+            { hueOffset: 0.85, yBase: 0.80, height: 100, speed: 0.22, segments: 16, amplitude: 20, phase: 6.3 },
+        ];
 
         // ─── Draw static engineering border ────────────────────
         this.drawEngineeringFrame(W, H);
@@ -215,71 +209,54 @@ export class AuroraBootScene extends Scene {
             this.bgGraphics.fillCircle(star.x, star.y, star.size);
         }
 
-        // Halftone dot field (Fifth Element stipple texture)
-        const dotSpacing = FIFTH.DOT_SPACING * 3; // sparse for performance
-        const dotPhase = this.elapsed * 0.3;
-        for (let dx = 0; dx < W; dx += dotSpacing) {
-            for (let dy = 0; dy < H; dy += dotSpacing) {
-                const dist = Math.hypot(dx - W / 2, dy - H / 2);
-                const maxDist = Math.hypot(W / 2, H / 2);
-                const falloff = 1 - (dist / maxDist);
-                const pulse = Math.sin(dotPhase + dist * 0.005) * 0.5 + 0.5;
-                const dotAlpha = FIFTH.DOT_ALPHA * falloff * pulse;
-                if (dotAlpha > 0.01) {
-                    const dotSize = FIFTH.DOT_SIZE_MIN + (FIFTH.DOT_SIZE_MAX - FIFTH.DOT_SIZE_MIN) * falloff;
-                    this.bgGraphics.fillStyle(FIFTH.CYAN_DARK, dotAlpha);
-                    this.bgGraphics.fillCircle(dx, dy, dotSize);
-                }
-            }
-        }
+        // Halftone removed — was O(W*H) per frame, caused 10 FPS
 
-        // ─── Aurora curtain particles ──────────────────────────
+        // ─── Aurora curtain bands (real aurora borealis) ──────
         this.auroraGraphics.clear();
-        for (const p of this.particles) {
-            p.life += dt;
+        for (const band of this.bands) {
+            const hsl = sampleAurora(band.hueOffset + this.elapsed * 0.03);
+            const color = hslToHex(hsl);
+            const baseY = H * band.yBase;
+            const t = this.elapsed * band.speed;
 
-            // Fade envelope
-            if (p.life < 1) p.alpha = p.targetAlpha * p.life;
-            else if (p.life > p.maxLife - 1) p.alpha = p.targetAlpha * (p.maxLife - p.life);
-            else p.alpha = p.targetAlpha;
+            // Draw curtain as filled polygon with wavy top edge
+            this.auroraGraphics.fillStyle(color, 0.06);
+            this.auroraGraphics.beginPath();
 
-            // Wave motion (curtain effect)
-            p.wave += dt * 0.8;
-            const waveX = Math.sin(p.wave + p.y * 0.004) * 25;
+            // Bottom edge (flat)
+            this.auroraGraphics.moveTo(0, H);
 
-            p.x += p.vx + waveX * dt;
-            p.y += p.vy;
-
-            // Recycle
-            if (p.y < -20 || p.life > p.maxLife) {
-                p.y = H + 20;
-                p.x = Math.random() * W;
-                p.life = 0;
-                p.huePos = (p.huePos + 0.015) % 1;
-                p.maxLife = 6 + Math.random() * 10;
+            // Top edge (wavy — the aurora curtain shape)
+            for (let s = 0; s <= band.segments; s++) {
+                const sx = (s / band.segments) * W;
+                const wave1 = Math.sin(t + band.phase + s * 0.4) * band.amplitude;
+                const wave2 = Math.sin(t * 1.3 + band.phase * 2 + s * 0.7) * band.amplitude * 0.4;
+                const sy = baseY + wave1 + wave2;
+                if (s === 0) this.auroraGraphics.moveTo(sx, H);
+                this.auroraGraphics.lineTo(sx, sy);
             }
+            // Close to bottom-right
+            this.auroraGraphics.lineTo(W, H);
+            this.auroraGraphics.closePath();
+            this.auroraGraphics.fillPath();
 
-            // Draw with full-spectrum color
-            const hsl = sampleAurora(p.huePos + this.elapsed * 0.02);
-            const color = hslToHex(hsl);
-
-            this.auroraGraphics.fillStyle(color, p.alpha * 0.5);
-            this.auroraGraphics.fillCircle(p.x + waveX, p.y, p.size);
-
-            // Glow halo
-            this.auroraGraphics.fillStyle(color, p.alpha * 0.08);
-            this.auroraGraphics.fillCircle(p.x + waveX, p.y, p.size * 5);
-        }
-
-        // Aurora bands (horizontal flowing light curtains)
-        for (let band = 0; band < 4; band++) {
-            const bandY = H * 0.25 + band * H * 0.15;
-            const hsl = sampleAurora(band * 0.2 + this.elapsed * 0.025);
-            const color = hslToHex(hsl);
-            const bAlpha = 0.015 + Math.sin(this.elapsed * 0.4 + band * 1.5) * 0.01;
-            this.auroraGraphics.fillStyle(color, bAlpha);
-            const bH = 50 + Math.sin(this.elapsed * 0.6 + band * 2) * 20;
-            this.auroraGraphics.fillRect(0, bandY - bH / 2, W, bH);
+            // Brighter inner curtain (narrower, more vivid)
+            const innerHsl = sampleAurora(band.hueOffset + this.elapsed * 0.03 + 0.05);
+            const innerColor = hslToHex(innerHsl);
+            this.auroraGraphics.fillStyle(innerColor, 0.04);
+            this.auroraGraphics.beginPath();
+            this.auroraGraphics.moveTo(0, H);
+            for (let s = 0; s <= band.segments; s++) {
+                const sx = (s / band.segments) * W;
+                const wave1 = Math.sin(t + band.phase + s * 0.4) * band.amplitude * 0.6;
+                const wave2 = Math.sin(t * 1.3 + band.phase * 2 + s * 0.7) * band.amplitude * 0.3;
+                const sy = baseY + band.height * 0.3 + wave1 + wave2;
+                if (s === 0) this.auroraGraphics.moveTo(sx, H);
+                this.auroraGraphics.lineTo(sx, sy);
+            }
+            this.auroraGraphics.lineTo(W, H);
+            this.auroraGraphics.closePath();
+            this.auroraGraphics.fillPath();
         }
 
         // ─── Copper scan lines (Fifth Element bars) ────────────
@@ -385,7 +362,8 @@ export class AuroraBootScene extends Scene {
         // ─── Post-boot fade (1.0s hold + 0.6s fade = 1.6s after boot) ─────
         if (this.bootComplete) {
             this.fadeOutTimer += dt;
-            if (this.fadeOutTimer > 1.0) {
+            if (this.fadeOutTimer > 1.0 && !this.transitioning) {
+                this.transitioning = true;
                 // Mark session as booted — subsequent refreshes will skip
                 try { sessionStorage.setItem('aurora-booted', '1'); } catch { /* private browsing */ }
 

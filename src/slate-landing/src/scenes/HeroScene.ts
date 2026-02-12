@@ -1,5 +1,6 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Commercial-grade hero landing redesign
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Add fadeIn transition for NavBar lifecycle
+// Modified: 2026-02-12T01:25:00-05:00 | Author: Gemini (Antigravity) | Change: Parallax depth, lit text glow, larger elements
 // Modified: 2026-02-11T23:20:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — animated logo, brand showcase, full-spectrum, engineering
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── HeroScene ─────────────────────────────────────────────────────────────
@@ -11,6 +12,7 @@ import { aurora, sampleAurora, hslToHex, hexToCSS, FIFTH, ENGINEERING, FONTS, WE
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { AuroraLogoRenderer, LogoInstance } from '../systems/AuroraLogoRenderer';
 import { LANDING_CONFIG, COMMERCIAL_CONFIG, DASHBOARD_CONFIG, isLocalDev } from '../config';
+import { ParallaxManager } from '../systems/ParallaxManager';
 
 interface StatusData {
     system: string;
@@ -28,6 +30,7 @@ export class HeroScene extends Scene {
     private particleGraphics: GameObjects.Graphics | null = null;
     private statusText: GameObjects.Text | null = null;
     private particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; huePos: number }> = [];
+    private parallax!: ParallaxManager;
 
     constructor() {
         super('HeroScene');
@@ -41,6 +44,9 @@ export class HeroScene extends Scene {
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
         AuroraSliderBridge.wire(this);
 
+        // Parallax depth system — mouse-follow false-3D
+        this.parallax = new ParallaxManager(this);
+
         // ── ANIMATED AURORA HERO LOGO ────────────────────────────
         this.heroLogo = AuroraLogoRenderer.createHeroLogo(
             this, cx, H * 0.16, Math.max(0.8, W / 1920),
@@ -51,24 +57,34 @@ export class HeroScene extends Scene {
             alpha: 1, duration: 1200, ease: 'Sine.easeOut',
         });
 
-        // ── HEADLINE — Aurora brand voice ───────────────────────
+        // Register hero logo for parallax (subtle — background layer)
+        this.parallax.register(this.heroLogo.container, 0.015);
+
+        // ── HEADLINE — Aurora brand voice with LIT text ──────────
         const headline = this.add.text(cx, H * 0.30, '', {
             fontFamily: FONTS.DISPLAY,
-            fontSize: `${Math.min(28, W * 0.02)}px`,
+            fontSize: `${Math.max(32, Math.min(36, W * 0.025))}px`,
             fontStyle: WEIGHT.BOLD,
             color: aurora.getTextPrimary(),
             align: 'center',
+            shadow: {
+                offsetX: 0, offsetY: 0, blur: 12,
+                color: 'rgba(255,255,255,0.2)',
+                fill: true, stroke: false,
+            },
         }).setOrigin(0.5).setAlpha(0);
+        this.parallax.register(headline, 0.03);
 
         const subheadline = this.add.text(cx, H * 0.35, '', {
             fontFamily: FONTS.BODY,
-            fontSize: `${Math.min(14, W * 0.011)}px`,
+            fontSize: `${Math.max(14, Math.min(16, W * 0.012))}px`,
             color: aurora.getTextSecondary(),
             align: 'center',
             letterSpacing: 3,
             wordWrap: { width: Math.min(700, W * 0.55) },
             lineSpacing: 5,
         }).setOrigin(0.5).setAlpha(0);
+        this.parallax.register(subheadline, 0.025);
 
         // ── CTA BUTTONS — Aurora-styled ─────────────────────────
         const ctaY = H * 0.44;
@@ -95,10 +111,15 @@ export class HeroScene extends Scene {
 
             const label = this.add.text(0, 0, cta.label || 'Action', {
                 fontFamily: FONTS.MONO,
-                fontSize: '11px',
+                fontSize: '14px',
                 fontStyle: WEIGHT.SEMIBOLD,
                 color: isPrimary ? hexToCSS(brand.primary) : aurora.getTextPrimary(),
                 letterSpacing: 1,
+                shadow: {
+                    offsetX: 0, offsetY: 0, blur: 6,
+                    color: isPrimary ? hexToCSS(brand.primary) : 'rgba(255,255,255,0.15)',
+                    fill: true, stroke: false,
+                },
             }).setOrigin(0.5);
 
             const hitArea = this.add.rectangle(0, 0, ctaW, 40, 0xffffff, 0)
@@ -128,19 +149,25 @@ export class HeroScene extends Scene {
             });
         });
 
-        // ── ENGINEERING SECTION LABEL ────────────────────────────
-        this.add.text(cx, H * 0.52, '─── INTEGRATED SUBSYSTEMS ───', {
+        // ── ENGINEERING SECTION LABEL (lit) ─────────────────────
+        const sectionLabel = this.add.text(cx, H * 0.52, '─── INTEGRATED SUBSYSTEMS ───', {
             fontFamily: FONTS.MONO,
-            fontSize: '8px',
+            fontSize: '12px',
             fontStyle: WEIGHT.MEDIUM,
             color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
-            letterSpacing: 3,
-        }).setOrigin(0.5).setAlpha(0.4);
+            letterSpacing: 4,
+            shadow: {
+                offsetX: 0, offsetY: 0, blur: 8,
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
+                fill: true, stroke: false,
+            },
+        }).setOrigin(0.5).setAlpha(0.5);
+        this.parallax.register(sectionLabel, 0.04);
 
         // ── LIVE STATUS BAR ─────────────────────────────────────
         this.statusText = this.add.text(cx, H * 0.82, '', {
             fontFamily: FONTS.MONO,
-            fontSize: '10px',
+            fontSize: '13px',
             color: aurora.getTextSecondary(),
             align: 'center',
         }).setOrigin(0.5).setAlpha(0);
@@ -199,6 +226,9 @@ export class HeroScene extends Scene {
 
     update(_time: number, delta: number): void {
         this.elapsed += delta / 1000;
+
+        // Parallax mouse-follow depth
+        this.parallax.update();
 
         // ── Update animated hero logo ──
         this.heroLogo?.update(this.elapsed);

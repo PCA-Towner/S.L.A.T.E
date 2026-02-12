@@ -219,10 +219,31 @@ export class WorkflowScene extends Scene {
         }
     }
 
-    // ─── Data ───────────────────────────────────────────────────────────
-
+    // Modified: 2026-02-12T00:56:00-05:00 | Author: Gemini (Antigravity) | Change: Add demo data for non-local environments
+    // NOTE: All AIs modifying this file must add a dated comment.
     private async fetchTasks(): Promise<void> {
-        if (!isLocalDev()) return; // No localhost calls on GH Pages
+        if (!isLocalDev()) {
+            // Show demo data on GitHub Pages so the screen isn't empty
+            if (this.tasks.length === 0) {
+                this.tasks = [
+                    { id: 'demo-1', title: 'Implement Aurora theme engine v2', status: 'completed', agent: 'Antigravity', priority: 'high', updated_at: new Date(Date.now() - 120000).toISOString() },
+                    { id: 'demo-2', title: 'Claude Code MCP bridge integration', status: 'completed', agent: 'Claude Code', priority: 'high', updated_at: new Date(Date.now() - 300000).toISOString() },
+                    { id: 'demo-3', title: 'GPU load balancer health check', status: 'in_progress', agent: 'Copilot', priority: 'medium', updated_at: new Date(Date.now() - 60000).toISOString() },
+                    { id: 'demo-4', title: 'Ollama model preload — deepseek-r1:70b', status: 'in_progress', agent: 'Ollama', priority: 'medium', updated_at: new Date(Date.now() - 45000).toISOString() },
+                    { id: 'demo-5', title: 'Run SLATE benchmark suite', status: 'in_progress', agent: 'Antigravity', priority: 'high', updated_at: new Date(Date.now() - 30000).toISOString() },
+                    { id: 'demo-6', title: 'Generate learning center quiz content', status: 'pending', agent: undefined, priority: 'low', updated_at: new Date(Date.now() - 600000).toISOString() },
+                    { id: 'demo-7', title: 'Update AGENTS.md with new protocols', status: 'pending', agent: undefined, priority: 'medium', updated_at: new Date(Date.now() - 900000).toISOString() },
+                    { id: 'demo-8', title: 'Discord bot community event scheduler', status: 'pending', agent: undefined, priority: 'low', updated_at: new Date(Date.now() - 1800000).toISOString() },
+                    { id: 'demo-9', title: 'Fix thermal guard false positive on RTX 4090', status: 'completed', agent: 'Copilot', priority: 'critical', updated_at: new Date(Date.now() - 7200000).toISOString() },
+                    { id: 'demo-10', title: 'Phaser game — implement combat system', status: 'failed', agent: 'Antigravity', priority: 'medium', updated_at: new Date(Date.now() - 3600000).toISOString() },
+                    { id: 'demo-11', title: 'ChromaDB vector store optimization', status: 'completed', agent: 'Claude Code', priority: 'high', updated_at: new Date(Date.now() - 5400000).toISOString() },
+                    { id: 'demo-12', title: 'CI/CD workflow path filter audit', status: 'completed', agent: 'Copilot', priority: 'medium', updated_at: new Date(Date.now() - 10800000).toISOString() },
+                ];
+                this.updateSummary();
+                this.renderPage();
+            }
+            return;
+        }
         try {
             const res = await fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/tasks`, {
                 signal: AbortSignal.timeout(3000),

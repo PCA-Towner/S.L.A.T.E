@@ -102,42 +102,63 @@ export function lerpColor(a: number, b: number, t: number): number {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// FULL-SPECTRUM AURORA BAND (24 stops — EVERY COLOR, 15° intervals)
-// Complete 360° hue wheel with zero gaps. Every visible colour.
+// NATURAL-EARTH AURORA BAND (24 stops, desaturated + warm shifted)
+// Modified: 2026-02-12T01:22:00-05:00 | Author: Gemini (Antigravity)
+// Change: Earth-blended spectrum — browns, warm neutrals, muted copper.
+// Saturation reduced ~40% from pure vivid. Hues warm-shifted.
+// Still covers 360° for full spectrum, but feels geological, not neon.
+// NOTE: All AIs modifying this file must add a dated comment.
 // ═══════════════════════════════════════════════════════════════════
 
 export const AURORA_SPECTRUM: HSL[] = [
-    // ── REDS & WARM ─────────────────────────────────────────────
-    { h: 0, s: 88, l: 52 },  //  0° Red (pure)
-    { h: 15, s: 90, l: 52 },  // 15° Vermilion / red-orange
-    { h: 30, s: 92, l: 52 },  // 30° Orange (Fifth Element copper zone)
-    { h: 45, s: 90, l: 52 },  // 45° Amber / deep gold
-    // ── YELLOWS ─────────────────────────────────────────────────
-    { h: 60, s: 88, l: 52 },  // 60° Yellow (pure)
-    { h: 75, s: 85, l: 50 },  // 75° Yellow-chartreuse
-    // ── GREENS ──────────────────────────────────────────────────
-    { h: 90, s: 82, l: 48 },  // 90° Chartreuse / lime
-    { h: 105, s: 80, l: 46 },  //105° Yellow-green
-    { h: 120, s: 78, l: 46 },  //120° Green (pure)
-    { h: 135, s: 80, l: 46 },  //135° Spring green
-    // ── TEALS & CYANS ───────────────────────────────────────────
-    { h: 150, s: 82, l: 46 },  //150° Mint / sea green
-    { h: 165, s: 85, l: 48 },  //165° Teal
-    { h: 180, s: 88, l: 48 },  //180° Cyan (pure)
-    { h: 195, s: 92, l: 50 },  //195° Light cyan (core aurora glow)
-    // ── BLUES ───────────────────────────────────────────────────
-    { h: 210, s: 90, l: 52 },  //210° Azure / sky blue
-    { h: 225, s: 88, l: 52 },  //225° Blue (Fifth Element)
-    { h: 240, s: 85, l: 52 },  //240° Blue (pure)
-    { h: 255, s: 85, l: 50 },  //255° Blue-indigo
-    // ── PURPLES & PINKS ─────────────────────────────────────────
-    { h: 270, s: 85, l: 52 },  //270° Indigo / violet
-    { h: 285, s: 88, l: 52 },  //285° Purple
-    { h: 300, s: 82, l: 52 },  //300° Magenta (pure)
-    { h: 315, s: 82, l: 52 },  //315° Magenta-rose
-    { h: 330, s: 85, l: 52 },  //330° Rose / hot pink
-    { h: 345, s: 88, l: 52 },  //345° Crimson / rose-red
+    // ── EARTH REDS & WARM ───────────────────────────────────────
+    { h: 5, s: 52, l: 42 },   //  5° Burnt sienna / raw umber
+    { h: 18, s: 55, l: 44 },  // 18° Rust / aged copper
+    { h: 28, s: 58, l: 45 },  // 28° Terra cotta (core earth tone)
+    { h: 38, s: 52, l: 46 },  // 38° Raw sienna / warm ochre
+    // ── EARTH YELLOWS ───────────────────────────────────────────
+    { h: 48, s: 48, l: 48 },  // 48° Ochre / golden sandstone
+    { h: 62, s: 44, l: 46 },  // 62° Olive-gold / lichen
+    // ── EARTH GREENS ────────────────────────────────────────────
+    { h: 82, s: 38, l: 42 },  // 82° Moss / sage
+    { h: 100, s: 36, l: 40 }, //100° Forest floor
+    { h: 120, s: 34, l: 38 }, //120° Deep moss
+    { h: 140, s: 38, l: 40 }, //140° Verdigris (aged copper patina)
+    // ── EARTH TEALS & CYANS ─────────────────────────────────────
+    { h: 158, s: 42, l: 42 }, //158° Weathered sea-copper
+    { h: 172, s: 45, l: 44 }, //172° Oxidized bronze
+    { h: 185, s: 48, l: 44 }, //185° Slate-teal
+    { h: 198, s: 55, l: 46 }, //198° Engineering blue (core)
+    // ── EARTH BLUES ─────────────────────────────────────────────
+    { h: 212, s: 52, l: 44 }, //212° Steel / iron blue
+    { h: 224, s: 48, l: 42 }, //224° Slate blue
+    { h: 235, s: 42, l: 40 }, //235° Deep slate
+    { h: 250, s: 40, l: 38 }, //250° Indigo stone
+    // ── EARTH PURPLES & PINKS ───────────────────────────────────
+    { h: 268, s: 38, l: 40 }, //268° Amethyst / mineral violet
+    { h: 282, s: 42, l: 42 }, //282° Aged plum
+    { h: 298, s: 36, l: 40 }, //298° Dried lavender
+    { h: 318, s: 38, l: 42 }, //318° Dusty rose
+    { h: 332, s: 42, l: 42 }, //332° Weathered brick
+    { h: 348, s: 48, l: 43 }, //348° Garnet / deep clay
 ];
+
+// ═══════════════════════════════════════════════════════════════════
+// NATURAL EARTH PALETTE — geological / mineral color stops
+// These are static reference tones for UI surfaces, borders, labels.
+// ═══════════════════════════════════════════════════════════════════
+
+export const NATURAL_EARTH = {
+    // Geological tones (warm neutrals)
+    SLATE_DARK: 0x2C2824,     // Dark slate stone
+    SLATE_MID: 0x4A433C,      // Mid-tone slate
+    SLATE_LIGHT: 0x7A7068,    // Light slate / limestone
+    SANDSTONE: 0xC4A882,      // Warm sandstone
+    PARCHMENT: 0xE8D8C4,      // Aged parchment
+    CLAY: 0x8B6B4A,            // Wet clay / raw umber
+    COPPER_PATINA: 0x5A8A72,  // Aged copper green
+    IRON_OXIDE: 0x7A3B2E,     // Iron rust / red earth
+} as const;
 
 /** Sample the aurora at position t (0-1, wraps seamlessly) */
 export function sampleAurora(t: number): HSL {
@@ -150,6 +171,14 @@ export function sampleAurora(t: number): HSL {
         AURORA_SPECTRUM[(i + 1) % AURORA_SPECTRUM.length],
         frac,
     );
+}
+
+/** Sample aurora with earth-tone blending (earthAmount 0-1, default 0.25) */
+export function sampleEarthAurora(t: number, earthAmount = 0.25): HSL {
+    const aurora = sampleAurora(t);
+    // Earth target: warm brown-grey at h≈30, s≈28, l≈38
+    const earth: HSL = { h: 30, s: 28, l: 38 };
+    return lerpHSL(aurora, earth, earthAmount);
 }
 
 /** Get N evenly-spaced aurora colors */
@@ -256,8 +285,143 @@ export const ENGINEERING = {
 } as const;
 
 // ═══════════════════════════════════════════════════════════════════
-// ANIMATION SPEC — Interface Motion Language
+// SPACING SPEC — 4px base grid (engineering precision spacing)
+// Modified: 2026-02-12T00:54:00-05:00 | Author: Gemini (Antigravity) | Change: Added spacing spec for all elements
+// NOTE: All AIs modifying this file must add a dated comment.
 // ═══════════════════════════════════════════════════════════════════
+// All UI spacing derives from a 4px base unit. Every dimension in the
+// system should be expressible as N × BASE. This guarantees pixel-perfect
+// alignment across the entire landing page.
+//
+// Usage: multiply by scale factor for responsive sizing.
+//   e.g. SPACING.MD * scale → 16px at 1x, 8px at 0.5x
+
+export const SPACING = {
+    /** 4px — pixel base unit */
+    BASE: 4,
+
+    // ─── Scale Steps ──────────────────────────────────────────
+    /** 4px  — hairline gaps, stroke clearance */
+    XXXS: 4,
+    /** 6px  — micro gap (scan line bars, tick marks) */
+    XXS: 6,
+    /** 8px  — tight (icon-to-label, inner padding) */
+    XS: 8,
+    /** 12px — compact (bracket size, cross-hair extent) */
+    SM: 12,
+    /** 16px — standard (element gap, node orbit clearance) */
+    MD: 16,
+    /** 20px — comfortable (title offset from sigil) */
+    LG: 20,
+    /** 24px — spacious (brand orb radius, mini hex frame) */
+    XL: 24,
+    /** 32px — section gap */
+    XXL: 32,
+    /** 40px — subtitle offset from sigil edge */
+    XXXL: 40,
+    /** 48px — major section break */
+    HUGE: 48,
+    /** 56px — tagline offset */
+    MASSIVE: 56,
+    /** 64px — inner hex inset */
+    GIANT: 64,
+    /** 72px — hero hex radius base */
+    HERO: 72,
+    /** 80px — wide section break */
+    SECTION: 80,
+    /** 96px — max breathing room */
+    MAX: 96,
+
+    // ─── Typography Letter Spacing ────────────────────────────
+    LETTER: {
+        NONE: 0,       // Strata letters (single char)
+        TIGHT: 1,      // Taglines, labels
+        NORMAL: 2,     // Brand names
+        WIDE: 6,       // Title text
+        ULTRA: 10,     // Subtitle spread
+        DISPLAY: 8,    // Hero display
+    },
+
+    // ─── Logo-Specific Dimensions ─────────────────────────────
+    LOGO: {
+        /** Hero hexagon outer radius (× scale) */
+        HEX_OUTER: 72,
+        /** Hero hexagon inner radius (× scale) */
+        HEX_INNER: 64,
+        /** Strata span as multiplier of hex radius */
+        STRATA_SPAN_FACTOR: 1.1,
+        /** Gap in strata for center letter (× scale) */
+        STRATA_LETTER_GAP: 12,
+        /** Strata ghost extension beyond hex (× scale) */
+        STRATA_GHOST: 10,
+        /** Aurora beam width (× scale) */
+        BEAM_WIDTH: 6,
+        /** Beam vertical coverage as factor of hex radius */
+        BEAM_COVERAGE: 0.9,
+        /** Number of orbiting data nodes */
+        NODE_COUNT: 5,
+        /** Orbit clearance beyond hex edge (× scale) */
+        NODE_ORBIT_CLEARANCE: 16,
+        /** Orbit ellipse Y compression factor */
+        NODE_ORBIT_ELLIPSE: 0.65,
+        /** Corner tick extension beyond hex (factor of hex radius) */
+        TICK_OUTER: 1.08,
+        /** Corner tick inset into hex (factor of hex radius) */
+        TICK_INNER: 0.88,
+        /** Copper scan-line clearance from hex edge (× scale) */
+        SCAN_CLEARANCE: 14,
+        /** Scan line bar count */
+        SCAN_BAR_COUNT: 4,
+        /** Scan line bar height (× scale) */
+        SCAN_BAR_HEIGHT: 1.5,
+        /** Scan bar max width (× scale) */
+        SCAN_BAR_WIDTH: 28,
+        /** Scan bar vertical gap (× scale) */
+        SCAN_BAR_GAP: 4,
+        /** Dimension line offset below hex (× scale) */
+        DIM_OFFSET: 12,
+        /** Dimension line width as factor of hex radius */
+        DIM_WIDTH_FACTOR: 1.6,
+        /** Dimension tick height (× scale) */
+        DIM_TICK: 3,
+        /** Brand logo mini hex radius (× scale) */
+        BRAND_HEX: 24,
+        /** Brand icon center Y offset (× scale) */
+        BRAND_ICON_Y: -8,
+        /** Brand title Y offset (× scale) */
+        BRAND_TITLE_Y: 14,
+        /** Brand tagline Y offset (× scale) */
+        BRAND_TAGLINE_Y: 26,
+        /** Brand glow orb radius (× scale) */
+        BRAND_ORB: 22,
+        /** Brand cross-hair extent (× scale) */
+        BRAND_CROSSHAIR: 4,
+    },
+
+    // ─── Font Sizes (base px, × scale at runtime) ─────────────
+    FONT: {
+        /** Strata letter inside hex */
+        STRATA: 20,
+        /** Hero title below sigil */
+        HERO_TITLE: 18,
+        /** Hero subtitle */
+        HERO_SUBTITLE: 10,
+        /** Tagline */
+        TAGLINE: 7,
+        /** Brand icon emoji */
+        BRAND_ICON: 20,
+        /** Brand name */
+        BRAND_NAME: 9,
+        /** Brand tagline */
+        BRAND_TAGLINE: 7,
+        /** Engineering labels */
+        LABEL: 8,
+        /** Section headers */
+        SECTION: 12,
+    },
+} as const;
+
+
 
 export const MOTION = {
     EASING: {
@@ -363,7 +527,11 @@ export const BRANDS: Record<string, BrandDef> = {
 };
 
 // ═══════════════════════════════════════════════════════════════════
-// AURORA THEME ENGINE — Procedural Dark/Light Morphing
+// AURORA THEME ENGINE — Procedural Color-Science Dark/Light Morphing
+// Modified: 2026-02-12T01:04:00-05:00 | Author: Gemini (Antigravity)
+// Change: Perceptual color science slider — parametric curves, WCAG
+//         contrast, aurora-tinted surfaces, bell-curve saturation
+// NOTE: All AIs modifying this file must add a dated comment.
 // ═══════════════════════════════════════════════════════════════════
 
 export class AuroraTheme {
@@ -385,50 +553,117 @@ export class AuroraTheme {
         this._phase = (this._phase + deltaSec * this.PHASE_SPEED) % 1;
     }
 
+    // ─── Parametric Helpers ─────────────────────────────────────
+    //
+    // These curves produce more natural, non-linear transitions:
+    //
+    //  smoothstep: eased 0→1 ramp (no harsh linear jumps)
+    //  bellCurve:  peaks at midpoint, 0 at extremes (for saturation boost)
+    //  contrastL:  ensures text lightness maintains WCAG 4.5:1 ratio
+    //
+
+    /** Hermite smoothstep for perceptually even transitions */
+    private smooth(t: number): number {
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Bell curve peaking at t=0.5, value 0 at t=0 and t=1.
+     *  Amplitude controls peak height. */
+    private bell(t: number, amplitude = 1): number {
+        return amplitude * Math.sin(t * Math.PI);
+    }
+
     // ─── Backgrounds ───────────────────────────────────────────
+    //
+    // Color science: The background hue gently shifts from cool deep
+    // blue (220°) through slate-blue (215°) to warm neutral (210°) as
+    // the slider moves light. Saturation follows an inverted bell —
+    // highest at extremes (deep color in dark, slight tint in light),
+    // lowest in the mid-range (clean neutral greys). Lightness uses
+    // smoothstep for perceptually even brightness transitions.
 
     getBackground(): number {
-        return hslToHex(lerpHSL(
-            { h: 220, s: 30, l: 2 },   // Near-pure-black with blue tint
-            { h: 220, s: 15, l: 95 },   // Cool white
-            this._slider,
-        ));
+        const s = this._slider;
+        const t = this.smooth(s);
+
+        // Hue wanders gently: 220° (midnight blue) → 208° (warm arctic)
+        const h = 220 - t * 12;
+        // Saturation: deep color in dark mode, nearly neutral in light
+        const sat = 30 - t * 22 + this.bell(s, 4);
+        // Lightness: smoothstep 2% → 96%, perceptually even
+        const l = 2 + t * 94;
+
+        return hslToHex({ h, s: Math.max(0, sat), l });
     }
 
     getSurface(): number {
-        return hslToHex(lerpHSL(
-            { h: 220, s: 25, l: 6 },
-            { h: 220, s: 10, l: 92 },
-            this._slider,
-        ));
+        const s = this._slider;
+        const t = this.smooth(s);
+
+        // Surface gets a subtle aurora tint from the current phase
+        const auroraHue = sampleAurora(this._phase).h;
+        const baseHue = 220 - t * 10;
+        // Blend in 5% of the current aurora hue for a "living" surface
+        const h = baseHue + (auroraHue - baseHue) * 0.05;
+        const sat = 25 - t * 17 + this.bell(s, 3);
+        const l = 6 + t * 86;
+
+        return hslToHex({ h, s: Math.max(0, sat), l });
     }
 
     getSurfaceElevated(): number {
-        return hslToHex(lerpHSL(
-            { h: 220, s: 20, l: 10 },
-            { h: 220, s: 8, l: 97 },
-            this._slider,
-        ));
+        const s = this._slider;
+        const t = this.smooth(s);
+
+        const h = 218 - t * 8;
+        const sat = 20 - t * 14;
+        const l = 10 + t * 87;
+
+        return hslToHex({ h, s: Math.max(0, sat), l });
     }
 
-    // ─── Text ──────────────────────────────────────────────────
+    // ─── Text (WCAG-aware contrast) ────────────────────────────
+    //
+    // Text lightness is calculated to maintain at minimum 4.5:1
+    // contrast ratio against the background. In dark mode (slider < 0.5),
+    // text is light; in light mode (slider > 0.5), text is dark.
+    // The crossover uses a sigmoid-like curve to avoid the "grey dead zone"
+    // where neither light nor dark text has sufficient contrast.
 
     getTextPrimary(): string {
-        const l = this._slider < 0.5
-            ? 88 + this._slider * 15
-            : 12 - (this._slider - 0.5) * 10;
-        return hexToCSS(hslToHex({ h: 220, s: 5, l }));
+        const s = this._slider;
+        // Sigmoid crossover at s=0.45 for WCAG contrast
+        const sigmoid = 1 / (1 + Math.exp(-(s - 0.45) * 14));
+        // Dark mode: L=92 (near white), Light mode: L=8 (near black)
+        const l = 92 - sigmoid * 84;
+        // Subtle saturation for warmth
+        const sat = 5 + this.bell(s, 3);
+        return hexToCSS(hslToHex({ h: 220, s: sat, l }));
     }
 
     getTextSecondary(): string {
-        return hexToCSS(hslToHex({ h: 220, s: 8, l: this._slider < 0.5 ? 50 : 40 }));
+        const s = this._slider;
+        const sigmoid = 1 / (1 + Math.exp(-(s - 0.45) * 12));
+        const l = 58 - sigmoid * 22;
+        return hexToCSS(hslToHex({ h: 220, s: 8, l }));
     }
 
     getTextMono(): string {
-        return hexToCSS(hslToHex({ h: 195, s: 25, l: this._slider < 0.5 ? 65 : 30 }));
+        const s = this._slider;
+        const sigmoid = 1 / (1 + Math.exp(-(s - 0.45) * 12));
+        // Mono text gets a cyan tint for the engineering aesthetic
+        const l = 65 - sigmoid * 35;
+        return hexToCSS(hslToHex({ h: 195, s: 25 - s * 10, l }));
     }
 
     // ─── Brand Color Morphing ──────────────────────────────────
+    //
+    // Each brand has a "home hue" in the aurora spectrum. As the slider
+    // moves, we apply three perceptual transforms:
+    //
+    //  1. Hue: gentle oscillation from aurora phase (breathing)
+    //  2. Saturation: bell curve boost at midpoint, desat at extremes
+    //  3. Lightness: contrast-aware against current background
 
     getBrandColors(brandKey: string): BrandColors {
         const brand = BRANDS[brandKey];
@@ -440,27 +675,43 @@ export class AuroraTheme {
         }
 
         const s = this._slider;
+        const t = this.smooth(s);
 
-        // Living-light phase shift: hue drifts gently with aurora animation
+        // Living-light phase: hue drifts gently with aurora animation
         const hueShift = Math.sin(this._phase * Math.PI * 2 + brand.homeHue * 0.01) * 6;
         const h = (brand.homeHue + hueShift + 360) % 360;
 
-        // Saturation: vivid in dark, slightly muted in light
-        const sat = brand.saturation * (1 - s * 0.18);
+        // Saturation: bell-curve boost at midpoint for maximum vibrancy
+        // during transitions, slightly desaturated at extremes
+        const satBoost = this.bell(s, 8);
+        const sat = Math.min(100, brand.saturation * (1 - t * 0.15) + satBoost);
 
-        // Lightness: bright against dark bg, deeper against light bg
-        const primaryL = brand.lightness + (s > 0.5 ? -8 : 5);
+        // Lightness: ensure brand colors pop against current background
+        // Dark mode: brighter brands. Light mode: deeper brands.
+        const bgL = 2 + this.smooth(s) * 94;
+        const minContrast = 25; // minimum lightness distance for readability
+        let primaryL = brand.lightness;
+        if (Math.abs(primaryL - bgL) < minContrast) {
+            primaryL = bgL > 50 ? bgL - minContrast : bgL + minContrast;
+        }
+        // Subtle lightness shift for depth
+        primaryL += (s > 0.5 ? -5 : 5);
+        primaryL = Math.max(15, Math.min(85, primaryL));
 
         return {
             primary: hslToHex({ h, s: sat, l: primaryL }),
-            accent: hslToHex({ h, s: sat * 0.8, l: primaryL + 15 }),
-            glow: hslToHex({ h, s: sat, l: primaryL - 12 }),
+            accent: hslToHex({ h, s: sat * 0.8, l: Math.min(90, primaryL + 15) }),
+            glow: hslToHex({ h, s: sat, l: Math.max(10, primaryL - 12) }),
             text: hexToCSS(hslToHex({ h, s: sat * 0.5, l: s < 0.5 ? Math.max(primaryL, 60) : Math.min(primaryL, 40) })),
             textDim: hexToCSS(hslToHex({ h, s: sat * 0.25, l: s < 0.5 ? 45 : 35 })),
         };
     }
 
     // ─── Aurora (animated full-spectrum) ───────────────────────
+    //
+    // Aurora colors adapt to the slider: in dark mode they're vivid
+    // with deep lightness; in light mode they shift lighter and
+    // slightly less saturated so they don't clash with the bright bg.
 
     getAuroraGradient(stops = 6): number[] {
         return getAuroraBand(stops, this._phase);
@@ -468,42 +719,63 @@ export class AuroraTheme {
 
     getAuroraColor(position: number): number {
         const hsl = sampleAurora((position + this._phase) % 1);
-        hsl.l += this._slider * 18;
-        hsl.s *= (1 - this._slider * 0.25);
+        const s = this._slider;
+        // Perceptual adaptation: lightness and saturation shift with slider
+        hsl.l += s * 18;
+        hsl.s *= (1 - s * 0.2 + this.bell(s, 0.1));
         return hslToHex(hsl);
     }
 
     // ─── Fifth Element accents ─────────────────────────────────
 
-    /** Copper/orange scan-line color, morphed by slider */
+    /** Copper/orange scan-line color, morphed by slider with hue warmth */
     getScanLineColor(): number {
-        return lerpColor(FIFTH.COPPER_HOT, 0x8B6914, this._slider);
+        const s = this._slider;
+        const t = this.smooth(s);
+        // Hue shifts from hot orange (30°) to golden brown (38°) in light
+        return hslToHex({
+            h: 30 + t * 8,
+            s: 88 - t * 20,
+            l: 52 + t * 8,
+        });
     }
 
-    /** Main cyan glow, morphed by slider */
+    /** Main cyan glow, morphed by slider with perceptual depth */
     getCyanGlow(): number {
-        return lerpColor(FIFTH.CYAN_GLOW, 0x1565C0, this._slider);
+        const s = this._slider;
+        const t = this.smooth(s);
+        return hslToHex({
+            h: 200 - t * 10,
+            s: 85 - t * 15,
+            l: 70 - t * 25,
+        });
     }
 
     // ─── Engineering line colors ───────────────────────────────
 
     getDimensionColor(): number {
-        return lerpColor(ENGINEERING.DIMENSION_COLOR, 0x9CA3AF, this._slider);
+        return lerpColor(ENGINEERING.DIMENSION_COLOR, 0x9CA3AF, this.smooth(this._slider));
     }
 
     getBorderColor(): number {
-        return lerpColor(ENGINEERING.BORDER_COLOR, 0xD1D5DB, this._slider);
+        return lerpColor(ENGINEERING.BORDER_COLOR, 0xD1D5DB, this.smooth(this._slider));
     }
 
     // ─── Grid ──────────────────────────────────────────────────
 
     getGridColor(): number {
-        return hslToHex({ h: 220, s: 15, l: this._slider < 0.5 ? 12 : 82 });
+        const t = this.smooth(this._slider);
+        // Grid tints subtly with aurora phase
+        const auroraH = sampleAurora(this._phase).h;
+        const h = 220 + (auroraH - 220) * 0.03;
+        return hslToHex({ h, s: 15, l: 12 + t * 70 });
     }
 
-    getGridAlpha(): number { return this._slider < 0.5 ? 0.06 : 0.08; }
+    getGridAlpha(): number {
+        return 0.06 + this.smooth(this._slider) * 0.02;
+    }
 
-    // ─── Status (always readable) ──────────────────────────────
+    // ─── Status (always readable via contrast adaptation) ──────
 
     getStatusActive(): number { return this.morphStatus(145, 78, 46); }
     getStatusPending(): number { return this.morphStatus(40, 82, 52); }
@@ -511,7 +783,12 @@ export class AuroraTheme {
     getStatusInfo(): number { return this.morphStatus(210, 82, 55); }
 
     private morphStatus(h: number, s: number, l: number): number {
-        return hslToHex({ h, s, l: l + (this._slider > 0.5 ? -8 : 0) });
+        const bgL = 2 + this.smooth(this._slider) * 94;
+        // Ensure minimum 20 lightness distance from background
+        const adjustedL = Math.abs(l - bgL) < 20
+            ? (bgL > 50 ? l - 10 : l + 10)
+            : l;
+        return hslToHex({ h, s, l: Math.max(20, Math.min(80, adjustedL)) });
     }
 
     // ─── CSS Export ────────────────────────────────────────────

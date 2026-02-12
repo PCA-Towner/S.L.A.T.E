@@ -1,8 +1,8 @@
 # SLATE Ollama Configuration — Auto-generated
-# Modified: 2026-02-11T23:00:00Z | Author: Claude Opus 4.6
-# True dual-GPU: no SCHED_SPREAD, layers auto-split across both GPUs when model exceeds 1 GPU
+# Modified: 2026-02-12T05:45:12Z | Author: COPILOT
 
 CUDA_VISIBLE_DEVICES=0,1
+OLLAMA_SCHED_SPREAD=1
 OLLAMA_HOST=127.0.0.1:11434
 OLLAMA_NUM_PARALLEL=4
 OLLAMA_MAX_LOADED_MODELS=6

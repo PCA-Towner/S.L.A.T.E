@@ -88,22 +88,21 @@ export const SLATE_TOKENS = {
     CONNECTION_LINE: 0x2A4A5B,
 } as const;
 
-// ─── GLASSMORPHISM TOKENS (RGBA for transparency) ──────────────────────────
-// ALL cards/UI elements use these — 100% translucent except borders/effects
-
+// Modified: 2026-02-12T01:23:00-05:00 | Author: Gemini (Antigravity)
+// Change: CLEAR GLASS — panels now visibly frosted, not invisible
 export const GLASS = {
-    BG: 'rgba(255,255,255,0.03)',
-    BG_HOVER: 'rgba(255,255,255,0.06)',
-    BORDER: 'rgba(255,255,255,0.08)',
-    BORDER_HOVER: 'rgba(184,90,60,0.4)',
-    SHINE: 'rgba(255,255,255,0.06)',
-    BLUR: 12,
+    BG: 'rgba(255,255,255,0.10)',
+    BG_HOVER: 'rgba(255,255,255,0.16)',
+    BORDER: 'rgba(255,255,255,0.18)',
+    BORDER_HOVER: 'rgba(184,90,60,0.55)',
+    SHINE: 'rgba(255,255,255,0.12)',
+    BLUR: 16,
     // Phaser numeric equivalents
-    BG_ALPHA: 0.03,
-    BG_HOVER_ALPHA: 0.06,
-    BORDER_ALPHA: 0.08,
-    BORDER_HOVER_ALPHA: 0.4,
-    SHINE_ALPHA: 0.06,
+    BG_ALPHA: 0.10,
+    BG_HOVER_ALPHA: 0.16,
+    BORDER_ALPHA: 0.18,
+    BORDER_HOVER_ALPHA: 0.55,
+    SHINE_ALPHA: 0.12,
 } as const;
 
 // ─── MOTION TOKENS ─────────────────────────────────────────────────────────

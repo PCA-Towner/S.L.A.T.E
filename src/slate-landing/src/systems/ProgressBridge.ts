@@ -1,6 +1,8 @@
 // Modified: 2026-02-11T19:25:00-05:00 | Author: Gemini (Antigravity) | Change: ProgressBridge — bidirectional Phaser ↔ localStorage sync
+// Modified: 2026-02-12T01:03:00-05:00 | Author: Gemini (Antigravity) | Change: Session-only storage — no persistence across reloads; demo/showcase mode
 // NOTE: All AIs modifying this file must add a dated comment.
-// Spec 029 | Shares same localStorage keys as docs/pages/learn/learn-common.js
+// Spec 029 | In-memory storage for demo site — progress resets on reload
+// For the live product, swap to localStorage-backed implementation.
 
 const PROGRESS_KEY = 'slate_learn_progress';
 const XP_KEY = 'slate_learn_xp';
@@ -24,64 +26,64 @@ export interface OnboardData {
     activeSystems: string[];
 }
 
+// ─── In-memory session state (resets on reload) ─────────────────────────
+// This is intentional — the landing page / GitHub Pages demo should not
+// persist progress. Each visitor starts fresh.
+let _progress: ProgressData = {};
+let _xpData: XPData = { xp: 0, level: 1, achievements: [], firstLogin: new Date().toISOString() };
+let _onboardData: OnboardData = { currentPhase: 0, completed: false, identity: '', activeSystems: [] };
+
 /**
- * Bidirectional bridge between Phaser game state and localStorage.
- * Reads/writes same keys as learn-common.js SlateProgress so HTML
- * learn pages and Phaser game share progress seamlessly.
+ * In-memory progress bridge — session only, no persistence.
+ * Progress resets on page reload for demo/showcase mode.
+ * For production, replace with localStorage-backed version.
  */
 export class ProgressBridge {
 
     static getProgress(): ProgressData {
-        try {
-            return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
-        } catch { return {}; }
+        return _progress;
     }
 
     static markComplete(lessonId: string, sectionId: string): void {
-        const prog = this.getProgress();
-        if (!prog[lessonId]) prog[lessonId] = [];
-        if (!prog[lessonId].includes(sectionId)) {
-            prog[lessonId].push(sectionId);
+        if (!_progress[lessonId]) _progress[lessonId] = [];
+        if (!_progress[lessonId].includes(sectionId)) {
+            _progress[lessonId].push(sectionId);
         }
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog));
     }
 
     static isComplete(lessonId: string, sectionId: string): boolean {
-        const prog = this.getProgress();
-        return (prog[lessonId] || []).includes(sectionId);
+        return (_progress[lessonId] || []).includes(sectionId);
     }
 
     static getLessonPercent(lessonId: string, totalSections: number): number {
-        const prog = this.getProgress();
-        const completed = (prog[lessonId] || []).length;
+        const completed = (_progress[lessonId] || []).length;
         return totalSections > 0 ? Math.round((completed / totalSections) * 100) : 0;
     }
 
     // --- XP ---
 
     static getXP(): XPData {
-        try {
-            const raw = localStorage.getItem(XP_KEY);
-            if (raw) return JSON.parse(raw);
-        } catch { /* ignore */ }
-        return { xp: 0, level: 1, achievements: [], firstLogin: new Date().toISOString() };
+        return _xpData;
     }
 
     static saveXP(data: XPData): void {
-        localStorage.setItem(XP_KEY, JSON.stringify(data));
+        _xpData = data;
     }
 
     // --- Onboarding ---
 
     static getOnboard(): OnboardData {
-        try {
-            const raw = localStorage.getItem(ONBOARD_KEY);
-            if (raw) return JSON.parse(raw);
-        } catch { /* ignore */ }
-        return { currentPhase: 0, completed: false, identity: '', activeSystems: [] };
+        return _onboardData;
     }
 
     static saveOnboard(data: OnboardData): void {
-        localStorage.setItem(ONBOARD_KEY, JSON.stringify(data));
+        _onboardData = data;
+    }
+
+    // --- Reset (for testing) ---
+    static reset(): void {
+        _progress = {};
+        _xpData = { xp: 0, level: 1, achievements: [], firstLogin: new Date().toISOString() };
+        _onboardData = { currentPhase: 0, completed: false, identity: '', activeSystems: [] };
     }
 }
