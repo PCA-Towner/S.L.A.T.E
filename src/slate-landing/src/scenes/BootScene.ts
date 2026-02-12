@@ -2,7 +2,7 @@
 // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Boot scene — launches Dashboard + NavBar as primary UI (replaces landing flow)
 // NOTE: All AIs modifying this file must add a dated comment.
 import { Scene } from 'phaser';
-import { SLATE_TOKENS } from '../config';
+// Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Remove unused SLATE_TOKENS import — Aurora unified theme
 
 export class BootScene extends Scene {
     constructor() {

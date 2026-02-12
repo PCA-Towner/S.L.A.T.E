@@ -548,7 +548,7 @@ class ActionGuard:
             self._event_writer.append(event)
         except Exception:
             # Event emission must never break ActionGuard validation
-            pass
+            logging.debug("Suppressed exception in event emission", exc_info=True)
 
 
 # ── Module-Level Functions ──────────────────────────────────────────────

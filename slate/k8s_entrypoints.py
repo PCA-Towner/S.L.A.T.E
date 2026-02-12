@@ -5,6 +5,8 @@ K8s Entrypoints — Launches real SLATE services inside Kubernetes containers.
 Each function is a container entrypoint that starts the actual SLATE service
 rather than a heartbeat stub. These are invoked via K8s deployment command:
 
+logger = logging.getLogger(__name__)
+
   command: ["python", "slate/k8s_entrypoints.py", "--service", "<name>"]
 
 Services:
@@ -17,6 +19,7 @@ Services:
 
 All services bind to 0.0.0.0 inside containers (K8s handles network isolation).
 """
+import logging
 import argparse
 import http.server
 import json
@@ -115,7 +118,8 @@ def start_core():
                 if hasattr(mod, "get_status_json"):
                     return mod.get_status_json()
         except Exception as e:
-            return {"error": str(e)}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error"}
         return {"status": "ok", "component": "slate-core", "mode": "k8s"}
 
     def get_tasks(_handler):
@@ -125,7 +129,7 @@ def start_core():
             try:
                 return json.loads(tasks_file.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {"tasks": []}
 
     routes = {

@@ -1390,6 +1390,61 @@ class PromptIndexTool implements vscode.LanguageModelTool<IPromptIndexParams> {
 	}
 }
 
+// ─── Behavioral Loop — Autonomous stability mission control ────────────
+// Modified: 2026-02-11T23:30:00Z | Author: COPILOT | Change: Add behavioral loop tool — start/stop/status/benchmark/single
+
+interface IBehavioralLoopParams {
+	action: 'start' | 'stop' | 'status' | 'benchmark' | 'single' | 'metrics';
+	maxMissions?: number;
+	benchmarkCount?: number;
+}
+
+class BehavioralLoopTool implements vscode.LanguageModelTool<IBehavioralLoopParams> {
+	async invoke(options: vscode.LanguageModelToolInvocationOptions<IBehavioralLoopParams>, token: vscode.CancellationToken) {
+		const action = options.input.action ?? 'status';
+		let cmd: string;
+		switch (action) {
+			case 'start': {
+				const max = options.input.maxMissions ? ` --max-missions ${options.input.maxMissions}` : '';
+				cmd = `slate/behavioral_loop.py --start${max}`;
+				break;
+			}
+			case 'stop':
+				cmd = 'slate/behavioral_loop.py --stop';
+				break;
+			case 'benchmark': {
+				const count = options.input.benchmarkCount ? ` --benchmark-count ${options.input.benchmarkCount}` : '';
+				cmd = `slate/behavioral_loop.py --benchmark${count}`;
+				break;
+			}
+			case 'single':
+				cmd = 'slate/behavioral_loop.py --single';
+				break;
+			case 'metrics':
+				cmd = 'slate/behavioral_loop.py --metrics';
+				break;
+			default:
+				cmd = 'slate/behavioral_loop.py --status';
+		}
+		const output = await execSlateCommandLong(cmd, token);
+		updateStateFromOutput('slate_behavioralLoop', output);
+		return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(output)]);
+	}
+
+	async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<IBehavioralLoopParams>, _token: vscode.CancellationToken) {
+		const action = options.input.action ?? 'status';
+		const msgs: Record<string, string> = {
+			start: 'Starting behavioral loop...',
+			stop: 'Stopping behavioral loop...',
+			status: 'Checking behavioral loop status...',
+			benchmark: 'Running behavioral loop benchmark...',
+			single: 'Executing single stability mission...',
+			metrics: 'Fetching behavioral loop metrics...',
+		};
+		return { invocationMessage: msgs[action] || `Behavioral loop: ${action}...` };
+	}
+}
+
 export function registerSlateTools(context: vscode.ExtensionContext) {
 	context.subscriptions.push(vscode.lm.registerTool('slate_systemStatus', new SystemStatusTool()));
 	context.subscriptions.push(vscode.lm.registerTool('slate_runtimeCheck', new RuntimeCheckTool()));
@@ -1435,4 +1490,7 @@ export function registerSlateTools(context: vscode.ExtensionContext) {
 	// Deep Magic Integrator — arcane code classification and protection
 	// Modified: 2026-02-11T02:10:00Z | Author: COPILOT | Change: Register DMI tool
 	context.subscriptions.push(vscode.lm.registerTool('slate_dmi', new DmiTool()));
+	// Behavioral Loop — autonomous stability missions with heartbeat + benchmarking
+	// Modified: 2026-02-11T23:30:00Z | Author: COPILOT | Change: Register behavioral loop tool
+	context.subscriptions.push(vscode.lm.registerTool('slate_behavioralLoop', new BehavioralLoopTool()));
 }

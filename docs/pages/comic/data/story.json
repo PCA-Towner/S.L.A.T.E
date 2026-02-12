@@ -1,502 +1,480 @@
 {
-    "title": "The Forge of SLATE: Origins",
-    "subtitle": "An Interactive Comic Experience",
-    "version": "1.0.0",
-    "author": "SLATE Development Team",
+    "title": "Before the Forge",
+    "subtitle": "England, 1450",
+    "version": "2.0.0",
+    "author": "S.L.A.T.E. Development Team",
     "created": "2026-02-11",
+    "narrator_voice": "clinical_omniscient",
+    "settings": {
+        "horse_tracker_appears_after_death": 2,
+        "narrator_style": "clinical"
+    },
     "characters": {
-        "elara": {
-            "name": "Elara Voss",
-            "role": "Engineer-Alchemist",
+        "boy": {
+            "name": "The Boy",
+            "role": "Protagonist",
             "color": "#D4A27A",
-            "icon": "⚒️"
+            "icon": "&#9876;"
         },
-        "sage": {
-            "name": "Master Aldric",
-            "role": "The Sage",
+        "grandmother": {
+            "name": "The Grandmother",
+            "role": "Caretaker",
             "color": "#98C1D9",
-            "icon": "🧙"
+            "icon": "&#9670;"
         },
-        "alchemist": {
-            "name": "Maren Quicksilver",
-            "role": "The Alchemist",
+        "farrier": {
+            "name": "The Farrier",
+            "role": "Craftsman",
             "color": "#22C55E",
-            "icon": "⚗️"
+            "icon": "&#9874;"
         },
-        "tinker": {
-            "name": "Grizzek the Tinker",
-            "role": "Goblin Inventor",
+        "priest": {
+            "name": "The Parish Priest",
+            "role": "Moral Guide",
+            "color": "#E8A84C",
+            "icon": "&#10013;"
+        },
+        "soldier": {
+            "name": "The Old Soldier",
+            "role": "Arms Master",
             "color": "#EF4444",
-            "icon": "👺"
+            "icon": "&#9876;"
+        },
+        "squire": {
+            "name": "The Squire",
+            "role": "The Incompetent",
+            "color": "#6B7280",
+            "icon": "&#9830;"
         }
     },
-    "pages": [
+    "horses": [
         {
-            "id": "prologue",
-            "chapter": "Prologue — The Last Light",
-            "panels": [
-                {
-                    "id": "p1",
-                    "layout": "splash",
-                    "image": "panel_01_workshop.webp",
-                    "animated": true,
-                    "animationType": "gears",
-                    "narration": "Ashenmoor. A village built on ingenuity, where every cobblestone hides a gear chamber and the cathedral bells are wound by spring mechanisms three centuries old.",
-                    "mood": "warm"
-                },
-                {
-                    "id": "p2",
-                    "layout": "split",
-                    "image": "panel_02_mentor.webp",
-                    "dialogue": [
-                        {
-                            "character": "sage",
-                            "text": "The equation is not wrong, Elara. Your hands know it. Stop second-guessing the brass."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "The tolerances on this coupling are less than a hair's width. One miscalculation and—"
-                        },
-                        {
-                            "character": "sage",
-                            "text": "And you fix it. That is the whole of engineering. Fail precisely, learn exactly."
-                        }
-                    ],
-                    "narration": "Elara Voss had apprenticed under Master Aldric for eleven years. In that time she had learned that precision was not the absence of error — it was the mastery of recovery.",
-                    "mood": "warm"
-                },
-                {
-                    "id": "p3",
-                    "layout": "wide",
-                    "image": "panel_03_village.webp",
-                    "narration": "The last good evening. She would remember the amber light through the workshop windows, the smell of machine oil and rosemary from the garden below, the comfortable rhythm of tools on metal. She would remember it for the rest of her life, in the quiet moments between fighting and grief, and she would wonder if she had appreciated it enough.",
-                    "mood": "bittersweet"
-                }
-            ]
+            "id": "roan_mare",
+            "description": "A roan mare",
+            "detail": "Warm-flanked, calm, already old when the boy was born",
+            "color": "#8B6F5C",
+            "given_with": "mother",
+            "lost_with": "grandmother"
         },
         {
-            "id": "act1",
-            "chapter": "Act I — The Fire",
+            "id": "draft_horse",
+            "description": "A draft horse",
+            "detail": "Broad-shouldered, slow, reliable. Traded for wool.",
+            "color": "#6B5B4F",
+            "given_with": "grandmother",
+            "lost_with": "farrier"
+        },
+        {
+            "id": "spotted_pony",
+            "description": "A spotted pony",
+            "detail": "Scarred on the left flank. Won in a bet.",
+            "color": "#A0826D",
+            "given_with": "farrier",
+            "lost_with": "priest"
+        },
+        {
+            "id": "grey_gelding",
+            "description": "A grey gelding",
+            "detail": "Gentle. Never startled. Rode to outlying farms.",
+            "color": "#9CA3AF",
+            "given_with": "priest",
+            "lost_with": "soldier"
+        },
+        {
+            "id": "warhorse",
+            "description": "A warhorse",
+            "detail": "Bay, missing the tip of one ear. The only honest creature he knew.",
+            "color": "#92400E",
+            "given_with": "soldier",
+            "lost_with": "page_service"
+        }
+    ],
+    "pages": [
+        {
+            "id": "ch1_birth",
+            "chapter": "I — The Roan Mare",
+            "horse": { "given": "roan_mare", "lost": null },
+            "death": "mother",
             "panels": [
                 {
-                    "id": "a1_1",
+                    "id": "ch1_p1",
                     "layout": "splash",
-                    "image": "panel_04_fire.webp",
                     "animated": true,
-                    "animationType": "fire",
-                    "narration": "It began with a sound like the world tearing. The western wall fractured along a line nobody had thought to reinforce, and through the gap poured something out of old nightmares — goblins with stolen tools and torches made from the village's own timber.",
-                    "mood": "dark"
-                },
-                {
-                    "id": "a1_2",
-                    "layout": "grid",
-                    "image": "panel_05_chaos.webp",
-                    "dialogue": [
-                        {
-                            "character": "elara",
-                            "text": "Master Aldric! The western workshop—"
-                        },
-                        {
-                            "character": "sage",
-                            "text": "I see it, girl. I designed that wall. I know what it means that it's fallen."
-                        }
-                    ],
-                    "narration": "There was no panic in the old man's voice. Only the terrible calm of someone doing arithmetic on the time left.",
-                    "mood": "tense"
-                },
-                {
-                    "id": "a1_3",
-                    "layout": "split",
-                    "image": "panel_06_gift.webp",
-                    "dialogue": [
-                        {
-                            "character": "sage",
-                            "text": "Take this. The blueprint fragment. It shows the road to the Forge — the old Forge, beneath the mountain. Everything I should have told you, everything I was saving for when you were ready—"
-                        },
-                        {
-                            "character": "elara",
-                            "text": "I'm not leaving you here."
-                        },
-                        {
-                            "character": "sage",
-                            "text": "You are not leaving me. You are continuing the work. There is a difference, and it matters, and I need you to understand it before I say goodbye."
-                        }
-                    ],
-                    "narration": "He pressed the rolled blueprint into her soot-stained hands. The paper was warm from being carried against his chest. How long had he been preparing for this? How long had he known?",
+                    "animationType": "hearth",
+                    "narration": "The boy was born in a cottage with a thatched roof and a door that did not close properly. His mother bled for six hours after the birth. The midwife, a woman with hands like knotted rope, did what she could, which was not enough. By morning the mother was dead and the boy was alive and the roan mare in the stable stamped once, as horses do when the weather changes.",
                     "mood": "grief"
                 },
                 {
-                    "id": "a1_4",
+                    "id": "ch1_p2",
                     "layout": "wide",
-                    "image": "panel_07_dragon_shadow.webp",
                     "animated": true,
-                    "animationType": "lightning",
-                    "narration": "Above it all — above the flames and the screaming metal and the small desperate courage of people trying to save what they'd built — the shadow. Vast. Patient. The Aetherwyrm had not come to destroy Ashenmoor. It had sent others for that. It had come to watch. And in the watching, Elara understood something that would drive her forward through every dark passage to come: this was not random violence. This was deliberate. This was personal.",
-                    "mood": "dread"
-                }
-            ]
-        },
-        {
-            "id": "act2",
-            "chapter": "Act II — Into the Ruins",
-            "panels": [
-                {
-                    "id": "a2_1",
-                    "layout": "wide",
-                    "image": "panel_08_ruins.webp",
-                    "narration": "Three days later. The fires had stopped because there was nothing left to burn. Elara walked through what remained of the forge district with a tool belt of salvaged instruments and a heart full of a feeling she didn't have a word for yet. Later she would learn it was the particular loneliness of the last person who remembers how things were supposed to work.",
-                    "mood": "melancholy"
+                    "animationType": "death_fade",
+                    "narration": "The mother is difficult to describe because no one who survived remembered her clearly. She had dark hair. She had a way of holding things — cups, tools, the edges of blankets — with both hands, as though everything might be taken from her. In the single moment the midwife recalled years later, the mother held the boy the same way. Both hands. Holding on.",
+                    "mood": "grief"
                 },
                 {
-                    "id": "a2_2",
+                    "id": "ch1_p3",
                     "layout": "split",
-                    "image": "panel_09_alchemist.webp",
-                    "dialogue": [
-                        {
-                            "character": "alchemist",
-                            "text": "Don't — don't come closer. I've rigged the doorway with a phosphorus compound. One wrong step and we both sublimate."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "Maren? Maren Quicksilver? You survived?"
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "Survived is a generous word. I am present. I am vertical. I have all my original fingers, which at this point feels like hubris."
-                        }
-                    ],
-                    "narration": "The Alchemist had barricaded herself in what was left of the apothecary cellar. She smelled of sulfur and adrenaline and the specific panic of a very intelligent person who has been alone with her thoughts for too long.",
-                    "mood": "relief"
-                },
-                {
-                    "id": "a2_3",
-                    "layout": "grid",
-                    "image": "panel_10_map.webp",
-                    "dialogue": [
-                        {
-                            "character": "elara",
-                            "text": "Aldric gave me this. A path to the old Forge beneath the mountain."
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "The Forge is a fairy tale engineers tell each other to feel important."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "Everything in this village was a fairy tale once."
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "...That is annoyingly difficult to argue with."
-                        }
-                    ],
-                    "narration": "They studied the blueprint together. Maren's chemical knowledge filled in the notations Elara's mechanical training couldn't parse. Together, they could read the whole map. Apart, neither would have gotten past the first chamber.",
-                    "mood": "resolve"
+                    "animated": false,
+                    "animationType": "stable",
+                    "narration": "The roan mare had been in the stable before the boy was born. She belonged to no one in particular, the way certain animals in a village belong to the village itself. She was old and warm-flanked and when the grandmother brought the infant to the stable three days after the birth, the mare lowered her head and breathed on him. The boy stopped crying. This is not a metaphor. Horses are warm and their breath smells of grass and the boy was three days old and did not yet know enough to be afraid of anything.",
+                    "mood": "warm"
                 }
             ]
         },
         {
-            "id": "branch1",
-            "chapter": "The Path Divides",
+            "id": "ch2_grandmother",
+            "chapter": "II — The Draft Horse",
+            "horse": { "given": "draft_horse", "lost": "roan_mare" },
+            "death": "grandmother",
             "panels": [
                 {
-                    "id": "b1_1",
-                    "layout": "splash",
-                    "image": "panel_11_branch.webp",
-                    "narration": "The entrance to the old works yawned before them — a throat of carved stone and corroded copper, breathing air that tasted of rust and deep water. Two passages branched from the main shaft. One descended sharply, the stone here scratched with fresh goblin marks. The other was narrower, overgrown with copper-crystal formations, and from it came the faintest sound of running water.",
-                    "mood": "tense"
+                    "id": "ch2_p1",
+                    "layout": "wide",
+                    "animated": true,
+                    "animationType": "hearth",
+                    "narration": "The grandmother raised the boy for three years. She had a face like a walnut — brown, creased, hard in all the places that mattered. She knitted wool by the fire in the evenings and the boy sat on the floor near her feet and watched the needles move. The clicking of the needles was the first rhythm of his life. Later, when he heard a blacksmith's hammer or a soldier's boots on packed earth, he would feel something stir in his chest that he could not name. It was the rhythm. The first one. The one that meant safety.",
+                    "mood": "warm"
                 },
                 {
-                    "id": "b1_2",
-                    "layout": "wide",
-                    "image": "panel_12_choice.webp",
+                    "id": "ch2_p2",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "stable",
                     "dialogue": [
                         {
-                            "character": "alchemist",
-                            "text": "The scratches lead down. That's where the goblins are dragging whatever they've stolen. But the crystal passage — those formations only grow near geothermal vents. There could be equipment down there. Intact equipment."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "We could use equipment. But every hour we wait, the Tinker builds with our tools."
+                            "character": "grandmother",
+                            "text": "The mare is yours now. Your mother would have wanted you to have her."
                         }
                     ],
-                    "narration": "The choice crystallized like one of Maren's compounds — clear and irreversible."
+                    "narration": "The grandmother traded six months of wool for a draft horse that spring. It was broad-shouldered, slow, and reliable in the way that only animals bred for patience can be. She told the boy the draft horse was for work. She told herself the same. But in the evenings she led both horses to the trough and stood with her hand on the draft horse's neck and watched the boy feed the roan mare handfuls of clover, and her face did something complicated that the boy was too young to read.",
+                    "mood": "bittersweet"
+                },
+                {
+                    "id": "ch2_p3",
+                    "layout": "wide",
+                    "animated": true,
+                    "animationType": "death_fade",
+                    "narration": "The winter of the boy's third year was the coldest in memory. The grandmother gave the boy her blanket. This is the entire story of her death. She gave the boy her blanket and by morning she was too cold to wake up. The boy sat beside her body for most of a day before a neighbor came to check on the smoke from the chimney, which had stopped. The roan mare was sold to pay for the burial. The draft horse was taken by the parish as payment for charity owed. The boy was given to the farrier, who needed an apprentice and did not ask why.",
+                    "mood": "grief"
                 }
             ],
             "branch": {
-                "prompt": "How does Elara proceed?",
+                "prompt": "In the weeks after, the boy—",
+                "type": "internal_response",
                 "options": [
                     {
-                        "id": "pursue_tinker",
-                        "text": "Follow the goblin trail directly — confront the Tinker before he finishes his machine",
-                        "consequence": "Elara and Maren descend into danger, armed with determination but little else.",
-                        "next": "act3_direct"
+                        "id": "withdrawal",
+                        "text": "Goes silent. Refuses food for three days. Sits by the cold hearth in the empty cottage until the farrier carries him out.",
+                        "consequence": "The silence stays. It becomes a room inside him where things go to be forgotten.",
+                        "next": "ch3_farrier",
+                        "modifier": "withdrawn"
                     },
                     {
-                        "id": "explore_crystals",
-                        "text": "Take the crystal passage — find equipment first, fight smarter",
-                        "consequence": "Preparation takes time, but the tools of the old engineers may tip the balance.",
-                        "next": "act3_prepared"
+                        "id": "mimicry",
+                        "text": "Starts copying her habits. Knots wool that goes nowhere. Sets a second plate at the table. Talks to the empty chair.",
+                        "consequence": "The habits stay. They become a scaffolding for a life that has lost its shape.",
+                        "next": "ch3_farrier",
+                        "modifier": "mimetic"
                     }
                 ]
             }
         },
         {
-            "id": "act3_direct",
-            "chapter": "Act III — The Hard Way",
+            "id": "ch3_farrier",
+            "chapter": "III — The Spotted Pony",
+            "horse": { "given": "spotted_pony", "lost": "draft_horse" },
+            "death": "farrier",
             "panels": [
                 {
-                    "id": "a3d_1",
-                    "layout": "wide",
-                    "image": "panel_13_descent.webp",
-                    "narration": "The goblin trail led down through passages that had once been maintenance corridors for machines too large to imagine. The walls were etched with engineering diagrams in a notation Elara half-recognized — her master's master's master's language, refined through centuries into something almost musical.",
-                    "mood": "tense"
+                    "id": "ch3_p1",
+                    "layout": "splash",
+                    "animated": true,
+                    "animationType": "stable",
+                    "narration": "The farrier was a large man with forearms like oak branches and a beard that grew in three directions. He did not speak much. He communicated through demonstration — here is how you hold the tongs, here is where the metal bends, here is the sound a good shoe makes when you drop it on stone. The boy learned the language of iron and fire between the ages of three and seven, and the farrier learned that the boy was quiet and precise and did not flinch when sparks landed on his skin.",
+                    "mood": "warm"
                 },
                 {
-                    "id": "a3d_2",
+                    "id": "ch3_p2",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "stable",
+                    "dialogue": [
+                        {
+                            "character": "farrier",
+                            "text": "Won this one in a bet. She is scarred and she bites. She is yours."
+                        }
+                    ],
+                    "narration": "The spotted pony had a scar on her left flank from a bramble fence she had charged through as a foal. She bit anyone who approached her left side. The farrier had won her from a horse trader who was glad to be rid of her. He gave her to the boy without ceremony. The boy approached the pony from the right side. She did not bite him. This was not affection. It was geometry. But the boy chose to believe it was something more, because he was seven and had already lost two people and needed to believe that not everything that came to him was temporary.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "ch3_p3",
                     "layout": "grid",
-                    "image": "panel_14_scout.webp",
-                    "animated": true,
-                    "animationType": "combat",
-                    "dialogue": [
-                        {
-                            "character": "elara",
-                            "text": "Contact. One scout, armed with — is that Mrs. Harlow's flour sifter?"
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "Modified. He's soldered a blade to the rotating drum. That's actually... mechanically clever."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "You can admire his engineering after I've disarmed him."
-                        }
-                    ],
-                    "narration": "The goblin was small and fast and fought with the desperate creativity of someone who understands tools but not the ethics of using them. Elara handled him with the same precision she brought to a stubborn coupling joint — firmly, carefully, with respect for the forces involved.",
-                    "mood": "action"
+                    "animated": false,
+                    "animationType": "stable",
+                    "narration": "The farrier taught the boy to read a horse's hooves the way a physician reads a pulse. He taught him that metal has a grain, like wood, and that you work with it or you work against it and the metal does not care which you choose but you will. He taught him that a well-made shoe outlasts the horse that wears it, and that this is both the pride and the sorrow of the craft. He did not teach the boy these things with words. He taught them with his hands, and the boy's hands learned.",
+                    "mood": "warm"
                 },
                 {
-                    "id": "a3d_3",
-                    "layout": "splash",
-                    "image": "panel_15_workshop.webp",
-                    "animated": true,
-                    "animationType": "gears",
-                    "narration": "And then — the Tinker's workshop. It was horrible and magnificent. Every stolen tool, every salvaged component, every scrap of Ashenmoor's knowledge had been assembled into something that Elara recognized with a sick jolt of understanding: a smaller version of the diagrams on the walls. The Tinker was building a forge. Not creating — replicating. Copying the old machines without understanding the principles behind them. And getting it almost right, which was somehow worse than getting it completely wrong.",
-                    "mood": "dread"
-                }
-            ]
-        },
-        {
-            "id": "act3_prepared",
-            "chapter": "Act III — The Wise Way",
-            "panels": [
-                {
-                    "id": "a3p_1",
+                    "id": "ch3_p4",
                     "layout": "wide",
-                    "image": "panel_16_crystals.webp",
-                    "narration": "The crystal passage opened into a geothermal chamber that had been a workshop once. The equipment was old — centuries old — but built with a precision that made Elara's breath catch. These were not tools. These were instruments. The difference between a hammer and a calibrated pressure applicator. The difference between cooking and chemistry.",
-                    "mood": "wonder"
+                    "animated": true,
+                    "animationType": "death_fade",
+                    "narration": "The farrier was killed by a horse. This is not unusual. Farriers work with horses and horses are large and frightened and have hooves that can crush a man's skull. The horse was new to the village, brought by a merchant passing through. It was skittish. The farrier approached it from the left, the way he always did, because the farrier was left-handed and worked from the left. The horse kicked. The hoof caught the farrier on the temple. He was dead before his knees hit the ground. The boy was in the workshop. He heard the sound — a wet, thick crack, like a branch breaking inside a sack of flour. He did not go outside for a long time.",
+                    "mood": "grief"
                 },
                 {
-                    "id": "a3p_2",
+                    "id": "ch3_p5",
                     "layout": "split",
-                    "image": "panel_17_discovery.webp",
-                    "dialogue": [
-                        {
-                            "character": "alchemist",
-                            "text": "Elara. This compound in the crystal matrix — it's a thermal catalyst. I've only ever read about these in theory papers that most people think are fiction."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "Can you use it?"
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "Can I use it? This is like asking a musician if they can use a Stradivarius. Yes. Yes, I can use it. I can use it to make the Tinker's day very, very educational."
-                        }
-                    ],
-                    "narration": "They spent an hour they couldn't really afford equipping themselves. Every minute was time the Tinker had to finish whatever he was building. But the old engineers had understood something fundamental: the right tool doesn't just make the work possible. It makes the work right.",
-                    "mood": "resolve"
-                },
-                {
-                    "id": "a3p_3",
-                    "layout": "splash",
-                    "image": "panel_18_equipped.webp",
-                    "animated": true,
-                    "animationType": "gears",
-                    "narration": "When they finally descended to the Tinker's lair, they went not as refugees but as engineers. Elara carried instruments of the old Forge. Maren carried compounds that had not been synthesized in living memory. They went down into the dark, and they brought their knowledge with them, and the dark was not ready for that.",
-                    "mood": "triumph"
-                }
-            ]
-        },
-        {
-            "id": "act4",
-            "chapter": "Act IV — The Tinker's Truth",
-            "panels": [
-                {
-                    "id": "a4_1",
-                    "layout": "splash",
-                    "image": "panel_19_tinker.webp",
-                    "animated": true,
-                    "animationType": "sparks",
-                    "narration": "Grizzek the Tinker was smaller than she expected. He crouched at the center of his stolen workshop like a spider at the center of a web made from someone else's silk. His hands — clever, quick, scarred — moved over a control surface with a fluency that Elara recognized because it was the same fluency she saw in her own hands when the work was going well.",
-                    "mood": "complex"
-                },
-                {
-                    "id": "a4_2",
-                    "layout": "split",
-                    "image": "panel_20_confrontation.webp",
-                    "dialogue": [
-                        {
-                            "character": "tinker",
-                            "text": "You see it, yes? You understand? They said Grizzek is thief, is destroyer. But Grizzek BUILDS. Grizzek looks at your pretty machines and thinks: why not for Grizzek? Why not for Grizzek's people?"
-                        },
-                        {
-                            "character": "elara",
-                            "text": "You burned our village."
-                        },
-                        {
-                            "character": "tinker",
-                            "text": "The Wyrm burned your village. Grizzek just... collected the pieces. What else should Grizzek do? Let the fire eat everything? At least this way, something survives."
-                        }
-                    ],
-                    "narration": "She wanted him to be a monster. It would have been simpler if he were a monster. But he was something more difficult than that — he was a craftsman working with stolen knowledge because nobody had ever offered to teach him honestly. And the machine he had built, for all its crude approximation, worked. That was the thing she couldn't look away from. It worked.",
-                    "mood": "empathy"
-                },
-                {
-                    "id": "a4_3",
-                    "layout": "wide",
-                    "image": "panel_21_battle.webp",
-                    "animated": true,
-                    "animationType": "combat",
-                    "narration": "The fight, when it came, was not the savage hack-and-slash of adventure stories. It was two engineers trying to out-think each other. Grizzek turned his stolen machines against them. Elara turned her knowledge of how those machines actually worked against him. Maren's compounds disrupted the crude power supply. Elara's understanding of the original blueprints let her find the emergency shutoffs that Grizzek had never known existed.",
-                    "mood": "action"
+                    "animated": false,
+                    "animationType": "hearth",
+                    "narration": "The draft horse — the grandmother's horse — was gone by then. Sold or taken or simply absorbed into the village's economy of need. The boy did not ask. The spotted pony remained. But the pony had been the farrier's before it was the boy's, and within a week of the farrier's death the boy noticed that the pony no longer came to the right side of the fence when he approached. She stood in the center of the paddock and watched him with flat, dark eyes. Animals do not grieve, or if they do, they grieve differently. But something had changed in the geometry of the pony's world, and the boy felt it even if he could not name it.",
+                    "mood": "melancholy"
                 }
             ],
             "branch": {
-                "prompt": "The Tinker's machine sputters. Elara can end this — but how?",
+                "prompt": "In the smithy, alone with the cold forge—",
+                "type": "internal_response",
                 "options": [
                     {
-                        "id": "destroy_machine",
-                        "text": "Destroy the machine completely — ensure it can never be misused again",
-                        "consequence": "Knowledge is lost, but so is the danger. Some things are too powerful for incomplete understanding.",
-                        "next": "epilogue_destroy"
+                        "id": "anger",
+                        "text": "He bends metal until his hands bleed. He hammers a horseshoe flat, then bends it back, then hammers it flat again. The sound fills the workshop the way the farrier's presence used to.",
+                        "consequence": "The anger stays. It becomes heat without a forge — purposeless, consuming, waiting for fuel.",
+                        "next": "ch4_priest",
+                        "modifier": "angry"
                     },
                     {
-                        "id": "reprogram_machine",
-                        "text": "Reprogram it — redirect its purpose from weapon to tool",
-                        "consequence": "The risk is enormous. But the machine works. And knowledge, once created, deserves a chance to become better.",
-                        "next": "epilogue_reprogram"
+                        "id": "obsession",
+                        "text": "He makes the same horseshoe, over and over. Each one slightly better than the last. Each one placed on the workbench beside the others. By the end of the week there are fourteen.",
+                        "consequence": "The obsession stays. It becomes precision without purpose — a hand that knows the work but has forgotten why.",
+                        "next": "ch4_priest",
+                        "modifier": "obsessive"
                     }
                 ]
             }
         },
         {
-            "id": "epilogue_destroy",
-            "chapter": "Epilogue — Ashes and Anvils",
+            "id": "ch4_priest",
+            "chapter": "IV — The Grey Gelding",
+            "horse": { "given": "grey_gelding", "lost": "spotted_pony" },
+            "death": "priest",
             "panels": [
                 {
-                    "id": "ed_1",
-                    "layout": "wide",
-                    "image": "panel_22_destruction.webp",
-                    "narration": "The machine came apart with a sound like a giant sighing. Components built from stolen genius scattered across the stone floor. Grizzek watched with eyes that held no rage — only a tiredness that went deeper than the physical. He had built the best thing he would ever build, and he had watched it die, and he understood that it was his own incomplete understanding that had killed it.",
-                    "mood": "melancholy"
+                    "id": "ch4_p1",
+                    "layout": "splash",
+                    "animated": true,
+                    "animationType": "churchyard",
+                    "narration": "The parish priest was a thin man with clean hands and a cough he concealed behind a cloth he kept in his left sleeve. He had been educated at a priory in the south and spoke Latin and French and English with equal fluency and believed in God the way a carpenter believes in wood — as the material from which everything useful is made. He took an interest in the boy because the boy had no one left to take an interest in him, and because the priest had read enough theology to know that mercy is not an emotion but a practice.",
+                    "mood": "warm"
                 },
                 {
-                    "id": "ed_2",
+                    "id": "ch4_p2",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "churchyard",
+                    "dialogue": [
+                        {
+                            "character": "priest",
+                            "text": "The gelding is for the parish, but a parish horse needs exercise. You will ride him to the outlying farms on Tuesdays and Fridays. This is not a gift. This is a task."
+                        }
+                    ],
+                    "narration": "The grey gelding was the calmest animal the boy had ever known. It did not startle at thunder. It did not shy from dogs. It walked through mud and rain and the occasional thrown stone from village children with the same measured, unhurried stride. The boy rode it to the farms and back and the gelding never once tried to go faster or slower than the pace the boy set. It was, in its way, a lesson in temperance, though neither the priest nor the boy used that word.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "ch4_p3",
+                    "layout": "wide",
+                    "animated": false,
+                    "animationType": "churchyard",
+                    "narration": "The priest taught the boy to read. Not Latin — that was for boys destined for the church, and the priest could see that the boy's hands were already shaped for other work. He taught him English letters, enough to read a bill of sale or a contract or a warning posted on a gate. He taught him that words have weight, the same as iron, and that a man who cannot read is a man who can be cheated by anyone with a pen. The boy learned the letters. He did not learn to love them. But he remembered, later, that the priest's hands shook when he wrote, and that the shaking got worse as the months passed.",
+                    "mood": "bittersweet"
+                },
+                {
+                    "id": "ch4_p4",
+                    "layout": "wide",
+                    "animated": true,
+                    "animationType": "death_fade",
+                    "narration": "The sweating sickness came in summer, which was wrong — illness was supposed to come in winter, when the cold made everything fragile. But the sweating sickness did not care about seasons. It killed the priest in three days. On the first day he coughed blood into the cloth from his sleeve and told the boy he had a cold. On the second day he could not stand. On the third day the boy brought him water and the priest's hand was too weak to hold the cup. The boy held it for him. The priest drank. Then he stopped drinking. The boy held the cup for a long time after that, because putting it down would mean accepting something he was not ready to accept.",
+                    "mood": "grief"
+                },
+                {
+                    "id": "ch4_p5",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "stable",
+                    "narration": "The spotted pony was gone. The boy came to the paddock one morning and the gate was open and the pony was not there. He asked the priest's successor, a younger man with soft hands and no cough, where the pony had gone. The man said he did not know. This was probably a lie. Ponies do not open their own gates. But the boy did not argue. He had learned, by the age of nine, that some questions have answers you do not want to hear, and that not hearing them changes nothing.",
+                    "mood": "melancholy"
+                }
+            ],
+            "branch": {
+                "prompt": "On Sunday, when the bell rings—",
+                "type": "internal_response",
+                "options": [
+                    {
+                        "id": "nihilism",
+                        "text": "He does not go. When the new priest asks him about God, the boy says nothing. Not defiance. Just absence. A door that has closed and will not open for a question that no longer interests him.",
+                        "consequence": "The silence in the church becomes the silence in himself. Not angry. Not sad. Just empty where something used to be.",
+                        "next": "ch5_soldier",
+                        "modifier": "nihilist"
+                    },
+                    {
+                        "id": "ritual",
+                        "text": "He goes. He stands. He kneels. His mouth moves with the prayers. His eyes are elsewhere — on the window, on the stone floor, on the place where the old priest used to stand. The motions without the meaning.",
+                        "consequence": "The ritual stays. It becomes a shell — the shape of faith with nothing inside it. A horseshoe with no horse.",
+                        "next": "ch5_soldier",
+                        "modifier": "ritualist"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "ch5_soldier",
+            "chapter": "V — The Warhorse",
+            "horse": { "given": "warhorse", "lost": "grey_gelding" },
+            "death": "soldier",
+            "panels": [
+                {
+                    "id": "ch5_p1",
                     "layout": "splash",
-                    "image": "panel_23_tunnel.webp",
+                    "animated": true,
+                    "animationType": "training",
+                    "narration": "The old soldier arrived in the village the autumn the boy turned seven, though the boy did not know his own birthday with any precision. The soldier was missing two fingers on his left hand and walked with a limp that worsened in rain. He had fought in France. He did not say which campaign or which side, and no one in the village asked, because the village had learned the same thing the boy was learning — that some histories are carried in the body and do not need to be spoken.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "ch5_p2",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "training",
+                    "dialogue": [
+                        {
+                            "character": "soldier",
+                            "text": "The horse is called nothing. I never named him. He is the only honest creature I have known. He does not pretend to be brave. He is simply not afraid. There is a difference. You will learn it."
+                        }
+                    ],
+                    "narration": "The warhorse was bay-colored with a missing tip on its right ear — taken by an arrow or a blade, the soldier never said which. It was not a beautiful horse. It was a functional horse. It stood where you put it and moved when you told it and carried weight without complaint and did not startle at the sound of metal on metal. The soldier gave it to the boy with no ceremony. He said the horse needed exercise and the boy needed something to sit on that was taller than him. Both statements were true. Neither was the real reason.",
+                    "mood": "warm"
+                },
+                {
+                    "id": "ch5_p3",
+                    "layout": "grid",
+                    "animated": true,
+                    "animationType": "training",
+                    "narration": "The soldier taught the boy to fight. Not the theatrical fighting of stories, where heroes announce their intentions and villains wait politely. Real fighting. Fighting where you hit first and hit hard and do not stop until the other person cannot get up. He taught the boy the mace, because the mace does not require the finesse of a sword and does not care about technique. A mace is a weight on a handle. You swing it. Physics does the rest. The soldier said this was the most honest weapon ever made, and the boy, who had been taught honesty by the geometry of horses and the grain of iron and the weight of words, understood what the soldier meant.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "ch5_p4",
+                    "layout": "wide",
+                    "animated": true,
+                    "animationType": "death_fade",
+                    "narration": "The old soldier died of a wound he had carried for twenty years. An arrowhead, lodged in his hip, that had never been properly removed. The flesh around it had been angry and red for as long as anyone in the village had known him, but the soldier had ignored it the way he ignored most pain — by continuing to move. In the winter of the boy's tenth year the wound stopped being ignorable. The infection spread. The soldier's leg turned the color of bruised fruit. He died in his bed, which was the only part of it he seemed to resent. The boy was there. The soldier's last words were not profound. He said his hip hurt. Then he stopped saying anything.",
+                    "mood": "grief"
+                },
+                {
+                    "id": "ch5_p5",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "stable",
+                    "narration": "The grey gelding was gone. Taken by the new priest for parish work, as was his right. The warhorse remained with the boy, but the manor lord sent word that the boy was to be taken on as a page, and pages do not keep warhorses. The horse was given to the manor stable. The boy watched it go. The horse did not look back, because horses do not look back. The boy did not look back either, because he had learned this from the horses.",
+                    "mood": "melancholy"
+                }
+            ],
+            "branch": {
+                "prompt": "In the barracks, with the other pages—",
+                "type": "internal_response",
+                "options": [
+                    {
+                        "id": "numbness",
+                        "text": "He follows orders. He eats when told. Sleeps when told. Trains when told. His eyes are open and his hands move and there is nobody behind them. The other pages leave him alone. Empty things are unsettling.",
+                        "consequence": "The numbness stays. It becomes a suit of armor worn on the inside — nothing gets in, but nothing gets out either.",
+                        "next": "ch6_climax",
+                        "modifier": "numb"
+                    },
+                    {
+                        "id": "training_obsession",
+                        "text": "He trains alone, after the others sleep. Hits the practice post until his arms shake. The mace rises and falls with the same rhythm as the grandmother's knitting needles, the same rhythm as the farrier's hammer, the same rhythm as the words the priest taught him to read.",
+                        "consequence": "The training stays. It becomes the only language he has left — the grammar of impact, the syntax of force.",
+                        "next": "ch6_climax",
+                        "modifier": "trained"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "ch6_climax",
+            "chapter": "VI — The Mace",
+            "horse": { "given": null, "lost": null },
+            "death": "squire",
+            "panels": [
+                {
+                    "id": "ch6_p1",
+                    "layout": "wide",
+                    "animated": false,
+                    "animationType": "training",
+                    "narration": "The squire was the second son of a family that owned land in three counties. He was a squire because his family could afford the armor and the horse and the fees, not because he had any talent for violence or any capacity for discipline. He was fifteen and large in the way that well-fed boys are large — soft at the edges, hard only where it did not matter. He had a habit of speaking about his family's horses, which were expensive and well-bred and which he could not ride properly. He spoke about them the way he spoke about everything his family owned — as evidence that he deserved to exist.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "ch6_p2",
+                    "layout": "split",
+                    "animated": false,
+                    "animationType": "training",
+                    "dialogue": [
+                        {
+                            "character": "squire",
+                            "text": "My father's destrier cost more than this entire village. You lot and your farm nags. The farrier's boy, yes? I heard your farrier died. Kicked by one of his own. Fitting, that."
+                        }
+                    ],
+                    "narration": "The training yard was empty except for the two of them. The other pages had gone to eat. The boy had stayed to practice, because practice was what he did instead of whatever it was that other people did in the spaces between tasks. The squire had stayed because he enjoyed having an audience, even an audience of one, even an audience that was not listening.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "ch6_p3",
+                    "layout": "splash",
+                    "animated": true,
+                    "animationType": "hearth",
+                    "narration": "What happened next is simple. The squire picked up a practice mace — poorly, with a grip that the old soldier would have corrected with a slap to the back of the head. He swung it at the practice post and missed, which should not have been possible, the post being stationary. He laughed at his own miss. He turned to the boy and said something about the boy's mother, which was remarkable only in that the squire had no information about the boy's mother and had to invent the insult from whole cloth. The insult was not clever. The squire was not clever. This is the relevant fact.",
+                    "mood": "tense"
+                },
+                {
+                    "id": "ch6_p4",
+                    "layout": "splash",
+                    "animated": true,
+                    "animationType": "static",
+                    "narration": "The boy's face. Look at it. There is nothing there. Not anger — the grandmother could have taught him to contain anger, but the grandmother was dead. Not restraint — the priest could have taught him to forgive an insult, but the priest was dead. Not discipline — the soldier could have taught him to choose his fights, but the soldier was dead. Not craft — the farrier could have taught him that some things are not worth the effort of breaking, but the farrier was dead. There is nothing on the boy's face because there is nothing left. The mace is at his side. His grip is correct. The old soldier taught him that much, at least.",
+                    "mood": "dread"
+                },
+                {
+                    "id": "ch6_p5",
+                    "layout": "splash",
+                    "animated": true,
+                    "animationType": "combat",
+                    "narration": "The mace rises. The mace falls. The squire, who has never been hit by anything harder than his father's disappointment, does not move in time. The sound is like the sound the boy heard in the farrier's yard — wet, thick, final. The physics of it are simple. A weight on a handle. Momentum. Gravity. The old soldier's honest weapon, applied honestly. The boy does not swing twice. He does not need to.",
+                    "mood": "dread"
+                },
+                {
+                    "id": "ch6_p6",
+                    "layout": "wide",
                     "animated": true,
                     "animationType": "fog",
-                    "narration": "Below the workshop, the tunnel split. Left descended into darkness so complete it seemed to have weight. Right glowed with a light that was not fire — steadier, older, carrying the faintest smell of heated copper. The old Forge. Aldric's Forge. The place where the real work would begin.",
-                    "mood": "hope"
+                    "narration": "Fog from the river. It rolls across the training yard the way fog does — slowly, without urgency, filling the spaces between things. The boy stands. The mace is lowered. The squire is on the ground. The squire's expensive horse, the one worth more than the village, stamps in its stable. Somewhere a bell rings for the evening meal. The boy has no horses. He has had five horses in ten years and now he has none and the absence is so complete that it has become a kind of presence — a stable full of animals that are not there, each one the shape of a lesson he almost learned.",
+                    "mood": "grief"
                 },
                 {
-                    "id": "ed_3",
+                    "id": "ch6_p7",
                     "layout": "wide",
-                    "dialogue": [
-                        {
-                            "character": "alchemist",
-                            "text": "You know that destroying a working machine goes against everything your master taught you."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "He also taught me that a mechanism built on incomplete understanding isn't a tool. It's a catastrophe with a delayed fuse."
-                        },
-                        {
-                            "character": "alchemist",
-                            "text": "... I really wish you were wrong about that."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "So do I."
-                        }
-                    ],
-                    "narration": "They walked toward the light. Behind them, the ashes of what had been. Ahead, the possibility of what could be built better. This is the story of an engineer. It does not end. It iterates.",
-                    "mood": "bittersweet"
-                }
-            ],
-            "ending": {
-                "text": "To be continued in The Forge of SLATE...",
-                "link": "../forge.html",
-                "linkText": "Play Chapter 1 →"
-            }
-        },
-        {
-            "id": "epilogue_reprogram",
-            "chapter": "Epilogue — New Equations",
-            "panels": [
-                {
-                    "id": "er_1",
-                    "layout": "wide",
-                    "image": "panel_24_reprogram.webp",
-                    "dialogue": [
-                        {
-                            "character": "elara",
-                            "text": "The power coupling connects here. Not where he put it — where the original design intended. See the difference?"
-                        },
-                        {
-                            "character": "tinker",
-                            "text": "... Is different. The flow is — Grizzek sees. Is like water finding the right channel."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "Engineering isn't about forcing things to work. It's about understanding the shape the solution already wants to be."
-                        }
-                    ],
-                    "narration": "She taught a goblin how to read a blueprint properly. It was, in its way, the most dangerous thing she had ever done. More dangerous than fighting. More dangerous than fire. Knowledge, freely given, is the most volatile substance in any world.",
-                    "mood": "complex"
-                },
-                {
-                    "id": "er_2",
-                    "layout": "splash",
-                    "image": "panel_25_new_light.webp",
                     "animated": true,
-                    "animationType": "gears",
-                    "narration": "The machine hummed differently now. Not the grinding shriek of stolen power forced through misunderstood channels, but a steady thrum that resonated with something deep in the stone. The old Forge, far below, answered with a pulse of warm copper light. Recognition. The machine worked. Properly this time. Not as a weapon. As a beacon.",
-                    "mood": "triumph"
-                },
-                {
-                    "id": "er_3",
-                    "layout": "wide",
-                    "dialogue": [
-                        {
-                            "character": "alchemist",
-                            "text": "You just armed a goblin with real engineering knowledge. Aldric would have had several opinions about that."
-                        },
-                        {
-                            "character": "elara",
-                            "text": "Aldric taught me that knowledge hoarded is knowledge rotting. Besides — the Aetherwyrm is down there. We're going to need every engineer we can get."
-                        }
-                    ],
-                    "narration": "They descended together — the engineer, the alchemist, and, at a cautious distance, a goblin who had just learned that there is a difference between copying and understanding, and that the difference changes everything.",
-                    "mood": "hope"
+                    "animationType": "fog",
+                    "narration": "The boy walks out of the training yard. The fog swallows him. The narrator, who has watched all of this from the vantage point of someone who cannot intervene and would not if he could, notes that the boy does not run. Running would imply fear, or guilt, or the recognition that what he has done is extraordinary. The boy does not recognize it as extraordinary. It is the simplest thing he has ever done. A weight on a handle. A problem that could be solved with physics. Everything he has lost taught him something, and the something was: nothing lasts. Not warmth. Not craft. Not mercy. Not courage. Not horses. The only thing that lasts is the space where they used to be.",
+                    "mood": "dread"
                 }
             ],
             "ending": {
-                "text": "To be continued in The Forge of SLATE...",
+                "text": "The boy walks into the fog. He is ten years old. He owns nothing. He knows the weight of iron and the sound of impact and the shape of absence. Somewhere, deep beneath the earth, a forge that has been cold for centuries begins to warm.",
                 "link": "../forge.html",
-                "linkText": "Play Chapter 1 →"
+                "linkText": "Enter The Forge"
             }
         }
     ]

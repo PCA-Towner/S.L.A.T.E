@@ -4,6 +4,8 @@ SLATE ML Orchestrator - Local GPU Inference Management
 ======================================================
 # Modified: 2026-07-12T02:55:00Z | Author: COPILOT | Change: Wire AI tracing into inference pipeline
 
+logger = logging.getLogger(__name__)
+
 Manages local ML inference using Ollama and PyTorch on dual GPUs.
 Provides model routing, embedding indexing, and inference APIs for
 the SLATE agentic system.
@@ -23,6 +25,7 @@ Usage:
     python slate/ml_orchestrator.py --benchmarks     # Run inference benchmarks
 """
 
+import logging
 import argparse
 import json
 import os
@@ -30,7 +33,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,7 +49,6 @@ LMSTUDIO_BASE = os.environ.get("LMSTUDIO_HOST", "http://127.0.0.1:1234").rstrip(
 
 # Lazy tracer import to avoid circular dependencies
 _tracer = None
-
 
 def _get_inference_tracer():
     """Lazy-load the AI tracer to avoid import cycles."""
@@ -98,12 +99,10 @@ GPU_STRATEGY = {
     },
 }
 
-
 try:
     from slate_core.ollama_client import OllamaClient as _BaseOllamaClient
 except ImportError:
     _BaseOllamaClient = None  # type: ignore[assignment,misc]
-
 
 class OllamaClient:
     """Client for interacting with local Ollama instance.
@@ -149,7 +148,6 @@ class OllamaClient:
         return self._client.chat(
             messages=messages, model=model, temperature=temperature, timeout=600,
         )
-
 
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LMStudioClient for fallback inference when Ollama is unavailable
 class LMStudioClient:
@@ -218,7 +216,6 @@ class LMStudioClient:
         result = self._request("/v1/embeddings", data, timeout=60)
         embeddings_data = result.get("data", [{}])
         return embeddings_data[0].get("embedding", []) if embeddings_data else []
-
 
 class MLOrchestrator:
     """Orchestrates local ML inference for SLATE agents."""
@@ -295,7 +292,8 @@ class MLOrchestrator:
             built = sum(1 for r in results.values() if r.get("success"))
             return {"status": "built", "built": built, "total": len(needed), "results": results}
         except Exception as e:
-            return {"status": "error", "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"status": "error", "error": "Internal server error"}
 
     def preload_models(self, task_types: list[str] | None = None):
         """Preload models for expected task types."""
@@ -366,8 +364,7 @@ class MLOrchestrator:
                     error=error_msg,
                 )
             except Exception:
-                pass  # Tracing must never break inference
-
+                logging.debug("Suppressed exception", exc_info=True)
         if error_msg:
             raise RuntimeError(error_msg)
 
@@ -590,8 +587,7 @@ Categories: implement, test, analyze, integrate, complex"""
                         "utilization": parts[4],
                     })
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # PyTorch check
         # Modified: 2026-02-10T12:15:00Z | Author: COPILOT | Change: Handle broken torch namespace installs
         pytorch_status = {"installed": False}
@@ -739,8 +735,7 @@ Categories: implement, test, analyze, integrate, complex"""
                         last_run = cj.get("status", {}).get("lastScheduleTime", "never")
                         print(f"    {name}: {schedule} ({status_str}, last: {last_run})")
         except Exception:
-            pass  # K8s not available — skip silently
-
+            logging.debug("Suppressed exception", exc_info=True)
         print("\n" + "=" * 60)
 
     def print_benchmarks(self):
@@ -756,7 +751,6 @@ Categories: implement, test, analyze, integrate, complex"""
                 print(f"{model:<30} {'embed':<12} {r['dimensions']:<8} {r['time_s']:<8} {'N/A':<12}")
             else:
                 print(f"{model:<30} {'ERROR':<12} {'':<8} {'':<8} {r.get('error','')[:20]}")
-
 
 def main():
     """CLI entry point."""
@@ -823,7 +817,6 @@ def main():
         print(json.dumps(orch.get_status(), indent=2, default=str))
     else:
         orch.print_status()
-
 
 if __name__ == "__main__":
     main()

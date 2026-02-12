@@ -29,6 +29,7 @@ Usage:
     python slate/slate_ai_tracing.py --reset          # Clear trace history
 """
 
+import logging
 import argparse
 import json
 import os
@@ -181,7 +182,7 @@ def get_gpu_snapshot(gpu_index: int = 0) -> dict:
                         "utilization_pct": int(parts[3]),
                     }
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return {"gpu_index": gpu_index, "memory_used_mb": 0, "memory_total_mb": 0, "utilization_pct": 0}
 
 
@@ -272,8 +273,7 @@ class SlateAITracer:
                     # Don't load raw arrays to keep memory bounded
                     self.model_metrics[model] = mm
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     def _save_metrics(self):
         """Persist aggregated metrics."""
         METRICS_FILE.parent.mkdir(parents=True, exist_ok=True)

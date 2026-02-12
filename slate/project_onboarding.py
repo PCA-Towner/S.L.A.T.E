@@ -474,7 +474,8 @@ class ProjectOnboardingEngine:
             self.state.directories.has_venv = True
             return {"success": True, "message": "Virtual environment created"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     async def _action_install_deps(self) -> Dict[str, Any]:
         """Install core dependencies."""
@@ -642,7 +643,7 @@ class ProjectOnboardingEngine:
                     "message": f"{len(gpus)} GPU(s) detected"
                 }
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return {"success": False, "message": "No NVIDIA GPU detected"}
 
     async def _check_git(self) -> Dict[str, Any]:
@@ -652,7 +653,7 @@ class ProjectOnboardingEngine:
                 version = result.stdout.strip()
                 return {"success": True, "version": version, "message": version}
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return {"success": False, "message": "Git not found"}
 
     async def _check_ollama(self) -> Dict[str, Any]:
@@ -668,7 +669,7 @@ class ProjectOnboardingEngine:
                     "message": f"Ollama running with {len(models)} model(s)"
                 }
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return {"success": False, "message": "Ollama not running"}
 
     async def _check_docker(self) -> Dict[str, Any]:
@@ -677,7 +678,7 @@ class ProjectOnboardingEngine:
             if result.returncode == 0:
                 return {"success": True, "message": "Docker available"}
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return {"success": False, "message": "Docker not available"}
 
     async def _check_permissions(self) -> Dict[str, Any]:

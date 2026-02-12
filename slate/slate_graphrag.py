@@ -23,6 +23,7 @@ dependencies beyond what SLATE already uses.
 """
 # Modified: 2026-02-09T19:00:00Z | Author: Claude Opus 4.6 | Change: Create GraphRAG knowledge system
 
+import logging
 import json
 import time
 from collections import defaultdict
@@ -128,8 +129,7 @@ class KnowledgeGraph:
                     self._adjacency[rel.source_id].append((rel.target_id, rel))
                     self._reverse[rel.target_id].append((rel.source_id, rel))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     def save(self):
         """Persist graph to disk."""
         GRAPH_DIR.mkdir(parents=True, exist_ok=True)
@@ -301,8 +301,7 @@ class GraphBuilder:
                     # First line of docstring
                     desc = doc.split("\n")[0][:200]
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             entity = Entity(
                 id=entity_id,
                 name=module_name,
@@ -344,8 +343,7 @@ class GraphBuilder:
                         desc = line[2:].strip()
                         break
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             entity = Entity(
                 id=f"spec:{spec_num}",
                 name=f"Spec {spec_num}: {spec_name}",
@@ -599,8 +597,7 @@ class GraphBuilder:
                         desc = line.split(":", 1)[1].strip().strip('"').strip("'")
                         break
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             entity = Entity(
                 id=wf_id,
                 name=desc,
@@ -623,8 +620,7 @@ class GraphBuilder:
                 if "self-hosted" in content.lower():
                     self.graph.add_relation(Relation(wf_id, "svc:runner", "depends_on", weight=0.5))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return count
 
     def _build_import_relations(self) -> int:
@@ -680,6 +676,34 @@ class GraphRAG:
     def build_index(self) -> dict:
         """Build/rebuild the knowledge graph from project sources."""
         return self.builder.build_all()
+
+    def ingest_paper(self, paper_data: dict) -> bool:
+        """Ingest a research paper into the knowledge graph."""
+        # Convert dict to entity
+        paper_id = f"paper:{paper_data.get('id')}"
+        entity = Entity(
+            id=paper_id,
+            name=paper_data.get('title', 'Unknown Paper'),
+            entity_type="paper",
+            description=paper_data.get('summary', '')[:500] + "...",
+            properties={
+                "authors": paper_data.get('authors', []),
+                "published": paper_data.get('published', ''),
+                "url": paper_data.get('pdf_url', ''),
+                "category": paper_data.get('category', '')
+            }
+        )
+        is_new = self.graph.add_entity(entity)
+        
+        # Link to CS/AI tech nodes if relevant
+        cat = paper_data.get('category', '').lower()
+        if 'cs' in cat or 'ai' in cat:
+            # Link to generic AI research node if it exists, or create one?
+            # For now, just ensure it's in the graph.
+            pass
+            
+        self.graph.save()
+        return is_new
 
     def query(self, question: str, max_depth: int = 2) -> GraphQuery:
         """Query the graph with a natural language question.

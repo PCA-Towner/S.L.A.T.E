@@ -16,8 +16,7 @@ Features:
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List, Optional, Dict, Any
-
+from typing import Optional, List, Dict
 
 # Tool icons (inline SVG paths)
 TOOL_ICONS = {
@@ -44,7 +43,6 @@ PATTERN_ICONS = {
     "success_pattern": "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
 }
 
-
 @dataclass
 class FeedbackStreamConfig:
     """Configuration for the feedback stream."""
@@ -53,7 +51,6 @@ class FeedbackStreamConfig:
     show_insights: bool = True
     animate_entries: bool = True
     compact_mode: bool = False
-
 
 class FeedbackStreamGenerator:
     """
@@ -747,9 +744,7 @@ if (document.readyState === "loading") {
         html.append('</div>')
         return '\n'.join(html)
 
-
 # ── Factory Function ────────────────────────────────────────────────────────
-
 
 def generate_feedback_stream(
     events: Optional[List[Dict]] = None,
@@ -762,9 +757,7 @@ def generate_feedback_stream(
     generator = FeedbackStreamGenerator(config)
     return generator.generate_html_component(events, patterns, insights, metrics)
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 def main():
     """CLI to generate and preview the feedback stream."""
@@ -817,7 +810,6 @@ def main():
         print(f"Generated: {args.output}")
     else:
         print(output)
-
 
 if __name__ == "__main__":
     main()

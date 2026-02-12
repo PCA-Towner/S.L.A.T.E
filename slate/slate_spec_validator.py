@@ -18,6 +18,7 @@ Usage:
     python slate/slate_spec_validator.py --needs-spec JSON # Check if a task needs a spec
 """
 
+import logging
 import argparse
 import json
 import re
@@ -276,7 +277,7 @@ class SpecValidator:
                 if match:
                     return match.group(1).lower()
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return "unspecified"
 
     def _detect_status(

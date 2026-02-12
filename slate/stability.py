@@ -4,6 +4,8 @@
 """
 SLATE Stability Module
 ======================
+logger = logging.getLogger(__name__)
+
 Production-grade resilience primitives for local AI orchestration.
 
 Features:
@@ -388,7 +390,8 @@ class HealthMonitor:
                 "warning": "; ".join(w for g in gpus for w in g["warnings"]) or None,
             }
         except Exception as e:
-            return {"healthy": False, "gpus": [], "warning": str(e)}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "gpus": [], "warning": "Internal server error"}
 
     def check_ollama(self) -> dict:
         """Check Ollama service health."""
@@ -404,7 +407,8 @@ class HealthMonitor:
                     "running": True,
                 }
         except Exception as e:
-            return {"healthy": False, "running": False, "warning": str(e)}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "running": False, "warning": "Internal server error"}
 
     def check_services(self) -> dict:
         """Check all registered circuit breakers."""

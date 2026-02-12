@@ -21,7 +21,6 @@ import os
 import subprocess
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -55,7 +54,6 @@ SLATE_TIPS = [
     "SLATE's autonomous loop can self-heal stale tasks and maintain the codebase.",
     "Kubernetes deployment provides a containerized local cloud infrastructure.",
 ]
-
 
 class ShowcaseScheduler:
     """
@@ -176,8 +174,7 @@ class ShowcaseScheduler:
                 models_loaded = len(models)
                 ollama_status = "● Online"
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check GPUs
         gpu_info = "N/A"
         try:
@@ -194,8 +191,7 @@ class ShowcaseScheduler:
                         gpus.append(f"GPU {i}  ● {parts[0]}% ({parts[1]}°C)")
                 gpu_info = "\n".join(gpus) if gpus else "N/A"
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check tasks
         task_info = "No queue"
         try:
@@ -206,8 +202,7 @@ class ShowcaseScheduler:
                 active = sum(1 for t in task_list if t.get("status") in ("pending", "in-progress"))
                 task_info = f"{active} active"
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Get rotating tip
         tip = SLATE_TIPS[self._tip_index % len(SLATE_TIPS)]
         self._tip_index += 1
@@ -313,8 +308,7 @@ class ShowcaseScheduler:
                 "or Watchmaker design philosophy. Keep it to 2-3 sentences. Be specific and technical."
             )
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         if not insight:
             insight = SLATE_TIPS[self._tip_index % len(SLATE_TIPS)]
             self._tip_index += 1
@@ -341,8 +335,7 @@ class ShowcaseScheduler:
             stats = cm.get_community_stats()
             stats_line = f"📊 Community: {stats.get('total_members', 0)} members | {stats.get('total_questions', 0)} questions answered"
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         if stats_line:
             embed.add_field(name="", value=stats_line, inline=False)
 

@@ -1,4 +1,4 @@
-# Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add AI_ROUTER_ENABLED and FORGE access for new commands
+# Modified: 2026-02-11T22:00:00Z | Author: Claude Opus 4.6 | Change: Add dual-GPU env vars, GPU-aware AI routing
 # SLATE Discord Bot — Kubernetes Deployment
 # Security: Non-root, no privilege escalation, dedicated ServiceAccount, minimal RBAC
 ---
@@ -88,6 +88,9 @@ data:
   OLLAMA_HOST: "ollama-svc:11434"
   AI_ROUTER_ENABLED: "true"
   FORGE_ENABLED: "true"
+  # Dual-GPU awareness — bot queries Ollama which spreads models across 2x RTX 5070 Ti
+  GPU_AWARE_ROUTING: "true"
+  OLLAMA_DUAL_GPU: "true"
 ---
 # ─────────────────────────────────────────────────────────────────────────────
 # Deployment: Discord bot with security hardening

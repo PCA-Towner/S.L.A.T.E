@@ -45,6 +45,14 @@ except ImportError:
     SAFETY_AVAILABLE = False
     print("  [WARN] benchmark_safety module not available — running unprotected")
 
+# Import hallucination validator
+try:
+    from slate.hallucination_validator import validate_benchmark_results
+    HALLUCINATION_CHECK_AVAILABLE = True
+except ImportError:
+    HALLUCINATION_CHECK_AVAILABLE = False
+    print("  [WARN] hallucination_validator not available — skipping quality checks")
+
 
 def get_gpu_info():
     """Get detailed GPU info from nvidia-smi."""
@@ -254,6 +262,28 @@ def main():
         if "error" not in g:
             print(f"  GPU {g['index']}: {g['temperature_c']}C  |  {g['utilization_gpu_pct']}%  |  {g['power_draw_w']}W  |  {g['pstate']}")
 
+    # ── Phase 6: Hallucination Detection ──────────────────────────────
+    hallucination_data = {}
+    if HALLUCINATION_CHECK_AVAILABLE and benchmarks:
+        print("\n[6/6] Hallucination Detection...")
+        hallucination_data = validate_benchmark_results(benchmarks)
+        score = hallucination_data.get("avg_grounding_score", 0)
+        detected = hallucination_data.get("hallucination_detected", False)
+        status = "⛔" if detected else "✓"
+        print(f"  {status} Grounding Score: {score:.1%}")
+        print(f"  Tasks checked: {hallucination_data.get('tasks_checked', 0)}")
+        if detected:
+            print(f"  ⚠ Hallucination detected in one or more responses")
+        for r in hallucination_data.get("reports", []):
+            if r.get("skipped"):
+                print(f"    [{r.get('model', '?')}] Skipped: {r.get('reason', '?')}")
+            else:
+                risk = r.get("risk_level", "?")
+                icon = {"low": "✓", "medium": "⚠", "high": "⛔", "critical": "💀"}.get(risk, "?")
+                print(f"    [{r.get('model', '?')}] {icon} {r.get('hallucination_score', 0):.1%} grounded (risk: {risk})")
+    else:
+        print("\n[6/6] Hallucination Detection — skipped (module unavailable)")
+
     # ── Safety Teardown ─────────────────────────────────────────────────
     if guard and runner:
         safety_report = safe_benchmark_teardown(guard, runner)
@@ -264,7 +294,7 @@ def main():
     # ── Compile Report ──────────────────────────────────────────────────
     report = {
         "timestamp": timestamp,
-        "context": "multi_agent_concurrent_benchmark_v2_safety_hardened",
+        "context": "multi_agent_concurrent_benchmark_v3_safety_hallucination",
         "agents_active": ["antigravity_gemini", "claude_code_github_pages", "vscode_ml_analysis"],
         "safety": safety_report_data,
         "gpu_before": gpus,
@@ -272,6 +302,7 @@ def main():
         "inference_benchmarks": benchmarks,
         "system_resources": resources,
         "gpu_after": gpus_after,
+        "hallucination": hallucination_data,
     }
 
     valid_benchmarks = [b for b in benchmarks if not b.get("error")]

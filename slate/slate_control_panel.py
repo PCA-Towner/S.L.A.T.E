@@ -374,8 +374,7 @@ class ControlPanel:
             )
             status["gpu_available"] = result.returncode == 0
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check tasks
         try:
             tasks_file = WORKSPACE_ROOT / "current_tasks.json"
@@ -383,15 +382,13 @@ class ControlPanel:
                 tasks = json.loads(tasks_file.read_text())
                 status["tasks_pending"] = len([t for t in tasks if t.get("status") == "pending"])
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check runner
         try:
             runner_file = WORKSPACE_ROOT / ".runner"
             status["runner"] = "online" if runner_file.exists() else "offline"
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return status
 
     def _action_to_dict(self, action: ControlAction) -> Dict[str, Any]:
@@ -448,7 +445,8 @@ class ControlPanel:
         except Exception as e:
             action.state = ActionState.ERROR
             action.last_result = {"success": False, "error": str(e)}
-            return {"success": False, "action_id": action_id, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "action_id": action_id, "error": "Internal server error"}
 
     async def _run_slate_script(self, script: str, args: str, timeout: int) -> Dict[str, Any]:
         """Run a SLATE Python script."""
@@ -481,7 +479,8 @@ class ControlPanel:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     async def _run_python_module(self, args: str, timeout: int) -> Dict[str, Any]:
         """Run a Python module."""
@@ -507,7 +506,8 @@ class ControlPanel:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     async def _run_shell(self, cmd: str, timeout: int) -> Dict[str, Any]:
         """Run a shell command."""
@@ -531,7 +531,8 @@ class ControlPanel:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def start_sequence(self, sequence_id: str) -> Dict[str, Any]:
         """Start a guided sequence."""

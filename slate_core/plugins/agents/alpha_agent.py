@@ -62,7 +62,8 @@ class AlphaAgent(AgentBase):
                 "model": "slate-coder",
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def health_check(self) -> dict:
         """Check that slate-coder model is available."""

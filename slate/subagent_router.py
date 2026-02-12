@@ -10,6 +10,7 @@ Routes tasks through the local SLATE model stack:
 All dispatches are logged to data/subagent_dispatch_log.jsonl for training analytics.
 """
 
+import logging
 import json
 import os
 import time
@@ -18,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 # Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Add concurrent.futures for parallel dispatch optimization
 
 
@@ -152,9 +153,10 @@ class SubagentRouter:
             resp = urllib.request.urlopen(req, timeout=120)
             raw = json.loads(resp.read().decode("utf-8"))
         except Exception as e:
+            # Modified: 2026-02-14T02:15:00Z | Author: COPILOT | Change: Sanitize stack trace in error response
             result = DispatchResult(
                 model=model, task_type=task_type, prompt=prompt[:500],
-                response="", error=str(e), elapsed_s=time.perf_counter() - start,
+                response="", error="Internal server error", elapsed_s=time.perf_counter() - start,
                 caller=self.caller
             )
             self._log(result)
@@ -198,8 +200,7 @@ class SubagentRouter:
             with open(LOG_PATH, "a", encoding="utf-8") as f:
                 f.write(json.dumps(asdict(result)) + "\n")
         except Exception:
-            pass  # Non-critical — don't break dispatch on log failure
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _validate_training_quality(self, result: DispatchResult) -> bool:
         """Reject training pairs with known quality issues.
 
@@ -534,8 +535,8 @@ class SubagentRouter:
         if not entries:
             return {"total_dispatches": 0}
 
-        by_model = {}
-        by_type = {}
+        by_model: dict[str, dict[str, Any]] = {}
+        by_type: dict[str, int] = {}
         total_tokens = 0
         total_time = 0.0
         errors = 0

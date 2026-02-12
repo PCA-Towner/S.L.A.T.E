@@ -100,6 +100,42 @@
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+## ArcVX Documentation *(mandatory)*
+
+<!--
+  REQUIREMENT: All non-trivial specs must include ArcVX-related architecture documentation.
+  This section documents how the feature relates to the broader SLATE architecture.
+  Added: 2026-02-11 per operator directive.
+-->
+
+### Architecture Context
+
+- **System Layer**: [Which SLATE layer does this feature belong to? e.g., Frontend, AI Backends, Infrastructure, GitHub Integration]
+- **Dependencies**: [What existing services/specs does this depend on?]
+- **Dependents**: [What other specs/services will depend on this?]
+- **Data Flow**: [How does data flow in/out of this feature?]
+
+### ArcVX Diagram Reference
+
+[Include or reference an ArcVX-compatible architecture diagram showing:
+- Component placement within SLATE system
+- Input/output connections
+- Integration points with other subsystems]
+
+```
+[Component] --uses--> [Dependency]
+[Component] --produces--> [Output]
+[Component] <--integrates--> [Peer]
+```
+
+### Export Formats
+
+- [ ] Mermaid diagram included or referenced
+- [ ] JSON graph data available via API
+- [ ] SVG export for static documentation
+
+---
+
 ## Success Criteria *(mandatory)*
 
 <!--

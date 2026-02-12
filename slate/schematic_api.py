@@ -4,9 +4,12 @@
 SLATE Schematic API - Dashboard Integration
 
 Provides FastAPI routes for schematic diagram generation and real-time
+logger = logging.getLogger(__name__)
+
 visualization in the SLATE dashboard. Part of Generative UI protocols.
 """
 
+import logging
 import json
 import sys
 from pathlib import Path
@@ -150,7 +153,8 @@ async def render_template(
             }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Unhandled error")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 # ── System State Endpoints ───────────────────────────────────────────────────
@@ -191,7 +195,8 @@ async def get_system_state_schematic(
             }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Unhandled error")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.get("/tech-tree")
@@ -226,7 +231,8 @@ async def get_tech_tree_schematic(
             }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Unhandled error")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.post("/live-status")
@@ -430,9 +436,7 @@ class SchematicWebSocketManager:
             try:
                 await connection.send_json(message)
             except Exception:
-                pass
-
-
+                logging.debug("Suppressed exception", exc_info=True)
 ws_manager = SchematicWebSocketManager()
 
 

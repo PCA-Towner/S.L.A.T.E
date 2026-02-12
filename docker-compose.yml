@@ -62,7 +62,8 @@ services:
       ollama:
         condition: service_healthy
       chromadb:
-        condition: service_started
+        # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Upgrade to service_healthy — wait for ChromaDB API readiness
+        condition: service_healthy
     deploy:
       resources:
         reservations:
@@ -127,6 +128,7 @@ services:
       # Host port binding is 127.0.0.1 — local-only policy enforced.
       - OLLAMA_HOST=0.0.0.0
       - OLLAMA_NUM_PARALLEL=4
+      - OLLAMA_SCHED_SPREAD=true
       - OLLAMA_MAX_LOADED_MODELS=3
     deploy:
       resources:
@@ -137,13 +139,13 @@ services:
               capabilities: [ gpu ]
         limits:
           memory: 16G
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in ollama image, use ollama CLI
+    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Two-stage healthcheck — ollama list + API /api/tags for full readiness
     healthcheck:
-      test: [ "CMD", "ollama", "list" ]
+      test: [ "CMD-SHELL", "ollama list && curl -sf http://localhost:11434/api/tags > /dev/null" ]
       interval: 30s
-      timeout: 10s
+      timeout: 15s
       retries: 5
-      start_period: 30s
+      start_period: 45s
 
   # ─── ChromaDB Vector Store ─────────────────────────────────────────────
   chromadb:
@@ -164,13 +166,48 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in chromadb image, use bash /dev/tcp
+    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Use official /api/v2/heartbeat endpoint instead of fragile bash /dev/tcp
     healthcheck:
-      test: [ "CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
+
+  # ─── SLATE Behavioral Loop — Autonomous Stability Missions ─────────────
+  # Modified: 2026-02-14T03:00:00Z | Author: COPILOT | Change: Add behavioral-loop service for dockerized stability
+  behavioral-loop:
+    <<: *slate-common
+    image: slate:local
+    container_name: slate-behavioral-loop
+    hostname: behavioral-loop
+    command: ["python", "slate/behavioral_loop.py", "--start", "--max-missions", "100", "--json"]
+    volumes:
+      - .:/workspace:rw
+      - slate_data:/slate/.slate_index
+    environment:
+      - SLATE_WORKSPACE=/workspace
+      - SLATE_MODE=prod
+      - SLATE_DOCKER=1
+      - OLLAMA_HOST=ollama:11434
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - PYTHONPATH=/slate:/workspace
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      slate:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "1.0"
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import json, pathlib; d=json.loads(pathlib.Path('/workspace/.slate_heartbeat.json').read_text()); assert d.get('status')=='active'" ]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   # ─── SLATE Discord Bot — Community Integration ────────────────────────
   # Modified: 2026-02-09T22:00:00Z | Author: Claude Opus 4.6 | Change: Add Discord bot service

@@ -20,6 +20,7 @@ Usage:
     python slate/slate_analytics.py --record-tokens <provider> <input> <output> [--cost <usd>]
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -230,7 +231,7 @@ def load_daily() -> dict[str, Any]:
         try:
             return json.loads(DAILY_FILE.read_text(encoding="utf-8"))
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     return _default_daily()
 
 
@@ -587,8 +588,7 @@ def get_system_specs() -> dict[str, Any]:
                     })
             specs["live_gpu_status"] = gpus_live
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     return specs
 
 

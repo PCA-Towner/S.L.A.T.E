@@ -5,6 +5,8 @@ SLATE GPU Manager — Dual-GPU SLI-Style Load Balancing for Ollama
 # Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity) | Change: SLI-style spread scheduling
 # Other AIs: When modifying, add a comment with date, time, and 'Gemini' marker. Do the same for your AI.
 
+logger = logging.getLogger(__name__)
+
 Manages GPU placement and load balancing across dual NVIDIA GPUs.
 Uses OLLAMA_SCHED_SPREAD=true to distribute model layers EVENLY across
 both GPUs so they share compute 50/50 (SLI-like behavior).
@@ -21,6 +23,7 @@ Usage:
     python slate/slate_gpu_manager.py --preload         # Preload models with spread layers
 """
 
+import logging
 import argparse
 import json
 import os
@@ -28,17 +31,20 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent
+logger = logging.getLogger(__name__)
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # Modified: 2026-02-11T00:15:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env to support port conflicts (Docker/K8s)
 OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
@@ -62,7 +68,6 @@ GPU_MODEL_MAP = {
     },
 }
 
-
 class GPUManager:
     """Manages dual-GPU model placement for Ollama."""
 
@@ -82,7 +87,8 @@ class GPUManager:
         else:
             req = urllib.request.Request(url)
         resp = urllib.request.urlopen(req, timeout=timeout)
-        return json.loads(resp.read().decode("utf-8"))
+        result: dict = json.loads(resp.read().decode("utf-8"))
+        return result
 
     def get_gpu_status(self) -> list[dict]:
         """Get detailed GPU status via nvidia-smi."""
@@ -117,7 +123,8 @@ class GPUManager:
         """Get currently loaded models in Ollama."""
         try:
             data = self._ollama_request("/api/ps", timeout=5)
-            return data.get("models", [])
+            models: list[dict] = data.get("models", [])
+            return models
         except Exception:
             return []
 
@@ -199,7 +206,7 @@ class GPUManager:
         Before: GPU 0 at 83%, GPU 1 at 0% (wrong — one GPU hogging all work)
         After:  GPU 0 at ~40%, GPU 1 at ~40% (correct — SLI-like parallelism)
         """
-        results = {"unloaded": [], "loaded": [], "errors": []}
+        results: dict[str, Any] = {"unloaded": [], "loaded": [], "errors": []}
         
         # Step 0: Ensure spread scheduling is active
         os.environ["OLLAMA_SCHED_SPREAD"] = "true"
@@ -311,7 +318,8 @@ class GPUManager:
             elapsed = time.time() - start
             return {"success": True, "elapsed_s": round(elapsed, 1)}
         except Exception as e:
-            return {"success": False, "error": str(e)[:80]}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"[:80]}
 
     def print_status(self):
         """Print GPU status."""
@@ -370,10 +378,8 @@ class GPUManager:
                 if r2.returncode == 0 and r2.stdout.strip():
                     print(f"\n  K8s Ollama Pods: {r2.stdout.strip()}")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print("\n" + "=" * 65)
-
 
 def main():
     """CLI entry point."""
@@ -414,7 +420,6 @@ def main():
         }, indent=2, default=str))
     else:
         mgr.print_status()
-
 
 if __name__ == "__main__":
     main()

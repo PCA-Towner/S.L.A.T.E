@@ -5,6 +5,8 @@
 # Purpose: Runtime integration checker
 # ═══════════════════════════════════════════════════════════════════════════════
 """
+logger = logging.getLogger(__name__)
+
 SLATE Runtime Checker - Check all integrations and dependencies.
 
 Usage:
@@ -12,6 +14,7 @@ Usage:
     python slate/slate_runtime.py --json
 """
 
+import logging
 import argparse
 import json
 import os
@@ -20,6 +23,8 @@ import sys
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Container-aware runtime checks
 # AI Note: When modifying, add a comment with the current date, time, and a 'Gemini' marker.
@@ -30,7 +35,6 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-
 # Modified: 2026-02-08T21:30:00Z | Author: COPILOT | Change: Catch BaseException to handle Rust/pyo3 panics from ChromaDB
 def check_integration(name, check_fn, details_fn=None):
     try:
@@ -38,15 +42,14 @@ def check_integration(name, check_fn, details_fn=None):
         details = details_fn() if details_fn and status else None
         return {"name": name, "status": "active" if status else "inactive", "details": details}
     except BaseException as e:
+        logger.exception("Unhandled error")
         return {"name": name, "status": "error", "error": str(e)}
 
 def check_python():
     return sys.version_info >= (3, 11)
 
-
 def python_details():
     return f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-
 
 def check_pytorch():
     # Modified: 2026-02-06T22:00:00Z | Author: COPILOT | Change: Actually verify PyTorch import
@@ -56,7 +59,6 @@ def check_pytorch():
     except ImportError:
         return False
 
-
 def pytorch_details():
     # Modified: 2026-02-08T21:45:00Z | Author: COPILOT | Change: Note CPU-only is expected locally, CUDA runs in Docker/K8s
     import torch
@@ -65,7 +67,6 @@ def pytorch_details():
     if not torch.cuda.is_available() and not os.environ.get("SLATE_DOCKER"):
         cuda_str += " (GPU via Docker/K8s)"
     return f"{torch.__version__}{cuda_str}"
-
 
 def check_ollama():
     # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Use HTTP for Docker/K8s
@@ -83,7 +84,6 @@ def check_ollama():
     except Exception:
         return False
 
-
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio integration check (12th integration)
 def check_lmstudio():
     """Check if LM Studio server is reachable via OpenAI-compatible API."""
@@ -95,7 +95,6 @@ def check_lmstudio():
         return req.status == 200
     except Exception:
         return False
-
 
 def lmstudio_details():
     """Get LM Studio model count and version info."""
@@ -109,7 +108,6 @@ def lmstudio_details():
         return f"{len(models)} model(s) loaded"
     except Exception:
         return "offline"
-
 
 def check_gpu():
     # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Use torch.cuda inside Docker
@@ -128,7 +126,6 @@ def check_gpu():
     except Exception:
         return False
 
-
 def check_transformers():
     # Modified: 2026-02-06T22:00:00Z | Author: COPILOT | Change: Actually verify transformers import
     try:
@@ -137,13 +134,11 @@ def check_transformers():
     except ImportError:
         return False
 
-
 def check_venv():
     # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Always pass inside Docker
     if IS_DOCKER:
         return True  # Docker IS the isolated environment
     return (Path.cwd() / ".venv").exists() or (Path.cwd() / ".venv_slate_ag").exists()
-
 
 # Modified: 2026-02-06T22:30:00Z | Author: COPILOT | Change: Add ChromaDB integration check
 def check_chromadb():
@@ -153,11 +148,9 @@ def check_chromadb():
     except ImportError:
         return False
 
-
 def chromadb_details():
     import chromadb
     return chromadb.__version__
-
 
 # Modified: 2026-02-09T03:45:00Z | Author: COPILOT | Change: Add Copilot SDK integration check (8th integration)
 def check_copilot_sdk():
@@ -167,11 +160,9 @@ def check_copilot_sdk():
             return False
         if str(sdk_path) not in sys.path:
             sys.path.insert(0, str(sdk_path))
-        from copilot import CopilotClient, define_tool  # noqa: F401
         return True
     except ImportError:
         return False
-
 
 def copilot_sdk_details():
     sdk_path = Path(__file__).parent.parent / "vendor" / "copilot-sdk"
@@ -182,7 +173,6 @@ def copilot_sdk_details():
         return f"protocol v{data.get('version', '?')}"
     return "unknown"
 
-
 # Modified: 2026-02-09T09:00:00Z | Author: COPILOT | Change: Add Semantic Kernel integration check (9th integration)
 def check_semantic_kernel():
     """Check if Microsoft Semantic Kernel is installed and importable."""
@@ -191,7 +181,6 @@ def check_semantic_kernel():
         return True
     except ImportError:
         return False
-
 
 def semantic_kernel_details():
     """Get Semantic Kernel version and Ollama connectivity."""
@@ -207,7 +196,6 @@ def semantic_kernel_details():
     except BaseException:
         pass
     return version
-
 
 # Modified: 2026-02-09T03:00:00Z | Author: COPILOT | Change: Add Kubernetes integration check (11th integration)
 def check_kubernetes():
@@ -230,7 +218,6 @@ def check_kubernetes():
     except Exception:
         return False
 
-
 def kubernetes_details():
     """Get Kubernetes deployment details."""
     try:
@@ -244,7 +231,6 @@ def kubernetes_details():
     except Exception:
         return 'kubectl unavailable'
 
-
 # Modified: 2026-02-09T02:00:00Z | Author: COPILOT | Change: Add GitHub Models free-tier integration check (10th integration)
 def check_github_models():
     """Check if GitHub Models integration is available (auth + endpoint)."""
@@ -254,7 +240,6 @@ def check_github_models():
         return client.authenticated
     except Exception:
         return False
-
 
 def github_models_details():
     """Get GitHub Models status and catalog info."""
@@ -267,7 +252,6 @@ def github_models_details():
         return "no token"
     except Exception:
         return "not available"
-
 
 INTEGRATIONS = [
     ("Python 3.11+", check_python, python_details),

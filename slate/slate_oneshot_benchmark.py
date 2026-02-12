@@ -4,6 +4,8 @@
 """
 SLATE One-Shot Hardware-Aware Benchmark
 ========================================
+logger = logging.getLogger(__name__)
+
 Spec 040: Every phase does REAL work. Any success = a win.
 
 Usage:
@@ -12,6 +14,7 @@ Usage:
     python slate/slate_oneshot_benchmark.py --phase 2
 """
 
+import logging
 import json
 import platform
 import subprocess
@@ -106,8 +109,7 @@ def detect_hardware() -> HardwareSnapshot:
                     })
             hw.gpu_count = len(hw.gpus)
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # PyTorch CUDA
     try:
         import torch
@@ -141,7 +143,7 @@ def snapshot_gpu_vram() -> list[dict]:
                     })
             return gpus
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return []
 
 
@@ -174,7 +176,8 @@ def phase1_ollama_health() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("OllamaClient Health", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("OllamaClient Health", False, dt, "Internal server error")
 
 
 def phase2_single_gpu_inference() -> PhaseResult:
@@ -252,7 +255,8 @@ def phase2_single_gpu_inference() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("Single-GPU Inference", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("Single-GPU Inference", False, dt, "Internal server error")
 
 
 def phase3_dual_gpu_spread() -> PhaseResult:
@@ -331,7 +335,8 @@ def phase3_dual_gpu_spread() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("Dual-GPU Spread", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("Dual-GPU Spread", False, dt, "Internal server error")
 
 
 def phase4_embedding_chromadb() -> PhaseResult:
@@ -361,8 +366,7 @@ def phase4_embedding_chromadb() -> PhaseResult:
                 if vec:
                     embeddings.append({"file": f.name, "dim": len(vec), "vec_preview": vec[:3]})
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Query embedding
         query_text = "How does SLATE route AI tasks?"
         tq = time.perf_counter()
@@ -388,7 +392,8 @@ def phase4_embedding_chromadb() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("Embedding + ChromaDB", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("Embedding + ChromaDB", False, dt, "Internal server error")
 
 
 def phase5_prompt_compression() -> PhaseResult:
@@ -428,7 +433,8 @@ def phase5_prompt_compression() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("Prompt Compression", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("Prompt Compression", False, dt, "Internal server error")
 
 
 def phase6_deep_magic() -> PhaseResult:
@@ -463,8 +469,7 @@ def phase6_deep_magic() -> PhaseResult:
                     "confidence": result.confidence if hasattr(result, "confidence") else 0,
                 })
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         passed = len(classifications) >= 3
         dt = (time.perf_counter() - t0) * 1000
         avg_ms = sum(times) / len(times) if times else 0
@@ -481,7 +486,8 @@ def phase6_deep_magic() -> PhaseResult:
         )
     except Exception as e:
         dt = (time.perf_counter() - t0) * 1000
-        return PhaseResult("Deep Magic Classification", False, dt, str(e))
+        logger.exception("Unhandled error")
+        return PhaseResult("Deep Magic Classification", False, dt, "Internal server error")
 
 
 # ---------------------------------------------------------------------------
@@ -532,8 +538,7 @@ def run_benchmark(only_phase: Optional[int] = None, json_output: bool = False) -
         if not json_output:
             print(f"Ollama:   {len(all_models)} models | {len(running)} loaded")
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     if not json_output:
         print("=" * 60)
         print()

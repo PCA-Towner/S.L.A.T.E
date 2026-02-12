@@ -56,6 +56,7 @@ Security:
 
 import json
 import logging
+import os
 import re
 import sys
 from pathlib import Path
@@ -235,6 +236,15 @@ CATEGORY_CHANNELS = {
                 "read_only": False,
                 "min_tier": 1,
             },
+            # Modified: 2026-02-11T22:33:00-05:00 | Author: Gemini (Antigravity) | Change: Add #slate-bot channel for interactive bot commands
+            # NOTE: All AIs modifying this file must add a dated comment.
+            {
+                "name": "slate-bot",
+                "topic": "Talk to slate.bot! Use slash commands, @mention, or just chat. 🤖",
+                "type": "text",
+                "read_only": False,
+                "min_tier": 0,
+            },
         ],
     },
     "━━ DEVELOPMENT ━━": {
@@ -281,6 +291,14 @@ CATEGORY_CHANNELS = {
             {
                 "name": "slate-progress",
                 "topic": "Tech tree completion and milestone updates",
+                "type": "text",
+                "read_only": True,
+                "min_tier": 0,
+            },
+            # Modified: 2026-02-11T22:33:00-05:00 | Author: Gemini (Antigravity) | Change: Add #slate-dashboard channel for live SLATE preview
+            {
+                "name": "slate-dashboard",
+                "topic": "Live SLATE dashboard preview — system health, GPU stats, pipeline status (bot-managed)",
                 "type": "text",
                 "read_only": True,
                 "min_tier": 0,
@@ -374,7 +392,7 @@ class ServerStructureBuilder:
             if name in existing_roles:
                 self.roles[name] = existing_roles[name]
                 report["roles_existing"].append(name)
-                logger.info(f"Role exists: {name}")
+                logger.info("Role exists: %s", name)
                 continue
 
             try:
@@ -388,10 +406,10 @@ class ServerStructureBuilder:
                 )
                 self.roles[name] = role
                 report["roles_created"].append(name)
-                logger.info(f"Created role: {name}")
+                logger.info("Created role: %s", name)
             except Exception as e:
                 report["errors"].append(f"Role {name}: {e}")
-                logger.error(f"Failed to create role {name}: {e}")
+                logger.error("Failed to create role %s: %s", name, e)
 
     async def _create_channels(self, report: dict):
         """Create categories and channels with permission overwrites."""
@@ -585,8 +603,7 @@ class ServerStructureBuilder:
                             logger.info("Welcome embed already posted")
                             return
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         embeds = build_welcome_embeds()
         try:
             for embed in embeds:
@@ -610,8 +627,7 @@ class ServerStructureBuilder:
                             logger.info("Rules already posted")
                             return
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         embeds = build_rules_embeds()
         try:
             for embed in embeds:
@@ -935,7 +951,8 @@ class AgenticSupport:
     and respond to community questions within SLATE project scope.
     """
 
-    OLLAMA_URL = "http://127.0.0.1:11434"
+    # Modified: 2026-02-12T00:20:00Z | Author: Claude Opus 4.6 | Change: Read OLLAMA_HOST from env for Docker compatibility
+    OLLAMA_URL = f"http://{os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')}"
     MODEL = "mistral-nemo"
     MAX_RESPONSE_LENGTH = 1500
 
@@ -1138,8 +1155,7 @@ class AgenticSupport:
                     )
                     return self._available
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         self._available = False
         return False
 
@@ -1166,6 +1182,8 @@ class AgenticSupport:
                     "temperature": 0.3,
                     "top_p": 0.9,
                     "num_predict": 500,
+                    "num_gpu": 999,
+                    "num_ctx": 16384,
                 },
             }
 
@@ -1254,6 +1272,8 @@ class AgenticSupport:
                     "temperature": 0.3,
                     "top_p": 0.9,
                     "num_predict": 500,
+                    "num_gpu": 999,
+                    "num_ctx": 16384,
                 },
             }
 
@@ -1357,6 +1377,8 @@ class AgenticSupport:
                     "temperature": 0.3,
                     "top_p": 0.9,
                     "num_predict": 700,  # More tokens for detailed responses
+                    "num_gpu": 999,
+                    "num_ctx": 16384,
                 },
             }
 
@@ -1454,6 +1476,8 @@ class AgenticSupport:
                     "temperature": 0.4,
                     "top_p": 0.9,
                     "num_predict": 600,
+                    "num_gpu": 999,
+                    "num_ctx": 16384,
                 },
             }
 
@@ -1520,7 +1544,7 @@ class AgenticSupport:
                 "model": self.MODEL,
                 "messages": messages,
                 "stream": False,
-                "options": {"temperature": 0.3, "num_predict": 700},
+                "options": {"temperature": 0.3, "num_predict": 700, "num_gpu": 999, "num_ctx": 16384},
             }
 
             data = json.dumps(payload).encode("utf-8")
@@ -1586,7 +1610,7 @@ class AgenticSupport:
                 "model": self.MODEL,
                 "messages": messages,
                 "stream": False,
-                "options": {"temperature": 0.3, "num_predict": 500},
+                "options": {"temperature": 0.3, "num_predict": 500, "num_gpu": 999, "num_ctx": 16384},
             }
 
             data = json.dumps(payload).encode("utf-8")

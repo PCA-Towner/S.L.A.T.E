@@ -9,6 +9,7 @@ and listener process.
 Modified: 2026-02-07T01:41:00Z | Author: COPILOT | Change: Initial implementation of real multi-runner system
 """
 
+import logging
 import json
 import subprocess
 import time
@@ -198,7 +199,7 @@ class RealMultiRunnerManager:
                     except ValueError:
                         pass
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return pids
 
     # ─── Runner Lifecycle ────────────────────────────────────────────

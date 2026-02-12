@@ -4,7 +4,6 @@ from pathlib import Path
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(WORKSPACE_ROOT))
 
-import pytest  # noqa: E402
 from slate_web.components import (  # noqa: E402
     DevCycleRingGenerator,
     LearningPanelGenerator,

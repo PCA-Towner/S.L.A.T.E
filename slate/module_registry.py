@@ -3,6 +3,7 @@
 # CELL: module_registry [python]
 # Author: COPILOT | Created: 2026-02-07T06:00:00Z
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Initial creation - hot-reload module registry
+# Modified: 2026-02-11T18:15:00Z | Author: COPILOT | Change: Fix HIGH log injection — sanitize module_name in log messages
 # Purpose: Thread-safe module registry with importlib.reload for dev hot-reloading
 # ═══════════════════════════════════════════════════════════════════════════════
 """
@@ -20,6 +21,7 @@ Features:
 Security:
 - No eval/exec — uses importlib only
 - Local-only operation, no network side-effects from reload itself
+- Log injection prevention: module names sanitized before logging
 
 Usage:
     from slate.module_registry import ModuleRegistry
@@ -48,6 +50,20 @@ from typing import Any, Callable, Dict, List, Optional
 logger = logging.getLogger("slate.module_registry")
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
+
+# Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/log-injection — inline .replace() for CodeQL recognition
+# Log injection prevention: strip control characters from user-provided strings
+_LOG_SANITIZE_RE = __import__("re").compile(r'[\r\n\x00-\x1f\x7f-\x9f]')
+
+
+def _sanitize_log(value: str) -> str:
+    """Sanitize a value for safe log output — strips newlines and control chars.
+
+    Note: For CodeQL compatibility, callers should ALSO apply inline .replace()
+    because CodeQL's static analysis cannot verify custom sanitizer functions.
+    """
+    sanitized: str = _LOG_SANITIZE_RE.sub('_', str(value)[:256])
+    return sanitized
 
 # Ensure workspace root is in path for module imports
 if str(WORKSPACE_ROOT) not in sys.path:
@@ -114,10 +130,10 @@ class ModuleRegistry:
                     module=mod,
                     file_path=file_path,
                 )
-                logger.info("Registered module: %s", module_name)
+                logger.info("Registered module: %s", str(module_name).replace("\n", "").replace("\r", ""))
                 return True
             except Exception as e:
-                logger.error("Failed to register %s: %s", module_name, e)
+                logger.error("Failed to register %s: %s", str(module_name).replace("\n", "").replace("\r", ""), e)
                 return False
 
     def unregister(self, module_name: str) -> bool:
@@ -185,14 +201,14 @@ class ModuleRegistry:
                     duration_ms=round(duration, 2),
                 )
                 self._append_history(record)
-                logger.info("Reloaded %s in %.1fms", module_name, duration)
+                logger.info("Reloaded %s in %.1fms", str(module_name).replace("\n", "").replace("\r", ""), duration)
 
                 # Fire callbacks
                 for cb in self._callbacks:
                     try:
                         cb(module_name, True, None)
                     except Exception as cb_err:
-                        logger.warning("Callback error for %s: %s", module_name, cb_err)
+                        logger.warning("Callback error for %s: %s", str(module_name).replace("\n", "").replace("\r", ""), cb_err)
 
                 return record
 
@@ -207,14 +223,13 @@ class ModuleRegistry:
                     duration_ms=round(duration, 2),
                 )
                 self._append_history(record)
-                logger.error("Failed to reload %s: %s", module_name, error_msg)
+                logger.error("Failed to reload %s: %s", str(module_name).replace("\n", "").replace("\r", ""), error_msg)
 
                 for cb in self._callbacks:
                     try:
                         cb(module_name, False, error_msg)
                     except Exception:
-                        pass
-
+                        logging.debug("Suppressed exception", exc_info=True)
                 return record
 
     def reload_all(self, force: bool = False) -> List[ReloadRecord]:

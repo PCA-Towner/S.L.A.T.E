@@ -4,6 +4,8 @@
 SLATE Setup Validator
 ======================
 Comprehensive pre-flight and post-install validation for SLATE installations.
+logger = logging.getLogger(__name__)
+
 Checks all prerequisites, validates configuration, and reports readiness.
 
 Checks:
@@ -30,6 +32,7 @@ Usage:
     python slate/slate_setup_validator.py --category gpu    # Check specific category
 """
 
+import logging
 import argparse
 import json
 import platform
@@ -44,6 +47,7 @@ from typing import Any
 # Modified: 2026-02-09T23:30:00Z | Author: COPILOT | Change: Initial setup validator
 
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
+logger = logging.getLogger(__name__)
 
 
 def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
@@ -54,7 +58,8 @@ def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
             cwd=str(WORKSPACE_ROOT), encoding="utf-8", errors="replace",
         )
     except (subprocess.TimeoutExpired, FileNotFoundError, Exception) as e:
-        return subprocess.CompletedProcess(cmd, 1, "", str(e))
+        logger.exception("Unhandled error")
+        return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
 
 
 class CheckResult:
@@ -473,8 +478,7 @@ class SlateSetupValidator:
                             if "host=" in stripped or ("bind" in stripped.lower() and "(" in stripped):
                                 unsafe_files.append(f"{py_file.name}:{i}")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         if unsafe_files:
             c.fail(
                 f"Potential unsafe bindings in: {', '.join(unsafe_files[:5])}",
@@ -549,7 +553,7 @@ class SlateSetupValidator:
             "checks": [r.to_dict() for r in self.results],
         }
 
-    def print_report(self, report: dict):
+    def print_report(self, report: dict) -> None:
         """Print a human-readable validation report."""
         print()
         print("═" * 64)
@@ -558,17 +562,17 @@ class SlateSetupValidator:
 
         for check in report["checks"]:
             icon = "✓" if check["passed"] else ("✗" if check["required"] else "ℹ")
-            req = "" if check["required"] else " (optional)"
-            print(f"  {icon} {check['name']}: {check['message']}{req}")
+            req_label = "" if check["required"] else " (optional)"
+            print(f"  {icon} {check['name']}: {check['message']}{req_label}")
             if not check["passed"] and check.get("fix"):
                 print(f"      Fix: {check['fix']}")
 
         print()
-        req = report["required"]
-        opt = report["optional"]
+        req_stats: dict = report["required"]
+        opt_stats: dict = report["optional"]
         ready = report["ready"]
-        print(f"  Required: {req['passed']}/{req['total']} passed")
-        print(f"  Optional: {opt['passed']}/{opt['total']} passed")
+        print(f"  Required: {req_stats['passed']}/{req_stats['total']} passed")
+        print(f"  Optional: {opt_stats['passed']}/{opt_stats['total']} passed")
         print()
         if ready:
             print("  ✓ SLATE is ready to use!")

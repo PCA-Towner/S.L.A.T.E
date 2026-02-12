@@ -278,6 +278,70 @@ jobs:
           }
         shell: pwsh
 
+      # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Add post-training model quality validation
+      - name: Post-Training Quality Validation
+        if: steps.train.outputs.training_completed == 'True' && steps.ollama.outputs.available == 'True'
+        continue-on-error: true
+        run: |
+          Write-Host ""
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host "  Post-Training Quality Validation"
+          Write-Host "═══════════════════════════════════════════════════════════════"
+          Write-Host ""
+
+          python -c @"
+          import json, urllib.request, sys
+
+          # Test each SLATE model after training
+          MODELS = {
+              'slate-fast': {'min_tps': 200, 'test_prompt': 'Classify: bug or feature'},
+              'slate-coder': {'min_tps': 50, 'test_prompt': 'def fibonacci(n):'},
+              'slate-planner': {'min_tps': 80, 'test_prompt': 'Plan: deploy web app'},
+          }
+
+          passed = 0
+          total = len(MODELS)
+
+          for model, config in MODELS.items():
+              try:
+                  payload = json.dumps({
+                      'model': model,
+                      'prompt': config['test_prompt'],
+                      'stream': False,
+                      'options': {'num_predict': 50, 'temperature': 0.0}
+                  }).encode()
+                  req = urllib.request.Request(
+                      'http://127.0.0.1:11434/api/generate',
+                      data=payload,
+                      headers={'Content-Type': 'application/json'}
+                  )
+                  resp = urllib.request.urlopen(req, timeout=30)
+                  data = json.loads(resp.read())
+                  tok_s = data.get('eval_count', 0) / max(data.get('eval_duration', 1) / 1e9, 0.001)
+                  response_len = len(data.get('response', ''))
+
+                  speed_ok = tok_s >= config['min_tps']
+                  response_ok = response_len > 10  # Must produce non-trivial output
+
+                  if speed_ok and response_ok:
+                      passed += 1
+                      print(f'  PASS  {model}: {tok_s:.0f} tok/s, {response_len} chars')
+                  else:
+                      reasons = []
+                      if not speed_ok:
+                          reasons.append(f'slow: {tok_s:.0f} < {config["min_tps"]} tok/s')
+                      if not response_ok:
+                          reasons.append(f'empty response ({response_len} chars)')
+                      print(f'  WARN  {model}: {", ".join(reasons)}')
+              except Exception as e:
+                  print(f'  FAIL  {model}: {e}')
+
+          print(f'\nPost-training validation: {passed}/{total} models passed')
+          if passed < total:
+              print('::warning::Some models may have degraded after training')
+          "@
+        shell: pwsh
+
       - name: Commit Documentation Updates
         if: steps.docs.outputs.has_changes == 'true'
         run: |

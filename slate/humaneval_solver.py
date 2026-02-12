@@ -1169,7 +1169,7 @@ SOLUTIONS = {
             if day > 29:
                 return False
         return True
-    except:
+    except Exception:
         return False
 """,
 

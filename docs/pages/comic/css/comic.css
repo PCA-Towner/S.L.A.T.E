@@ -23,16 +23,18 @@
     --comic-red: #EF4444;
 
     /* Character Colors */
-    --char-elara: #D4A27A;
-    --char-sage: #98C1D9;
-    --char-alchemist: #22C55E;
-    --char-tinker: #EF4444;
+    --char-boy: #D4A27A;
+    --char-grandmother: #98C1D9;
+    --char-farrier: #22C55E;
+    --char-priest: #E8A84C;
+    --char-soldier: #EF4444;
+    --char-squire: #6B7280;
 
-    /* Fonts */
-    --font-display: 'Cinzel', 'Georgia', serif;
-    --font-body: 'Inter', system-ui, sans-serif;
-    --font-dialogue: 'Merriweather', 'Georgia', serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    /* Fonts — system stack only, no external CDN */
+    --font-display: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-dialogue: 'Georgia', 'Times New Roman', serif;
+    --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
 
     /* Motion */
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -315,18 +317,18 @@ body.comic-body {
     right: 0;
 }
 
-/* ── Narration Box ─────────────────────────────────────────────────── */
+/* ── Narration Box (Clinical Omniscient Voice) ────────────────────── */
 .comic-narration {
-    font-family: var(--font-dialogue);
+    font-family: 'Georgia', 'Times New Roman', serif;
     font-size: 15px;
     line-height: 1.85;
     color: var(--comic-narration);
-    font-style: italic;
+    font-style: normal;
     padding: 20px 24px;
     margin: 0 0 16px 0;
     background: rgba(26, 24, 22, 0.75);
     backdrop-filter: blur(8px);
-    border-left: 3px solid var(--comic-copper);
+    border-left: 2px solid rgba(107, 101, 96, 0.4);
     border-radius: 0 8px 8px 0;
 }
 
@@ -413,37 +415,18 @@ body.comic-body {
 }
 
 /* Character-specific colors */
-.comic-speech.char-elara .comic-speech-icon {
-    border-color: var(--char-elara);
-}
-
-.comic-speech.char-elara .comic-speech-name {
-    color: var(--char-elara);
-}
-
-.comic-speech.char-sage .comic-speech-icon {
-    border-color: var(--char-sage);
-}
-
-.comic-speech.char-sage .comic-speech-name {
-    color: var(--char-sage);
-}
-
-.comic-speech.char-alchemist .comic-speech-icon {
-    border-color: var(--char-alchemist);
-}
-
-.comic-speech.char-alchemist .comic-speech-name {
-    color: var(--char-alchemist);
-}
-
-.comic-speech.char-tinker .comic-speech-icon {
-    border-color: var(--char-tinker);
-}
-
-.comic-speech.char-tinker .comic-speech-name {
-    color: var(--char-tinker);
-}
+.comic-speech.char-boy .comic-speech-icon { border-color: var(--char-boy); }
+.comic-speech.char-boy .comic-speech-name { color: var(--char-boy); }
+.comic-speech.char-grandmother .comic-speech-icon { border-color: var(--char-grandmother); }
+.comic-speech.char-grandmother .comic-speech-name { color: var(--char-grandmother); }
+.comic-speech.char-farrier .comic-speech-icon { border-color: var(--char-farrier); }
+.comic-speech.char-farrier .comic-speech-name { color: var(--char-farrier); }
+.comic-speech.char-priest .comic-speech-icon { border-color: var(--char-priest); }
+.comic-speech.char-priest .comic-speech-name { color: var(--char-priest); }
+.comic-speech.char-soldier .comic-speech-icon { border-color: var(--char-soldier); }
+.comic-speech.char-soldier .comic-speech-name { color: var(--char-soldier); }
+.comic-speech.char-squire .comic-speech-icon { border-color: var(--char-squire); }
+.comic-speech.char-squire .comic-speech-name { color: var(--char-squire); }
 
 /* ── Branch Decision Point ─────────────────────────────────────────── */
 .comic-branch {
@@ -973,4 +956,220 @@ body.comic-body {
     .comic-chapter-title {
         font-size: 1.5rem;
     }
+
+    .horse-tracker {
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .horse-slot svg {
+        width: 28px;
+        height: 22px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HORSE TRACKER — Appears after 2nd death, fades horses as people die
+   ═══════════════════════════════════════════════════════════════════════ */
+.horse-tracker {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 800;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px 24px;
+    background: rgba(10, 9, 8, 0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(184, 90, 60, 0.1);
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    pointer-events: none;
+}
+
+.horse-tracker.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.horse-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 1.2s var(--ease-out), filter 1.2s var(--ease-out);
+}
+
+.horse-slot.lost {
+    opacity: 0.15;
+    filter: grayscale(1) blur(1px);
+}
+
+.horse-slot svg {
+    width: 36px;
+    height: 28px;
+    fill: var(--comic-copper);
+    transition: fill 1.2s, opacity 1.2s;
+}
+
+.horse-slot.lost svg {
+    fill: #3A3835;
+}
+
+.horse-slot-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--comic-text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: center;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   INTERNAL RESPONSE BRANCHES — Subtler than action branches
+   ═══════════════════════════════════════════════════════════════════════ */
+.comic-branch[data-type="internal_response"] {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    padding: 24px 0;
+    max-width: 700px;
+    margin: 24px auto;
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-prompt {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--comic-text-dim);
+    margin-bottom: 16px;
+    text-align: left;
+    border-left: 2px solid rgba(107, 101, 96, 0.3);
+    padding-left: 20px;
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-options {
+    max-width: 100%;
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-btn {
+    background: transparent;
+    border: 1px solid rgba(107, 101, 96, 0.15);
+    padding: 16px 20px;
+    border-radius: 4px;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--comic-narration);
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-btn::before {
+    background: rgba(107, 101, 96, 0.5);
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-btn:hover {
+    background: rgba(107, 101, 96, 0.06);
+    border-color: rgba(107, 101, 96, 0.3);
+    transform: none;
+    box-shadow: none;
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-btn-text {
+    font-weight: 400;
+    font-style: normal;
+}
+
+.comic-branch[data-type="internal_response"] .comic-branch-btn-consequence {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(107, 101, 96, 0.6);
+    font-style: normal;
+    margin-top: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   NEW FX OVERLAYS — Medieval scenes
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Hearth glow (Rembrandt firelit) */
+.comic-fx-hearth {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+        ellipse at 30% 80%,
+        rgba(232, 168, 76, 0.06) 0%,
+        transparent 60%
+    );
+    animation: hearth-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes hearth-glow {
+    0% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+/* Stable warmth (Da Vinci) */
+.comic-fx-stable {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(180deg,
+        rgba(139, 111, 92, 0.03) 0%,
+        rgba(232, 168, 76, 0.04) 100%
+    );
+}
+
+/* Churchyard fog (Turner) */
+.comic-fx-churchyard {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(90deg,
+        rgba(152, 193, 217, 0.04) 0%,
+        rgba(152, 193, 217, 0.07) 50%,
+        rgba(152, 193, 217, 0.04) 100%
+    );
+    background-size: 200% 100%;
+    animation: fog-drift 16s ease-in-out infinite;
+}
+
+/* Training yard impact (Stan Lee) */
+.comic-fx-training {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    animation: combat-flash 3s ease-in-out infinite;
+}
+
+/* Death fade (Amano ethereal) */
+.comic-fx-death_fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(152, 193, 217, 0.05) 0%,
+        transparent 70%
+    );
+    animation: death-shimmer 6s ease-in-out infinite;
+}
+
+@keyframes death-shimmer {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
 }

@@ -15,8 +15,7 @@ Features:
 """
 
 from dataclasses import dataclass
-from typing import List, Optional, Dict, Any
-
+from typing import Optional, Dict, List
 
 # Achievement icons (inline SVG paths)
 ACHIEVEMENT_ICONS = {
@@ -42,7 +41,6 @@ TIER_COLORS = {
     "mastery": "#D4A054",      # Gold amber
 }
 
-
 @dataclass
 class LearningPanelConfig:
     """Configuration for the learning panel."""
@@ -52,7 +50,6 @@ class LearningPanelConfig:
     show_achievements: bool = True
     show_streak: bool = True
     animation_enabled: bool = True
-
 
 class LearningPanelGenerator:
     """
@@ -845,9 +842,7 @@ document.head.appendChild(toastStyle);
         html.append('</div>')
         return '\n'.join(html)
 
-
 # ── Factory Function ────────────────────────────────────────────────────────
-
 
 def generate_learning_panel(
     current_step: Optional[Dict] = None,
@@ -859,9 +854,7 @@ def generate_learning_panel(
     generator = LearningPanelGenerator(config)
     return generator.generate_html_component(current_step, progress, achievements)
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 def main():
     """CLI to generate and preview the learning panel."""
@@ -922,7 +915,6 @@ def main():
         print(f"Generated: {args.output}")
     else:
         print(output)
-
 
 if __name__ == "__main__":
     main()

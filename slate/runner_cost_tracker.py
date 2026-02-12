@@ -11,6 +11,7 @@ Usage:
     python slate/runner_cost_tracker.py --savings          # Show savings from self-hosted
 """
 
+import logging
 import argparse
 import csv
 import json
@@ -115,7 +116,7 @@ def get_run_jobs(run_id: int) -> list:
         if result.returncode == 0:
             return json.loads(result.stdout)
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return []
 
 

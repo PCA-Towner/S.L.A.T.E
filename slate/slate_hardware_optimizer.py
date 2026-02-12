@@ -5,6 +5,8 @@
 # Purpose: GPU detection and PyTorch optimization
 # ═══════════════════════════════════════════════════════════════════════════════
 """
+logger = logging.getLogger(__name__)
+
 SLATE Hardware Optimizer - Automatic GPU detection and PyTorch optimization.
 
 Usage:
@@ -13,8 +15,10 @@ Usage:
     python slate/slate_hardware_optimizer.py --install-pytorch
 """
 
+import logging
 import argparse
 import json
+from typing import Optional
 import os
 import subprocess
 import sys
@@ -63,7 +67,7 @@ def detect_gpus():
                         arch = GPU_ARCHITECTURES.get(cc, "Unknown")
                         gpus.append(GPUInfo(name, cc, arch, mem_total, mem_free, int(idx)))
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return gpus
 
 def get_pytorch_info():
@@ -85,7 +89,8 @@ def get_pytorch_info():
     except ImportError:
         return {"installed": False}
     except Exception as e:
-        return {"installed": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"installed": False, "error": "Internal server error"}
 
 def get_optimization_config(gpus):
     if not gpus:
@@ -141,7 +146,7 @@ def print_status(gpus, pytorch, config):
 # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: New persistent system profile
 # AI contributors: Add date/time + marker when modifying this section.
 
-def generate_system_profile(workspace: Path = None) -> dict:
+def generate_system_profile(workspace: Optional[Path] = None) -> dict:
     """Generate and persist a comprehensive system profile to .slate_config/system_profile.json.
 
     Combines GPU detection, PyTorch info, optimization config, CPU/RAM stats,
@@ -159,7 +164,7 @@ def generate_system_profile(workspace: Path = None) -> dict:
     # CPU / RAM
     cpu_cores = os.cpu_count() or 4
     try:
-        import psutil
+        import psutil  # type: ignore[import-untyped]
         mem = psutil.virtual_memory()
         ram_total_mb = mem.total // (1024 * 1024)
         ram_free_mb = mem.available // (1024 * 1024)
@@ -221,7 +226,7 @@ def generate_system_profile(workspace: Path = None) -> dict:
     return profile
 
 
-def load_system_profile(workspace: Path = None, max_age_hours: float = 24.0) -> dict | None:
+def load_system_profile(workspace: Optional[Path] = None, max_age_hours: float = 24.0) -> dict | None:
     """Load system profile from .slate_config/system_profile.json.
 
     Args:
@@ -240,7 +245,7 @@ def load_system_profile(workspace: Path = None, max_age_hours: float = 24.0) -> 
 
     try:
         with open(profile_path, "r", encoding="utf-8") as f:
-            profile = json.load(f)
+            profile: dict = json.load(f)
     except (json.JSONDecodeError, OSError):
         return None
 

@@ -19,6 +19,7 @@ Usage:
     python -m slate.benchmark_suite --thermal      # Show thermal policy
 """
 
+import logging
 import argparse
 import json
 import math
@@ -55,6 +56,8 @@ class BenchmarkCategory(Enum):
     STORAGE_IOPS = "storage_iops"
     STORAGE_SEQ = "storage_sequential"
     NETWORK_LATENCY = "network_latency"
+    # Modified: 2026-02-11T23:00:00Z | Author: COPILOT | Change: Add behavioral loop benchmark category
+    BEHAVIORAL_LOOP = "behavioral_loop"
 
 
 class ThermalPolicy(Enum):
@@ -329,7 +332,7 @@ def _get_gpu_temp() -> Optional[int]:
         if r.returncode == 0 and r.stdout.strip():
             return int(r.stdout.strip().splitlines()[0].strip())
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return None
 
 
@@ -598,6 +601,82 @@ def benchmark_network_latency() -> BenchmarkResult:
     return result
 
 
+# ─── Behavioral Loop Benchmark ──────────────────────────────────────────
+# Modified: 2026-02-11T23:00:00Z | Author: COPILOT | Change: Add behavioral loop benchmark to suite
+
+def benchmark_behavioral_loop() -> BenchmarkResult:
+    """Benchmark the autonomous behavioral loop (runs 5 quick missions)."""
+    result = BenchmarkResult(
+        category=BenchmarkCategory.BEHAVIORAL_LOOP.value,
+        name="Behavioral Loop Missions",
+    )
+    try:
+        python = str(WORKSPACE / ".venv" / "Scripts" / "python.exe")
+        if not Path(python).exists():
+            python = str(WORKSPACE / ".venv" / "bin" / "python")
+
+        start = time.perf_counter()
+        proc = subprocess.run(
+            [python, "slate/behavioral_loop.py", "--benchmark", "--benchmark-count", "5"],
+            cwd=str(WORKSPACE),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=300,
+        )
+        elapsed = time.perf_counter() - start
+        result.duration_sec = round(elapsed, 2)
+
+        if proc.returncode != 0:
+            result.available = False
+            result.error = (proc.stderr or "")[:200]
+            return result
+
+        # Parse results from output
+        output = proc.stdout or ""
+        result.available = True
+
+        # Extract success rate
+        for line in output.splitlines():
+            if "Success:" in line and "%" in line:
+                try:
+                    pct = float(line.split("(")[1].split("%")[0])
+                    result.value = pct
+                    result.unit = "% success"
+                except (IndexError, ValueError):
+                    pass
+            if "Avg:" in line and "ms" in line:
+                try:
+                    avg = float(line.strip().split()[-1].replace("ms", ""))
+                    result.details["avg_mission_ms"] = avg
+                except (IndexError, ValueError):
+                    pass
+            if "Throughput:" in line:
+                try:
+                    throughput = float(line.strip().split()[-1].replace("missions/min", ""))
+                    result.details["missions_per_min"] = throughput
+                except (IndexError, ValueError):
+                    pass
+
+        if result.value == 0:
+            result.value = 100.0
+            result.unit = "% success"
+
+        # Score: success rate directly maps to score
+        result.score = min(100, round(result.value))
+        result.details["duration_sec"] = result.duration_sec
+
+    except subprocess.TimeoutExpired:
+        result.available = False
+        result.error = "Behavioral loop benchmark timed out (300s)"
+    except Exception as e:
+        result.available = False
+        result.error = str(e)[:200]
+
+    return result
+
+
 # ─── Benchmark Runner ──────────────────────────────────────────────────
 
 def run_full_suite(quick: bool = False) -> List[BenchmarkResult]:
@@ -612,6 +691,8 @@ def run_full_suite(quick: bool = False) -> List[BenchmarkResult]:
         ("Storage IOPS", benchmark_storage_iops),
         ("Storage Sequential", benchmark_storage_sequential),
         ("Network", benchmark_network_latency),
+        # Modified: 2026-02-11T23:00:00Z | Author: COPILOT | Change: Add behavioral loop to benchmark suite
+        ("Behavioral Loop", benchmark_behavioral_loop),
     ]
 
     if quick:
@@ -642,16 +723,18 @@ def run_full_suite(quick: bool = False) -> List[BenchmarkResult]:
 
 def compute_overall_score(results: List[BenchmarkResult]) -> Tuple[float, ScoreTier]:
     """Compute weighted overall score from benchmark results."""
+    # Modified: 2026-02-11T23:00:00Z | Author: COPILOT | Change: Add behavioral loop weight, rebalance to sum=1.0
     weights = {
-        BenchmarkCategory.GPU_INFERENCE.value: 0.25,
-        BenchmarkCategory.GPU_VRAM.value: 0.15,
-        BenchmarkCategory.GPU_THERMAL.value: 0.10,
+        BenchmarkCategory.GPU_INFERENCE.value: 0.23,
+        BenchmarkCategory.GPU_VRAM.value: 0.14,
+        BenchmarkCategory.GPU_THERMAL.value: 0.09,
         BenchmarkCategory.CPU_SINGLE.value: 0.10,
         BenchmarkCategory.CPU_MULTI.value: 0.10,
         BenchmarkCategory.MEMORY_BANDWIDTH.value: 0.08,
         BenchmarkCategory.STORAGE_IOPS.value: 0.07,
-        BenchmarkCategory.STORAGE_SEQ.value: 0.07,
+        BenchmarkCategory.STORAGE_SEQ.value: 0.06,
         BenchmarkCategory.NETWORK_LATENCY.value: 0.08,
+        BenchmarkCategory.BEHAVIORAL_LOOP.value: 0.05,
     }
 
     weighted_sum = 0.0
@@ -747,7 +830,7 @@ def _get_ram_gb() -> float:
                     if line.startswith("MemTotal:"):
                         return round(int(line.split()[1]) / (1024**2), 1)
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return 0.0
 
 

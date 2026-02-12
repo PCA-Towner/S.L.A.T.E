@@ -14,6 +14,8 @@ Provides:
 Integrates with ClaudeCodeManager hooks for automatic event capture.
 """
 
+from __future__ import annotations
+
 import asyncio
 import json
 import logging
@@ -23,7 +25,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Optional
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from slate.claude_code_manager import HookResult
+from typing import Any, Callable, Optional
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -344,7 +350,8 @@ class ClaudeFeedbackLayer:
             session_id=session_id,
         ))
 
-        logger.info(f"Started tracking session: {session_id}")
+        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/log-injection — sanitize session_id in log output
+        logger.info("Started tracking session: %s", str(session_id).replace("\n", "").replace("\r", ""))
         return stats
 
     async def end_session(self, session_id: str) -> Optional[SessionStats]:
@@ -361,7 +368,7 @@ class ClaudeFeedbackLayer:
             if event.session_id == session_id:
                 session_tools[event.tool_name] += 1
         if session_tools:
-            stats.most_used_tool = max(session_tools, key=session_tools.get)
+            stats.most_used_tool = max(session_tools, key=lambda k: session_tools[k])
 
         # Generate session insights
         await self._generate_session_insights(session_id)
@@ -373,7 +380,8 @@ class ClaudeFeedbackLayer:
             session_id=session_id,
         ))
 
-        logger.info(f"Ended session: {session_id}")
+        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/log-injection — sanitize session_id in log output
+        logger.info("Ended session: %s", str(session_id).replace("\n", "").replace("\r", ""))
         return stats
 
     def get_session_stats(self, session_id: str) -> Optional[SessionStats]:
@@ -513,7 +521,7 @@ class ClaudeFeedbackLayer:
 
     async def _detect_tool_preferences(self) -> list[PatternInsight]:
         """Detect tool usage preferences."""
-        patterns = []
+        patterns: list[PatternInsight] = []
 
         total_uses = sum(self._tool_counts.values())
         if total_uses < 10:
@@ -543,7 +551,7 @@ class ClaudeFeedbackLayer:
 
     async def generate_insights(self) -> list[dict]:
         """Generate AI-powered insights from patterns using Ollama."""
-        insights = []
+        insights: list[dict[str, Any]] = []
 
         # Get recent patterns
         patterns = self.get_patterns()
@@ -617,7 +625,8 @@ Focus on efficiency, error reduction, or better tool usage."""
                 ) as response:
                     if response.status == 200:
                         data = await response.json()
-                        return data.get("response", "").strip()
+                        result: str = data.get("response", "").strip()
+                        return result
         except Exception as e:
             logger.debug(f"Ollama query failed: {e}")
 
@@ -679,13 +688,13 @@ Focus on efficiency, error reduction, or better tool usage."""
 
         # Try AI-powered recovery suggestion
         try:
-            recovery = await self._query_ollama_for_recovery(error, context)
-            if recovery:
+            ai_recovery: str | None = await self._query_ollama_for_recovery(error, context)
+            if ai_recovery is not None:
                 await self._broadcast(FeedbackEvent(
                     event_type=EventType.RECOVERY_SUGGESTED,
-                    payload={"error": error, "suggestion": recovery},
+                    payload={"error": error, "suggestion": ai_recovery},
                 ))
-                return recovery
+                return ai_recovery
         except Exception as e:
             logger.debug(f"AI recovery suggestion failed: {e}")
 
@@ -724,10 +733,10 @@ Focus on the most likely fix."""
                 ) as response:
                     if response.status == 200:
                         data = await response.json()
-                        return data.get("response", "").strip()
+                        result_str: str = data.get("response", "").strip()
+                        return result_str
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     # ── WebSocket Broadcasting ──────────────────────────────────────────────

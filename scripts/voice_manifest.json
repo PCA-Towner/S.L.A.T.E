@@ -1,0 +1,151 @@
+{
+    "meta": {
+        "generated_by": "generate_voices.py",
+        "service": "Google Cloud Text-to-Speech",
+        "cost": "$0 (free tier: 1M chars/month Neural2)",
+        "total_chars": 0,
+        "note": "Run scripts/generate_voices.py to populate assets/voice/. Only regenerate if text changes."
+    },
+    "voices": [
+        {
+            "id": "slate_onboard_p1_0",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Initializing S.L.A.T.E...",
+            "output": "assets/voice/slate_onboard_p1_0.mp3"
+        },
+        {
+            "id": "slate_onboard_p1_1",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Synchronized Living Architecture for Transformation and Evolution",
+            "output": "assets/voice/slate_onboard_p1_1.mp3"
+        },
+        {
+            "id": "slate_onboard_p1_2",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Welcome. Your AI orchestration system is powering up.",
+            "output": "assets/voice/slate_onboard_p1_2.mp3"
+        },
+        {
+            "id": "slate_onboard_p2_0",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Scanning your system capabilities...",
+            "output": "assets/voice/slate_onboard_p2_0.mp3"
+        },
+        {
+            "id": "slate_onboard_p2_1",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "GPU detected. CPU threads mapped. Storage analyzed.",
+            "output": "assets/voice/slate_onboard_p2_1.mp3"
+        },
+        {
+            "id": "slate_onboard_p2_2",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "System profile generated. You have excellent hardware.",
+            "output": "assets/voice/slate_onboard_p2_2.mp3"
+        },
+        {
+            "id": "slate_onboard_p3_0",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "How will you use SLATE?",
+            "output": "assets/voice/slate_onboard_p3_0.mp3"
+        },
+        {
+            "id": "slate_onboard_p4_0",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Choose which systems to activate. Each one adds new capabilities.",
+            "output": "assets/voice/slate_onboard_p4_0.mp3"
+        },
+        {
+            "id": "slate_onboard_p5_0",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "All systems configured. Your SLATE is ready.",
+            "output": "assets/voice/slate_onboard_p5_0.mp3"
+        },
+        {
+            "id": "slate_onboard_p5_1",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Welcome aboard. Let the quest begin.",
+            "output": "assets/voice/slate_onboard_p5_1.mp3"
+        },
+        {
+            "id": "sage_welcome",
+            "speaker": "Sage",
+            "voice": "en-GB-Neural2-B",
+            "text": "Welcome, learner. Let me show you how artificial intelligence actually works.",
+            "output": "assets/voice/sage_welcome.mp3"
+        },
+        {
+            "id": "sage_quest_complete",
+            "speaker": "Sage",
+            "voice": "en-GB-Neural2-B",
+            "text": "Excellent work. You've completed the AI Fundamentals quest line.",
+            "output": "assets/voice/sage_quest_complete.mp3"
+        },
+        {
+            "id": "whisper_welcome",
+            "speaker": "Whisper",
+            "voice": "en-US-Neural2-F",
+            "text": "Hey there! Ready to learn the art of crafting perfect prompts?",
+            "output": "assets/voice/whisper_welcome.mp3"
+        },
+        {
+            "id": "whisper_quest_complete",
+            "speaker": "Whisper",
+            "voice": "en-US-Neural2-F",
+            "text": "You're officially a Prompt Master now. Great job!",
+            "output": "assets/voice/whisper_quest_complete.mp3"
+        },
+        {
+            "id": "forge_welcome",
+            "speaker": "Forge",
+            "voice": "en-AU-Neural2-B",
+            "text": "G'day! Let's get your hands dirty with SLATE's workflow systems.",
+            "output": "assets/voice/forge_welcome.mp3"
+        },
+        {
+            "id": "forge_quest_complete",
+            "speaker": "Forge",
+            "voice": "en-AU-Neural2-B",
+            "text": "That's it, you're a proper SLATE Architect now. Well done, mate.",
+            "output": "assets/voice/forge_quest_complete.mp3"
+        },
+        {
+            "id": "guardian_welcome",
+            "speaker": "Guardian",
+            "voice": "en-US-Neural2-A",
+            "text": "Security isn't optional. Let me show you how SLATE keeps everything safe.",
+            "output": "assets/voice/guardian_welcome.mp3"
+        },
+        {
+            "id": "guardian_quest_complete",
+            "speaker": "Guardian",
+            "voice": "en-US-Neural2-A",
+            "text": "You've earned the Guardian badge. The system is safer because of you.",
+            "output": "assets/voice/guardian_quest_complete.mp3"
+        },
+        {
+            "id": "slate_achievement",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Achievement unlocked!",
+            "output": "assets/voice/slate_achievement.mp3"
+        },
+        {
+            "id": "slate_level_up",
+            "speaker": "SLATE",
+            "voice": "en-US-Neural2-D",
+            "text": "Level up! You're getting stronger.",
+            "output": "assets/voice/slate_level_up.mp3"
+        }
+    ]
+}

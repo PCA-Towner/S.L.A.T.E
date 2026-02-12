@@ -4,6 +4,8 @@
 SLATE Updater — Upstream Update System
 ========================================
 Pulls updates from the upstream SLATE repository, handles merge conflicts,
+logger = logging.getLogger(__name__)
+
 re-validates the ecosystem, updates Docker images, and syncs K8s configs.
 
 Designed for end users who cloned/forked the SLATE repo and want to stay
@@ -35,6 +37,7 @@ Usage:
     python slate/slate_updater.py --json                    # JSON output
 """
 
+import logging
 import argparse
 import json
 import re
@@ -70,7 +73,8 @@ def _run(cmd: list[str], cwd: str | None = None,
     except FileNotFoundError:
         return subprocess.CompletedProcess(cmd, 1, "", f"not found: {cmd[0]}")
     except Exception as e:
-        return subprocess.CompletedProcess(cmd, 1, "", str(e))
+        logger.exception("Unhandled error")
+        return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
 
 
 def _cmd_exists(cmd: str) -> bool:
@@ -214,8 +218,7 @@ class SlateUpdater:
                 state = json.loads(UPDATE_STATE_FILE.read_text(encoding="utf-8"))
                 last_update = state.get("last_update")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "version": version,
             "branch": branch,
@@ -628,8 +631,7 @@ class SlateUpdater:
                 json.dumps(state, indent=2), encoding="utf-8"
             )
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _report(self, start_time: float, pre_version: str,
                 pre_commit: str) -> dict:
         """Generate final update report."""

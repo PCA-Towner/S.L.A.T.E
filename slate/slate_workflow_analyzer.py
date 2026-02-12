@@ -145,7 +145,7 @@ class WorkflowAnalyzer:
 
     def _analyze_workflows(self) -> list[dict[str, Any]]:
         """Analyze each workflow file."""
-        workflows = []
+        workflows: list[dict[str, Any]] = []
         if not self.workflows_dir.exists():
             return workflows
 

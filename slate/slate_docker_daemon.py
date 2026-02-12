@@ -112,7 +112,8 @@ def _run(cmd: List[str], timeout: int = 30, cwd: Optional[str] = None) -> subpro
     except FileNotFoundError:
         return subprocess.CompletedProcess(cmd, returncode=-2, stdout="", stderr=f"Command not found: {cmd[0]}")
     except Exception as e:
-        return subprocess.CompletedProcess(cmd, returncode=-3, stdout="", stderr=str(e))
+        logger.exception("Unhandled error")
+        return subprocess.CompletedProcess(cmd, returncode=-3, stdout="", stderr="Internal server error")
 
 
 def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool, int, str]:
@@ -126,7 +127,8 @@ def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool
         conn.close()
         return resp.status < 500, resp.status, body[:128]
     except Exception as e:
-        return False, 0, str(e)
+        logger.exception("Unhandled error")
+        return False, 0, "Internal server error"
 
 
 # ─── Docker Service Manager ──────────────────────────────────────────────────
@@ -293,7 +295,8 @@ class SlateDockerService:
             return "Docker not available"
         result = _run([self._docker_cmd, "logs", "--tail", str(lines), container], timeout=10)
         if result.returncode == 0:
-            return result.stdout + result.stderr
+            output: str = result.stdout + result.stderr
+            return output
         return f"Error getting logs: {result.stderr}"
 
     # ── K8s Conflict Detection ──────────────────────────────────────────────
@@ -342,8 +345,7 @@ class SlateDockerService:
                     except (ConnectionRefusedError, OSError):
                         pass  # Port defined in K8s but not forwarded — no conflict
         except Exception:
-            pass  # kubectl not available — no conflict detection
-
+            logging.debug("Suppressed exception", exc_info=True)
         return conflicts
 
     # ── Compose Operations ────────────────────────────────────────────────
@@ -373,7 +375,8 @@ class SlateDockerService:
         try:
             cmd = self._compose_cmd_for_profile(profile)
         except (RuntimeError, FileNotFoundError) as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
         # Modified: 2026-02-11T00:30:00Z | Author: COPILOT | Change: Add K8s port conflict detection before compose up
         k8s_conflicts = self._check_k8s_port_conflicts()
@@ -424,7 +427,8 @@ class SlateDockerService:
         try:
             cmd = self._compose_cmd_for_profile(profile)
         except (RuntimeError, FileNotFoundError) as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
         cmd.append("down")
         if volumes:
@@ -452,7 +456,8 @@ class SlateDockerService:
         try:
             cmd = self._compose_cmd_for_profile(profile)
         except (RuntimeError, FileNotFoundError) as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
         cmd.append("restart")
         result = _run(cmd, timeout=120)
@@ -468,7 +473,8 @@ class SlateDockerService:
         try:
             cmd = self._compose_cmd_for_profile(profile)
         except (RuntimeError, FileNotFoundError) as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
         cmd.append("pull")
         print(f"  Pulling images (profile={profile})...")
@@ -632,7 +638,7 @@ class SlateDockerService:
             state = container["state"].lower()
             is_running = state == "running"
 
-            container_health = {
+            container_health: dict[str, Any] = {
                 "state": state,
                 "status": container["status"],
                 "running": is_running,
@@ -787,7 +793,7 @@ class SlateDockerService:
         detection = self.detect()
         state = self._load_state()
 
-        status = {
+        status: dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "docker": detection,
             "state": state,
@@ -946,8 +952,7 @@ class SlateDockerService:
                     pod_lines = [l for l in r3.stdout.strip().splitlines() if l.strip()]
                     print(f"    Running Pods: {len(pod_lines)}")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print()
         print("=" * 60)
         print()

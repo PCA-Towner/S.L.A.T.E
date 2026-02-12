@@ -16,7 +16,6 @@ Design principles:
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
 
 # Ensure workspace root is in path
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -38,7 +37,6 @@ from slate.schematic_sdk import (
     Base64Exporter,
     DarkTheme,
 )
-
 
 class DashboardSchematicGenerator:
     """
@@ -373,10 +371,8 @@ class DashboardSchematicGenerator:
             for name, svg in schematics.items()
         }
 
-
 # Singleton instance for dashboard use
 _generator: Optional[DashboardSchematicGenerator] = None
-
 
 def get_generator() -> DashboardSchematicGenerator:
     """Get the singleton schematic generator instance."""
@@ -385,51 +381,41 @@ def get_generator() -> DashboardSchematicGenerator:
         _generator = DashboardSchematicGenerator()
     return _generator
 
-
 def system_overview_svg(compact: bool = True) -> str:
     """Get the system overview schematic SVG."""
     return get_generator().system_overview(compact)
-
 
 def system_overview_base64(compact: bool = True) -> str:
     """Get the system overview schematic as base64 data URI."""
     return Base64Exporter.encode(system_overview_svg(compact))
 
-
 def ai_pipeline_svg(compact: bool = True) -> str:
     """Get the AI pipeline schematic SVG."""
     return get_generator().ai_pipeline(compact)
-
 
 def ai_pipeline_base64(compact: bool = True) -> str:
     """Get the AI pipeline schematic as base64 data URI."""
     return Base64Exporter.encode(ai_pipeline_svg(compact))
 
-
 def github_integration_svg(compact: bool = True) -> str:
     """Get the GitHub integration schematic SVG."""
     return get_generator().github_integration(compact)
-
 
 def github_integration_base64(compact: bool = True) -> str:
     """Get the GitHub integration schematic as base64 data URI."""
     return Base64Exporter.encode(github_integration_svg(compact))
 
-
 def multi_runner_svg(compact: bool = True) -> str:
     """Get the multi-runner schematic SVG."""
     return get_generator().multi_runner(compact)
-
 
 def multi_runner_base64(compact: bool = True) -> str:
     """Get the multi-runner schematic as base64 data URI."""
     return Base64Exporter.encode(multi_runner_svg(compact))
 
-
 def all_schematics_base64(compact: bool = True) -> Dict[str, str]:
     """Get all schematics as base64 data URIs."""
     return get_generator().get_all_base64(compact)
-
 
 # CLI interface
 if __name__ == "__main__":

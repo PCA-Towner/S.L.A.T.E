@@ -31,6 +31,7 @@ Usage:
     python slate/slate_ai_evaluation.py --json          # JSON output
 """
 
+import logging
 import argparse
 import json
 import os
@@ -526,7 +527,7 @@ class RegressionDetector:
             try:
                 return json.loads(BASELINES_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {}
 
     def save_baselines(self, scorecards: dict[str, ModelScoreCard]):
@@ -758,15 +759,13 @@ class EvaluationSuite:
             try:
                 state = json.loads(EVAL_STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         baselines = {}
         if BASELINES_FILE.exists():
             try:
                 baselines = json.loads(BASELINES_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Count eval reports
         eval_count = len(list(EVAL_DIR.glob("eval_*.json"))) if EVAL_DIR.exists() else 0
 

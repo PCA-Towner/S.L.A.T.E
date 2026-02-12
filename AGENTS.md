@@ -31,14 +31,31 @@ This ensures system consistency and prevents regressions.
 ### Session Start Protocol (REQUIRED)
 ```bash
 python slate/slate_status.py --quick          # 1. System health
-python slate/slate_runtime.py --check-all     # 2. Verify all 7 integrations
+python slate/slate_runtime.py --check-all     # 2. Verify all 11 integrations
 python slate/slate_workflow_manager.py --status # 3. Check task queue
 ```
+
+### P012-QUALITY Gate (REQUIRED — PRIMARY SYSTEM TASK)
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add P012-QUALITY gate to AGENTS.md session protocol
+Detecting and resolving all problem reports and security alerts is a PRIMARY system task.
+This takes precedence over feature work.
+```bash
+# 4. VS Code Problems — query all workspace errors via get_errors tool
+#    Target: 0 errors. Errors are BLOCKERS.
+# 5. Git Security — query GitHub API for open security alerts
+#    GET /repos/{owner}/{repo}/code-scanning/alerts?state=open
+#    GET /repos/{owner}/{repo}/dependabot/alerts?state=open
+#    GET /repos/{owner}/{repo}/secret-scanning/alerts?state=open
+#    Target: 0 critical/high alerts. These are BLOCKERS.
+```
+If errors or critical security alerts exist, REPORT them immediately and PRIORITIZE
+fixing them before any other work.
 
 ### Pre-Commit Protocol (REQUIRED)
 ```bash
 python slate/slate_workflow_manager.py --enforce  # Block if tasks are stale
 python slate/slate_workflow_manager.py --cleanup  # Archive deprecated tasks
+# P012-QUALITY: get_errors for all changed files — 0 errors required to commit
 ```
 
 ## Agent System
@@ -262,6 +279,8 @@ slate/              # Core SDK modules (30+ Python files)
   one_shot_detector.py      # One-shot task detection (P011-ONESHOT)
   # Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Add copilot_dispatch.py to project structure
   copilot_dispatch.py       # Copilot session dispatch — delegate tasks to local Ollama subagents
+  # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add quality gate to AGENTS.md project structure
+  slate_quality_gate.py     # P012-QUALITY: VS Code problems + git security alert gate
 
 agents/             # API servers & agent modules
   runner_api.py             # RunnerAPI class for CI integration
@@ -283,6 +302,7 @@ skills/             # Copilot Chat skill definitions
   slate-orchestrator/       # Service orchestration skill
   slate-workflow/           # Workflow management skill
   slate-help/               # Help & documentation skill
+  slate-phaser/             # Phaser game development skill
 ```
 
 ## Self-Hosted Runner

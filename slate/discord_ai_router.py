@@ -33,7 +33,6 @@ import logging
 import os
 import time
 import urllib.request
-import urllib.error
 from dataclasses import dataclass
 from typing import Optional
 
@@ -50,6 +49,7 @@ MODEL_ROUTES = {
         "description": "12B code generation (mistral-nemo base)",
         "max_tokens": 2048,
         "temperature": 0.3,
+        "num_ctx": 16384,  # 16K ctx forces dual-GPU layer splitting (24.5 GB VRAM)
         "emoji": "💻",
     },
     "planning": {
@@ -57,6 +57,7 @@ MODEL_ROUTES = {
         "description": "7B planning/analysis (mistral base)",
         "max_tokens": 1536,
         "temperature": 0.5,
+        "num_ctx": 8192,
         "emoji": "📋",
     },
     "general": {
@@ -64,6 +65,7 @@ MODEL_ROUTES = {
         "description": "3B fast classification/summary (llama3.2 base)",
         "max_tokens": 1024,
         "temperature": 0.7,
+        "num_ctx": 4096,
         "emoji": "⚡",
     },
     "support": {
@@ -72,6 +74,7 @@ MODEL_ROUTES = {
         "description": "14B Microsoft Phi-4 — state-of-the-art reasoning",
         "max_tokens": 2048,
         "temperature": 0.5,
+        "num_ctx": 16384,  # 16K ctx forces dual-GPU layer splitting
         "emoji": "🧠",
     },
     "reasoning": {
@@ -80,6 +83,7 @@ MODEL_ROUTES = {
         "description": "14B Microsoft Phi-4 — complex reasoning tasks",
         "max_tokens": 2048,
         "temperature": 0.4,
+        "num_ctx": 16384,  # 16K ctx forces dual-GPU layer splitting
         "emoji": "🔮",
     },
     "quick": {
@@ -88,6 +92,7 @@ MODEL_ROUTES = {
         "description": "3.8B Microsoft Phi-4-mini — fast + smart",
         "max_tokens": 1024,
         "temperature": 0.6,
+        "num_ctx": 4096,
         "emoji": "⚡",
     },
 }
@@ -105,7 +110,6 @@ PLANNING_KEYWORDS = [
     "system", "infrastructure", "scale", "performance", "optimize",
 ]
 
-
 @dataclass
 class AIResponse:
     """Result from an AI routing request."""
@@ -122,14 +126,19 @@ class AIResponse:
     def emoji(self) -> str:
         return MODEL_ROUTES.get(self.route, {}).get("emoji", "🤖")
 
-
 class DiscordAIRouter:
-    """Routes Discord AI requests to the optimal SLATE model."""
+    """Routes Discord AI requests to the optimal SLATE model.
+
+    Dual-GPU aware: When OLLAMA_DUAL_GPU=true or OLLAMA_SCHED_SPREAD=1,
+    Ollama spreads models across both GPUs. The router checks running model
+    placement and reports GPU distribution in stats.
+    """
 
     def __init__(self, security_gate=None, context_builder=None):
         self.security = security_gate
         self.context_builder = context_builder
         self._ollama_url = f"http://{OLLAMA_HOST}"
+        self._dual_gpu = os.environ.get("OLLAMA_DUAL_GPU", "").lower() in ("true", "1")
         self._stats = {
             "total_requests": 0,
             "successful": 0,
@@ -137,6 +146,7 @@ class DiscordAIRouter:
             "total_tokens_in": 0,
             "total_tokens_out": 0,
             "by_model": {},
+            "gpu_aware": self._dual_gpu,
         }
 
     def classify_question(self, question: str) -> str:
@@ -194,6 +204,28 @@ class DiscordAIRouter:
         except Exception:
             return []
 
+    async def get_running_models(self) -> list[dict]:
+        """Get currently loaded models with GPU placement info.
+
+        Returns list of dicts with model name, size, and GPU layers.
+        Useful for understanding dual-GPU distribution.
+        """
+        try:
+            req = urllib.request.Request(f"{self._ollama_url}/api/ps", method="GET")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode())
+                models = []
+                for m in data.get("models", []):
+                    models.append({
+                        "name": m.get("name", "unknown"),
+                        "size": m.get("size", 0),
+                        "size_vram": m.get("size_vram", 0),
+                        "digest": m.get("digest", "")[:12],
+                    })
+                return models
+        except Exception:
+            return []
+
     async def route_and_respond(
         self,
         question: str,
@@ -237,6 +269,7 @@ class DiscordAIRouter:
 
         max_tokens = route_config["max_tokens"]
         temperature = route_config["temperature"]
+        num_ctx = route_config.get("num_ctx", 8192)
 
         # Build knowledge context if available
         knowledge_ctx = ""
@@ -254,7 +287,7 @@ class DiscordAIRouter:
         # Call Ollama
         try:
             response_text = await self._call_ollama(
-                prompt, model, max_tokens, temperature,
+                prompt, model, max_tokens, temperature, num_ctx,
             )
 
             latency_ms = (time.time() - start_time) * 1000
@@ -383,8 +416,13 @@ class DiscordAIRouter:
         model: str,
         max_tokens: int,
         temperature: float,
+        num_ctx: int = 8192,
     ) -> str:
-        """Call Ollama API for inference (sync wrapper for async context)."""
+        """Call Ollama API for inference (sync wrapper for async context).
+
+        With num_gpu=999 and num_ctx=16384 on 12B+ models, Ollama auto-splits
+        model layers across both GPUs when total VRAM exceeds one GPU.
+        """
 
         def _do_request():
             payload = json.dumps({
@@ -394,6 +432,8 @@ class DiscordAIRouter:
                 "options": {
                     "num_predict": max_tokens,
                     "temperature": temperature,
+                    "num_gpu": 999,
+                    "num_ctx": num_ctx,
                 },
             }).encode("utf-8")
 
@@ -412,7 +452,7 @@ class DiscordAIRouter:
         return await loop.run_in_executor(None, _do_request)
 
     def get_stats(self) -> dict:
-        """Get AI routing statistics."""
+        """Get AI routing statistics including GPU awareness."""
         return {
             "total_requests": self._stats["total_requests"],
             "successful": self._stats["successful"],
@@ -426,6 +466,7 @@ class DiscordAIRouter:
             },
             "by_model": self._stats["by_model"],
             "routes": list(MODEL_ROUTES.keys()),
+            "dual_gpu": self._dual_gpu,
         }
 
     def get_model_info(self) -> list[dict]:
@@ -441,11 +482,9 @@ class DiscordAIRouter:
             for route, config in MODEL_ROUTES.items()
         ]
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _ai_router: Optional[DiscordAIRouter] = None
-
 
 def get_ai_router(security_gate=None, context_builder=None) -> DiscordAIRouter:
     """Get or create the AI router singleton."""

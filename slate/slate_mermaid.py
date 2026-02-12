@@ -11,6 +11,7 @@ Usage:
     python slate/slate_mermaid.py --status          # Show what would be detected
 """
 
+import logging
 import json
 import sys
 import subprocess
@@ -57,8 +58,7 @@ def detect_system_state() -> dict:
                     "utilization": int(parts[3]),
                 })
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Service detection
     services = {
         "ollama": ("http://localhost:11434/api/tags", 11434),
@@ -80,8 +80,7 @@ def detect_system_state() -> dict:
         data = json.loads(r.read())
         state["ollama_models"] = [m["name"] for m in data.get("models", [])]
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Spec analysis
     specs_dir = WORKSPACE / "specs"
     if specs_dir.exists():

@@ -5,6 +5,8 @@ SLATE Discord Webhook Notification Engine
 
 Spec-027 §1 — Webhook Notification Engine
 
+logger = logging.getLogger(__name__)
+
 Lightweight module that posts branded Discord embeds via webhook URLs.
 No discord.py required — uses aiohttp for async delivery with fallback
 to urllib for sync contexts.
@@ -19,6 +21,7 @@ Dependencies: aiohttp (already installed), no discord.py needed.
 """
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Create webhook notification engine (spec-027 §1)
 
+import logging
 import json
 import os
 import sys
@@ -31,6 +34,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
+logger = logging.getLogger(__name__)
 
 # Import SLATE brand colors from existing module
 try:
@@ -47,7 +51,7 @@ except ImportError:
     }
 
     @dataclass
-    class DiscordEmbed:
+    class DiscordEmbed:  # type: ignore[no-redef]
         """Fallback Discord webhook embed."""
         title: str
         description: str = ""
@@ -83,11 +87,14 @@ SLATE_FOOTER = "slate.ai — It's always better with a blank SLATE"
 SLATE_ICON_URL = "https://raw.githubusercontent.com/SynchronizedLivingArchitecture/S.L.A.T.E/main/docs/assets/slate-icon.png"
 
 # Spec-027 channel mapping
+# Modified: 2026-02-11T22:33:00-05:00 | Author: Gemini (Antigravity) | Change: Add dashboard webhook key
+# NOTE: All AIs modifying this file must add a dated comment.
 CHANNEL_KEYS = {
     "status": "DISCORD_STATUS_WEBHOOK",
     "alerts": "DISCORD_ALERTS_WEBHOOK",
     "git_feed": "DISCORD_GIT_WEBHOOK",
     "bot_activity": "DISCORD_ACTIVITY_WEBHOOK",
+    "dashboard": "DISCORD_DASHBOARD_WEBHOOK",
 }
 
 # Rate limits per channel (seconds)
@@ -216,17 +223,17 @@ class DiscordWebhookEngine:
             embed.footer = SLATE_FOOTER
 
         payload = json.dumps({
-            "username": username,
+            "username": username or "SLATE",
             "embeds": [embed.to_dict()],
         }).encode("utf-8")
 
-        url = ch.url
+        webhook_url: str = ch.url or ""
         if wait:
-            url += "?wait=true"
+            webhook_url += "?wait=true"
 
         try:
             req = urllib.request.Request(
-                url,
+                webhook_url,
                 data=payload,
                 headers={"Content-Type": "application/json"},
                 method="POST",
@@ -243,8 +250,7 @@ class DiscordWebhookEngine:
                         message_id = body.get("id")
                         self._message_cache[channel] = message_id
                     except Exception:
-                        pass
-
+                        logging.debug("Suppressed exception", exc_info=True)
                 return WebhookResult(
                     success=True,
                     channel=channel,
@@ -252,9 +258,11 @@ class DiscordWebhookEngine:
                     message_id=message_id,
                 )
         except urllib.error.HTTPError as e:
-            return WebhookResult(success=False, channel=channel, status_code=e.code, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
         except Exception as e:
-            return WebhookResult(success=False, channel=channel, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, error="Internal server error")
 
     def edit_message(
         self,
@@ -292,9 +300,11 @@ class DiscordWebhookEngine:
                 return WebhookResult(success=True, channel=channel, status_code=resp.status,
                                      message_id=message_id)
         except urllib.error.HTTPError as e:
-            return WebhookResult(success=False, channel=channel, status_code=e.code, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
         except Exception as e:
-            return WebhookResult(success=False, channel=channel, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, error="Internal server error")
 
     # ── Async Send (aiohttp) ────────────────────────────────────────
 
@@ -323,19 +333,19 @@ class DiscordWebhookEngine:
             embed.footer = SLATE_FOOTER
 
         payload = {
-            "username": username,
+            "username": username or "SLATE",
             "embeds": [embed.to_dict()],
         }
 
-        url = ch.url
+        webhook_url: str = ch.url or ""
         if wait:
-            url += "?wait=true"
+            webhook_url += "?wait=true"
 
         try:
             import aiohttp
             async with aiohttp.ClientSession() as session:
                 async with session.post(
-                    url,
+                    webhook_url,
                     json=payload,
                     timeout=aiohttp.ClientTimeout(total=10),
                 ) as resp:
@@ -350,8 +360,7 @@ class DiscordWebhookEngine:
                             message_id = body.get("id")
                             self._message_cache[channel] = message_id
                         except Exception:
-                            pass
-
+                            logging.debug("Suppressed exception", exc_info=True)
                     return WebhookResult(
                         success=resp.status in (200, 201, 204),
                         channel=channel,
@@ -359,7 +368,8 @@ class DiscordWebhookEngine:
                         message_id=message_id,
                     )
         except Exception as e:
-            return WebhookResult(success=False, channel=channel, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, error="Internal server error")
 
     async def async_edit_message(
         self,
@@ -394,7 +404,8 @@ class DiscordWebhookEngine:
                         message_id=message_id,
                     )
         except Exception as e:
-            return WebhookResult(success=False, channel=channel, error=str(e))
+            logger.exception("Unhandled error")
+            return WebhookResult(success=False, channel=channel, error="Internal server error")
 
     # ── Event Notification Helpers (§3) ─────────────────────────────
 

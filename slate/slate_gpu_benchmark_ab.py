@@ -12,12 +12,12 @@ Runs a controlled 1-minute benchmark for each mode:
 Measures tokens/second from Ollama's eval_count and eval_duration response fields.
 """
 
+import logging
 import json
 import os
 import subprocess
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 
 OLLAMA_URL = "http://127.0.0.1:11434"
@@ -31,7 +31,6 @@ BENCHMARK_PROMPT = (
     "parallelism. Explain how model sharding works across multiple GPUs."
 )
 
-
 def ollama_request(path, data=None, timeout=300):
     """Make request to Ollama API."""
     url = f"{OLLAMA_URL}{path}"
@@ -42,7 +41,6 @@ def ollama_request(path, data=None, timeout=300):
         req = urllib.request.Request(url)
     resp = urllib.request.urlopen(req, timeout=timeout)
     return json.loads(resp.read().decode("utf-8"))
-
 
 def kill_ollama():
     """Kill all Ollama processes."""
@@ -57,7 +55,6 @@ def kill_ollama():
     if "ollama.exe" in r.stdout:
         subprocess.run(["taskkill", "/F", "/IM", "ollama.exe"], capture_output=True)
         time.sleep(3)
-
 
 def start_ollama(spread=False, single_gpu=False):
     """Start Ollama with specific GPU config."""
@@ -86,9 +83,8 @@ def start_ollama(spread=False, single_gpu=False):
             ollama_request("/api/version", timeout=5)
             return True
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     return False
-
 
 def get_gpu_status():
     """Get current GPU memory/utilization."""
@@ -109,7 +105,6 @@ def get_gpu_status():
             })
     return gpus
 
-
 def load_model():
     """Load the benchmark model and return load time."""
     start = time.time()
@@ -125,7 +120,6 @@ def load_model():
         print(f"  Load error: {e}")
         return -1
     return round(time.time() - start, 2)
-
 
 def run_benchmark_round(duration_seconds=60):
     """Run inference requests for duration_seconds, collecting token metrics."""
@@ -179,7 +173,6 @@ def run_benchmark_round(duration_seconds=60):
     
     return results
 
-
 def summarize(results, label):
     """Summarize benchmark results."""
     if not results:
@@ -198,7 +191,6 @@ def summarize(results, label):
         "min_generation_tps": round(min(eval_tps_values), 1),
         "avg_prompt_tps": round(sum(prompt_tps_values) / len(prompt_tps_values), 1),
     }
-
 
 def main():
     print("=" * 70)
@@ -322,7 +314,6 @@ def main():
     load_model()
     print("  System restored to SLI-spread mode.")
     print("=" * 70)
-
 
 if __name__ == "__main__":
     main()

@@ -19,6 +19,7 @@ Usage:
     python slate/slate_workflow_coordinator.py --optimize        # Optimize workflow schedule
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -180,7 +181,7 @@ class WorkflowCoordinator:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "last_coordination": None,
             "total_dispatches": 0,
@@ -229,8 +230,7 @@ class WorkflowCoordinator:
                         end_dt = datetime.fromisoformat(completed.replace("Z", "+00:00"))
                         duration = (end_dt - start_dt).total_seconds() / 60
                     except Exception:
-                        pass
-
+                        logging.debug("Suppressed exception", exc_info=True)
                 runs.append(WorkflowRun(
                     workflow=run.get("workflowName", ""),
                     run_id=run.get("databaseId", 0),

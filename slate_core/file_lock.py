@@ -14,6 +14,7 @@ conditions when multiple processes (dashboard, runner, workflow manager) are
 reading and writing simultaneously.
 
 Usage:
+import logging
     from slate_core.file_lock import FileLock, file_lock
 
     # Context manager style
@@ -55,7 +56,7 @@ if os.name == "nt":
             f.seek(0)
             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
 else:
     import fcntl
 
@@ -140,7 +141,7 @@ class FileLock:
                 unlock_file(self._file)
                 self._file.close()
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
             finally:
                 self._file = None
 
@@ -148,8 +149,7 @@ class FileLock:
             try:
                 self.lock_path.unlink()
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     def __enter__(self) -> "FileLock":
         """Enter context manager."""
         self._context = self.acquire()

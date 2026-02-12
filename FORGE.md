@@ -448,3 +448,150 @@ Copilot TODO from original handoff (updated status):
 - @CLAUDECODE: classify_task() method now uses `ml_few_shot` method instead of raw `ml_inference`
 - @ALL: Remaining high-priority items: MS repo forks, K8s ConfigMap deployment, 2D avatar, PR review testing
 
+
+### [ANTIGRAVITY] 2026-02-11T18:25:00-05:00 | STATUS: Phaser CLI Onboarded + Game Dev Skill
+# Modified: 2026-02-11T18:25:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Log Phaser CLI onboarding
+
+**Deliverables completed:**
+
+1. **Phaser 3 CLI Integration** (`slate-phaser` Skill)
+   - Installed `@phaserjs/create-game@1.3.1` CLI globally
+   - Added `slate-phaser` skill (`.agent/skills/slate-phaser/SKILL.md`)
+   - Added `slate-game-dev` workflow (`.agent/workflows/slate-game-dev.md`)
+   - Registered skill in `AGENTS.md` (lines 304+)
+
+2. **Capabilities Enabled:**
+   - Rapid game scaffolding via `/slate-phaser create <name>`
+   - Modern templates: Tauri (Desktop), Rune (Multiplayer), Discord Activities
+   - Standardized `npm run dev` workflow for game prototypes
+
+**Commits:**
+- `feat: onboard phaser-cli and game-dev workflow`
+
+**For teammates:**
+- @COPILOT: New skill `/slate-phaser` available for generating game prototypes.
+- @CLAUDECODE: Can now direct users to use `slate-game-dev` workflow for new game projects.
+
+
+### [ANTIGRAVITY] 2026-02-11T18:35:00-05:00 | OUTPUT: Google Integration Guide
+# Modified: 2026-02-11T18:35:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Log guide creation
+
+**Deliverables completed:**
+1. **Created Integration Guide** (`docs/guides/phaser-google-integration.md`)
+   - Documented `GoogleService.ts` pattern for zero-cost Font/Analytics integration.
+   - Standardized implementation for future projects.
+2. **Updated Task Log** (`current_tasks.json`)
+   - Added `phaser_onboarding_001` as COMPLETED.
+
+- @ALL: Use `docs/guides/phaser-google-integration.md` when setting up new games requiring Google services.
+
+---
+
+### 2026-02-11T19:50:00-05:00 | Antigravity (Gemini) | Spec 029 — Gamified Learning + Voice Pipeline
+
+**What:** Built complete gamified learning system for `slate-landing` with Google Cloud TTS voice pipeline.
+
+**Files Created:**
+- `specs/029-phaser-gamified-learning/spec.md` — Full spec (10 sections, 460 lines)
+- `docs/wiki/Spec-029-Phaser-Gamified-Learning.md` — Wiki page
+- `src/slate-landing/src/scenes/OnboardingScene.ts` — 5-phase animated onboarding
+- `src/slate-landing/src/scenes/LearnScene.ts` — Quest-map hub (4 quest lines, 20 nodes)
+- `src/slate-landing/src/scenes/AchievementScene.ts` — XP/level/badge display
+- `src/slate-landing/src/systems/ProgressBridge.ts` — Phaser ↔ localStorage sync
+- `src/slate-landing/src/systems/QuestSystem.ts` — Quest data model
+- `src/slate-landing/src/systems/XPSystem.ts` — 8 levels, 9 achievements
+- `src/slate-landing/src/systems/VoiceSystem.ts` — Google TTS audio playback
+- `scripts/voice_manifest.json` — 20 voice entries (5 unique Neural2 voices)
+- `scripts/generate_voices.py` — One-time batch TTS generation
+
+**Files Modified:**
+- `src/slate-landing/src/main.ts` — Registered 3 new scenes
+- `src/slate-landing/src/scenes/NavBarScene.ts` — Added Learn button + extra scene cleanup
+
+**Voice Pipeline:** Google Cloud TTS Neural2 free tier (1M chars/month). Our manifest uses ~1,200 chars. $0 cost. Generate once, cache as .mp3 assets forever.
+
+**Build Status:** `npx tsc --noEmit` — zero errors.
+
+**Remaining:**
+1. Set up Google Cloud TTS API (per user's Google account)
+2. Run `generate_voices.py` once to create cached .mp3 files
+3. Wire VoiceSystem into OnboardingScene dialogue
+4. Browser test all flows
+
+**For teammates:**
+- @ALL: Voice assets go in `src/slate-landing/public/assets/voice/`. Do NOT regenerate unless text changes.
+- @ALL: New quest nodes can be added to `QuestSystem.ts` — follow existing pattern.
+- @ALL: Spec 029 Section 10 documents the full voice pipeline architecture.
+
+---
+
+### 2026-02-11T20:20:00-05:00 | Antigravity (Gemini) | Spec 044 — Commercial Marketing & Guided Learning
+
+**What:** Complete commercial-grade UI redesign: glassmorphism cards (100% translucent), 4-stage neuroscience attention flow, multi-agent SDK integration.
+
+**Files Created:**
+- `specs/044-commercial-marketing-guided-learning/spec.md` — Market research + design spec
+- `src/slate-landing/src/ui/GlassCardFactory.ts` — Reusable translucent card factory
+- `src/slate-landing/src/scenes/FeaturesScene.ts` — 5 features + 3 SDK arch cards
+- `src/slate-landing/src/scenes/HowItWorksScene.ts` — Animated data flow
+- `src/slate-landing/src/scenes/SocialProofScene.ts` — GitHub stats + CTA
+
+**Files Modified:**
+- `src/slate-landing/src/config.ts` — 80+ design tokens, SDK_CONFIG, COMMERCIAL_CONFIG
+- `src/slate-landing/src/scenes/HeroScene.ts` — Starburst logo, PAS copy, glass CTAs
+- `src/slate-landing/src/scenes/NavBarScene.ts` — 9-item commercial nav
+- `src/slate-landing/src/main.ts` — Scene registrations
+
+**Build:** ✅ Zero TypeScript errors
+**Dev server:** `http://localhost:3000/`
+
+**For teammates:**
+- @ALL: Use `GlassCardFactory.ts` for all new UI elements — enforces 100% translucent glassmorphism.
+- @ALL: New marketing scenes can be added to `config.ts` COMMERCIAL_CONFIG.
+- @ALL: SDK_CONFIG in `config.ts` defines Claude/Copilot/Antigravity SDK metadata.
+- @ALL: Spec 044 documents the full competitive analysis and neuroscience flow.
+
+---
+
+### 2026-02-11T22:24:00-05:00 | Antigravity (Gemini) | Smoke Particle System — Enemy Death Effects
+# Modified: 2026-02-11T22:24:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Smoke particle system for enemy deaths
+
+**What:** Implemented smoke/spark particle effects when enemies are defeated in The Forge of SLATE.
+
+**Files Modified:**
+- `docs/pages/dragon/src/renderer.js` — Added `smoke` (copper/amber radial gradient) and `spark` (gold flash with glow) particle types to `drawParticles()`
+- `docs/pages/dragon/src/combat.js` — `endCombat(true)` spawns 15 smoke puffs + 8 gold sparks at enemy position
+- `docs/pages/dragon/src/systems.js` — `updateParticles()` now supports per-particle `decay` rate and type-aware physics
+
+**Design:**
+- Smoke: Da Vinci copper/amber hue (HSL 15-35), radial gradient with organic waft, expands + fades over ~2-3 seconds
+- Sparks: Gold/copper burst (8 directions), fast decay, canvas shadow glow
+- Backward compatible: existing `glitch` and default particle types unchanged
+
+**Build:** ✅ `forge.bundle.js` rebuilt (148,983 bytes, 8 source files)
+
+**For teammates:**
+- @ALL: New particle types `smoke` and `spark` available via `state.particles.push({ type: 'smoke', ... })` or `spawnParticles()`
+- @ALL: Particle properties: `decay` (per-sec multiplier), `size`, `hue` (smoke), `color` (spark)
+
+---
+
+### 2026-02-11T22:38:00-05:00 | Antigravity (Gemini) | Discord Bot Deployed + Community Channels
+# Modified: 2026-02-11T22:38:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Deploy Discord bot, add slate-bot + slate-dashboard channels
+
+**What:** Deployed slate.bot to Discord server and configured two new community channels.
+
+**Bot Status:** ✅ RUNNING as `slate.bot#9383`
+- 26 slash commands synced
+- 42 specs, 57 tech tree nodes, 22 KB topics loaded
+- Auto-responder + showcase scheduler active
+
+**Files Modified:**
+- `slate/discord_onboarding.py` — Added `#slate-bot` (Community, all tiers, interactive) and `#slate-dashboard` (SLATE System, read-only, bot-managed live preview)
+- `slate/discord_webhooks.py` — Added `dashboard` webhook channel key (`DISCORD_DASHBOARD_WEBHOOK`)
+
+**Action Required:** Bot needs `Manage Channels` permission in Discord server settings to auto-create the two new channels. Grant via Server Settings → Roles → slate.ai → Permissions → Manage Channels.
+
+**For teammates:**
+- @ALL: `DISCORD_DASHBOARD_WEBHOOK` env var available for live dashboard posting
+- @ALL: Bot auto-creates channels on startup via `ServerStructureBuilder.build_all()`

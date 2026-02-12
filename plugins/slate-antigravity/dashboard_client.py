@@ -4,6 +4,8 @@
 SLATE Dashboard Client for Antigravity
 =======================================
 Provides programmatic access to the SLATE dashboard API at 127.0.0.1:8080.
+logger = logging.getLogger(__name__)
+
 This is how Antigravity reads system state, task queues, agent registry,
 GPU info, and all SLATE services without going through VS Code.
 
@@ -16,11 +18,15 @@ Usage:
     agents = dashboard.agents()
 """
 
+import logging
 import json
 import os
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 
 class SlateDashboard:
@@ -31,7 +37,7 @@ class SlateDashboard:
     2. Direct dashboard at localhost:8080
     """
 
-    def __init__(self, host: str = None, timeout: int = 10):
+    def __init__(self, host: Optional[str] = None, timeout: int = 10):
         self.timeout = timeout
         self.agent_name = "ANTIGRAVITY"
         
@@ -61,19 +67,22 @@ class SlateDashboard:
                 continue
         return "http://127.0.0.1:8080"  # fallback
 
-    def _get(self, path: str) -> dict:
+    def _get(self, path: str) -> Dict[str, Any]:
         """GET a JSON endpoint."""
         url = f"{self.host}{path}"
         req = urllib.request.Request(url, headers={"User-Agent": f"SLATE-{self.agent_name}/1.1.0"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                data: Dict[str, Any] = json.loads(resp.read().decode("utf-8"))
+                return data
         except urllib.error.URLError as e:
-            return {"error": str(e), "endpoint": path}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error", "endpoint": path}
         except Exception as e:
-            return {"error": str(e), "endpoint": path}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error", "endpoint": path}
 
-    def _post(self, path: str, data: dict = None) -> dict:
+    def _post(self, path: str, data: Optional[dict] = None) -> Dict[str, Any]:
         """POST to a JSON endpoint."""
         url = f"{self.host}{path}"
         payload = json.dumps(data or {}).encode("utf-8")
@@ -84,11 +93,14 @@ class SlateDashboard:
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                result: Dict[str, Any] = json.loads(resp.read().decode("utf-8"))
+                return result
         except urllib.error.URLError as e:
-            return {"error": str(e), "endpoint": path}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error", "endpoint": path}
         except Exception as e:
-            return {"error": str(e), "endpoint": path}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error", "endpoint": path}
 
     # ─── Core Status ─────────────────────────────────────────────────────
 

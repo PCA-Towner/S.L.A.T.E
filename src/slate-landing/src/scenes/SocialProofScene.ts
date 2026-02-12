@@ -1,11 +1,13 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create SocialProofScene — GitHub stats + community
+// Modified: 2026-02-11T23:26:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum progress
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── SocialProofScene ─────────────────────────────────────────────────────
 // Spec 032 Section 4: "WHO USES IT" — Social proof + progress
 // Target: Mirror neuron system (imitation) + Zeigarnik (open loop)
 
 import { Scene } from 'phaser';
-import { SLATE_TOKENS, COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION } from '../config';
+import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
 
 interface GitHubData {
@@ -26,31 +28,36 @@ export class SocialProofScene extends Scene {
         const { width, height } = this.scale;
         const cx = width * 0.5;
 
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // ── Section header ─────────────────────────────────────
         const label = this.add.text(cx, height * 0.04, 'BUILT IN THE OPEN', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.MONO,
             fontSize: '11px',
-            color: '#B87333',
+            color: hexToCSS(FIFTH.COPPER_HOT),
             letterSpacing: 6,
         }).setOrigin(0.5).setAlpha(0);
 
         const heading = this.add.text(cx, height * 0.10, 'Growing Every Day.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '32px',
-            fontStyle: 'bold',
-            color: '#E8E2DE',
+            fontStyle: WEIGHT.BOLD,
+            color: aurora.getTextPrimary(),
             align: 'center',
         }).setOrigin(0.5).setAlpha(0);
 
         // ── GitHub stats cards (fetched from API) ──────────────
         const statsY = height * 0.30;
+        const goldColor = hslToHex(sampleAurora(0.12));
+        const copperColor = FIFTH.COPPER_HOT;
+        const sapphireColor = hslToHex(sampleAurora(0.55));
+        const emeraldColor = hslToHex(sampleAurora(0.33));
+
         const defaultStats = [
-            { icon: '⭐', title: 'Stars', desc: 'Loading...', color: SLATE_TOKENS.WATCHMAKER_GOLD },
-            { icon: '🍴', title: 'Forks', desc: 'Loading...', color: SLATE_TOKENS.WATCHMAKER_COPPER },
-            { icon: '👁', title: 'Watchers', desc: 'Loading...', color: SLATE_TOKENS.JEWEL_SAPPHIRE },
-            { icon: '📋', title: 'Open Issues', desc: 'Loading...', color: SLATE_TOKENS.JEWEL_EMERALD },
+            { icon: '⭐', title: 'Stars', desc: 'Loading...', color: goldColor },
+            { icon: '🍴', title: 'Forks', desc: 'Loading...', color: copperColor },
+            { icon: '👁', title: 'Watchers', desc: 'Loading...', color: sapphireColor },
+            { icon: '📋', title: 'Open Issues', desc: 'Loading...', color: emeraldColor },
         ];
 
         const statCards = GlassCardFactory.createRow(this, defaultStats, statsY, 200, 120, 24);
@@ -62,7 +69,7 @@ export class SocialProofScene extends Scene {
         const progressY = height * 0.55;
 
         // Progress panel (glass)
-        const panel = GlassCardFactory.createPanel(this, cx, progressY, Math.min(700, width * 0.6), 160, SLATE_TOKENS.WATCHMAKER_BRASS);
+        const panel = GlassCardFactory.createPanel(this, cx, progressY, Math.min(700, width * 0.6), 160, aurora.getBorderColor());
         panel.animateIn(800);
 
         // Progress bar inside panel
@@ -75,12 +82,12 @@ export class SocialProofScene extends Scene {
 
         // Bar background
         const barBg = this.add.graphics();
-        barBg.fillStyle(SLATE_TOKENS.STONE_MID_BLUE_GRAY, 0.3);
+        barBg.fillStyle(aurora.getSurface(), 0.3);
         barBg.fillRoundedRect(barX, barY, barWidth, 12, 6);
 
-        // Bar fill (animated)
+        // Bar fill (animated) — aurora spectrum color
         const barFill = this.add.graphics();
-        barFill.fillStyle(SLATE_TOKENS.WATCHMAKER_COPPER, 0.8);
+        barFill.fillStyle(copperColor, 0.8);
         barFill.fillRoundedRect(barX, barY, 0, 12, 6);
 
         // Animate fill
@@ -93,55 +100,57 @@ export class SocialProofScene extends Scene {
             onUpdate: (tween) => {
                 const val = tween.getValue() ?? 0;
                 barFill.clear();
-                barFill.fillStyle(SLATE_TOKENS.WATCHMAKER_COPPER, 0.8);
+                // Color shifts through aurora spectrum as bar fills
+                const fillHsl = sampleAurora(val / (barWidth * progress) * 0.3);
+                barFill.fillStyle(hslToHex(fillHsl), 0.8);
                 barFill.fillRoundedRect(barX, barY, val, 12, 6);
             },
         });
 
         // Progress label
         const progressLabel = this.add.text(cx, progressY - 40, 'SPECIFICATIONS PROGRESS', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.MONO,
             fontSize: '11px',
-            color: '#B87333',
+            color: hexToCSS(FIFTH.COPPER_HOT),
             letterSpacing: 4,
         }).setOrigin(0.5).setAlpha(0);
 
         const progressCount = this.add.text(cx, progressY + 20, `${completed} of ${total} specs complete`, {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '14px',
-            color: '#CAC4BF',
+            color: aurora.getTextSecondary(),
         }).setOrigin(0.5).setAlpha(0);
 
         const progressPct = this.add.text(cx + barWidth / 2 + 30, barY + 6, `${Math.round(progress * 100)}%`, {
-            fontFamily: '"Cascadia Code", monospace',
+            fontFamily: FONTS.MONO,
             fontSize: '12px',
-            color: '#B87333',
+            color: hexToCSS(FIFTH.COPPER_HOT),
         }).setOrigin(0, 0.5).setAlpha(0);
 
         // ── Community CTA ──────────────────────────────────────
         const ctaY = height * 0.78;
 
         const ctaText = this.add.text(cx, ctaY, 'Start with a blank slate.\nEnd with something extraordinary.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '22px',
-            fontStyle: 'bold',
-            color: '#E8E2DE',
+            fontStyle: WEIGHT.BOLD,
+            color: aurora.getTextPrimary(),
             align: 'center',
             lineSpacing: 8,
         }).setOrigin(0.5).setAlpha(0);
 
         const ctaSub = this.add.text(cx, ctaY + 50, 'Built by AI. For developers who build with AI.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '13px',
-            color: '#9CA3AF',
+            color: aurora.getTextSecondary(),
         }).setOrigin(0.5).setAlpha(0);
 
         // ── CTA buttons ────────────────────────────────────────
-        GlassCardFactory.createButton(this, cx - 110, ctaY + 90, '⭐ Star on GitHub', SLATE_TOKENS.WATCHMAKER_COPPER, () => {
+        GlassCardFactory.createButton(this, cx - 110, ctaY + 90, '⭐ Star on GitHub', copperColor, () => {
             window.open(`https://github.com/${COMMERCIAL_CONFIG.GITHUB_REPO}`, '_blank');
         });
 
-        GlassCardFactory.createButton(this, cx + 110, ctaY + 90, '🚀 Fork & Build', SLATE_TOKENS.JEWEL_EMERALD, () => {
+        GlassCardFactory.createButton(this, cx + 110, ctaY + 90, '🚀 Fork & Build', emeraldColor, () => {
             window.open(`https://github.com/${COMMERCIAL_CONFIG.GITHUB_REPO}/fork`, '_blank');
         });
 
@@ -191,7 +200,7 @@ export class SocialProofScene extends Scene {
                 const text = child as Phaser.GameObjects.Text;
                 if (text.text === 'Loading...') {
                     text.setText(value);
-                    text.setColor('#E8E2DE');
+                    text.setColor(aurora.getTextPrimary());
                     text.setFontSize(20);
                     text.setFontStyle('bold');
                     break;

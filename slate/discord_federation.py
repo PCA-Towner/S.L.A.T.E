@@ -59,7 +59,6 @@ import logging
 import sys
 import time
 import urllib.request
-import urllib.error
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,7 +82,6 @@ FEDERATION_API_PATH = "/api/v1/federation"
 FEDERATION_RATE_LIMIT = 10   # requests per peer per minute
 FEDERATION_RATE_WINDOW = 60  # seconds
 
-
 # ── Data Classes ──────────────────────────────────────────────────────
 
 @dataclass
@@ -100,7 +98,6 @@ class FederationPeer:
     server_name: str = ""           # Their Discord server name
     active: bool = True
 
-
 @dataclass
 class FederationQuery:
     """A question from a federated peer."""
@@ -111,7 +108,6 @@ class FederationQuery:
     response_time_ms: float = 0
     source: str = ""  # "ai" or "kb" (knowledge base)
 
-
 @dataclass
 class FederationResponse:
     """Response to a federated query."""
@@ -120,7 +116,6 @@ class FederationResponse:
     source: str = ""
     error: str = ""
     remaining_quota: int = 0
-
 
 # ── Federation Token System ──────────────────────────────────────────
 
@@ -153,7 +148,6 @@ class FederationTokenManager:
         """Verify a federation token matches expectations."""
         expected = FederationTokenManager.generate_token(github_username, server_id)
         return token == expected
-
 
 # ── Federation Manager ────────────────────────────────────────────────
 
@@ -260,7 +254,7 @@ class FederationManager:
                     data = json.loads(resp.read().decode())
                     return data.get("fork", False)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return False
 
     def authenticate_peer(self, peer_id: str, token: str) -> Optional[FederationPeer]:
@@ -435,7 +429,6 @@ class FederationManager:
             "rate_limit_per_min": FEDERATION_RATE_LIMIT,
         }
 
-
 # ── Federation API Handler ────────────────────────────────────────────
 
 class FederationAPIHandler:
@@ -511,7 +504,6 @@ class FederationAPIHandler:
             "status": "online",
             **stats,
         }
-
 
 # ── Fork Bot Template ─────────────────────────────────────────────────
 
@@ -640,7 +632,6 @@ if __name__ == "__main__":
     bot.run(token)
 '''
 
-
 def generate_fork_bot(
     github_username: str,
     server_name: str,
@@ -668,11 +659,9 @@ def generate_fork_bot(
 
     return str(file_path), token
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _federation: Optional[FederationManager] = None
-
 
 def get_federation_manager() -> FederationManager:
     """Get singleton federation manager."""
@@ -680,7 +669,6 @@ def get_federation_manager() -> FederationManager:
     if _federation is None:
         _federation = FederationManager()
     return _federation
-
 
 # ── CLI ───────────────────────────────────────────────────────────────
 
@@ -733,19 +721,20 @@ def main():
             args.output_dir,
         )
         print(f"\nGenerated fork bot: {path}")
-        print(f"Federation token: {token}")
+        # Modified: 2026-02-11T21:15:00Z | Author: COPILOT | Change: Redact federation token to prevent clear-text secret exposure
+        print(f"Federation token: {token[:8]}...{token[-4:]} (redacted)")
         print(f"\nNext steps:")
         print(f"  1. Create a Discord app at https://discord.com/developers")
         print(f"  2. Add bot + slash commands scopes")
         print(f"  3. Set DISCORD_BOT_TOKEN in .env")
-        print(f"  4. Set SLATE_FEDERATION_TOKEN={token}")
+        # Modified: 2026-02-11T21:15:00Z | Author: COPILOT | Change: Redact token in env var instruction
+        print(f"  4. Set SLATE_FEDERATION_TOKEN=<your-token>")
         print(f"  5. Run: python {path}")
         print()
         return 0
 
     parser.print_help()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

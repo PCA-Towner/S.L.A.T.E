@@ -139,7 +139,7 @@ class MLFeedbackLogger:
                 data = json.loads(self.LOG_FILE.read_text(encoding="utf-8"))
                 total = len(data)
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "total_logged": total,
             "buffer_pending": len(self._buffer),
@@ -273,8 +273,7 @@ class SupportResponseView(discord.ui.View):
         try:
             await interaction.message.edit(view=self)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         self.stop()
 
     async def _generate_engineer_prompt(self) -> Optional[str]:
@@ -336,9 +335,7 @@ class SupportResponseView(discord.ui.View):
             if hasattr(self, "message") and self.message:
                 await self.message.edit(view=self)
         except Exception:
-            pass
-
-
+            logging.debug("Suppressed exception", exc_info=True)
 # ── View Spec Button ────────────────────────────────────────────────────
 
 
@@ -531,8 +528,7 @@ class SpecKitFollowUpView(discord.ui.View):
         try:
             await interaction.message.edit(view=self)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         self.stop()
 
     async def _generate_mini_spec(self) -> Optional[str]:
@@ -598,9 +594,7 @@ class SpecKitFollowUpView(discord.ui.View):
             if hasattr(self, "message") and self.message:
                 await self.message.edit(view=self)
         except Exception:
-            pass
-
-
+            logging.debug("Suppressed exception", exc_info=True)
 # ── Tutorial System ─────────────────────────────────────────────────────
 
 
@@ -1107,8 +1101,7 @@ class TutorialLessonView(discord.ui.View):
             try:
                 quiz_text = await self.onboarding.get_ai_support_response(quiz_prompt)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         if quiz_text:
             if self.security:
                 safe = self.security.sanitize_output(quiz_text)
@@ -1313,8 +1306,7 @@ class ExploreSelectView(discord.ui.View):
                             break
                 content = "\n".join(content_lines)[:1800]
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Sanitize
         if self.security:
             safe = self.security.sanitize_output(content)

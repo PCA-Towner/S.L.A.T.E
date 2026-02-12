@@ -69,7 +69,8 @@ class DeltaAgent(AgentBase):
                 "agent": self.AGENT_ID,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _handle_sdk_task(self, task: dict) -> dict:
         """Handle SDK packaging or validation tasks."""
@@ -85,7 +86,8 @@ class DeltaAgent(AgentBase):
                 "agent": self.AGENT_ID,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _handle_generic_integration(self, task: dict) -> dict:
         """Handle generic integration tasks via planner model."""
@@ -103,7 +105,8 @@ class DeltaAgent(AgentBase):
                 "model": "slate-planner",
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def health_check(self) -> dict:
         base = super().health_check()

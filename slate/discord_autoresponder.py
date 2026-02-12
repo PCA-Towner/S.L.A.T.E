@@ -521,15 +521,13 @@ class AutoResponder:
                 logger.debug(f"Skipping auto-response: {len(after_messages)} replies found")
                 return
         except Exception:
-            pass  # If we can't check, respond anyway
-
+            logging.debug("Suppressed exception", exc_info=True)
         # ── Show the bot noticed ────────────────────────────────────
         # Add a reaction to show the bot is engaging (animated feel)
         try:
             await message.add_reaction("⚡")
         except Exception:
-            pass  # Reaction not critical
-
+            logging.debug("Suppressed exception", exc_info=True)
         # ── Generate response ────────────────────────────────────────
         await self._generate_and_send_response(message, confidence, is_auto=True)
 

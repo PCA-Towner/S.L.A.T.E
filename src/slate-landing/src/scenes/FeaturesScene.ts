@@ -1,11 +1,13 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create FeaturesScene — animated feature showcase
+// Modified: 2026-02-11T23:25:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, engineering labels
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── FeaturesScene ─────────────────────────────────────────────────────────
 // Spec 032 Section 2: "WHAT IT DOES" — 5 feature glass cards with animation
 // Target: Prefrontal cortex (understanding) — Duration: 8-20 seconds
 
 import { Scene } from 'phaser';
-import { SLATE_TOKENS, COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
+import { aurora, hexToCSS, FONTS, WEIGHT, ENGINEERING, FIFTH } from '../systems/AuroraTheme';
+import { COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
 
 export class FeaturesScene extends Scene {
@@ -19,25 +21,25 @@ export class FeaturesScene extends Scene {
         const { width, height } = this.scale;
         const cx = width * 0.5;
 
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // ── Section header ─────────────────────────────────────
         const headerLine = this.add.graphics();
-        headerLine.lineStyle(1, SLATE_TOKENS.WATCHMAKER_COPPER, 0.3);
+        headerLine.lineStyle(1, FIFTH.COPPER_HOT, 0.3);
         headerLine.lineBetween(cx - 100, height * 0.06, cx + 100, height * 0.06);
 
         const label = this.add.text(cx, height * 0.04, 'WHAT SLATE DOES', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.MONO,
             fontSize: '11px',
-            color: '#B87333',
+            color: hexToCSS(FIFTH.COPPER_HOT),
             letterSpacing: 6,
         }).setOrigin(0.5).setAlpha(0);
 
         const heading = this.add.text(cx, height * 0.10, 'Everything You Need.\nNothing You Don\'t.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '32px',
-            fontStyle: 'bold',
-            color: '#E8E2DE',
+            fontStyle: WEIGHT.BOLD,
+            color: aurora.getTextPrimary(),
             align: 'center',
             lineSpacing: 8,
         }).setOrigin(0.5).setAlpha(0);
@@ -69,23 +71,23 @@ export class FeaturesScene extends Scene {
 
         // ── Connection lines between SDK cards ─────────────────
         const connGraphics = this.add.graphics();
-        connGraphics.lineStyle(1, SLATE_TOKENS.WATCHMAKER_BRASS, 0.15);
+        connGraphics.lineStyle(1, aurora.getBorderColor(), 0.15);
         const lineY = sdkY - 80;
         connGraphics.lineBetween(cx - sdkCardWidth - 12, lineY, cx + sdkCardWidth + 12, lineY);
 
         // Center label
         const orchLabel = this.add.text(cx, lineY - 12, '⚙ SLATE ORCHESTRATOR', {
-            fontFamily: '"Cascadia Code", monospace',
+            fontFamily: FONTS.MONO,
             fontSize: '10px',
-            color: '#71797E',
+            color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
             letterSpacing: 2,
         }).setOrigin(0.5).setAlpha(0);
 
         // ── Bottom tagline ─────────────────────────────────────
         const tagline = this.add.text(cx, height * 0.88, 'All three SDKs. One unified system. Zero cloud costs.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '14px',
-            color: '#9CA3AF',
+            color: aurora.getTextSecondary(),
             align: 'center',
         }).setOrigin(0.5).setAlpha(0);
 

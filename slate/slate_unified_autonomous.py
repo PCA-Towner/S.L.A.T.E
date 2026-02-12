@@ -4,6 +4,8 @@ SLATE Unified Autonomous Loop
 ==============================
 # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: Initial implementation
 
+logger = logging.getLogger(__name__)
+
 Adaptive autonomous agent that discovers, routes, and executes tasks
 using local GPU inference. Pulls from KANBAN, tech tree, and codebase
 analysis to find work, then uses Ollama for intelligent task processing.
@@ -24,6 +26,7 @@ Usage:
     python slate/slate_unified_autonomous.py --single          # Run one task
 """
 
+import logging
 import argparse
 import json
 import re
@@ -36,6 +39,9 @@ from pathlib import Path
 # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
+
+# Define logger
+logger = logging.getLogger("slate.autonomous")
 
 # Force UTF-8
 if sys.platform == "win32":
@@ -53,14 +59,13 @@ AGENT_PATTERNS = {
     "ALPHA": ["implement", "code", "build", "fix", "create", "add", "refactor", "write",
               "magic", "deep magic", "empirical magic", "heavy wizardry", "fft", "galois", "intrinsic"],
     "BETA": ["test", "validate", "verify", "coverage", "check", "lint", "format"],
-    "GAMMA": ["analyze", "plan", "research", "document", "review", "design"],
+    "GAMMA": ["analyze", "plan", "research", "document", "review", "design", "arxiv", "paper", "study", "literature"],
     "DELTA": ["claude", "mcp", "sdk", "integration", "api", "plugin"],
     "EPSILON": ["spec", "specification", "architecture", "blueprint", "schema", "rfc", "capacity"],
     "ZETA": ["benchmark", "performance", "profile", "throughput", "latency", "optimize", "capacity"],
     "COPILOT": ["complex", "multi-step", "orchestrate", "deploy", "release", "kubernetes", "k8s", "pod", "cluster"],
     "COPILOT_CHAT": ["diagnose", "investigate", "troubleshoot", "interactive", "explain", "full protocol", "comprehensive"],
 }
-
 
 class UnifiedAutonomousLoop:
     """Adaptive autonomous agent loop for SLATE."""
@@ -162,7 +167,7 @@ class UnifiedAutonomousLoop:
                         reduction_pct=result.reduction_pct,
                     )
                 except Exception:
-                    pass  # Analytics failure should never block inference
+                    logging.debug("Suppressed exception", exc_info=True)
             # Also compress system prompt if present
             if system and len(system) > 100:
                 sys_result = compress_prompt(system, strategy="abbreviation")
@@ -269,12 +274,10 @@ class UnifiedAutonomousLoop:
                             retry["cross_verified"] = True
                             return retry
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
             primary_result["cross_verified"] = False
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return primary_result
 
     def _load_state(self) -> dict:
@@ -416,8 +419,7 @@ class UnifiedAutonomousLoop:
                 for t in data.get("tasks", []):
                     existing_ids.add(t.get("id", ""))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         try:
             result = subprocess.run(
                 [sys.executable, str(self.workspace / "slate" / "slate_project_board.py"), "--sync"],
@@ -467,7 +469,6 @@ class UnifiedAutonomousLoop:
 
             # Fetch issues with 'autonomous' or 'slate-task' labels
             import urllib.request
-            import urllib.error
             api_url = (
                 "https://api.github.com/repos/SynchronizedLivingArchitecture/S.L.A.T.E"
                 "/issues?state=open&labels=autonomous&per_page=10"
@@ -540,7 +541,7 @@ class UnifiedAutonomousLoop:
                                     "status": "pending",
                                 })
                 except Exception:
-                    pass
+                    logging.debug("Suppressed exception", exc_info=True)
         return tasks[:10]  # Cap at 10 to avoid noise
 
     # Modified: 2026-02-09T11:35:00Z | Author: COPILOT | Change: Fix coverage discovery to check test content and avoid re-execution loop
@@ -708,8 +709,7 @@ class UnifiedAutonomousLoop:
                     if elapsed_h < schedule["interval_hours"]:
                         continue  # Not due yet
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
             prompt_info = prompt_map[name]
             tasks.append({
                 "id": task_id,
@@ -778,8 +778,7 @@ class UnifiedAutonomousLoop:
                                     "sk_response": str(result_text)[:200],
                                 }
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Fall back to ML inference with few-shot examples if Ollama available
         # Modified: 2026-02-09T23:36:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Add few-shot examples for 3B model accuracy
         # AI Note: When modifying this file, add a dated comment with your agent name.
@@ -832,8 +831,7 @@ class UnifiedAutonomousLoop:
                         "source": result.get("source", ""),
                     }
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Default to ALPHA (coding agent)
         return {"agent": "ALPHA", "method": "default", "confidence": 0.5}
 
@@ -877,9 +875,15 @@ class UnifiedAutonomousLoop:
         gate_data = {"priority": priority, "energy": None, "gpu": None}
 
         # Critical and high priority tasks always execute immediately
-        if priority in ("critical", "high"):
+        # Modified: 2026-02-11T17:00:00-05:00 | Author: Gemini (Antigravity)
+        # Change: Research tasks also bypass gate (high value for planning)
+        is_research = "GAMMA" in task.get("assigned_to", "") or \
+                      any(k in title.lower() for k in ["arxiv", "paper", "research"])
+
+        if priority in ("critical", "high") or is_research:
             gate_data["bypass"] = True
-            return True, f"Priority '{priority}' bypasses scheduling gate", gate_data
+            reason = f"Priority '{priority}'" if priority in ("critical", "high") else "Research task"
+            return True, f"{reason} bypasses scheduling gate", gate_data
 
         # ── Energy tier check ──────────────────────────────────────────
         energy = self._get_energy_scheduler()
@@ -943,6 +947,7 @@ class UnifiedAutonomousLoop:
         """
         task_id = task.get("id", "unknown")
         title = task.get("title", "untitled")
+        desc = task.get("description", "")
         self._log(f"Executing: {title} [{task_id}]")
 
         # ── Scheduling gate — energy + GPU health enforcement ────────────
@@ -970,8 +975,7 @@ class UnifiedAutonomousLoop:
             else:
                 self._log(f"  Shot type: {shot_type} ({confidence:.0%})")
         except Exception:
-            pass  # Continue without one-shot optimization if module unavailable
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Spec-aware routing: check if task needs a spec before implementation
         # Skip spec check for one-shot tasks (they don't need specs)
         if not execution_hints.get("skip_diagnose", False):
@@ -984,8 +988,7 @@ class UnifiedAutonomousLoop:
                     task["assigned_to"] = "EPSILON"
                     task["action"] = "create_spec_draft"
             except Exception:
-                pass  # Continue without spec check if module unavailable
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Classify
         routing = self.classify_task(task)
         agent = routing["agent"]
@@ -1007,7 +1010,12 @@ class UnifiedAutonomousLoop:
             elif agent in ("ALPHA", "BETA"):
                 result = self._execute_code_task(task, agent)
             elif agent == "GAMMA":
-                result = self._execute_analysis_task(task)
+                # Modified: 2026-02-11T17:00:00-05:00 | Author: Gemini (Antigravity)
+                # Change: Route to Arxiv research if keywords present
+                if any(kw in (title + desc).lower() for kw in ["arxiv", "paper", "research", "study", "literature"]):
+                    result = self._execute_research_task(task)
+                else:
+                    result = self._execute_analysis_task(task)
             elif agent == "DELTA":
                 result = self._execute_integration_task(task)
             elif agent == "COPILOT_CHAT":
@@ -1053,7 +1061,8 @@ class UnifiedAutonomousLoop:
             self.state["tasks_failed"] += 1
             self._log(f"  Exception: {e}", "ERROR")
             self._save_state()
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _execute_code_task(self, task: dict, agent: str) -> dict:
         """Execute a coding/testing task using SLATE ML inference with real output."""
@@ -1078,8 +1087,7 @@ class UnifiedAutonomousLoop:
                             context += f"\n--- {fp} ---\n{content[:4000]}\n"
                             target_files.append(fp)
                         except Exception:
-                            pass
-
+                            logging.debug("Suppressed exception", exc_info=True)
             # For coverage/test tasks, redirect output to test file instead of source
             is_test_task = bool(test_target) or task.get("source") == "coverage_gap"
             if is_test_task and test_target:
@@ -1188,8 +1196,7 @@ class UnifiedAutonomousLoop:
             try:
                 log_file.write_text(log_content, encoding="utf-8")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             elapsed = time.time() - start
             return {
                 "success": True,
@@ -1203,7 +1210,8 @@ class UnifiedAutonomousLoop:
                 "log_file": str(log_file.relative_to(self.workspace)) if log_file.exists() else None,
             }
         except Exception as e:
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     def _execute_analysis_task(self, task: dict) -> dict:
         """Execute an analysis/planning task."""
@@ -1225,6 +1233,79 @@ class UnifiedAutonomousLoop:
                 "duration_s": round(time.time() - start, 1),
             }
         except Exception as e:
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
+
+    def _execute_research_task(self, task: dict) -> dict:
+        """Execute a deep research task using Arxiv and synthesis."""
+        start = time.time()
+        title = task.get("title", "")
+        try:
+            from slate.slate_arxiv import get_arxiv_client
+            client = get_arxiv_client()
+            
+            # 1. Extract query (naive: use title)
+            # Todo: use LLM to extract better query? For now, title is fine or subtract "Research "
+            query = title.replace("Research ", "").replace("research ", "")
+            
+            self._log(f"  Running Arxiv search for: {query}")
+            papers = client.search(query, max_results=5)
+            
+            if not papers:
+                return {
+                    "success": False, 
+                    "error": "No papers found", 
+                    "duration_s": round(time.time() - start, 1)
+                }
+
+            # 2. Synthesize findings
+            # We can use the LLM to summarize the papers
+            context = "\n\n".join([
+                f"Title: {p.title}\nAuthors: {', '.join(p.authors)}\nSummary: {p.summary}" 
+                for p in papers
+            ])
+            
+            prompt = (
+                f"Task: {title}\n\n"
+                f"Here are top 5 papers found on Arxiv:\n{context}\n\n"
+                f"Synthesize these findings into a concise research report. "
+                f"Highlight key algorithms, methods, or insights relevant to the task."
+            )
+            
+            result = self._infer_with_fallback(
+                prompt,
+                task_type="analysis",
+                system="You are a research scientist. Write a markdown report.",
+                max_tokens=2048
+            )
+            
+            # 3. Save Artifact
+            report = result.get("response", "")
+            if report:
+                ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+                # sanitize title for filename
+                safe_title = "".join(c if c.isalnum() else "_" for c in title)[:50]
+                filename = f"research_{safe_title}_{ts}.md"
+                # Save to specific research folder if possible, otherwise docs
+                report_dir = self.workspace / "docs" / "research"
+                report_dir.mkdir(parents=True, exist_ok=True)
+                report_path = report_dir / filename
+                
+                report_path.write_text(f"# Research: {title}\n\n{report}", encoding="utf-8")
+                self._log(f"  Saved research report to {report_path.relative_to(self.workspace)}")
+
+            return {
+                "success": True,
+                "agent": "GAMMA",
+                "response": f"Research complete. Found {len(papers)} papers. Report: {filename if report else 'None'}",
+                "model": result.get("model", ""),
+                "source": result.get("source", ""),
+                "duration_s": round(time.time() - start, 1),
+                "papers_found": len(papers)
+            }
+
+        except Exception as e:
+            logger.exception("Research task failed")
             return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
 
     def _execute_integration_task(self, task: dict) -> dict:
@@ -1247,7 +1328,8 @@ class UnifiedAutonomousLoop:
                 "duration_s": round(time.time() - start, 1),
             }
         except Exception as e:
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     def _execute_complex_task(self, task: dict) -> dict:
         """Execute a complex multi-step task."""
@@ -1270,7 +1352,8 @@ class UnifiedAutonomousLoop:
                 "duration_s": round(time.time() - start, 1),
             }
         except Exception as e:
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: COPILOT_CHAT bridge execution
     def _execute_copilot_chat_task(self, task: dict) -> dict:
@@ -1311,7 +1394,8 @@ class UnifiedAutonomousLoop:
                 "duration_s": round(time.time() - start, 1),
             }
         except Exception as e:
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     # Modified: 2026-02-09T22:55:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Execute super-prompt tasks via Ollama
     # AI Note: When modifying this file, add a dated comment with your agent name.
@@ -1384,8 +1468,7 @@ class UnifiedAutonomousLoop:
             try:
                 log_file.write_text(log_content, encoding="utf-8")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             # Record last-run timestamp for scheduling
             if "prompt_last_runs" not in self.state:
                 self.state["prompt_last_runs"] = {}
@@ -1406,7 +1489,8 @@ class UnifiedAutonomousLoop:
                 "log_file": str(log_file.relative_to(self.workspace)) if log_file.exists() else None,
             }
         except Exception as e:
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     def _collect_system_context(self, prompt_name: str) -> str:
         """Collect current system state relevant to a prompt."""
@@ -1425,8 +1509,7 @@ class UnifiedAutonomousLoop:
                     f"{in_prog} in-progress, {completed} completed"
                 )
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Add autonomous loop stats
         context_parts.append(
             f"Loop cycles: {self.state.get('cycles', 0)}, "
@@ -1556,8 +1639,7 @@ class UnifiedAutonomousLoop:
                 try:
                     backup_path.write_text(full_path.read_text(encoding="utf-8"), encoding="utf-8")
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
             # Ensure parent directory exists for new files
             full_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -1784,8 +1866,7 @@ class UnifiedAutonomousLoop:
                     SlateWarmup().preload_models()
                     self._log("Refreshed model keep-alive")
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
             # Brief pause between tasks
             time.sleep(2)
 
@@ -1866,7 +1947,6 @@ class UnifiedAutonomousLoop:
 
         print("\n" + "=" * 60)
 
-
 def main():
     """CLI entry point."""
     parser = argparse.ArgumentParser(description="SLATE Unified Autonomous Loop")
@@ -1896,7 +1976,6 @@ def main():
         print(json.dumps(loop.get_status(), indent=2, default=str))
     else:
         loop.print_status()
-
 
 if __name__ == "__main__":
     main()

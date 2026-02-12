@@ -4,10 +4,13 @@
 SLATE Runner API
 ================
 Provides an API interface for the GitHub Actions self-hosted runner,
+logger = logging.getLogger(__name__)
+
 exposing runner status, job history, workflow dispatch, and run monitoring
 for the SLATE dashboard and agent integration.
 """
 
+import logging
 import json
 import subprocess
 import sys
@@ -165,7 +168,7 @@ class RunnerAPI:
                 if line.startswith("password="):
                     return line.split("=", 1)[1]
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     def _api(self, path: str, method: str = "GET", data: Optional[dict] = None) -> Optional[dict]:
@@ -189,7 +192,8 @@ class RunnerAPI:
         except urllib.error.HTTPError as e:
             return {"error": e.code, "message": e.read().decode()[:200]}
         except Exception as e:
-            return {"error": str(e)}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error"}
 
     def get_github_runner_status(self) -> Optional[Dict[str, Any]]:
         """Get runner status from GitHub API."""

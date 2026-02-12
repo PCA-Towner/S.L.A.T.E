@@ -23,6 +23,7 @@ Usage:
     python slate/slate_runner_manager.py --dispatch "workflow_name"
 """
 
+import logging
 import argparse
 import json
 import os
@@ -142,7 +143,7 @@ class SlateRunnerManager:
                         })
                 return {"available": True, "count": len(gpus), "gpus": gpus}
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return {"available": False, "count": 0, "gpus": []}
 
     def _get_arch(self, compute_cap: str) -> str:
@@ -193,8 +194,7 @@ class SlateRunnerManager:
                 if workflow_check.returncode == 0:
                     result["workflows"] = json.loads(workflow_check.stdout)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return result
 
     def _check_ready(self, detection: Dict[str, Any]) -> bool:
@@ -417,8 +417,7 @@ try {{
                     result["running"] = True
                     result["pid"] = proc_data[0].get("Id")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check for Windows service
         try:
             svc_status = subprocess.run(
@@ -436,8 +435,7 @@ try {{
                         result["running"] = svc.get("Status") == 4  # 4 = Running
                         break
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return result
 
     def print_status(self):

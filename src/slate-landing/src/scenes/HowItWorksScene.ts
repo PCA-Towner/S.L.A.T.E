@@ -1,4 +1,5 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create HowItWorksScene — animated data flow
+// Modified: 2026-02-11T23:26:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum particles
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── HowItWorksScene ───────────────────────────────────────────────────────
 // Spec 032 Section 3: "HOW IT WORKS" — animated flow diagram
@@ -6,7 +7,8 @@
 // Shows: Code → SLATE → [Claude | Copilot | Antigravity] → Results
 
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
+import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
 
 interface FlowNode {
@@ -32,38 +34,41 @@ export class HowItWorksScene extends Scene {
         const { width, height } = this.scale;
         const cx = width * 0.5;
 
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // ── Section header ─────────────────────────────────────
         const label = this.add.text(cx, height * 0.04, 'HOW IT WORKS', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.MONO,
             fontSize: '11px',
-            color: '#B87333',
+            color: hexToCSS(FIFTH.COPPER_HOT),
             letterSpacing: 6,
         }).setOrigin(0.5).setAlpha(0);
 
         const heading = this.add.text(cx, height * 0.10, 'Your Code. Three Agents.\nOne Orchestrator.', {
-            fontFamily: '"Inter", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '32px',
-            fontStyle: 'bold',
-            color: '#E8E2DE',
+            fontStyle: WEIGHT.BOLD,
+            color: aurora.getTextPrimary(),
             align: 'center',
             lineSpacing: 8,
         }).setOrigin(0.5).setAlpha(0);
 
         // ── Flow diagram nodes ─────────────────────────────────
+        const slateBrand = aurora.getBrandColors('slate');
+        const emeraldColor = hslToHex(sampleAurora(0.33)); // green zone
+
         this.nodes = [
-            { x: cx - width * 0.35, y: height * 0.40, label: 'YOUR CODE', icon: '💻', color: SLATE_TOKENS.ON_SURFACE },
-            { x: cx, y: height * 0.40, label: 'S.L.A.T.E.', icon: '⚙', color: SLATE_TOKENS.WATCHMAKER_COPPER },
+            { x: cx - width * 0.35, y: height * 0.40, label: 'YOUR CODE', icon: '💻', color: aurora.getSurface() },
+            { x: cx, y: height * 0.40, label: 'S.L.A.T.E.', icon: '⚙', color: slateBrand.primary },
             { x: cx + width * 0.20, y: height * 0.28, label: SDK_CONFIG.COPILOT.LABEL, icon: SDK_CONFIG.COPILOT.ICON, color: SDK_CONFIG.COPILOT.COLOR },
             { x: cx + width * 0.20, y: height * 0.40, label: SDK_CONFIG.CLAUDE.LABEL, icon: SDK_CONFIG.CLAUDE.ICON, color: SDK_CONFIG.CLAUDE.COLOR },
             { x: cx + width * 0.20, y: height * 0.52, label: SDK_CONFIG.ANTIGRAVITY.LABEL, icon: SDK_CONFIG.ANTIGRAVITY.ICON, color: SDK_CONFIG.ANTIGRAVITY.COLOR },
-            { x: cx + width * 0.35, y: height * 0.40, label: 'RESULTS', icon: '✨', color: SLATE_TOKENS.JEWEL_EMERALD },
+            { x: cx + width * 0.35, y: height * 0.40, label: 'RESULTS', icon: '✨', color: emeraldColor },
         ];
 
         // Draw connection lines
         const linesGfx = this.add.graphics();
-        linesGfx.lineStyle(1, SLATE_TOKENS.CONNECTION_LINE, 0.25);
+        linesGfx.lineStyle(1, aurora.getBorderColor(), 0.25);
 
         // Code → SLATE
         linesGfx.lineBetween(this.nodes[0].x + 50, this.nodes[0].y, this.nodes[1].x - 50, this.nodes[1].y);
@@ -93,10 +98,10 @@ export class HowItWorksScene extends Scene {
 
             // Label
             const labelText = this.add.text(node.x, node.y + 28, node.label, {
-                fontFamily: '"Inter", system-ui, sans-serif',
+                fontFamily: FONTS.MONO,
                 fontSize: '10px',
-                fontStyle: 'bold',
-                color: '#CAC4BF',
+                fontStyle: WEIGHT.BOLD,
+                color: aurora.getTextSecondary(),
                 align: 'center',
                 letterSpacing: 1,
             }).setOrigin(0.5).setAlpha(0);
@@ -109,10 +114,10 @@ export class HowItWorksScene extends Scene {
 
         // ── Step descriptions ──────────────────────────────────
         const steps = [
-            { num: '01', title: 'Write Code', desc: 'Work in your IDE with any combination of AI agents', color: SLATE_TOKENS.ON_SURFACE },
-            { num: '02', title: 'SLATE Routes', desc: 'Orchestrator picks the best agent for each task', color: SLATE_TOKENS.WATCHMAKER_COPPER },
-            { num: '03', title: 'Agents Execute', desc: 'Claude, Copilot, and Antigravity work in parallel', color: SLATE_TOKENS.WATCHMAKER_GOLD },
-            { num: '04', title: 'Results Merge', desc: 'Context flows back — every agent knows what happened', color: SLATE_TOKENS.JEWEL_EMERALD },
+            { num: '01', title: 'Write Code', desc: 'Work in your IDE with any combination of AI agents', color: aurora.getSurface() },
+            { num: '02', title: 'SLATE Routes', desc: 'Orchestrator picks the best agent for each task', color: slateBrand.primary },
+            { num: '03', title: 'Agents Execute', desc: 'Claude, Copilot, and Antigravity work in parallel', color: hslToHex(sampleAurora(0.12)) },
+            { num: '04', title: 'Results Merge', desc: 'Context flows back — every agent knows what happened', color: emeraldColor },
         ];
 
         const stepY = height * 0.72;
@@ -164,13 +169,14 @@ export class HowItWorksScene extends Scene {
     private initFlowParticles(): void {
         if (this.nodes.length < 6) return;
 
-        // Code → SLATE particles
+        // Code → SLATE particles — aurora spectrum
+        const blueColor = hslToHex(sampleAurora(0.55));
         for (let i = 0; i < 5; i++) {
             this.flowParticles.push({
                 x: this.nodes[0].x, y: this.nodes[0].y,
                 targetX: this.nodes[1].x, targetY: this.nodes[1].y,
                 progress: Math.random(), speed: 0.3 + Math.random() * 0.2,
-                color: SLATE_TOKENS.BLUEPRINT_ACCENT,
+                color: blueColor,
             });
         }
 
@@ -187,13 +193,14 @@ export class HowItWorksScene extends Scene {
         }
 
         // Agents → Results
+        const emeraldColor = hslToHex(sampleAurora(0.33));
         for (let i = 2; i <= 4; i++) {
             for (let j = 0; j < 2; j++) {
                 this.flowParticles.push({
                     x: this.nodes[i].x, y: this.nodes[i].y,
                     targetX: this.nodes[5].x, targetY: this.nodes[5].y,
                     progress: Math.random(), speed: 0.35 + Math.random() * 0.15,
-                    color: SLATE_TOKENS.JEWEL_EMERALD,
+                    color: emeraldColor,
                 });
             }
         }

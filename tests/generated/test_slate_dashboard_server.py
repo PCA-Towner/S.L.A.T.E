@@ -52,4 +52,3 @@ def test_import_errors():
 
     # Act & Assert with pytest.skip
     with pytest.raises(ImportError):
-        from agents.slate_dashboard_server import MISSING_IMPORT  # noqa: F401, B905

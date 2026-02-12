@@ -569,8 +569,7 @@ class GenerativeUIEngine:
             if result.returncode == 0:
                 analysis.python_version = result.stdout.strip()
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check GPU
         try:
             result = subprocess.run(
@@ -593,8 +592,7 @@ class GenerativeUIEngine:
                         except ValueError:
                             pass
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check Ollama
         try:
             import httpx
@@ -605,8 +603,7 @@ class GenerativeUIEngine:
                     data = resp.json()
                     analysis.ollama_models = [m["name"] for m in data.get("models", [])]
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check Docker
         try:
             result = subprocess.run(
@@ -617,8 +614,7 @@ class GenerativeUIEngine:
             )
             analysis.docker_available = result.returncode == 0
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check GitHub auth
         try:
             result = subprocess.run(
@@ -629,8 +625,7 @@ class GenerativeUIEngine:
             )
             analysis.github_authenticated = result.returncode == 0
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check venv
         venv_path = self.workspace / ".venv"
         analysis.venv_exists = venv_path.exists()

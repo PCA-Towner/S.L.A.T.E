@@ -49,7 +49,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -184,7 +183,6 @@ VERIFICATION_ROUTING = {
     "verification":       "ollama",  # meta-verify
 }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Data Classes
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -213,7 +211,6 @@ class InferenceResult:
             "error": self.error,
         }
 
-
 @dataclass
 class ProviderStatus:
     """Status of an AI provider."""
@@ -235,7 +232,6 @@ class ProviderStatus:
             "error": self.error,
             "cost": self.cost,
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Provider Implementations
@@ -316,7 +312,6 @@ class OllamaProvider:
                 error=str(e),
             )
 
-
 class ClaudeCodeProvider:
     """Claude Code inference provider — routes through the MCP bridge / copilot agent bridge.
 
@@ -359,8 +354,7 @@ class ClaudeCodeProvider:
                 )
                 process_active = result.returncode == 0
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check MCP server configuration
         mcp_configured = (WORKSPACE_ROOT / ".mcp.json").exists()
 
@@ -460,7 +454,6 @@ class ClaudeCodeProvider:
         except Exception:
             return {"results": []}
 
-
 class FoundryProvider:
     """Foundry Local ONNX inference provider."""
 
@@ -533,7 +526,6 @@ class FoundryProvider:
                 response="",
                 error=str(e),
             )
-
 
 # Modified: 2026-02-09T22:00:00Z | Author: COPILOT | Change: Add LMStudioProvider — 6th provider, OpenAI-compatible API, speculative decoding, JIT model loading, MCP tools
 class LMStudioProvider:
@@ -742,7 +734,6 @@ class LMStudioProvider:
         except Exception:
             return []
 
-
 # Modified: 2026-02-10T18:00:00Z | Author: COPILOT | Change: Add GeminiCliProvider for Gemini CLI inference
 class GeminiCliProvider:
     """Gemini CLI inference provider — wraps the local Gemini CLI for analysis and verification.
@@ -869,7 +860,6 @@ class GeminiCliProvider:
                 error=str(e),
             )
 
-
 # Modified: 2026-02-10T18:00:00Z | Author: COPILOT | Change: Add CopilotCliProvider for gh copilot CLI inference
 class CopilotCliProvider:
     """GitHub Copilot CLI inference provider — wraps `gh copilot` for code suggestions.
@@ -994,7 +984,6 @@ class CopilotCliProvider:
                 response="",
                 error=str(e),
             )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Unified Backend
@@ -1417,13 +1406,11 @@ class UnifiedAIBackend:
         output["verification"] = verification.to_dict()
         return output
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Module-Level Singleton
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _backend: Optional[UnifiedAIBackend] = None
-
 
 def get_backend() -> UnifiedAIBackend:
     """Get the singleton UnifiedAIBackend instance."""
@@ -1431,7 +1418,6 @@ def get_backend() -> UnifiedAIBackend:
     if _backend is None:
         _backend = UnifiedAIBackend()
     return _backend
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -1476,7 +1462,6 @@ def print_status(as_json: bool = False):
         print(f"  {task_type:<22} {primary:<15} {fallback:<15} {verifier:<12} FREE")
 
     print("\n" + "=" * 75)
-
 
 def main():
     parser = argparse.ArgumentParser(description="SLATE Unified AI Backend — 6 providers, cross-verification")
@@ -1582,7 +1567,6 @@ def main():
 
     else:
         print_status(as_json=args.json)
-
 
 if __name__ == "__main__":
     logging.basicConfig(

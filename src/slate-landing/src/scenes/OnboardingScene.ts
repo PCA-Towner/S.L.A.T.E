@@ -1,11 +1,12 @@
 // Modified: 2026-02-11T21:40:00-05:00 | Author: Gemini (Antigravity) | Change: Glassmorphism conversion (Spec 044)
-// Modified: 2026-02-11T19:25:00-05:00 | Author: Gemini (Antigravity) | Change: Interactive onboarding scene — 5 animated phases
+// Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora unified theme — all fonts/colors/tokens
 // NOTE: All AIs modifying this file must add a dated comment.
 // Spec 029 | Condensed from Spec 025's 12 phases into 5 interactive Phaser phases
 // Spec 044 | Glass dialogue box, translucent background, copper accents
 
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
+import { DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
+import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
 import { ProgressBridge } from '../systems/ProgressBridge';
 import { XPSystem } from '../systems/XPSystem';
 
@@ -85,7 +86,7 @@ export class OnboardingScene extends Scene {
 
     create(): void {
         const { width, height } = this.scale;
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // Reset state for re-entry
         this.scanBars = [];
@@ -108,19 +109,19 @@ export class OnboardingScene extends Scene {
 
         // SLATE Logo (animated)
         this.logoText = this.add.text(width / 2, height * 0.08, 'S.L.A.T.E.', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '48px',
-            fontStyle: 'bold',
-            color: '#B85A3C',
-            stroke: '#0D1B2A',
+            fontStyle: WEIGHT.BOLD,
+            color: hexToCSS(FIFTH.COPPER_HOT),
+            stroke: '#0D0D0D',
             strokeThickness: 3,
         }).setOrigin(0.5).setAlpha(0).setDepth(10);
 
         // Phase indicator
         this.phaseIndicator = this.add.text(width / 2, height * 0.16, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '14px',
-            color: '#78716C',
+            color: aurora.getTextSecondary(),
         }).setOrigin(0.5).setDepth(10);
 
         // Dialogue box background
@@ -133,26 +134,26 @@ export class OnboardingScene extends Scene {
         }).setDepth(11);
 
         this.speakerText = this.add.text(width * 0.13, height * 0.72, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '16px',
-            fontStyle: 'bold',
-            color: '#D4785A',
+            fontStyle: WEIGHT.BOLD,
+            color: hexToCSS(FIFTH.COPPER_HOT),
         }).setDepth(11);
 
         // Dialogue text
         this.dialogueText = this.add.text(width * 0.08, height * 0.78, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '16px',
-            color: '#E7E0D8',
+            color: aurora.getTextPrimary(),
             wordWrap: { width: width * 0.84 },
             lineSpacing: 6,
         }).setDepth(11);
 
         // Continue hint
         this.continueHint = this.add.text(width * 0.92, height * 0.92, '▸ Click to continue', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.BODY,
             fontSize: '12px',
-            color: '#78716C',
+            color: aurora.getTextSecondary(),
         }).setOrigin(1, 0.5).setDepth(11).setAlpha(0);
 
         // Interactive container for choices
@@ -176,7 +177,7 @@ export class OnboardingScene extends Scene {
         // Glass dialogue box (Spec 044: translucent, border-only definition)
         this.dialogueBg.fillStyle(0xFFFFFF, GLASS.BG_ALPHA);
         this.dialogueBg.fillRoundedRect(w * 0.05, h * 0.68, w * 0.9, h * 0.28, 14);
-        this.dialogueBg.lineStyle(1, SLATE_TOKENS.WATCHMAKER_COPPER, 0.25);
+        this.dialogueBg.lineStyle(1, FIFTH.COPPER_HOT, 0.25);
         this.dialogueBg.strokeRoundedRect(w * 0.05, h * 0.68, w * 0.9, h * 0.28, 14);
         // Top edge shine
         this.dialogueBg.fillStyle(0xFFFFFF, GLASS.SHINE_ALPHA);
@@ -299,7 +300,7 @@ export class OnboardingScene extends Scene {
             const y = height * 0.28 + i * 50;
             // Label
             const lbl = this.add.text(width * 0.15, y, label, {
-                fontFamily: '"Courier New", monospace', fontSize: '14px', color: '#98C1D9',
+                fontFamily: FONTS.MONO, fontSize: '14px', color: hexToCSS(hslToHex(sampleAurora(0.55))),
             });
             this.interactiveContainer.add(lbl);
 
@@ -330,7 +331,7 @@ export class OnboardingScene extends Scene {
 
             // Percentage text
             const pctText = this.add.text(width * 0.78, y, '0%', {
-                fontFamily: '"Courier New", monospace', fontSize: '14px', color: '#78716C',
+                fontFamily: FONTS.MONO, fontSize: '14px', color: aurora.getTextSecondary(),
             });
             this.interactiveContainer.add(pctText);
             this.tweens.addCounter({
@@ -362,13 +363,13 @@ export class OnboardingScene extends Scene {
 
             // Label
             const label = this.add.text(x, y + 5, choice.label, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#E7E0D8',
+                fontFamily: FONTS.BODY, fontSize: '16px', fontStyle: WEIGHT.BOLD, color: aurora.getTextPrimary(),
             }).setOrigin(0.5);
             this.interactiveContainer.add(label);
 
             // Description
             const desc = this.add.text(x, y + 28, choice.desc, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '11px', color: '#78716C',
+                fontFamily: FONTS.BODY, fontSize: '11px', color: aurora.getTextSecondary(),
             }).setOrigin(0.5);
             this.interactiveContainer.add(desc);
 
@@ -423,12 +424,12 @@ export class OnboardingScene extends Scene {
             this.interactiveContainer.add(icon);
 
             const label = this.add.text(x, y + 14, sys.label, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#E7E0D8',
+                fontFamily: FONTS.BODY, fontSize: '13px', fontStyle: WEIGHT.BOLD, color: aurora.getTextPrimary(),
             }).setOrigin(0.5);
             this.interactiveContainer.add(label);
 
             const desc = this.add.text(x, y + 32, sys.desc, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '10px', color: '#78716C',
+                fontFamily: FONTS.BODY, fontSize: '10px', color: aurora.getTextSecondary(),
             }).setOrigin(0.5);
             this.interactiveContainer.add(desc);
 
@@ -483,9 +484,9 @@ export class OnboardingScene extends Scene {
 
         // "READY" text
         const ready = this.add.text(width / 2, height * 0.4, 'SYSTEM READY', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontFamily: FONTS.DISPLAY,
             fontSize: '36px',
-            fontStyle: 'bold',
+            fontStyle: WEIGHT.BOLD,
             color: '#22C55E',
             stroke: '#0D1B2A',
             strokeThickness: 3,

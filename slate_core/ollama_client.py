@@ -4,6 +4,8 @@ Shared Ollama Client for SLATE
 Single canonical Ollama API client used by all SLATE modules.
 
 Replaces 4 independent OllamaClient implementations that were in:
+logger = logging.getLogger(__name__)
+
 - slate/ml_orchestrator.py
 - slate/slate_ai_orchestrator.py
 - slate/slate_ai_scheduler.py
@@ -18,6 +20,7 @@ Usage:
         result = client.generate("Hello", model="slate-fast")
 """
 
+import logging
 import json
 import urllib.request
 from typing import Optional
@@ -122,7 +125,8 @@ class OllamaClient:
         try:
             return self._request("/api/generate", data=payload, timeout=timeout)
         except Exception as e:
-            return {"response": "", "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"response": "", "error": "Internal server error"}
 
     def chat(
         self,
@@ -150,7 +154,8 @@ class OllamaClient:
                 timeout=timeout,
             )
         except Exception as e:
-            return {"message": {"content": ""}, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"message": {"content": ""}, "error": "Internal server error"}
 
     def embed(self, text: str, model: str = "nomic-embed-text") -> list[float]:
         """Generate embeddings for text."""

@@ -230,7 +230,7 @@ def get_github_token() -> str:
             if line.startswith("password="):
                 return line.split("=", 1)[1]
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return ""
 
 
@@ -263,7 +263,7 @@ class GitHubModelsClient:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "total_calls": 0,
             "total_input_tokens": 0,

@@ -4,6 +4,8 @@
 SLATE Fork Sync System
 =======================
 
+logger = logging.getLogger(__name__)
+
 Manages 35 forked dependencies across 15 upstream organizations,
 syncs with upstream, and analyzes changes that benefit SLATE integrations.
 
@@ -33,6 +35,7 @@ Usage:
     python slate/slate_fork_sync.py --recommend   # AI recommendations for integrations
 """
 
+import logging
 import argparse
 import json
 import os
@@ -355,7 +358,8 @@ def run_gh_command(args: List[str], timeout: int = 30) -> Dict[str, Any]:
             "stderr": result.stderr
         }
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"success": False, "error": "Internal server error"}
 
 
 def check_fork_status(fork: ForkInfo) -> Dict[str, Any]:
@@ -455,7 +459,8 @@ def update_submodule(fork: ForkInfo) -> Dict[str, Any]:
             "output": result.stdout or result.stderr
         }
     except Exception as e:
-        return {"name": fork.name, "status": "error", "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"name": fork.name, "status": "error", "error": "Internal server error"}
 
 
 async def analyze_integration_opportunities() -> Dict[str, Any]:
@@ -507,9 +512,8 @@ Be specific about which fork and what feature."""
                     "analysis": data.get("response", ""),
                     "forks_analyzed": [f["name"] for f in fork_summary]
                 }
-    except Exception as e:
-        pass
-
+    except Exception:
+        logging.debug("Suppressed exception", exc_info=True)
     return {
         "success": False,
         "error": "AI analysis unavailable",

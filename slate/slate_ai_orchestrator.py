@@ -4,6 +4,8 @@
 SLATE AI Orchestrator
 ======================
 Central orchestrator for all local AI operations across SLATE.
+logger = logging.getLogger(__name__)
+
 Manages Ollama models, training schedules, and AI-powered automation.
 
 Capabilities:
@@ -20,6 +22,7 @@ Usage:
     python slate/slate_ai_orchestrator.py --train
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -102,7 +105,7 @@ class OllamaClient:
                 self.loaded_models.add(model)
                 return True
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return False
 
 
@@ -157,7 +160,8 @@ File: {file_path.name}
                 "analysis": analysis,
             }
         except Exception as e:
-            return {"file": str(file_path), "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"file": str(file_path), "error": "Internal server error"}
 
     def analyze_codebase(self) -> Dict[str, Any]:
         """Full codebase analysis."""
@@ -241,7 +245,8 @@ File: {doc_path.name}
                 "needs_update": "update" in analysis.lower() or "outdated" in analysis.lower(),
             }
         except Exception as e:
-            return {"file": str(doc_path), "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"file": str(doc_path), "error": "Internal server error"}
 
     def generate_doc_for_module(self, module_path: Path) -> str:
         """Generate documentation for a Python module."""
@@ -450,8 +455,7 @@ class TrainingScheduler:
                     "content": content[:5000]
                 })
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Collect recent commit messages
         try:
             result = subprocess.run(
@@ -462,8 +466,7 @@ class TrainingScheduler:
             if result.returncode == 0:
                 data["commit_messages"] = result.stdout.strip().split('\n')
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return data
 
     def create_modelfile(self, base_model: str, training_data: Dict) -> Path:
@@ -556,7 +559,7 @@ class AIOrchestrator:
             try:
                 return json.loads(STATE_FILE.read_text())
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {"last_run": None, "tasks_completed": 0}
 
     def _save_state(self):

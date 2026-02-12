@@ -283,14 +283,30 @@ class ProjectPhoenixSystems {
 
     // ─── Particles ──────────────────────────────────────────
 
+    // Modified: 2026-02-11T22:24:00-05:00 | Author: Gemini (Antigravity) | Change: Type-aware particle physics — smoke floats, sparks fall, configurable decay
+    // NOTE: All AIs modifying this file must add a dated comment.
     updateParticles(dt) {
         for (let i = this.state.particles.length - 1; i >= 0; i--) {
             const p = this.state.particles[i];
-            p.life -= dt;
+            const decayRate = p.decay || 1.0;
+            p.life -= dt * decayRate;
             p.x += p.vx;
             p.y += p.vy;
-            p.vy -= 0.5; // Gravity
-            p.x += Math.sin(p.life * 10) * 0.5; // Waft
+
+            if (p.type === 'smoke') {
+                // Smoke drifts upward, slows down, organic waft
+                p.vx *= 0.97;
+                p.vy *= 0.98;
+                p.x += Math.sin(p.life * 6) * 0.3; // Gentle waft
+            } else if (p.type === 'spark') {
+                // Sparks have gravity + friction
+                p.vy -= 0.3;
+                p.vx *= 0.96;
+            } else {
+                // Default behavior (backward compat)
+                p.vy -= 0.5; // Gravity
+                p.x += Math.sin(p.life * 10) * 0.5; // Waft
+            }
 
             if (p.life <= 0) {
                 this.state.particles.splice(i, 1);

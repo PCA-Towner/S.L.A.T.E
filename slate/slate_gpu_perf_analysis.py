@@ -5,6 +5,8 @@ SLATE GPU Performance Analysis & Optimization Suite
 # Modified: 2026-02-10T23:10:00-05:00 | Author: Gemini (Antigravity)
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 
+logger = logging.getLogger(__name__)
+
 Comprehensive performance analysis that tests EVERY tunable parameter
 to find the absolute maximum tok/s for the current hardware.
 
@@ -22,11 +24,11 @@ Tests:
 Hardware: 2x RTX 5070 Ti (16GB each, 504 GB/s bandwidth each)
 """
 
+import logging
 import json
 import subprocess
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime
 from pathlib import Path
 
@@ -54,8 +56,8 @@ def ollama_request(path, data=None, timeout=300):
         resp = urllib.request.urlopen(req, timeout=timeout)
         return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
-        return {"error": str(e)}
-
+        logger.exception("Unhandled error")
+        return {"error": "Internal server error"}
 
 def get_gpu_status():
     """Get GPU utilization and memory."""
@@ -81,7 +83,6 @@ def get_gpu_status():
         return gpus
     except Exception:
         return []
-
 
 def get_hardware_specs():
     """Get full hardware specification."""
@@ -115,15 +116,13 @@ def get_hardware_specs():
                     "pcie_width": parts[7],
                 })
     except Exception:
-        pass
-    
+        logging.debug("Suppressed exception", exc_info=True)
     # Ollama version
     try:
         v = ollama_request("/api/version")
         specs["ollama_version"] = v.get("version", "unknown")
     except Exception:
-        pass
-    
+        logging.debug("Suppressed exception", exc_info=True)
     # CPU info
     try:
         r = subprocess.run(
@@ -141,10 +140,8 @@ def get_hardware_specs():
                     "max_clock_mhz": parts[1].strip() if len(parts) > 1 else "?",
                 }
     except Exception:
-        pass
-    
+        logging.debug("Suppressed exception", exc_info=True)
     return specs
-
 
 def run_inference_test(model, options, num_runs=5, label=""):
     """Run multiple inference tests and return stats."""
@@ -204,7 +201,6 @@ def run_inference_test(model, options, num_runs=5, label=""):
         "raw_results": results,
     }
 
-
 def warmup_model(model, ctx=4096):
     """Ensure model is loaded in VRAM."""
     print(f"  Warming up {model}...")
@@ -217,9 +213,8 @@ def warmup_model(model, ctx=4096):
             "options": {"num_predict": 5, "num_ctx": ctx, "num_gpu": 999},
         }, timeout=120)
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     time.sleep(2)
-
 
 def test_context_windows(model):
     """Test performance at different context window sizes."""
@@ -235,7 +230,6 @@ def test_context_windows(model):
         results.append(r)
     
     return results
-
 
 def test_batch_sizes(model):
     """Test performance with different batch sizes."""
@@ -253,7 +247,6 @@ def test_batch_sizes(model):
     
     return results
 
-
 def test_thread_counts(model):
     """Test performance with different CPU thread counts."""
     print("\n" + "=" * 65)
@@ -269,7 +262,6 @@ def test_thread_counts(model):
         results.append(r)
     
     return results
-
 
 def test_all_models():
     """Test generation speed across all available SLATE models."""
@@ -325,11 +317,10 @@ def test_all_models():
                 "model": m["name"], "keep_alive": 0
             }, timeout=10)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         time.sleep(2)
     
     return results
-
 
 def test_temperature_impact(model):
     """Test if temperature affects generation speed."""
@@ -346,7 +337,6 @@ def test_temperature_impact(model):
         results.append(r)
     
     return results
-
 
 def print_results_table(results, metric="gen_tps_avg"):
     """Print a comparison table."""
@@ -368,7 +358,6 @@ def print_results_table(results, metric="gen_tps_avg"):
         total = r.get("total_ms_avg", 0)
         marker = " ★" if gen == best_val else ""
         print(f"  {r['label']:<30} {gen:>10.1f}{marker} {prompt:>13.0f} {total:>9.0f}")
-
 
 def calculate_theoretical_max(gpu_specs):
     """Calculate theoretical maximum tok/s based on hardware."""
@@ -414,7 +403,6 @@ def calculate_theoretical_max(gpu_specs):
         }
     
     return theoretical
-
 
 def main():
     print("=" * 65)
@@ -546,7 +534,6 @@ def main():
 """)
     
     print("=" * 65)
-
 
 if __name__ == "__main__":
     main()

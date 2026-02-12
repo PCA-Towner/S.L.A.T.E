@@ -215,7 +215,7 @@ class WorkflowEngine:
                     try:
                         await progress_msg.edit(embed=embed)
                     except Exception:
-                        pass
+                        logging.debug("Suppressed exception", exc_info=True)
                     continue
 
             # Update progress: show current step
@@ -224,8 +224,7 @@ class WorkflowEngine:
             try:
                 await progress_msg.edit(embed=embed)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             # Execute step with timeout
             step_start = time.time()
             try:
@@ -267,8 +266,7 @@ class WorkflowEngine:
         try:
             await progress_msg.edit(embed=embed)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return WorkflowResult(
             workflow_name=workflow_name,
             success=all_success,
@@ -381,7 +379,8 @@ class WorkflowEngine:
                     return StepResult(True, f"{completed}/{len(nodes)} nodes complete")
                 return StepResult(False, "Tech tree not found")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 1:  # Specs
             try:
@@ -405,7 +404,8 @@ class WorkflowEngine:
                     return StepResult(True, f"{len(spec_dirs)} specs: {', '.join(summary_parts)}")
                 return StepResult(False, "Specs directory not found")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 2:  # AI Summary
             query = data.get("query", "What is the current state of SLATE specs?")
@@ -442,7 +442,7 @@ class WorkflowEngine:
                     try:
                         escalated = json.loads(log_file.read_text(encoding="utf-8"))
                     except Exception:
-                        pass
+                        logging.debug("Suppressed exception", exc_info=True)
                 escalated.append({
                     "question": question[:300],
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -451,7 +451,8 @@ class WorkflowEngine:
                 log_file.write_text(json.dumps(escalated, indent=2), encoding="utf-8")
                 return StepResult(True, "Question logged")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 1:  # KB search
             from slate.slate_community import find_support_answer
@@ -468,8 +469,7 @@ class WorkflowEngine:
                     try:
                         tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
                     except Exception:
-                        pass
-
+                        logging.debug("Suppressed exception", exc_info=True)
                 task_id = f"discord_escalation_{int(time.time())}"
                 tasks.setdefault("tasks", []).append({
                     "id": task_id,
@@ -484,7 +484,8 @@ class WorkflowEngine:
                 tasks_path.write_text(json.dumps(tasks, indent=2), encoding="utf-8")
                 return StepResult(True, f"Task {task_id} created")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 3:  # Notify
             return StepResult(True, "User will be notified")
@@ -558,7 +559,8 @@ class WorkflowEngine:
                     return StepResult(True, f"{total} total tasks, {completed} completed")
                 return StepResult(True, "No tasks found")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 1:  # Tech tree
             try:
@@ -571,7 +573,8 @@ class WorkflowEngine:
                     return StepResult(True, f"{pct}% complete ({completed}/{len(nodes)})")
                 return StepResult(True, "No tech tree found")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 2:  # Specs
             try:
@@ -581,7 +584,8 @@ class WorkflowEngine:
                     return StepResult(True, f"{count} specifications tracked")
                 return StepResult(True, "No specs directory")
             except Exception as e:
-                return StepResult(False, str(e))
+                logger.exception("Unhandled error")
+                return StepResult(False, "Internal server error")
 
         elif step_idx == 3:  # AI Digest
             try:
@@ -619,7 +623,6 @@ class WorkflowEngine:
                 if response:
                     return response[:300]
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Static fallback
         return f"Workflow completed with {len(data_points)} successful checks."

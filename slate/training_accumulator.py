@@ -18,6 +18,7 @@ import os
 import random
 import sys
 import time
+from typing import Any
 from pathlib import Path
 
 WORKSPACE = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -173,7 +174,7 @@ def generate_batch(router: SubagentRouter, batch_size: int = 60) -> dict:
         "review": max(1, int(batch_size * 0.10)),
     }
 
-    results = {"dispatched": 0, "errors": 0, "by_type": {}}
+    results: dict[str, Any] = {"dispatched": 0, "errors": 0, "by_type": {}}
     start = time.perf_counter()
 
     for task_type, count in counts.items():

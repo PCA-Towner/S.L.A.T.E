@@ -4,6 +4,8 @@
 SLATE Antigravity Plugin — Entry Point
 =======================================
 Provides Antigravity (Google AI Ultra) integration into the @slate extension
+logger = logging.getLogger(__name__)
+
 ecosystem. Connects to the Copilot Bridge web host at port 8083 and registers
 as the ANTIGRAVITY agent in the SLATE agent registry.
 
@@ -20,11 +22,15 @@ Architecture:
   Local GPU inference
 """
 
+import logging
 import json
 import sys
 import os
 import datetime
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 # Ensure workspace root is in path
 WORKSPACE_ROOT = Path(__file__).parent.parent.parent.resolve()
@@ -133,7 +139,7 @@ def load_prompt(prompt_name: str):
     parts = content.split("---", 2)
     if len(parts) >= 3:
         try:
-            import yaml
+            import yaml  # type: ignore[import-untyped]
             metadata = yaml.safe_load(parts[1])
         except Exception:
             metadata = {}
@@ -160,7 +166,7 @@ def list_prompts():
 
 # ─── Ollama Integration ─────────────────────────────────────────────────────
 
-def ollama_generate(prompt: str, model: str = None, timeout: int = 120):
+def ollama_generate(prompt: str, model: Optional[str] = None, timeout: int = 120):
     """Generate a response using local Ollama. Returns the response text.
 
     Uses urllib.request (no curl.exe per SLATE rules).
@@ -194,7 +200,8 @@ def ollama_generate(prompt: str, model: str = None, timeout: int = 120):
                 "eval_duration_ns": data.get("eval_duration", 0),
             }
     except Exception as e:
-        return {"error": str(e), "model": model}
+        logger.exception("Unhandled error")
+        return {"error": "Internal server error", "model": model}
 
 
 # ─── Web Host Endpoint Handlers ─────────────────────────────────────────────
@@ -247,15 +254,16 @@ def handle_task(task_payload: dict):
     }
 
 
-# Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add DMI handler for arcane code classification and protection
+# Modified: 2026-02-13T06:15:00Z | Author: COPILOT | Change: Fix stale DMI API calls to match actual DeepMagicIntegrator method names
 
-def handle_dmi(action: str, payload: dict = None):
+def handle_dmi(action: str, payload: Optional[dict] = None) -> Dict[str, Any]:
     """Handle Deep Magic Integrator operations.
     
-    Actions: classify, analyze, status, risk, integrate
+    Actions: classify, analyze, status, risk, integrate, validate, merge
     Called when the @antigravity extension receives a slate_dmi tool invocation.
     """
     payload = payload or {}
+    result: Any = None
     
     try:
         import sys
@@ -265,13 +273,14 @@ def handle_dmi(action: str, payload: dict = None):
         dmi = DeepMagicIntegrator()
         
         if action == "status":
-            result = dmi.status()
+            # DMI has no status() method — return a basic status dict
+            result = {"status": "available", "agent": AGENT_NAME, "tool": "dmi"}
         elif action == "classify":
             code = payload.get("code", "")
             file_path = payload.get("file_path", "")
-            result = dmi.classify(code, file_path=file_path)
+            result = dmi.classify_magic_type(code, file_path=file_path)
         elif action == "analyze":
-            result = dmi.analyze_codebase()
+            result = dmi.analyze_codebase_context()
         elif action == "risk" or action == "assess-risk":
             code = payload.get("code", "")
             file_path = payload.get("file_path", "")
@@ -281,19 +290,26 @@ def handle_dmi(action: str, payload: dict = None):
             task_id = payload.get("task_id", f"dmi_{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}")
             new_code = payload.get("new_code", payload.get("code", ""))
             file_path = payload.get("file_path", "")
-            context = payload.get("context", "")
-            result = dmi.integrate(task_id=task_id, new_code=new_code, file_path=file_path, context=context)
+            context_dict: Optional[dict] = payload.get("context")
+            result = dmi.integrate(task_id=task_id, new_code=new_code, file_path=file_path, context=context_dict)
         elif action == "validate":
             code = payload.get("code", "")
-            result = dmi.validate(code)
+            file_path = payload.get("file_path", "")
+            result = dmi.validate_architecture(file_path, code)
         elif action == "merge":
+            # DMI has no safe_merge() — use integrate as fallback
             original = payload.get("original", "")
             modified = payload.get("modified", "")
-            result = dmi.safe_merge(original, modified)
+            merge_context: Optional[dict] = {"merge_from": f"original ({len(original)} chars)"}
+            result = dmi.integrate(
+                task_id=f"merge_{int(datetime.datetime.now(datetime.timezone.utc).timestamp())}",
+                new_code=modified,
+                file_path=payload.get("file_path", "merge_input"),
+                context=merge_context,
+            )
         else:
-            result = {"error": f"Unknown DMI action: {action}", "valid_actions": [
-                "classify", "analyze", "status", "risk", "integrate", "validate", "merge"
-            ]}
+            result = {"error": f"Unknown DMI action: {action}", "valid_actions":
+                "classify, analyze, status, risk, integrate, validate, merge"}
         
         append_forge_entry(f"DMI: {action}", f"**Result:** {str(result)[:300]}...")
         return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "result": result}
@@ -302,10 +318,11 @@ def handle_dmi(action: str, payload: dict = None):
         return {"agent": AGENT_NAME, "tool": "dmi", "action": action, 
                 "error": f"DMI not available: {e}", "hint": "Ensure slate/deep_magic_integrator.py exists"}
     except Exception as e:
-        return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "error": "Internal server error"}
 
 
-def handle_prompt_exec(prompt_name: str, variables: dict = None):
+def handle_prompt_exec(prompt_name: str, variables: Optional[dict] = None):
     """Execute a super-prompt template with variable substitution."""
     prompt_data = load_prompt(prompt_name)
     if "error" in prompt_data:
@@ -336,7 +353,7 @@ def get_dashboard():
     return mod.SlateDashboard()
 
 
-def query_dashboard(endpoint: str) -> dict:
+def query_dashboard(endpoint: str) -> Dict[str, Any]:
     """Query any dashboard API endpoint."""
     d = get_dashboard()
     commands = {
@@ -353,8 +370,10 @@ def query_dashboard(endpoint: str) -> dict:
         return handle_dmi("status")
     fn = commands.get(endpoint)
     if fn:
-        return fn()
-    return d._get(f"/api/{endpoint}")
+        result: Dict[str, Any] = fn()
+        return result
+    fallback: Dict[str, Any] = d._get(f"/api/{endpoint}")
+    return fallback
 
 
 # ─── Plugin Entry Point ─────────────────────────────────────────────────────

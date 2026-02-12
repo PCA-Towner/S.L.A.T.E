@@ -20,10 +20,8 @@ Usage:
 import argparse
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
-
 
 def get_claude_dir() -> Path:
     """Get the Claude Code configuration directory."""
@@ -33,11 +31,9 @@ def get_claude_dir() -> Path:
         claude_dir = Path.home() / ".claude"
     return claude_dir
 
-
 def get_workspace_root() -> Path:
     """Get the SLATE workspace root."""
     return Path(__file__).parent.resolve()
-
 
 def validate_plugin_structure(workspace: Path) -> bool:
     """Validate that the plugin structure is correct."""
@@ -88,7 +84,6 @@ def validate_plugin_structure(workspace: Path) -> bool:
 
     return True
 
-
 def install_marketplace(workspace: Path, claude_dir: Path) -> bool:
     """Register SLATE marketplace in Claude Code settings (merges, doesn't overwrite)."""
     settings_file = claude_dir / "settings.json"
@@ -137,7 +132,6 @@ def install_marketplace(workspace: Path, claude_dir: Path) -> bool:
 
     return True
 
-
 def uninstall_marketplace(workspace: Path, claude_dir: Path) -> bool:
     """Remove SLATE marketplace from Claude Code settings."""
     settings_file = claude_dir / "settings.json"
@@ -169,14 +163,12 @@ def uninstall_marketplace(workspace: Path, claude_dir: Path) -> bool:
     print("SLATE marketplace removed from Claude Code settings")
     return True
 
-
 def dev_load(workspace: Path) -> None:
     """Print command to load plugin for development (no install needed)."""
     workspace_str = str(workspace).replace("\\", "/")
     print("\nTo load SLATE plugin for development (no restart needed):")
     print(f"  claude --plugin-dir \"{workspace_str}\"")
     print("\nOr in an existing session, the plugin is auto-loaded from the workspace.")
-
 
 def main():
     parser = argparse.ArgumentParser(
@@ -249,7 +241,6 @@ def main():
     print("\nFor external users (installing from GitHub):")
     print("  /plugin marketplace add SynchronizedLivingArchitecture/S.L.A.T.E")
     print("  /plugin install slate@slate-marketplace")
-
 
 if __name__ == "__main__":
     main()

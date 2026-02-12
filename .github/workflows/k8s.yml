@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Target environment'
+        description: "Target environment"
         required: true
-        default: 'local'
+        default: "local"
         type: choice
         options:
           - local
@@ -21,9 +21,9 @@ on:
           - staging
           - prod
       action:
-        description: 'Deployment action'
+        description: "Deployment action"
         required: true
-        default: 'deploy'
+        default: "deploy"
         type: choice
         options:
           - deploy
@@ -31,13 +31,13 @@ on:
           - health
           - teardown
       overlay:
-        description: 'Kustomize overlay (leave empty for raw kubectl)'
+        description: "Kustomize overlay (leave empty for raw kubectl)"
         required: false
-        default: ''
+        default: ""
         type: string
   # Trigger after Docker images are built
   workflow_run:
-    workflows: ['Docker Build']
+    workflows: ["Docker Build"]
     types: [completed]
     branches: [main]
 
@@ -58,7 +58,7 @@ jobs:
     name: K8s Pre-flight
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 5
-    if: ${{ github.event.inputs.action != 'teardown' || github.event_name == 'workflow_run' }}
+    if: ${{ (github.event.inputs.action != 'teardown' || github.event_name == 'workflow_run') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     outputs:
       cluster_ready: ${{ steps.check.outputs.ready }}
       node_count: ${{ steps.check.outputs.nodes }}

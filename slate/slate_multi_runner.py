@@ -8,6 +8,7 @@ distributing tasks based on resource requirements and availability.
 Modified: 2026-02-08T06:00:00Z | Author: COPILOT | Change: Scale to 50-runner capacity
 """
 
+import logging
 import json
 import sys
 from dataclasses import dataclass, field
@@ -74,8 +75,7 @@ class MultiRunnerCoordinator:
                     self.benchmark.results = rb
                     cached_optimal = rb["optimal"]
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         if cached_optimal is None:
             # No usable cache — run fresh benchmark
             self.benchmark.benchmark_all()
@@ -137,8 +137,7 @@ class MultiRunnerCoordinator:
                 if gpus:
                     gpu_ids = [g.get("index", i) for i, g in enumerate(gpus)]
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         runners = []
         profiles = ["standard", "light", "quick", "inference"]
         for i, gid in enumerate(gpu_ids):

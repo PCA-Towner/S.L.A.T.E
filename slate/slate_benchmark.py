@@ -5,6 +5,8 @@
 # Purpose: System benchmark for SLATE
 # ═══════════════════════════════════════════════════════════════════════════════
 """
+logger = logging.getLogger(__name__)
+
 SLATE Benchmark
 ===============
 Run system benchmarks to check performance.
@@ -14,6 +16,7 @@ Usage:
     python slate/slate_benchmark.py --json
 """
 
+import logging
 import argparse
 import json
 import sys
@@ -76,7 +79,7 @@ def _get_gpu_utilization() -> int | None:
             util_vals = [int(v.strip()) for v in result.stdout.splitlines() if v.strip().isdigit()]
             return max(util_vals) if util_vals else None
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return None
 
 
@@ -88,7 +91,7 @@ def benchmark_gpu_memory(target_mb: int | None = None):
     by current GPU utilization and SLATE task activity to avoid overlap.
     """
     try:
-        import torch
+        import torch  # type: ignore[attr-defined]
         if not torch.cuda.is_available():
             return {"name": "gpu_memory", "available": False}
 
@@ -153,7 +156,8 @@ def benchmark_gpu_memory(target_mb: int | None = None):
     except ImportError:
         return {"name": "gpu_memory", "available": False, "reason": "PyTorch not installed"}
     except Exception as e:
-        return {"name": "gpu_memory", "available": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"name": "gpu_memory", "available": False, "error": "Internal server error"}
 
 
 def benchmark_disk():
@@ -175,7 +179,7 @@ def benchmark_disk():
 def benchmark_gpu():
     """GPU benchmark (if available)."""
     try:
-        import torch
+        import torch  # type: ignore[attr-defined]
         if not torch.cuda.is_available():
             return {"name": "gpu", "available": False}
 
@@ -202,7 +206,8 @@ def benchmark_gpu():
     except ImportError:
         return {"name": "gpu", "available": False, "reason": "PyTorch not installed"}
     except Exception as e:
-        return {"name": "gpu", "available": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"name": "gpu", "available": False, "error": "Internal server error"}
 
 
 # Modified: 2026-02-09T05:00:00Z | Author: COPILOT | Change: Add K8s cluster benchmark
@@ -251,7 +256,8 @@ def benchmark_kubernetes():
     except FileNotFoundError:
         return {"name": "kubernetes", "available": False, "reason": "kubectl not installed"}
     except Exception as e:
-        return {"name": "kubernetes", "available": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"name": "kubernetes", "available": False, "error": "Internal server error"}
 
 
 def benchmark_codebase_honesty():
@@ -287,7 +293,8 @@ def benchmark_codebase_honesty():
             "active_days": timeline.get("active_days", 0),
         }
     except Exception as e:
-        return {"name": "codebase_honesty", "available": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"name": "codebase_honesty", "available": False, "error": "Internal server error"}
 
 
 def run_benchmarks():

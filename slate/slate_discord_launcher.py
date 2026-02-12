@@ -79,7 +79,8 @@ def main():
     
     print("=" * 60)
     print("  SLATE Discord Bot Launcher — Auto-Recovery")
-    print(f"  Token: {'*' * 20}...{os.environ['DISCORD_BOT_TOKEN'][-6:]}")
+    # Modified: 2026-02-11T21:15:00Z | Author: COPILOT | Change: Further redact bot token — only show last 4 chars
+    print(f"  Token: {'*' * 24}...{os.environ['DISCORD_BOT_TOKEN'][-4:]}")
     print(f"  Python: {PYTHON}")
     print(f"  Script: {BOT_SCRIPT}")
     print(f"  Log: {LOG_FILE}")

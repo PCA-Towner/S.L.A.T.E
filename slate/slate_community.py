@@ -450,8 +450,7 @@ class CommunityManager:
                 else:
                     multiplier = 0.5   # GPUs maxed — throttle hard
         except Exception:
-            pass  # No GPU info — keep at 1.0
-
+            logging.debug("Suppressed exception", exc_info=True)
         return multiplier
 
     def check_question_limit_hardware_aware(self, discord_id: str) -> TierCheck:

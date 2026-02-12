@@ -17,6 +17,7 @@ Usage:
     python slate/slate_routing_benchmark.py --json
 """
 
+import logging
 import json
 import subprocess
 import sys
@@ -94,7 +95,7 @@ def detect_hardware():
         result = subprocess.run(["nvidia-smi", ...])
         hw.gpu_count = len(gpus)
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return hw""",
         "max_tokens": 96,
         "quality_check": lambda r: '"""' in r or "Args:" in r or "Returns:" in r,
@@ -179,7 +180,7 @@ def gpu_snapshot() -> dict:
             return {"gpus": gpus, "total_vram_mb": sum(g["vram_mb"] for g in gpus),
                     "total_power_w": sum(g["power_w"] for g in gpus)}
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return {}
 
 
@@ -228,8 +229,7 @@ def run_single(client: OllamaClient, task: dict, model: str) -> dict:
     try:
         passed = quality_fn(response)
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Power cost
     power_before = gpu_before.get("total_power_w", 0)
     power_after = gpu_after.get("total_power_w", 0)

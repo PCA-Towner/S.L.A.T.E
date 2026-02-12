@@ -25,6 +25,7 @@ Usage:
     python slate/slate_alignment.py --set-morph <level>  # Set morph tolerance
 """
 
+import logging
 import argparse
 import hashlib
 import json
@@ -186,7 +187,7 @@ def scan_version_references(filepath: Path) -> list[dict[str, Any]]:
                         "context": line.strip()[:120],
                     })
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return results
 
 
@@ -196,7 +197,7 @@ def get_morph_config() -> dict[str, Any]:
         try:
             return json.loads(MORPH_CONFIG.read_text(encoding="utf-8"))
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     # Default: moderate
     default = {
         "level": "moderate",
@@ -454,7 +455,7 @@ def _compute_source_only_score() -> float:
             if re.search(r"v3\.0\.0", content) or re.search(r"3\.0\.0", content):
                 aligned += 1
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     return aligned / total if total > 0 else 0.0
 
 
@@ -500,8 +501,7 @@ def check_git_alignment() -> dict[str, Any]:
             result["untracked_files"] = len([l for l in lines if l.startswith("??")])
 
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     return result
 
 
@@ -588,8 +588,7 @@ def print_quick_score() -> None:
                   f"(Grade: {scores.get('grade', '?')}) — {ts[:19]}")
             return
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     # Quick compute
     report = scan_alignment()
     scores = report.get("scores", {})
@@ -622,8 +621,7 @@ def get_alignment_data() -> dict[str, Any]:
             report["git"] = check_git_alignment()
             return report
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     # Fresh scan
     report = scan_alignment()
     report["git"] = check_git_alignment()

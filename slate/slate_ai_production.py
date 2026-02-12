@@ -31,6 +31,7 @@ Usage:
     python slate/slate_ai_production.py --json             # JSON output
 """
 
+import logging
 import argparse
 import json
 import os
@@ -187,7 +188,7 @@ def _get_gpu_info() -> list[dict]:
                     })
             return gpus
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return []
 
 
@@ -705,8 +706,7 @@ class ProductionManager:
             try:
                 state = json.loads(PROD_STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Count health log entries
         health_count = 0
         if HEALTH_LOG.exists():
@@ -735,7 +735,7 @@ class ProductionManager:
             try:
                 state = json.loads(PROD_STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         state[key] = value
         PROD_STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
 

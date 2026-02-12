@@ -6,6 +6,8 @@
 # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: Add slate_google MCP tool for Google free-tier services
 # AI Note: When modifying this file, add a dated comment with your agent name.
 """
+logger = logging.getLogger(__name__)
+
 SLATE MCP Server - Model Context Protocol server for Claude Code / Copilot integration.
 
 Provides tools for:
@@ -191,9 +193,10 @@ def _read_json_tail(relative_path: str, limit: int = 10) -> dict[str, Any]:
             "stderr": "", "returncode": 0,
         }
     except Exception as e:
+        logger.exception("Unhandled error")
         return {
             "success": False, "stdout": "",
-            "stderr": str(e), "returncode": 1,
+            "stderr": "Internal server error", "returncode": 1,
         }
 
 
@@ -511,6 +514,32 @@ async def list_tools() -> list[Tool]:
                 }
             }
         ),
+        # Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Add slate_phaser MCP tool for Phaser CLI project management
+        Tool(
+            name="slate_phaser",
+            description="Manage Phaser game projects — create, build, dev server, list projects, and SDK operations. Phaser is SLATE's primary graphics driver.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["create", "build", "dev", "list", "sdk-build", "landing-build", "status"],
+                        "description": "create: scaffold new Phaser project via CLI, build: production build, dev: start dev server, list: show Phaser projects, sdk-build: build @slate/phaser-sdk, landing-build: build landing page, status: Phaser ecosystem status",
+                        "default": "status"
+                    },
+                    "project": {
+                        "type": "string",
+                        "description": "Project name for create/build/dev (e.g., 'forge-of-slate', 'slate-landing')"
+                    },
+                    "template": {
+                        "type": "string",
+                        "enum": ["default", "tauri", "rune", "discord", "rapier"],
+                        "description": "Template for new project creation (default: default)",
+                        "default": "default"
+                    }
+                }
+            }
+        ),
         # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: Google services tool
         Tool(
             name="slate_google",
@@ -704,7 +733,8 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 "returncode": 0,
             }
         except Exception as e:
-            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
+            logger.exception("Unhandled error")
+            result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
     # Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: slate_compress tool handler
     elif name == "slate_compress":
@@ -739,7 +769,167 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                         "stderr": "", "returncode": 0,
                     }
         except Exception as e:
-            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
+            logger.exception("Unhandled error")
+            result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
+
+    # Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Add slate_phaser tool handler
+    elif name == "slate_phaser":
+        action = arguments.get("action", "status")
+        project = arguments.get("project", "")
+        try:
+            phaser_projects = {
+                "forge-of-slate": WORKSPACE_ROOT / "src" / "forge-of-slate",
+                "slate-landing": WORKSPACE_ROOT / "src" / "slate-landing",
+                "phaser-demo": WORKSPACE_ROOT / "src" / "phaser-demo",
+            }
+            sdk_path = WORKSPACE_ROOT / "src" / "slate-phaser-sdk"
+
+            if action == "status":
+                projects_info = {}
+                for name_p, path_p in phaser_projects.items():
+                    pkg_json = path_p / "package.json"
+                    if pkg_json.exists():
+                        pkg = json.loads(pkg_json.read_text(encoding="utf-8"))
+                        phaser_ver = pkg.get("dependencies", {}).get("phaser", "N/A")
+                        has_node_modules = (path_p / "node_modules").exists()
+                        has_dist = (path_p / "dist").exists()
+                        projects_info[name_p] = {
+                            "path": str(path_p),
+                            "phaser_version": phaser_ver,
+                            "installed": has_node_modules,
+                            "built": has_dist,
+                            "scripts": list(pkg.get("scripts", {}).keys()),
+                        }
+                    else:
+                        projects_info[name_p] = {"exists": False}
+
+                sdk_info = {"exists": False}
+                sdk_pkg = sdk_path / "package.json"
+                if sdk_pkg.exists():
+                    pkg = json.loads(sdk_pkg.read_text(encoding="utf-8"))
+                    sdk_info = {
+                        "path": str(sdk_path),
+                        "version": pkg.get("version", "0.0.0"),
+                        "installed": (sdk_path / "node_modules").exists(),
+                        "built": (sdk_path / "dist").exists(),
+                    }
+
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({
+                        "phaser_ecosystem": "active",
+                        "primary_graphics_driver": "Phaser 3.88.2",
+                        "projects": projects_info,
+                        "sdk": sdk_info,
+                    }, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+
+            elif action == "create":
+                if not project:
+                    result = {"success": False, "stdout": "", "stderr": "Project name required", "returncode": 1}
+                else:
+                    template = arguments.get("template", "default")
+                    cmd = ["npm", "create", "@phaserjs/game@latest", project]
+                    create_result = subprocess.run(
+                        cmd, cwd=str(WORKSPACE_ROOT / "src"),
+                        capture_output=True, text=True, timeout=120
+                    )
+                    result = {
+                        "success": create_result.returncode == 0,
+                        "stdout": create_result.stdout,
+                        "stderr": create_result.stderr,
+                        "returncode": create_result.returncode,
+                    }
+
+            elif action == "build":
+                target = project or "slate-landing"
+                if target in phaser_projects:
+                    target_path = phaser_projects[target]
+                elif target == "slate-phaser-sdk":
+                    target_path = sdk_path
+                else:
+                    target_path = WORKSPACE_ROOT / "src" / target
+                build_result = subprocess.run(
+                    ["npm", "run", "build"], cwd=str(target_path),
+                    capture_output=True, text=True, timeout=120
+                )
+                result = {
+                    "success": build_result.returncode == 0,
+                    "stdout": build_result.stdout,
+                    "stderr": build_result.stderr,
+                    "returncode": build_result.returncode,
+                }
+
+            elif action == "dev":
+                target = project or "slate-landing"
+                if target in phaser_projects:
+                    target_path = phaser_projects[target]
+                else:
+                    target_path = WORKSPACE_ROOT / "src" / target
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({
+                        "message": f"Use VS Code task 'Landing: Dev Server' or run: npm run dev",
+                        "cwd": str(target_path),
+                        "note": "Dev servers must be started via terminal (long-running process)",
+                    }, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+
+            elif action == "list":
+                found = []
+                src_dir = WORKSPACE_ROOT / "src"
+                if src_dir.exists():
+                    for child in src_dir.iterdir():
+                        if child.is_dir():
+                            pkg = child / "package.json"
+                            if pkg.exists():
+                                data = json.loads(pkg.read_text(encoding="utf-8"))
+                                deps = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
+                                if "phaser" in deps:
+                                    found.append({
+                                        "name": data.get("name", child.name),
+                                        "path": str(child),
+                                        "phaser_version": deps.get("phaser", "unknown"),
+                                    })
+                result = {
+                    "success": True,
+                    "stdout": json.dumps({"phaser_projects": found, "count": len(found)}, indent=2),
+                    "stderr": "", "returncode": 0,
+                }
+
+            elif action == "sdk-build":
+                build_result = subprocess.run(
+                    ["npm", "run", "build"], cwd=str(sdk_path),
+                    capture_output=True, text=True, timeout=60
+                )
+                result = {
+                    "success": build_result.returncode == 0,
+                    "stdout": build_result.stdout,
+                    "stderr": build_result.stderr,
+                    "returncode": build_result.returncode,
+                }
+
+            elif action == "landing-build":
+                build_result = subprocess.run(
+                    ["npm", "run", "build"], cwd=str(WORKSPACE_ROOT / "src" / "slate-landing"),
+                    capture_output=True, text=True, timeout=120
+                )
+                result = {
+                    "success": build_result.returncode == 0,
+                    "stdout": build_result.stdout,
+                    "stderr": build_result.stderr,
+                    "returncode": build_result.returncode,
+                }
+
+            else:
+                result = {"success": False, "stdout": "", "stderr": f"Unknown action: {action}", "returncode": 1}
+        except subprocess.TimeoutExpired:
+            result = {"success": False, "stdout": "", "stderr": "Command timed out", "returncode": -1}
+        except Exception as e:
+            logger.exception("Unhandled error")
+            result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
     # Modified: 2026-02-11T07:55:00-05:00 | Author: Gemini (Antigravity) | Change: slate_google tool handler
     elif name == "slate_google":
@@ -821,7 +1011,8 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
             else:
                 result = {"success": False, "stdout": "", "stderr": f"Unknown action: {action}", "returncode": 1}
         except Exception as e:
-            result = {"success": False, "stdout": "", "stderr": str(e), "returncode": 1}
+            logger.exception("Unhandled error")
+            result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
     else:
         result = {

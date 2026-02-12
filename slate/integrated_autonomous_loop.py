@@ -4,6 +4,8 @@ SLATE Integrated Autonomous Loop
 ==================================
 # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: Initial implementation
 
+logger = logging.getLogger(__name__)
+
 Top-level integration layer that ties all SLATE autonomous components into
 a single adaptive system:
     - ML Orchestrator (GPU inference via Ollama + PyTorch)
@@ -23,6 +25,7 @@ Usage:
     python slate/integrated_autonomous_loop.py --generate       # Generate tech tree tasks
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -59,7 +62,7 @@ class IntegratedAutonomousLoop:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "started_at": None,
             "cycles": 0,
@@ -141,7 +144,8 @@ class IntegratedAutonomousLoop:
                 models = data.get("models", [])
                 return {"healthy": True, "models": len(models)}
         except Exception as e:
-            return {"healthy": False, "error": str(e)[:80]}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "error": "Internal server error"[:80]}
 
     def _check_gpu(self) -> dict:
         """Check GPU availability."""
@@ -155,7 +159,8 @@ class IntegratedAutonomousLoop:
                 gpus = [line.strip() for line in r.stdout.strip().split("\n") if line.strip()]
                 return {"healthy": True, "gpus": len(gpus), "details": gpus}
         except Exception as e:
-            return {"healthy": False, "error": str(e)[:80]}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "error": "Internal server error"[:80]}
         return {"healthy": False}
 
     # Modified: 2026-02-09T04:30:00Z | Author: COPILOT | Change: Add K8s cluster health check
@@ -177,7 +182,8 @@ class IntegratedAutonomousLoop:
         except FileNotFoundError:
             return {"healthy": False, "error": "kubectl not found"}
         except Exception as e:
-            return {"healthy": False, "error": str(e)[:80]}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "error": "Internal server error"[:80]}
 
     def _check_component(self, module: str, args: list) -> dict:
         """Check a SLATE component by running it."""
@@ -192,7 +198,8 @@ class IntegratedAutonomousLoop:
             )
             return {"healthy": r.returncode == 0, "output_lines": len(r.stdout.split("\n"))}
         except Exception as e:
-            return {"healthy": False, "error": str(e)[:80]}
+            logger.exception("Unhandled error")
+            return {"healthy": False, "error": "Internal server error"[:80]}
 
     def _check_file_exists(self, path: str) -> dict:
         """Check if a file exists."""
@@ -297,8 +304,7 @@ class IntegratedAutonomousLoop:
                     })
 
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         self._log(f"Generated {len(tasks)} tech tree tasks")
         return tasks
 
@@ -487,8 +493,7 @@ class IntegratedAutonomousLoop:
                 cwd=str(self.workspace), encoding="utf-8", errors="replace",
             )
         except Exception:
-            pass  # Non-critical
-
+            logging.debug("Suppressed exception", exc_info=True)
     # ------------------------------------------------------------------
     # Status
     # ------------------------------------------------------------------

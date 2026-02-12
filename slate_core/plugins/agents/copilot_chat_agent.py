@@ -274,7 +274,7 @@ class CopilotChatAgent(AgentBase):
                 if result.get("task_id") == task_id and result.get("status") == "completed":
                     return result
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     def health_check(self) -> dict:
@@ -298,10 +298,9 @@ class CopilotChatAgent(AgentBase):
                                 if (now - dt).total_seconds() > 600:
                                     stale_count += 1
                             except Exception:
-                                pass
+                                logging.debug("Suppressed exception", exc_info=True)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         base["stale_tasks"] = stale_count
         base["healthy"] = base["bridge_queue_exists"] and stale_count < 5
         return base

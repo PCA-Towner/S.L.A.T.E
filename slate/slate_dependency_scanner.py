@@ -4,6 +4,8 @@
 SLATE Dependency Scanner
 ========================
 Implements the SLATE installation ethos:
+logger = logging.getLogger(__name__)
+
     1. SCAN: Detect if dependencies exist outside the environment (other folders/drives)
     2. LINK: If a dependency exists elsewhere, create a symlink/junction to reuse it
     3. INSTALL: Only install directly to workspace if not found anywhere
@@ -30,6 +32,7 @@ Security:
     - Symlinks require appropriate permissions
 """
 
+import logging
 import argparse
 import json
 import os
@@ -41,6 +44,8 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Optional, Any
+
+logger = logging.getLogger(__name__)
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 
@@ -229,7 +234,8 @@ class DependencyScanner:
                 cwd=str(self.workspace)
             )
         except Exception as e:
-            return subprocess.CompletedProcess(cmd, 1, "", str(e))
+            logger.exception("Unhandled error")
+            return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
 
     # ═══════════════════════════════════════════════════════════════════════════
     # Python/Venv Scanning
@@ -482,8 +488,7 @@ class DependencyScanner:
                             locations.append(loc)
                             self._log(f"Found PyTorch at {match_path}", "OK")
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
         result.locations = locations
         result.found = len(locations) > 0
 

@@ -29,6 +29,7 @@ Usage:
     python slate/copilot_slate_runner.py --bridge-status
 """
 
+import logging
 import argparse
 import json
 import os
@@ -86,7 +87,7 @@ class CopilotSlateRunner:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "status": "stopped",
             "started_at": None,
@@ -120,7 +121,7 @@ class CopilotSlateRunner:
             try:
                 return json.loads(QUEUE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return []
 
     def _save_queue(self, queue: list[dict]):
@@ -351,8 +352,7 @@ class CopilotSlateRunner:
                     os.kill(pid, 0)
                     is_alive = True
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         queue = self._load_queue()
         pending = [q for q in queue if q.get("status") == "pending"]
 
@@ -423,8 +423,7 @@ class CopilotSlateRunner:
                 print(f"    Deployments: {len(deploys)}")
                 print(f"    Running Pods: {pod_count}")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print("\n" + "=" * 60)
 
 

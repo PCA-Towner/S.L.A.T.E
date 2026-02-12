@@ -27,6 +27,7 @@ VRAM Budget:
 # Modified: 2026-02-11T07:07:00-05:00 | Author: Gemini (Antigravity) | Change: Add semantic abbreviation strategy (51.8% BPE savings validated)
 # Other AIs: include your own timestamp when modifying this file.
 
+import logging
 import json
 import re
 import time
@@ -390,7 +391,7 @@ class PromptCompressor:
                     strategy_counts=data.get("strategy_counts", {}),
                 )
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return CompressionStats()
 
     def _save_stats(self):

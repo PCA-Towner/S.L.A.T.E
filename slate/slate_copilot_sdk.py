@@ -5,6 +5,8 @@ SLATE Copilot SDK Integration
 ===============================
 Connects SLATE to GitHub Copilot via the official Copilot SDK (github-copilot-sdk).
 
+logger = logging.getLogger(__name__)
+
 Architecture:
     +---------------------------------------------------------------+
     |  SLATE Tools (15x define_tool)                                |
@@ -31,6 +33,7 @@ Requirements:
     - GitHub authentication           -> via git credential manager or GITHUB_TOKEN
 """
 
+import logging
 import argparse
 import asyncio
 import json
@@ -42,6 +45,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 # --- Path Setup -------------------------------------------------------------
 
@@ -101,8 +106,7 @@ def find_copilot_cli() -> Optional[str]:
             if cli_index.exists():
                 return str(cli_index)
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # 3. VS Code extension bundled CLI
     vscode_cli = Path(os.environ.get("APPDATA", "")) / "Code" / "User" / "globalStorage" / "github.copilot-chat" / "copilotCli"
     for name in ["copilot.exe", "copilot"]:
@@ -142,6 +146,7 @@ def run_slate_command(module: str, *args: str, timeout: int = 60) -> dict[str, A
     except subprocess.TimeoutExpired:
         return {"success": False, "stdout": "", "stderr": f"Timeout after {timeout}s", "returncode": -1}
     except Exception as e:
+        logger.exception("Unhandled error")
         return {"success": False, "stdout": "", "stderr": str(e), "returncode": -1}
 
 
@@ -339,7 +344,7 @@ def hook_session_start(hook_input: dict, env: dict) -> Optional[dict]:
                 "additionalContext": f"SLATE System State:\n{result['stdout'][:500]}",
             }
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return None
 
 

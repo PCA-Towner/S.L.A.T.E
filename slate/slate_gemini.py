@@ -122,8 +122,7 @@ class GeminiClient:
                 if state.get("day") == self._day_key:
                     self._daily_calls = state.get("calls", {})
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     def _save_state(self):
         """Persist daily call counts."""
         try:
@@ -133,8 +132,7 @@ class GeminiClient:
                 "updated": datetime.now(timezone.utc).isoformat(),
             }, indent=2), encoding="utf-8")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _check_rate_limit(self, model: str) -> tuple:
         """Check if we're within free-tier RPM and RPD limits.
 

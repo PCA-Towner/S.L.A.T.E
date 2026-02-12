@@ -23,6 +23,7 @@ Dependencies: aiohttp (already installed), no discord.py needed.
 """
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Create live dashboard module (spec-027 §2)
 
+import logging
 import asyncio
 import json
 import subprocess
@@ -199,7 +200,7 @@ def collect_last_commit() -> Dict[str, str]:
                     "author": parts[3],
                 }
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return {"sha": "unknown", "message": "", "relative_time": "", "author": ""}
 
 
@@ -335,10 +336,11 @@ def load_status_message_id() -> Optional[str]:
     """Load persisted status message ID."""
     try:
         if STATUS_MESSAGE_FILE.exists():
-            data = json.loads(STATUS_MESSAGE_FILE.read_text(encoding="utf-8"))
-            return data.get("message_id")
+            raw: dict = json.loads(STATUS_MESSAGE_FILE.read_text(encoding="utf-8"))
+            msg_id: str | None = raw.get("message_id")
+            return msg_id
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return None
 
 

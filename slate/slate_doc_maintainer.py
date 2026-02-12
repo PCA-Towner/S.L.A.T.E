@@ -20,6 +20,7 @@ Usage:
     python slate/slate_doc_maintainer.py --changelog        # Generate CHANGELOG entry
 """
 
+import logging
 import argparse
 import json
 import re
@@ -180,8 +181,7 @@ class DocMaintainer:
                         content = tree_pattern.sub(progress_text, content, count=1)
                         results["sections_updated"].append("tech_tree")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         if content != original:
             readme_path.write_text(content, encoding="utf-8")
             results["updated"] = True
@@ -318,7 +318,7 @@ class DocMaintainer:
                 services = data.get("services", {})
                 return len(services)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return 0
 
 

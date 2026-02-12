@@ -406,8 +406,7 @@ class WorkflowNarrator:
                 if result.returncode == 0:
                     git_info = f"Recent commits:\n{result.stdout}"
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             prompt = f"""You are SLATE's workflow advisor. Based on the current project state,
 suggest the most valuable job to run next.
 
@@ -783,8 +782,7 @@ class GuidedWorkflowEngine:
                     latest = runs[0]
                     workflow_status = latest.get("status", "unknown")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Map to pipeline stages
         pipeline = {
             "task_queue": "complete" if task_status != "unknown" else "pending",

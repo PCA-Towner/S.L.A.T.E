@@ -1,5 +1,11 @@
 # SLATE Operational Protocols
-<!-- Modified: 2026-02-10T04:00:00Z | Author: Claude Opus 4.5 | Change: Define SLATE operational protocols for Claude Code -->
+<!-- Modified: 2026-02-11T23:00:00Z | Author: Claude Opus 4.6 | Change: Add radical honesty preamble, fix P001-INIT integration count to 11 -->
+
+## RADICAL HONESTY (CONSTITUTIONAL REQUIREMENT — §IV-E)
+
+**All protocol execution is subject to radical honesty requirements.**
+Never misrepresent system state, test results, or operational outcomes. Report failures honestly.
+Violation of radical honesty during protocol execution = behavioral violation on par with security bypass.
 
 ## Protocol Registry
 
@@ -15,9 +21,12 @@ These protocols define how Claude Code operates within the SLATE ecosystem.
 protocol: P001-INIT
 steps:
   1. Check runtime: slate_status --quick
-  2. Verify K8s/Docker: slate_runtime --check-all
-  3. Load instructions: slate_adaptiveInstructions status
-  4. Report state: {backend, healthy, services, gpu_count}
+  2. Verify all 11 integrations: slate_runtime --check-all
+     # Python, GPU, PyTorch, Transformers, Ollama, ChromaDB, venv,
+     # Copilot SDK, Semantic Kernel, GitHub Models, K8s
+  3. Load adaptive instructions: python slate/adaptive_instructions.py --get-active
+  4. Check P012-QUALITY gate: get_errors + GitHub security alerts
+  5. Report state: {backend, healthy, services, gpu_count, errors, alerts}
 ```
 
 **Example**:
@@ -346,6 +355,173 @@ python slate/one_shot_detector.py --json              # JSON output
 | `copilot-instructions.md` | Agent session behavior rules |
 | `@slate` participant tools | `slate_executeWork` one-shot mode |
 | Task history | `shot_type` and `one_shot` fields in history records |
+
+## P012-QUALITY — Zero-Tolerance Quality & Security Gate
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add P012-QUALITY protocol — primary system task for problem detection and security remediation
+
+### Trigger
+**EVERY session start** (mandatory), **EVERY pre-commit** (mandatory), and on-demand via
+`/slate quality`, `/slate security`, or `/slate problems`.
+
+### Purpose
+Enforce ZERO tolerance for VS Code Problems panel errors and git security reports.
+This is a **PRIMARY SYSTEM TASK** — it takes precedence over feature work. You cannot
+ship code with known errors or security findings. Period.
+
+### Source 1: VS Code Problems Panel (@vscode)
+
+The VS Code Problems panel is the canonical source of truth for code quality in the
+active workspace. All agents MUST check it before AND after code changes.
+
+```yaml
+protocol: P012-QUALITY-PROBLEMS
+priority: CRITICAL
+sources:
+  - VS Code Problems panel (errors, warnings, info)
+  - TypeScript/ESLint diagnostics
+  - Python linting (pylint, flake8, mypy)
+  - YAML schema validation
+  - Markdown lint
+actions:
+  session_start:
+    - Query all workspace errors via get_errors tool
+    - If errors > 0: REPORT and PRIORITIZE fixing before other work
+    - If warnings > 50: FLAG for triage
+  pre_commit:
+    - Query errors for all changed files
+    - BLOCK commit if any errors exist in changed files
+    - Warn on new warnings introduced by changes
+  post_edit:
+    - Query errors for edited file
+    - If edit introduced new errors: FIX IMMEDIATELY before proceeding
+```
+
+**Enforcement Rules:**
+1. **Errors are blockers** — No commit, no PR, no deploy with errors
+2. **Warnings are tracked** — New warnings must be justified or fixed
+3. **Info diagnostics are logged** — For awareness, not blocking
+4. **Zero-error target** — The workspace MUST maintain 0 errors at all times
+
+### Source 2: Git Security Reports (@git)
+
+All security findings from GitHub's security features MUST be treated as primary tasks.
+
+```yaml
+protocol: P012-QUALITY-SECURITY
+priority: CRITICAL
+sources:
+  - CodeQL analysis (language:python, language:actions, language:javascript)
+  - Dependabot alerts (dependency vulnerabilities)
+  - Secret scanning alerts
+  - Security advisories
+  - SARIF uploads from CI
+actions:
+  session_start:
+    - Check CodeQL alert count via GitHub API
+    - If alerts > 0: REPORT count by severity (critical/high/medium/low)
+    - If critical/high > 0: PRIORITIZE remediation over feature work
+  weekly:
+    - Full security audit via slate_securityAudit tool
+    - Compare alert count to previous week
+    - Track toward ZERO target
+  remediation:
+    - Fix code-level issues (expression injection, unpinned actions, etc.)
+    - Update dependencies for Dependabot alerts
+    - Rotate secrets for secret scanning alerts
+    - Exclude vendor/third-party code from scans where appropriate
+```
+
+**Enforcement Rules:**
+1. **Critical/High alerts are blockers** — Must be fixed before new features
+2. **Medium alerts have 7-day SLA** — Must be fixed or triaged within a week
+3. **Low alerts have 30-day SLA** — Tracked but not blocking
+4. **Vendor code is excluded** — Third-party vendor submodules are NOT our responsibility
+5. **Zero-alert target** — The repository MUST reach and maintain 0 security alerts
+
+### Source 3: CodeQL Actions Language
+
+The `language:actions` CodeQL configuration scans GitHub Actions workflow files for:
+
+| Issue Category | Description | Fix Strategy |
+|---------------|-------------|--------------|
+| **Expression injection** | `${{ github.event.* }}` in `run:` blocks | Use environment variables instead |
+| **Unpinned actions** | `uses: action@v4` instead of SHA | Pin to full commit SHA |
+| **Missing permissions** | No `permissions:` block | Add minimal permissions |
+| **Excessive permissions** | `permissions: write-all` | Restrict to needed scopes |
+| **Credential exposure** | Tokens in logs/outputs | Use masking, avoid echo |
+| **Untrusted input** | PR title/body in scripts | Sanitize or use env vars |
+
+**Vendor Exclusion:**
+```yaml
+# CodeQL should exclude vendor submodules:
+paths-ignore:
+  - vendor/**
+  - node_modules/**
+  - .venv/**
+```
+
+### Quality Gate Matrix
+
+| Gate | Source | Target | Blocking |
+|------|--------|--------|----------|
+| VS Code Errors | Problems panel | 0 errors | YES — blocks all work |
+| VS Code Warnings | Problems panel | Minimize | NO — track and reduce |
+| CodeQL Critical/High | GitHub Security | 0 alerts | YES — blocks release |
+| CodeQL Medium | GitHub Security | 0 alerts | YES — 7-day SLA |
+| CodeQL Low | GitHub Security | 0 alerts | NO — 30-day SLA |
+| Dependabot Critical | GitHub Security | 0 alerts | YES — blocks release |
+| Secret Scanning | GitHub Security | 0 alerts | YES — immediate action |
+
+### Session Protocol Integration
+
+P012-QUALITY augments the session start protocol. The FULL session start is now:
+
+```bash
+python slate/slate_status.py --quick                    # 1. System health
+python slate/adaptive_instructions.py --get-active      # 2. Instruction state
+python slate/slate_runtime.py --check-all               # 3. Integrations
+python slate/slate_workflow_manager.py --status          # 4. Task queue
+# NEW — P012-QUALITY:
+# 5. get_errors (VS Code Problems panel — all workspace errors)
+# 6. GitHub API: GET /repos/{owner}/{repo}/code-scanning/alerts?state=open
+# 7. GitHub API: GET /repos/{owner}/{repo}/dependabot/alerts?state=open
+```
+
+### CLI Interface
+
+```bash
+# Quality gate checks
+python slate/slate_quality_gate.py --problems           # VS Code problems summary
+python slate/slate_quality_gate.py --security            # GitHub security alerts
+python slate/slate_quality_gate.py --full                # Full quality gate check
+python slate/slate_quality_gate.py --block-check         # Exit 1 if blockers exist
+python slate/slate_quality_gate.py --json                # JSON output
+```
+
+### Protocol Chaining
+
+P012-QUALITY chains with:
+- **P001-INIT** — Quality check runs as part of session initialization
+- **P005-SECURITY** — ActionGuard validates commands, P012 validates codebase
+- **P007-CODE** — After every file edit, re-check errors for that file
+- **P008-GIT** — Before every commit, run quality gate
+- **P011-ONESHOT** — Quality checks are ONE_SHOT (fast, read-only)
+
+### Agent Responsibility
+
+ALL agents must respect P012-QUALITY:
+
+| Agent | Responsibility |
+|-------|---------------|
+| ALPHA (Coding) | Fix errors introduced by code changes |
+| BETA (Testing) | Validate test files have 0 errors |
+| GAMMA (Planning) | Track security alert trends |
+| COPILOT | Run quality gate before commits |
+| COPILOT_CHAT | Report problems when asked |
+| ANTIGRAVITY | Architecture must not introduce errors |
+| CLAUDECODE | Code generation must pass quality gate |
+
+---
 
 ## Metrics
 

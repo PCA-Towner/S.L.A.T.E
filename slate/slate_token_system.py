@@ -617,11 +617,13 @@ def main():
             scopes=scopes,
             ttl_hours=args.ttl,
         )
+        # Modified: 2026-02-11T21:15:00Z | Author: COPILOT | Change: Mask token value in JSON and print output to prevent clear-text secret exposure
+        masked = token_value[:8] + "..." + token_value[-4:] if len(token_value) > 12 else "***"
         if args.json:
-            print(json.dumps({"token_id": token_id, "token_value": token_value}))
+            print(json.dumps({"token_id": token_id, "token_value_preview": masked, "note": "Full value shown once at generation only"}))
         else:
             print(f"\n  Token ID:    {token_id}")
-            print(f"  Token Value: {token_value}")
+            print(f"  Token Value: {masked}")
             print(f"  (Save this value now — it cannot be retrieved later)")
 
     elif args.validate:

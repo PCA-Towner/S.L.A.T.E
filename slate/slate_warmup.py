@@ -4,6 +4,8 @@ SLATE Warmup — GPU Model Preloading & System Initialization
 =============================================================
 # Modified: 2026-02-07T08:00:00Z | Author: COPILOT | Change: Initial warmup system
 
+logger = logging.getLogger(__name__)
+
 Initializes the SLATE agentic system by:
 1. Configuring Ollama for dual-GPU with persistent model keep-alive
 2. Preloading SLATE models onto both GPUs
@@ -21,6 +23,7 @@ Usage:
     python slate/slate_warmup.py --json             # JSON status
 """
 
+import logging
 import argparse
 import json
 import os
@@ -28,7 +31,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -73,7 +75,6 @@ OLLAMA_ENV_CONFIG = {
 # Embedding index refresh interval (seconds)
 INDEX_REFRESH_INTERVAL = 6 * 3600  # 6 hours
 
-
 class SlateWarmup:
     """Handles SLATE system initialization and GPU warmup."""
 
@@ -88,7 +89,7 @@ class SlateWarmup:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "last_warmup": None,
             "last_preload": None,
@@ -271,8 +272,7 @@ class SlateWarmup:
                     self._log(f"Embedding index is fresh ({age/3600:.1f}h old), skipping")
                     return {"status": "fresh", "age_hours": round(age / 3600, 1)}
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         self._log("Building codebase embedding index...")
         try:
             from slate.ml_orchestrator import MLOrchestrator
@@ -288,7 +288,8 @@ class SlateWarmup:
             return {"status": "built", **result}
         except Exception as e:
             self._log(f"Index build failed: {e}", "ERROR")
-            return {"status": "error", "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"status": "error", "error": "Internal server error"}
 
     # ------------------------------------------------------------------
     # Full Warmup
@@ -402,8 +403,7 @@ class SlateWarmup:
         try:
             loaded = self._ollama_request("/api/ps", timeout=5).get("models", [])
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return {
             "last_warmup": self.state.get("last_warmup"),
             "last_preload": self.state.get("last_preload"),
@@ -452,7 +452,6 @@ class SlateWarmup:
 
         print("\n" + "=" * 60)
 
-
 def main():
     """CLI entry point."""
     parser = argparse.ArgumentParser(description="SLATE System Warmup")
@@ -483,7 +482,6 @@ def main():
         result = warmup.warmup()
         if args.json:
             print(json.dumps(result, indent=2, default=str))
-
 
 if __name__ == "__main__":
     main()

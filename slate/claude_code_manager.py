@@ -231,7 +231,8 @@ class ClaudeCodeManager:
         if settings_path.exists():
             try:
                 with open(settings_path) as f:
-                    return json.load(f)
+                    result: dict = json.load(f)
+                    return result
             except json.JSONDecodeError:
                 return {}
         return {}
@@ -280,7 +281,7 @@ class ClaudeCodeManager:
         if local_settings_path.exists():
             try:
                 with open(local_settings_path) as f:
-                    data = json.load(f)
+                    data: dict = json.load(f)
                     return data.get("permissions", {})
             except json.JSONDecodeError:
                 return {}
@@ -367,10 +368,11 @@ class ClaudeCodeManager:
                         mcp_path = self.workspace / clean_path
                         if mcp_path.exists():
                             with open(mcp_path) as mcp_f:
-                                mcp_data = json.load(mcp_f)
+                                mcp_data: dict = json.load(mcp_f)
                                 return mcp_data.get("mcpServers", {})
                         return {}
-                    return mcp_servers_ref
+                    result: dict = mcp_servers_ref
+                    return result
             except json.JSONDecodeError:
                 return {}
         return {}
@@ -407,7 +409,7 @@ class ClaudeCodeManager:
         try:
             with open(plugin_json, "w") as f:
                 json.dump(current, f, indent=2)
-            logger.info(f"Added MCP server: {name}")
+            logger.info("Added MCP server: %s", name)
             return True
         except Exception as e:
             logger.error(f"Failed to add MCP server: {e}")
@@ -479,7 +481,7 @@ class ClaudeCodeManager:
             "tool_uses": [],
             "context": {},
         }
-        logger.info(f"Created session: {session_id}")
+        logger.info("Created session: %s", session_id)
         return session_id
 
     def get_session(self, session_id: str) -> Optional[dict]:

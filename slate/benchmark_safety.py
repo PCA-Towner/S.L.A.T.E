@@ -24,7 +24,6 @@ import time
 import threading
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # ─── Safety Constants ───────────────────────────────────────────────────
@@ -49,7 +48,6 @@ COOLDOWN_POLL_S = 2      # Check temp every N seconds during cooldown
 THERMAL_SLOPE_MAX = 7.5  # °C/sec — abort warmup if heating this fast
 MONITOR_INTERVAL_S = 0.5 # Mid-run GPU check frequency
 
-
 # ─── Exceptions ─────────────────────────────────────────────────────────
 
 class BenchmarkSafetyError(Exception):
@@ -67,7 +65,6 @@ class VRAMAbortError(BenchmarkSafetyError):
 class BenchmarkTimeoutError(BenchmarkSafetyError):
     """Benchmark task exceeded allowed time."""
     pass
-
 
 # ─── Data Classes ───────────────────────────────────────────────────────
 
@@ -95,7 +92,6 @@ class GPUSnapshot:
     def is_vram_safe(self) -> bool:
         return self.vram_used_pct < VRAM_ABORT_PCT
 
-
 @dataclass
 class SafetyReport:
     """Report from a safety-guarded benchmark run."""
@@ -114,7 +110,6 @@ class SafetyReport:
     stability_score: float = 100.0
     errors: List[str] = field(default_factory=list)
     thermal_history: List[Dict] = field(default_factory=list)
-
 
 # ─── GPU Query ──────────────────────────────────────────────────────────
 
@@ -146,7 +141,6 @@ def query_gpus() -> List[GPUSnapshot]:
         return gpus
     except Exception:
         return []
-
 
 # ─── GPU Guard ──────────────────────────────────────────────────────────
 
@@ -312,7 +306,6 @@ class GPUGuard:
                           f"approaching abort threshold ({self.vram_abort_pct}%)")
             time.sleep(MONITOR_INTERVAL_S)
 
-
 # ─── Gradual Warmup ────────────────────────────────────────────────────
 
 @dataclass
@@ -325,7 +318,6 @@ class WarmupProfile:
     stages_completed: int = 0
     aborted: bool = False
     abort_reason: str = ""
-
 
 def gradual_warmup(guard: Optional['GPUGuard'] = None) -> WarmupProfile:
     """
@@ -433,7 +425,6 @@ def gradual_warmup(guard: Optional['GPUGuard'] = None) -> WarmupProfile:
               f"in {profile.warmup_time_s}s (slope={profile.thermal_slope_c_per_s}°C/s)")
 
     return profile
-
 
 # ─── Safe Benchmark Runner ──────────────────────────────────────────────
 
@@ -547,7 +538,6 @@ class SafeBenchmarkRunner:
             0, self.report.stability_score - self._deductions.get(reason, 5)
         )
 
-
 # ─── Convenience Functions ──────────────────────────────────────────────
 
 def safe_benchmark_session() -> Tuple[GPUGuard, SafeBenchmarkRunner, WarmupProfile]:
@@ -579,7 +569,6 @@ def safe_benchmark_session() -> Tuple[GPUGuard, SafeBenchmarkRunner, WarmupProfi
 
     return guard, runner, warmup
 
-
 def safe_benchmark_teardown(guard: GPUGuard, runner: SafeBenchmarkRunner) -> SafetyReport:
     """
     Clean up after a benchmark session. Returns safety report.
@@ -600,7 +589,6 @@ def safe_benchmark_teardown(guard: GPUGuard, runner: SafeBenchmarkRunner) -> Saf
     print(f"  [SAFETY]   Peak: {report.peak_temp_c}°C / {report.peak_vram_pct:.0f}% VRAM")
 
     return report
-
 
 # ─── CLI ────────────────────────────────────────────────────────────────
 

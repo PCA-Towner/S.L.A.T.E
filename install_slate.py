@@ -55,6 +55,7 @@ Usage:
     python install_slate.py --check             # Check ecosystem dependencies only
 """
 
+import logging
 import argparse
 import io
 import json
@@ -293,7 +294,7 @@ def step_venv_setup(tracker, args):
                                       details=f"Existing venv OK ({result.stdout.strip().split()[0]})")
                 return True
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         # Exists but broken — recreate
         tracker.update_progress("venv_setup", 30, "Venv broken, recreating...")
 
@@ -369,8 +370,7 @@ def step_deps_install(tracker, args):
     try:
         _run_cmd([pip, "install", "--upgrade", "pip", "--quiet"], timeout=60)
     except Exception:
-        pass  # Non-fatal
-
+        logging.debug("Suppressed exception", exc_info=True)
     req_file = WORKSPACE_ROOT / "requirements.txt"
     if not req_file.exists():
         tracker.complete_step("deps_install", success=False,
@@ -411,8 +411,7 @@ def step_deps_install(tracker, args):
                 log_file.write_text(json.dumps(result, indent=2, default=str),
                                     encoding='utf-8')
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             tracker.update_progress("deps_install", 90, "Verifying core imports")
             verify = _run_cmd([_get_python_exe(), "-c",
                                "import fastapi; import uvicorn; print('core OK')"], timeout=15)
@@ -569,8 +568,7 @@ def step_pytorch_setup(tracker, args):
             ccs = gpu_result.stdout.strip().splitlines()
             gpu_cc = max(float(cc.strip()) for cc in ccs if cc.strip())
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Map compute capability to minimum CUDA toolkit version
     cc_to_min_cuda = {
         12.0: "12.8",  # Blackwell (RTX 50xx)
@@ -626,8 +624,7 @@ def step_pytorch_setup(tracker, args):
                     tracker.update_progress("pytorch_setup", 15,
                                             f"PyTorch {version} found but no CUDA — looking for CUDA build...")
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # ── TRY SCAN-FIRST: Find existing PyTorch on the system ────────────────
     if not getattr(args, 'no_scan', False):
         tracker.update_progress("pytorch_setup", 20,
@@ -926,8 +923,7 @@ def step_vscode_extension(tracker, args):
                                           details="SLATE extension installed — reload VS Code")
                     return True
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Fallback: dev mode symlink
     tracker.update_progress("vscode_ext", 90, "Using development mode link")
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Sync extension dev-link version to 5.1.0 (container-first architecture)
@@ -987,8 +983,7 @@ def step_claude_code_plugin(tracker, args):
             else:
                 shutil.rmtree(marketplace_path, ignore_errors=True)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     tracker.update_progress("claude_plugin", 50, "Adding SLATE marketplace")
 
     # Add marketplace
@@ -1093,21 +1088,23 @@ def step_instruction_files(tracker, args):
         remote = _run_cmd(["git", "remote", "get-url", "origin"], timeout=10)
         if remote.returncode == 0:
             url = remote.stdout.strip()
-            if "github.com" in url:
-                slug = url.replace("https://github.com/", "").replace(".git", "").strip("/")
+            # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
+            # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+            from urllib.parse import urlparse
+            parsed = urlparse(url if url.startswith("http") else f"https://{url}")
+            if parsed.hostname and (parsed.hostname == "github.com" or parsed.hostname.endswith(".github.com")):
+                slug = parsed.path.strip("/").replace(".git", "")
                 if "/" in slug:
                     fork_name = slug.split("/")[-1]
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Try to get author name from git config
     try:
         git_user = _run_cmd(["git", "config", "user.name"], timeout=10)
         if git_user.returncode == 0 and git_user.stdout.strip():
             author_name = git_user.stdout.strip()
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     replacements = {
         "{{FORK_NAME}}": fork_name,
         "{{AUTHOR_NAME}}": author_name,
@@ -1327,19 +1324,23 @@ def _setup_github_pages(tracker, origin_url, details_parts):
     # Extract owner/repo from origin URL
     owner, repo = None, None
     try:
-        if "github.com" in origin_url:
+        # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
+        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+        from urllib.parse import urlparse
+        parsed = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
+        is_github = parsed.hostname and (parsed.hostname == "github.com" or parsed.hostname.endswith(".github.com"))
+        if is_github:
             # Handle both HTTPS and SSH URLs
             if origin_url.startswith("git@"):
                 path = origin_url.split(":")[-1]
             else:
-                path = origin_url.split("github.com/")[-1]
-            path = path.rstrip(".git").rstrip("/")
+                path = parsed.path
+            path = path.strip("/").rstrip(".git").rstrip("/")
             parts = path.split("/")
             if len(parts) >= 2:
                 owner, repo = parts[0], parts[1]
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     if not owner or not repo:
         details_parts.append("Pages: could not parse repo URL")
         return
@@ -1358,8 +1359,7 @@ def _setup_github_pages(tracker, origin_url, details_parts):
                     token = line.split("=", 1)[1]
                     break
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     if not token:
         details_parts.append("Pages: no GitHub token (enable manually in Settings > Pages)")
         return
@@ -1787,8 +1787,7 @@ def step_watchdog_setup(tracker, args):
                                           details=f"Watchdog already running (PID {pid})")
                     return True
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Start the watchdog in background
     tracker.update_progress("watchdog_setup", 60, "Starting service watchdog")
     try:
@@ -1869,8 +1868,7 @@ def step_fork_deps(tracker, args):
                                   details="GitHub not authenticated - run: gh auth login")
             return True
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Get fork status
     tracker.update_progress("fork_deps", 70, "Verifying forked dependencies")
     try:
@@ -1984,9 +1982,14 @@ def step_github_pages(tracker, args):
 
     origin_url = remote_result.stdout.strip()
     repo_slug = None
-    if "github.com" in origin_url:
+    # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
+    # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+    from urllib.parse import urlparse
+    parsed_origin = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
+    is_gh = parsed_origin.hostname and (parsed_origin.hostname == "github.com" or parsed_origin.hostname.endswith(".github.com"))
+    if is_gh:
         if origin_url.startswith("https://"):
-            repo_slug = origin_url.replace("https://github.com/", "").replace(".git", "").strip("/")
+            repo_slug = parsed_origin.path.strip("/").replace(".git", "")
         elif ":" in origin_url:
             repo_slug = origin_url.split(":")[-1].replace(".git", "").strip("/")
 
@@ -2412,8 +2415,7 @@ def main():
                 }
                 print(f"  ℹ Resuming — {len(resume_completed)} steps already complete\n")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     # Define all installation steps in canonical order
     # Modified: 2026-02-10T22:00:00Z | Author: COPILOT | Change: Benchmark-first — move benchmark+profile after gpu_detect, before pytorch_setup
     install_steps = [

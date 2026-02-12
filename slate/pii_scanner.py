@@ -346,14 +346,18 @@ def main():
         if args.json:
             print(json.dumps(results, indent=2))
         else:
+            # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/clear-text-logging-sensitive-data — extract safe display values
             for r in results:
                 status = "BLOCKED" if r["blocked"] else ("WARNING" if r["has_secrets"] or r["has_pii"] else "CLEAN")
-                print(f"  {status:8} | {r['file']}")
+                file_display = str(r.get('file', 'unknown'))
+                print(f"  {status:8} | {file_display}")
                 for v in r.get("violations", []):
                     if isinstance(v, dict):
-                        print(f"           -> {v['type']} (line ~{v['line_approx']})")
+                        vtype = str(v.get('type', 'unknown'))
+                        vline = int(v.get('line_approx', 0))
+                        print(f"           -> {vtype} (line ~{vline})")
                 for rec in r.get("recommendations", []):
-                    print(f"           ** {rec}")
+                    print(f"           ** {str(rec)}")
         blocked = any(r["blocked"] for r in results)
         return 1 if blocked else 0
 
@@ -363,10 +367,13 @@ def main():
             print(json.dumps(result, indent=2))
         else:
             status = "BLOCKED" if result["blocked"] else ("WARNING" if result["has_secrets"] else "CLEAN")
-            print(f"{status}: {result['file']}")
+            file_display = str(result.get('file', 'unknown'))
+            print(f"{status}: {file_display}")
             for v in result.get("violations", []):
                 if isinstance(v, dict):
-                    print(f"  -> {v['type']} (line ~{v['line_approx']})")
+                    vtype = str(v.get('type', 'unknown'))
+                    vline = int(v.get('line_approx', 0))
+                    print(f"  -> {vtype} (line ~{vline})")
         return 1 if result["blocked"] else 0
 
     if args.title:

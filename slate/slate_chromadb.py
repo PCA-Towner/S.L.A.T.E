@@ -4,6 +4,8 @@
 SLATE ChromaDB Integration — Persistent Vector Store for Codebase Embeddings
 =============================================================================
 
+logger = logging.getLogger(__name__)
+
 Replaces flat-file JSON embedding storage with ChromaDB for production-grade
 semantic search across the SLATE codebase. Integrates with the ML Orchestrator's
 Ollama embedding pipeline and the autonomous task discovery system.
@@ -33,6 +35,7 @@ Usage:
     python slate/slate_chromadb.py --reset             # Reset all collections
 """
 
+import logging
 import argparse
 import hashlib
 import json
@@ -150,7 +153,7 @@ class SlateChromaDB:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "last_full_index": None,
             "last_incremental": None,
@@ -291,8 +294,7 @@ class SlateChromaDB:
                         try:
                             collection.delete(where={"file_path": rel_path})
                         except Exception:
-                            pass
-
+                            logging.debug("Suppressed exception", exc_info=True)
                         # Embed and add chunks
                         ids = [f"{rel_path}::{i}" for i in range(len(chunks))]
                         metadatas = [
@@ -399,8 +401,7 @@ class SlateChromaDB:
                         "score": 1.0 - results["distances"][0][i],  # Cosine similarity
                     })
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Sort by score (highest first) and limit
         all_results.sort(key=lambda x: x["score"], reverse=True)
         return all_results[:n_results]
@@ -433,8 +434,7 @@ class SlateChromaDB:
             try:
                 ollama_ok = self.ollama.is_running()
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             return {
                 "available": True,
                 "db_path": str(self.db_path),
@@ -450,7 +450,8 @@ class SlateChromaDB:
                 "last_incremental": self.state.get("last_incremental"),
             }
         except Exception as e:
-            return {"available": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"available": False, "error": "Internal server error"}
 
     def print_status(self):
         """Print human-readable status."""

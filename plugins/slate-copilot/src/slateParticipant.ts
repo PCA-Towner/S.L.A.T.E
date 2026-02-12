@@ -1,6 +1,17 @@
 ﻿// Modified: 2026-02-08T12:00:00Z | Author: COPILOT | Change: Add /pr /issues /git /tests /scan commands, GitHub integration tools, update system prompt ecosystem layer
+// Modified: 2026-02-13T06:00:00Z | Author: COPILOT | Change: Integrate prompt intelligence — amplifyPrompt + formatAmplificationSummary
+// Modified: 2026-02-11T22:30:00Z | Author: COPILOT | Change: Add auto-pilot, autocorrect, and predictive follow-ups
 import * as vscode from 'vscode';
 import { getSystemState, type SlateSystemState } from './tools';
+import {
+	amplifyPrompt,
+	formatAmplificationSummary,
+	classifyIntent,
+	isAutoPilotTrigger,
+	generateAutoPilotPrompt,
+	formatAutoPilotBanner,
+	autocorrect,
+} from './slatePromptIntelligence';
 
 const SLATE_PARTICIPANT_ID = 'slate-copilot.slate';
 const MAX_TOOL_ROUNDS = 20;         // Agents need room — plan + execute + verify
@@ -487,10 +498,44 @@ REMEMBER: You are an AGENT. Plan → Execute → Verify → Report outcomes. Don
 		}
 
 		// Add user message — enhance vague requests so the agent takes action
+		// Modified: 2026-02-13T06:00:00Z | Author: COPILOT | Change: Run user prompt through Prompt Intelligence engine for optimization
+		// Modified: 2026-02-11T22:30:00Z | Author: COPILOT | Change: Add auto-pilot for single-char input + autocorrect pipeline
 		let userPrompt = request.prompt || (request.command ? `Run /${request.command}` : 'Show system status');
 		// For bare commands with no user text, inject agentic framing
 		if (!request.prompt && request.command) {
 			userPrompt = `Execute the /${request.command} mission autonomously. Follow the mission plan. Fix anything broken. Report outcomes.`;
+		}
+
+		// ─── Step 0: Auto-Pilot — single character triggers stability mission ─
+		const rawInput = request.prompt?.trim() ?? '';
+		if (rawInput && !request.command && isAutoPilotTrigger(rawInput)) {
+			const mission = generateAutoPilotPrompt(rawInput);
+			const banner = formatAutoPilotBanner(mission, rawInput);
+			stream.markdown(banner);
+			userPrompt = mission.prompt;
+		}
+
+		// ─── Step 1: Autocorrect — fix typos before amplification ───────────
+		if (userPrompt.length > 3) {
+			const { corrected, corrections } = autocorrect(userPrompt);
+			if (corrections.length > 0) {
+				userPrompt = corrected;
+				stream.markdown(`**Autocorrect** ✏️ ${corrections.map(c => `*${c}*`).join(', ')}\n\n`);
+			}
+		}
+
+		// ─── Step 2: Prompt Intelligence — amplify, synonymize, optimize ────
+		const amplification = amplifyPrompt(userPrompt, {
+			servicesUp: true,
+			gpuLoaded: true,
+			pendingTasks: 0,
+		});
+		if (amplification.changes.length > 0) {
+			userPrompt = amplification.amplified;
+			const summary = formatAmplificationSummary(amplification);
+			if (summary) {
+				stream.markdown(`\n${summary}\n\n---\n\n`);
+			}
 		}
 		messages.push(vscode.LanguageModelChatMessage.User(userPrompt));
 
@@ -865,5 +910,22 @@ function getStateAwareFollowups(lastCommand: string, state: SlateSystemState): S
 		}
 	}
 
-	return deduped.slice(0, 5);
+	// ─── Predictive Auto-Pilot Button (always present) ──────────────
+	// Modified: 2026-02-11T22:30:00Z | Author: COPILOT | Change: Add predictive auto-pilot follow-up
+	// This lets the user just click one button and the system auto-generates
+	// a stability-focused super prompt and executes it. Zero typing needed.
+	const autoPilotPrompts = [
+		'Run a comprehensive system stability scan: check all integrations, GPU, services, tasks, K8s. Auto-fix everything found. Report stability score.',
+		'Execute self-healing diagnostics: find broken services, stale tasks, unhealthy pods, GPU issues. Fix automatically. Report BEFORE→AFTER.',
+		'Perform deep infrastructure sweep: K8s pods, Docker containers, Ollama models, ChromaDB. Auto-restart any down services. Verify health.',
+		'Execute workflow maintenance: cleanup stale tasks, discover new work, check CI pipeline, enforce completion rules. Report task health.',
+		'Run security posture check: ActionGuard validation, PII scan, network binding audit, dependency check. Auto-remediate findings.',
+	];
+	const autoPilotIdx = Math.floor(Math.random() * autoPilotPrompts.length);
+	deduped.unshift({
+		prompt: autoPilotPrompts[autoPilotIdx],
+		label: '⚡ Auto-Pilot',
+	});
+
+	return deduped.slice(0, 6);
 }

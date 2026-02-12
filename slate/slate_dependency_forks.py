@@ -4,6 +4,8 @@
 
 SLATE Dependency Fork Manager
 
+logger = logging.getLogger(__name__)
+
 Manages organizational forks of SLATE's upstream dependencies under the
 SynchronizedLivingArchitecture GitHub org. Each fork tracks its upstream
 and is monitored for drift.
@@ -23,6 +25,7 @@ Security:
     - No eval/exec patterns
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -227,7 +230,7 @@ def _get_token() -> str:
             if line.startswith("password="):
                 return line.split("=", 1)[1]
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return ""
 
 
@@ -255,7 +258,8 @@ def _api_request(path: str, method: str = "GET",
         error_body = e.read().decode("utf-8", errors="replace")
         return {"error": True, "status": e.code, "message": error_body}
     except Exception as e:
-        return {"error": True, "message": str(e)}
+        logger.exception("Unhandled error")
+        return {"error": True, "message": "Internal server error"}
 
 
 def check_fork_exists(upstream: str, token: str) -> dict:

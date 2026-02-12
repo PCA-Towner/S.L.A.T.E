@@ -18,6 +18,8 @@ past moment from the event log alone.
 
 from __future__ import annotations
 
+import logging
+
 import hashlib
 import json
 import os
@@ -246,7 +248,7 @@ class EventWriter:
                                 f.seek(0)
                                 msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
                             except Exception:
-                                pass
+                                logging.debug("Suppressed exception", exc_info=True)
                         return
                     except OSError:
                         if attempt < max_retries - 1:

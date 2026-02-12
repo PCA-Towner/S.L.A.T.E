@@ -4,6 +4,8 @@
 SLATE Codebase Honesty Audit
 =============================
 Measures actual codebase composition with zero sugar coating.
+logger = logging.getLogger(__name__)
+
 Detects instruction duplication, boilerplate ratios, effective logic lines,
 test quality, and produces a corrected productivity multiplier.
 
@@ -16,6 +18,7 @@ Usage:
     python slate/codebase_honesty_audit.py --summary     # Quick summary
 """
 
+import logging
 import argparse
 import json
 import re
@@ -62,8 +65,7 @@ def count_lines_in_files(pattern: str, recursive: bool = False) -> dict[str, int
                     else:
                         code += 1
             except Exception:
-                pass
-    
+                logging.debug("Suppressed exception", exc_info=True)
     return {
         "files": file_count,
         "total_lines": total,
@@ -85,8 +87,7 @@ def count_yaml_lines(directory: str) -> dict[str, int]:
             try:
                 total += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
             except Exception:
-                pass
-    
+                logging.debug("Suppressed exception", exc_info=True)
     return {"files": file_count, "lines": total}
 
 
@@ -101,8 +102,7 @@ def count_ts_lines(directory: str) -> dict[str, int]:
         try:
             total += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
         except Exception:
-            pass
-    
+            logging.debug("Suppressed exception", exc_info=True)
     return {"files": file_count, "lines": total}
 
 
@@ -140,7 +140,7 @@ def measure_instruction_duplication() -> dict[str, Any]:
                     content = f.read_text(encoding='utf-8', errors='ignore')
                     count += content.count(rule)
                 except Exception:
-                    pass
+                    logging.debug("Suppressed exception", exc_info=True)
         results[rule] = {
             "description": description,
             "occurrences": count,
@@ -157,8 +157,7 @@ def measure_instruction_duplication() -> dict[str, Any]:
             try:
                 total_lines += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
             except Exception:
-                pass
-    
+                logging.debug("Suppressed exception", exc_info=True)
     duplication_ratio = total_occurrences / ideal_occurrences if ideal_occurrences > 0 else 1
     
     return {
@@ -207,8 +206,7 @@ def measure_boilerplate_ratio() -> dict[str, Any]:
                 if '"""' in stripped:
                     docstring_markers += 1
         except Exception:
-            pass
-    
+            logging.debug("Suppressed exception", exc_info=True)
     # Files with GPU/ML/math = novel logic
     novel_indicators = {
         'gpu_ml': r'numpy|scipy|torch\.|cuda|gpu_id|CUDA_VISIBLE|load_balanc|softmax|embedding|cosine_sim',
@@ -227,7 +225,7 @@ def measure_boilerplate_ratio() -> dict[str, Any]:
                 if re.search(pattern, content):
                     matched.add(f.name)
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         novel_file_counts[category] = len(matched)
     
     return {
@@ -261,7 +259,7 @@ def measure_code_composition() -> dict[str, Any]:
         try:
             sdk_lines += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     categories['core_sdk'] = {
         "path": "slate/*.py",
         "files": sdk_files,
@@ -279,7 +277,7 @@ def measure_code_composition() -> dict[str, Any]:
         try:
             test_lines += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     categories['tests'] = {
         "path": "tests/**/*.py",
         "files": test_files,
@@ -323,7 +321,7 @@ def measure_code_composition() -> dict[str, Any]:
         try:
             wf_lines += len(f.read_text(encoding='utf-8', errors='ignore').splitlines())
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     categories['workflows'] = {
         "path": ".github/workflows/*.yml",
         "files": wf_files,
@@ -342,7 +340,7 @@ def measure_code_composition() -> dict[str, Any]:
             try:
                 inst_lines += len(p.read_text(encoding='utf-8', errors='ignore').splitlines())
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
     categories['instructions'] = {
         "path": "AGENTS.md + copilot-instructions.md + CLAUDE.md",
         "files": inst_count,
@@ -402,7 +400,8 @@ def run_test_check() -> dict[str, Any]:
     except subprocess.TimeoutExpired:
         return {"error": "Test suite timed out (>180s)", "passed": 0, "failed": 0, "total": 0, "pass_rate_pct": 0}
     except Exception as e:
-        return {"error": str(e), "passed": 0, "failed": 0, "total": 0, "pass_rate_pct": 0}
+        logger.exception("Unhandled error")
+        return {"error": "Internal server error", "passed": 0, "failed": 0, "total": 0, "pass_rate_pct": 0}
 
 
 def get_git_timeline() -> dict[str, Any]:
@@ -433,7 +432,8 @@ def get_git_timeline() -> dict[str, Any]:
             "commits_per_day": round(total_commits / max(unique_days, 1), 1),
         }
     except Exception as e:
-        return {"error": str(e)}
+        logger.exception("Unhandled error")
+        return {"error": "Internal server error"}
 
 
 def calculate_corrected_multiplier(

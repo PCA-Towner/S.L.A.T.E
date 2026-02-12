@@ -108,7 +108,7 @@ class TestOllamaClient:
         client = OllamaClient()
         assert client is not None
 
-    @patch("slate.slate_ai_scheduler.urllib.request.urlopen")
+    @patch("slate_core.ollama_client.urllib.request.urlopen")
     def test_is_running_true(self, mock_urlopen):
         mock_response = MagicMock()
         mock_response.read.return_value = b'{"models":[]}'
@@ -118,7 +118,7 @@ class TestOllamaClient:
         client = OllamaClient()
         assert client.is_running() is True
 
-    @patch("slate.slate_ai_scheduler.urllib.request.urlopen")
+    @patch("slate_core.ollama_client.urllib.request.urlopen")
     def test_is_running_false(self, mock_urlopen):
         mock_urlopen.side_effect = Exception("Connection refused")
         client = OllamaClient()

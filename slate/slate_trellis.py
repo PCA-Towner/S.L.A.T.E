@@ -266,7 +266,7 @@ class TrellisClient:
             try:
                 error_body = e.read().decode("utf-8", errors="replace")
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
             return False, f"HTTP {e.code}: {error_body or e.reason}"
         except urllib.error.URLError as e:
             return False, f"Connection failed: {e.reason}"

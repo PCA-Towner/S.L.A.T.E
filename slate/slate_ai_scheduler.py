@@ -23,6 +23,7 @@ Usage:
     python slate/slate_ai_scheduler.py --add "task"      # Add task to queue
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -267,7 +268,7 @@ class AIScheduler:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "task_counter": 0,
             "total_executed": 0,
@@ -298,10 +299,9 @@ class AIScheduler:
                 self.task_queue = [AITask.from_dict(t) for t in data.get("pending", [])]
                 self.completed_tasks = [AITask.from_dict(t) for t in data.get("completed", [])]
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _save_queue(self):
         """Save queue with file locking for safe concurrent access."""
         from slate_core.file_lock import FileLock
@@ -344,8 +344,7 @@ class AIScheduler:
                             self.gpu_states[gpu_id].vram_used_mb = int(float(parts[1]))
                             self.gpu_states[gpu_id].vram_total_mb = int(float(parts[2]))
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Update loaded models
         running_models = self.ollama.running_models()
         for gpu_state in self.gpu_states.values():
@@ -393,7 +392,7 @@ class AIScheduler:
                         health_state=state,
                     )
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return health
 
     def can_accept_task(self) -> bool:
@@ -443,8 +442,7 @@ class AIScheduler:
                 active = self._read_active_count()
                 self._write_active_count(max(0, active - 1))
         except Exception:
-            pass  # Best-effort release
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _read_active_count(self) -> int:
         """Read the active GPU task count from the semaphore file."""
         try:
@@ -460,10 +458,10 @@ class AIScheduler:
                         if age > 300:  # 5 minutes stale → reset
                             return 0
                     except Exception:
-                        pass
+                        logging.debug("Suppressed exception", exc_info=True)
                 return data.get('active', 0)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return 0
 
     def _write_active_count(self, count: int):
@@ -478,8 +476,7 @@ class AIScheduler:
                 json.dumps(data, indent=2), encoding='utf-8'
             )
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def add_task(self, task_type: str, description: str, payload: dict = None,
                  dependencies: list = None) -> AITask:
         """Add a new task to the queue."""

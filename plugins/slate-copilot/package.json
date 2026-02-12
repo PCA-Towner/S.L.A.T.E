@@ -53,6 +53,14 @@
 					"icon": "media/slate-activity-icon.svg",
 					"visibility": "visible",
 					"contextualTitle": "SLATE — Dashboard & Control Board"
+				},
+				{
+					"type": "webview",
+					"id": "slate.phaserView",
+					"name": "Agent Constellation",
+					"icon": "media/slate-activity-icon.svg",
+					"visibility": "visible",
+					"contextualTitle": "SLATE — Phaser Agent Visualization"
 				}
 			]
 		},
@@ -1061,6 +1069,33 @@
 						}
 					}
 				}
+			},
+			{
+				"name": "slate_behavioralLoop",
+				"tags": ["slate", "behavioral", "loop", "autopilot", "stability", "heartbeat", "benchmark", "watchdog", "missions"],
+				"toolReferenceName": "slateBehavioralLoop",
+				"displayName": "SLATE Behavioral Loop",
+				"modelDescription": "SLATE Behavioral Loop — autonomous stability mission engine with heartbeat monitoring and freeze detection. Continuously executes weighted stability missions (health checks, workflow cleanup, GPU status, K8s health, alignment, CI/CD). The VS Code heartbeat monitor detects agent freezes after 30 minutes of silence and triggers auto-continuation. Fully integrated with the SLATE benchmark system. Use 'start' to begin the loop, 'stop' to halt it, 'status' for current state, 'benchmark' for performance metrics, 'single' to run one mission, 'metrics' for historical data.",
+				"canBeReferencedInPrompt": true,
+				"inputSchema": {
+					"type": "object",
+					"required": ["action"],
+					"properties": {
+						"action": {
+							"type": "string",
+							"description": "Behavioral loop action: 'start' (begin loop), 'stop' (halt loop), 'status' (current state), 'benchmark' (run N missions with metrics), 'single' (one mission), 'metrics' (historical data)",
+							"enum": ["start", "stop", "status", "benchmark", "single", "metrics"]
+						},
+						"maxMissions": {
+							"type": "number",
+							"description": "Maximum missions to run before stopping (0 = unlimited). Only used with 'start' action."
+						},
+						"benchmarkCount": {
+							"type": "number",
+							"description": "Number of missions for benchmark mode (default: 20). Only used with 'benchmark' action."
+						}
+					}
+				}
 			}
 		],
 		"commands": [
@@ -1119,6 +1154,38 @@
 			{
 				"command": "slate.codeLens.dispatchWorkflow",
 				"title": "SLATE: Dispatch Workflow"
+			},
+			{
+				"command": "slate.promptSuggestions",
+				"title": "SLATE: Super Prompt Suggestions",
+				"category": "SLATE"
+			},
+			{
+				"command": "slate.quickPrompt",
+				"title": "SLATE: Quick Prompt (Abbreviation Expand)",
+				"category": "SLATE"
+			},
+			{
+				"command": "slate.heartbeatStatus",
+				"title": "SLATE: Heartbeat Monitor Status",
+				"category": "SLATE"
+			},
+			{
+				"command": "slate.heartbeatArm",
+				"title": "SLATE: Arm Heartbeat Monitor (Enable Freeze Detection)",
+				"category": "SLATE"
+			},
+			{
+				"command": "slate.heartbeatDisarm",
+				"title": "SLATE: Disarm Heartbeat Monitor",
+				"category": "SLATE"
+			}
+		],
+		"keybindings": [
+			{
+				"command": "slate.promptSuggestions",
+				"key": "ctrl+alt+s",
+				"mac": "cmd+alt+s"
 			}
 		],
 		"taskDefinitions": [

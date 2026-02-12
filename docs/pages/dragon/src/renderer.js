@@ -18,12 +18,12 @@ class ProjectPhoenixRenderer {
 
         // SLATE Design Token Colors
         this.col = {
-            bg:     '#0D1B2A',
-            grid:   '#1B3A4B',
+            bg: '#0D1B2A',
+            grid: '#1B3A4B',
             accent: '#98C1D9',
-            node:   '#E0FBFC',
-            alert:  '#FF4B4B',
-            gold:   '#FFD700',
+            node: '#E0FBFC',
+            alert: '#FF4B4B',
+            gold: '#FFD700',
             potion: '#66FF66'
         };
 
@@ -643,19 +643,49 @@ class ProjectPhoenixRenderer {
 
     // ─── Particles ──────────────────────────────────────────
 
+    // Modified: 2026-02-11T22:24:00-05:00 | Author: Gemini (Antigravity) | Change: Add smoke/spark particle types for enemy death effects
+    // NOTE: All AIs modifying this file must add a dated comment.
     drawParticles(particles, state) {
         if (!particles) return;
 
         for (const p of particles) {
             const x = this.applyCamera(p.x, state);
             const y = this.height - 100 - p.y;
+            const alpha = Math.max(0, Math.min(1, p.life || 0));
 
-            if (p.type === 'glitch') {
+            if (p.type === 'smoke') {
+                // ── Smoke puff — Da Vinci copper/amber gradient ──
+                const size = (p.size || 8) * (1 + (1 - alpha) * 0.6); // Expands as it fades
+                this.ctx.save();
+                this.ctx.globalAlpha = alpha * 0.6;
+                const grad = this.ctx.createRadialGradient(x, y, 0, x, y, size);
+                // Copper core → amber edge → transparent
+                const hue = p.hue || 25; // 15-35 range = copper to amber
+                grad.addColorStop(0, `hsla(${hue}, 80%, 45%, 0.9)`);
+                grad.addColorStop(0.4, `hsla(${hue + 10}, 60%, 35%, 0.5)`);
+                grad.addColorStop(1, `hsla(${hue + 20}, 40%, 25%, 0)`);
+                this.ctx.fillStyle = grad;
+                this.ctx.beginPath();
+                this.ctx.arc(x, y, size, 0, Math.PI * 2);
+                this.ctx.fill();
+                this.ctx.restore();
+            } else if (p.type === 'spark') {
+                // ── Bright spark — gold/amber flash ──
+                this.ctx.save();
+                this.ctx.globalAlpha = alpha;
+                const sparkSize = (p.size || 2) * alpha;
+                this.ctx.fillStyle = p.color || '#FFD700';
+                this.ctx.shadowBlur = 6;
+                this.ctx.shadowColor = p.color || '#FFD700';
+                this.ctx.fillRect(x - sparkSize / 2, y - sparkSize / 2, sparkSize, sparkSize);
+                this.ctx.shadowBlur = 0;
+                this.ctx.restore();
+            } else if (p.type === 'glitch') {
                 this.ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
                 this.ctx.fillRect(x, y, Math.random() * 15, Math.random() * 5);
             } else {
                 this.ctx.fillStyle = this.col.node;
-                this.ctx.globalAlpha = Math.max(0, p.life);
+                this.ctx.globalAlpha = alpha;
                 this.ctx.fillRect(x, y, 3, 3);
                 this.ctx.globalAlpha = 1.0;
             }

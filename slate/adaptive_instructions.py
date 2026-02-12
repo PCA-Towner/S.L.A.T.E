@@ -32,6 +32,7 @@ Usage:
     python slate/adaptive_instructions.py --json         # JSON output
 
     # Python API
+import logging
     from slate.adaptive_instructions import AdaptiveInstructionController
     controller = AdaptiveInstructionController()
     context = controller.evaluate_system_state()
@@ -68,7 +69,6 @@ INSTRUCTION_CONTROLLER_NAME = "slate-instruction-controller"
 STATE_FILE = WORKSPACE / ".slate_instruction_state.json"
 CONTEXT_FILE = WORKSPACE / ".slate_instruction_context.json"
 
-
 class InstructionMode(Enum):
     """Operating modes that determine instruction behavior."""
     NORMAL = "normal"           # Standard operations — all systems healthy
@@ -78,14 +78,12 @@ class InstructionMode(Enum):
     EMERGENCY = "emergency"     # Critical failure — instructions focus on recovery
     DEVELOPMENT = "development" # Active dev mode — instructions prioritize coding/testing
 
-
 class AgentAvailability(Enum):
     """Agent availability states based on system health."""
     FULL = "full"           # All agents available with GPU
     GPU_ONLY = "gpu-only"   # Only GPU agents available (services down)
     CPU_ONLY = "cpu-only"   # No GPU access — planning/integration agents only
     MINIMAL = "minimal"     # Minimal operations — status/health only
-
 
 @dataclass
 class SystemState:
@@ -138,7 +136,6 @@ class SystemState:
             return "degraded"
         return "critical"
 
-
 @dataclass
 class InstructionContext:
     """Generated instruction context from system state analysis."""
@@ -163,7 +160,6 @@ class InstructionContext:
     configmap_version: str = ""
 
     timestamp: str = ""
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Adaptive Instruction Controller
@@ -286,7 +282,6 @@ class AdaptiveInstructionController:
     def _collect_service_state(self, state: SystemState) -> None:
         """Collect service availability state."""
         import urllib.request
-        import urllib.error
 
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio health check to service collection
         services = {
@@ -335,8 +330,7 @@ class AdaptiveInstructionController:
                 data = json.loads(resp.read().decode())
                 state.models_loaded = [m.get("name", "") for m in data.get("models", [])]
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     def _collect_workflow_state(self, state: SystemState) -> None:
         """Collect workflow/task state."""
         try:
@@ -790,7 +784,8 @@ class AdaptiveInstructionController:
         try:
             if STATE_FILE.exists():
                 with open(STATE_FILE, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                    result: dict[str, Any] | None = json.load(f)
+                    return result
         except (IOError, json.JSONDecodeError):
             pass
         return None
@@ -874,7 +869,6 @@ class AdaptiveInstructionController:
             "directives": len(ctx.priority_directives),
             "timestamp": ctx.timestamp,
         }
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # CLI Interface
@@ -994,7 +988,6 @@ def main():
                 for d in directives:
                     print(f"    → {d}")
             print()
-
 
 if __name__ == "__main__":
     main()

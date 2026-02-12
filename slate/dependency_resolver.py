@@ -4,6 +4,8 @@
 S.L.A.T.E. Dependency Resolver
 ================================
 Scans the local system for existing Python environments, packages, and tools
+logger = logging.getLogger(__name__)
+
 BEFORE installing anything. If a dependency already exists on another drive or
 folder, it creates a symlink/junction or adds it to sys.path rather than
 downloading and installing a duplicate copy.
@@ -18,6 +20,7 @@ This saves disk space (PyTorch alone is ~3GB) and dramatically speeds up install
 when users have multiple SLATE or ML workspaces on the same machine.
 """
 
+import logging
 import json
 import os
 import re
@@ -86,7 +89,7 @@ def _detect_gpu_compute_capability() -> Optional[float]:
             ccs = result.stdout.strip().splitlines()
             return max(float(cc.strip()) for cc in ccs if cc.strip())
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return None
 
 
@@ -326,7 +329,7 @@ class EnvironmentScanner:
                     if len(parts) == 2:
                         return parts[1].strip()
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return "unknown"
 
     def _index_venv_packages(self, venv_root: Path, progress_callback=None):
@@ -385,8 +388,7 @@ class EnvironmentScanner:
                     if candidate.exists():
                         return candidate
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Try top_level.txt
         top_level = dist_info_dir / "top_level.txt"
         if top_level.exists():
@@ -397,8 +399,7 @@ class EnvironmentScanner:
                     if candidate.exists():
                         return candidate
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Try direct name match
         for name_variant in [pkg_name, pkg_name.replace("_", "-")]:
             candidate = site_packages / name_variant
@@ -705,7 +706,8 @@ class DependencyResolver:
         except subprocess.TimeoutExpired:
             return {"installed": 0, "success": False, "details": "pip install timed out"}
         except Exception as e:
-            return {"installed": 0, "success": False, "details": str(e)}
+            logger.exception("Unhandled error")
+            return {"installed": 0, "success": False, "details": "Internal server error"}
 
     def resolve_all(self, requirements_file: Path, pip_exe: Path,
                     progress_callback=None) -> dict:

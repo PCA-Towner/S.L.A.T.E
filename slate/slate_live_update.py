@@ -33,6 +33,7 @@ Usage:
     python slate/slate_live_update.py --json               # JSON output
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -139,8 +140,7 @@ class LiveUpdateManager:
             data = json.loads(req.read())
             snapshot["ollama_models"] = [m["name"] for m in data.get("models", [])]
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return snapshot
 
     # ─── Pre-Flight Check ─────────────────────────────────────────────────

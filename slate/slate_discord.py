@@ -4,6 +4,8 @@ SLATE Discord Integration
 ===========================
 
 Provides Discord webhook-based notifications and slash command stubs for
+logger = logging.getLogger(__name__)
+
 SLATE system events. Uses webhook URLs (no bot token required) for
 zero-dependency notification delivery.
 
@@ -29,6 +31,7 @@ Bot Mode (future):
 """
 # Modified: 2026-02-09T22:00:00Z | Author: Claude Opus 4.6 | Change: Create Discord integration module
 
+import logging
 import json
 import os
 import time
@@ -155,8 +158,7 @@ class SlateDiscord:
                 config.webhooks = data.get("webhooks", {})
                 config.notification_channels = data.get("notification_channels", {})
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Override application ID from environment
         env_app_id = os.environ.get("DISCORD_APP_ID", "")
         if env_app_id:
@@ -238,9 +240,11 @@ class SlateDiscord:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 return SendResult(success=True, channel=channel, status_code=resp.status)
         except urllib.error.HTTPError as e:
-            return SendResult(success=False, channel=channel, status_code=e.code, error=str(e))
+            logger.exception("Unhandled error")
+            return SendResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
         except Exception as e:
-            return SendResult(success=False, channel=channel, error=str(e))
+            logger.exception("Unhandled error")
+            return SendResult(success=False, channel=channel, error="Internal server error")
 
     # ── Notification Helpers ───────────────────────────────────────────
 

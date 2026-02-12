@@ -4,6 +4,8 @@
 # Other AIs: include your own timestamp when modifying this file.
 """
 SLATE Firestore Sync
+logger = logging.getLogger(__name__)
+
 ======================
 Optional cross-device state synchronization using Firebase Firestore (free tier).
 
@@ -128,7 +130,8 @@ class FirestoreSync:
 
         except Exception as e:
             _log.warning(f"Task push failed: {e}")
-            return {"synced": False, "reason": str(e)}
+            logger.exception("Unhandled error")
+            return {"synced": False, "reason": "Internal server error"}
 
     def push_analytics(self) -> Dict[str, Any]:
         """Push today's analytics summary to Firestore."""
@@ -155,7 +158,8 @@ class FirestoreSync:
 
         except Exception as e:
             _log.warning(f"Analytics push failed: {e}")
-            return {"synced": False, "reason": str(e)}
+            logger.exception("Unhandled error")
+            return {"synced": False, "reason": "Internal server error"}
 
     def push_agent_state(self, agent_id: str, state: Dict[str, Any]) -> bool:
         """Push agent state to Firestore."""

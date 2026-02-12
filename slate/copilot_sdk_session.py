@@ -212,7 +212,7 @@ async def slate_permission_handler(
         protected_paths = [".github/workflows/", "CODEOWNERS", "action_guard.py"]
         for pp in protected_paths:
             if pp in path:
-                logger.warning(f"ActionGuard BLOCKED write to protected path: {path}")
+                logger.warning("ActionGuard BLOCKED write to protected path: %s", path)
                 return PermissionRequestResult(
                     kind="denied-by-rules",
                     rules=[{"path": pp, "source": "SLATE protected files"}],
@@ -223,7 +223,7 @@ async def slate_permission_handler(
         url = str(request.get("url", ""))
         allowed_hosts = ["127.0.0.1", "localhost", "github.com", "api.github.com"]
         if not any(h in url for h in allowed_hosts):
-            logger.warning(f"ActionGuard BLOCKED external URL: {url}")
+            logger.warning("ActionGuard BLOCKED external URL: %s", url)
             return PermissionRequestResult(
                 kind="denied-by-rules",
                 rules=[{"url": url, "source": "SLATE local-only policy"}],
@@ -550,10 +550,10 @@ class SLATESessionManager:
             await self._client.delete_session(session_id)
             with self._lock:
                 self._sessions.pop(session_id, None)
-            logger.info(f"Destroyed SDK session: {session_id}")
+            logger.info("Destroyed SDK session: %s", session_id)
             return True
         except Exception as e:
-            logger.error(f"Failed to destroy session {session_id}: {e}")
+            logger.error("Failed to destroy session %s: %s", session_id, e)
             return False
 
     async def list_sessions(self) -> list[dict[str, Any]]:
@@ -591,7 +591,7 @@ class SLATESessionManager:
             session = self._sessions.get(session_id)
 
         if not session:
-            logger.error(f"Session not found: {session_id}")
+            logger.error("Session not found: %s", session_id)
             return None
 
         try:
@@ -607,10 +607,10 @@ class SLATESessionManager:
                 }
             return None
         except asyncio.TimeoutError:
-            logger.warning(f"Message timeout ({timeout}s) for session {session_id}")
+            logger.warning("Message timeout (%ss) for session %s", timeout, session_id)
             return None
         except Exception as e:
-            logger.error(f"Message error in session {session_id}: {e}")
+            logger.error("Message error in session %s: %s", session_id, e)
             return None
 
     # ─── Model Discovery ─────────────────────────────────────────────────
@@ -728,8 +728,7 @@ class SLATESessionManager:
                 ready = sum(1 for l in lines if l.split()[0] == l.split()[1])
                 print(f"\n  K8s Cluster:        {ready}/{len(lines)} deployments ready")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print()
         print("=" * 60)
 

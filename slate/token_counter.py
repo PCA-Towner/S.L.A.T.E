@@ -22,6 +22,7 @@ Data is persisted to: .slate_analytics/token_ledger.jsonl
   (append-only, one JSON line per inference call)
 
 Usage:
+import logging
     from slate.token_counter import TokenCounter
 
     counter = TokenCounter()
@@ -457,8 +458,7 @@ class TokenCounter:
                     mod = d.get("model", "unknown")
                     models[mod] = models.get(mod, 0) + pt + ct
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return {
             "date": day_prefix,
             "total_tokens": total_tokens,
@@ -484,7 +484,7 @@ class TokenCounter:
             if result.returncode == 0:
                 return float(result.stdout.strip())
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return 0.0
 
     def _estimate_energy_cost(self, duration_ms: int) -> float:
@@ -522,8 +522,7 @@ class TokenCounter:
                 kwh = (watts / 1000) * hours
                 return kwh * cost_per_kwh
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Fallback: 250W GPU, $0.10/kWh
         hours = (duration_ms / 1000) / 3600
         kwh = 0.25 * hours

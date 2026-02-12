@@ -23,6 +23,7 @@ Modes:
     status            - Show hub status and capabilities
 """
 
+import logging
 import json
 import os
 import pathlib
@@ -30,7 +31,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -285,8 +285,8 @@ class OllamaClient:
                 except Exception:
                     continue
         
-        return {"error": str(e), "response": "", "model": model}
-
+        # Modified: 2026-02-14T02:15:00Z | Author: COPILOT | Change: Sanitize stack trace in error response
+        return {"error": "Internal server error", "response": "", "model": model}
 
 # ─── Documentation Automation ────────────────────────────────────────────────
 
@@ -422,7 +422,6 @@ coverage: {mod_info['doc_coverage']}%
                         self.results["files_updated"] += 1
         
         return self.results
-
 
 # ─── Pages Automation ────────────────────────────────────────────────────────
 
@@ -685,7 +684,6 @@ Write a 3-paragraph HTML status summary with stats formatted as a clean dashboar
             print(f"  🛑 Write blocked for {status_html_path}")
         return True
 
-
 # ─── Research Automation ─────────────────────────────────────────────────────
 
 class ResearchAutomation:
@@ -799,7 +797,6 @@ Focus on practical improvements."""
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-
 # ─── Planning Automation ────────────────────────────────────────────────────
 
 class PlanningAutomation:
@@ -818,8 +815,7 @@ class PlanningAutomation:
                 data = json.loads(tasks_file.read_text(encoding="utf-8"))
                 current_tasks = data.get("tasks", data) if isinstance(data, dict) else data
             except Exception:
-                pass
-        
+                logging.debug("Suppressed exception", exc_info=True)
         # Read tech tree if available
         tech_tree_file = WORKSPACE / "tech_tree.json"
         tech_tree = {}
@@ -827,8 +823,7 @@ class PlanningAutomation:
             try:
                 tech_tree = json.loads(tech_tree_file.read_text(encoding="utf-8"))
             except Exception:
-                pass
-        
+                logging.debug("Suppressed exception", exc_info=True)
         # Scan for TODOs in codebase
         todos = []
         for py_file in sorted(SLATE_DIR.glob("*.py")):
@@ -842,8 +837,7 @@ class PlanningAutomation:
                             "text": line.strip()[:120],
                         })
             except Exception:
-                pass
-        
+                logging.debug("Suppressed exception", exc_info=True)
         prompt = f"""Generate a development roadmap for the S.L.A.T.E. project.
 
 Current Tasks ({len(current_tasks)} active):
@@ -947,7 +941,6 @@ Use concise, user-facing language (not git commit messages)."""
                 print(f"  🛑 Write blocked for CHANGELOG.md")
         
         return changelog_content
-
 
 # ─── Main Hub Orchestrator ───────────────────────────────────────────────────
 
@@ -1129,7 +1122,6 @@ class WorkflowHub:
         except Exception as e:
             print(f"\n✗ Failed to commit: {e}")
 
-
 # ─── CLI Entry Point ────────────────────────────────────────────────────────
 
 def main():
@@ -1146,7 +1138,6 @@ def main():
     
     hub = WorkflowHub()
     hub.run(args.mode, as_json=args.json, commit=args.commit)
-
 
 if __name__ == "__main__":
     main()

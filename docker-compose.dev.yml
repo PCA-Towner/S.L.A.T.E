@@ -84,7 +84,8 @@ services:
       ollama:
         condition: service_healthy
       chromadb:
-        condition: service_started
+        # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Upgrade to service_healthy — wait for ChromaDB API readiness
+        condition: service_healthy
     deploy:
       resources:
         reservations:
@@ -129,6 +130,8 @@ services:
       - ./slate/discord_ai_router.py:/app/slate/discord_ai_router.py:ro
       - ./slate/discord_bot_security.py:/app/slate/discord_bot_security.py:ro
       - ./slate/discord_federation.py:/app/slate/discord_federation.py:ro
+      - ./slate/discord_webhooks.py:/app/slate/discord_webhooks.py:ro
+      - ./slate/discord_live_dashboard.py:/app/slate/discord_live_dashboard.py:ro
       - ./slate/slate_discord.py:/app/slate/slate_discord.py:ro
       - ./slate/pii_scanner.py:/app/slate/pii_scanner.py:ro
       - ./slate/action_guard.py:/app/slate/action_guard.py:ro
@@ -164,7 +167,7 @@ services:
       retries: 3
       start_period: 15s
 
-  # ─── Ollama Local LLM Service ──────────────────────────────────────────
+  # ─── Ollama Local LLM Service (Dual-GPU: 2x RTX 5070 Ti) ──────────────
   ollama:
     <<: *slate-dev-common
     image: ollama/ollama:latest
@@ -179,23 +182,29 @@ services:
       # Host port binding is 127.0.0.1 — does NOT violate local-only policy.
       - OLLAMA_HOST=0.0.0.0
       - OLLAMA_NUM_PARALLEL=4
-      - OLLAMA_MAX_LOADED_MODELS=3
+      - OLLAMA_MAX_LOADED_MODELS=6
+      # Modified: 2026-02-11T23:00:00Z | Author: Claude Opus 4.6 | Change: True dual-GPU layer splitting
+      # No SCHED_SPREAD — allows single model to split layers across both GPUs
+      # num_gpu=999 + CUDA_VISIBLE_DEVICES=0,1 forces Ollama to use all GPU VRAM
+      # When model+context exceeds one GPU, layers auto-split across both
+      - OLLAMA_FLASH_ATTENTION=1
+      - CUDA_VISIBLE_DEVICES=0,1
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: 1
+              count: all
               capabilities: [gpu]
         limits:
-          memory: 16G
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in ollama image, use ollama CLI
+          memory: 24G
+    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Two-stage healthcheck — ollama list + API /api/tags for full readiness
     healthcheck:
-      test: ["CMD", "ollama", "list"]
+      test: ["CMD-SHELL", "ollama list && curl -sf http://localhost:11434/api/tags > /dev/null"]
       interval: 30s
-      timeout: 10s
+      timeout: 15s
       retries: 5
-      start_period: 30s
+      start_period: 45s
 
   # ─── ChromaDB Vector Store (Dev) ───────────────────────────────────────
   chromadb:
@@ -215,9 +224,9 @@ services:
         limits:
           memory: 2G
           cpus: "1.0"
-    # Modified: 2026-02-10T07:45:00Z | Author: COPILOT | Change: Fix healthcheck — wget not available in chromadb image, use bash /dev/tcp
+    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Use official /api/v2/heartbeat endpoint instead of fragile bash /dev/tcp
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/heartbeat', timeout=3)"]
       interval: 30s
       timeout: 10s
       retries: 3

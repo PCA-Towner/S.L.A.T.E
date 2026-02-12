@@ -1,6 +1,10 @@
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Add fadeIn transition for NavBar lifecycle
+// Modified: 2026-02-11T23:25:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum connections
+// NOTE: All AIs modifying this file must add a dated comment.
+
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { aurora, sampleAurora, hslToHex, FONTS, WEIGHT } from '../systems/AuroraTheme';
+import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
 
 interface AgentNode {
     id: string;
@@ -31,7 +35,7 @@ export class AgentMapScene extends Scene {
         const { width, height } = this.scale;
 
         // Fade in for smooth transition
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // Connection lines (drawn behind nodes)
         this.connectionGraphics = this.add.graphics();
@@ -58,17 +62,17 @@ export class AgentMapScene extends Scene {
                 .setInteractive({ useHandCursor: true });
 
             const label = this.add.text(ax, ay + 35, agent.name, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif',
+                fontFamily: FONTS.BODY,
                 fontSize: '13px',
-                color: '#E7E0D8',
-                fontStyle: 'bold',
+                color: aurora.getTextPrimary(),
+                fontStyle: WEIGHT.BOLD,
                 align: 'center',
             }).setOrigin(0.5);
 
             const roleLabel = this.add.text(ax, ay + 52, agent.role, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif',
+                fontFamily: FONTS.MONO,
                 fontSize: '10px',
-                color: '#78716C',
+                color: aurora.getTextSecondary(),
                 align: 'center',
             }).setOrigin(0.5);
 
@@ -98,7 +102,7 @@ export class AgentMapScene extends Scene {
                 this.tweens.add({ targets: sprite, scale: 0.6, duration: 200 });
                 this.tweens.add({ targets: ring, scale: 1.0, duration: 200 });
                 glow.setAlpha(0.3);
-                label.setStyle({ color: '#E7E0D8', fontSize: '13px' });
+                label.setStyle({ color: aurora.getTextPrimary(), fontSize: '13px' });
             });
 
             this.nodes.set(agent.id, node);
@@ -131,7 +135,7 @@ export class AgentMapScene extends Scene {
             const to = this.nodes.get(toId);
             if (!from || !to) continue;
 
-            g.lineStyle(1.5, SLATE_TOKENS.CONNECTION_LINE, 0.3);
+            g.lineStyle(1.5, aurora.getBorderColor(), 0.3);
             g.moveTo(from.x, from.y);
             g.lineTo(to.x, to.y);
         }
@@ -149,13 +153,14 @@ export class AgentMapScene extends Scene {
             const to = this.nodes.get(toId);
             if (!from || !to) continue;
 
-            // Animated dot along connection
+            // Animated dot along connection — aurora spectrum colored
             const t = ((this.elapsed * 0.3 + i * 0.15) % 1);
             const dx = Phaser.Math.Linear(from.x, to.x, t);
             const dy = Phaser.Math.Linear(from.y, to.y, t);
 
             const dotAlpha = Math.sin(t * Math.PI) * 0.6;
-            g.fillStyle(SLATE_TOKENS.BLUEPRINT_ACCENT, dotAlpha);
+            const dotColor = hslToHex(sampleAurora(i * 0.1 + this.elapsed * 0.02));
+            g.fillStyle(dotColor, dotAlpha);
             g.fillCircle(dx, dy, 3);
         }
     }

@@ -5,6 +5,7 @@ Tests for slate/slate_chromadb.py — ChromaDB vector store integration,
 collection management, text chunking, indexing, search, and status.
 """
 
+import logging
 import json
 from unittest.mock import patch
 
@@ -193,8 +194,7 @@ class TestCollectionManagement:
         try:
             db.client.delete_collection("test_collection_unit")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def test_list_collections_returns_list(self):
         db = SlateChromaDB()
         cols = db.list_collections()
@@ -212,9 +212,7 @@ class TestCollectionManagement:
         try:
             db.client.delete_collection("test_list_unit")
         except Exception:
-            pass
-
-
+            logging.debug("Suppressed exception", exc_info=True)
 # ── get_status ──────────────────────────────────────────────────────────
 
 

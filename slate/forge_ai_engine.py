@@ -22,6 +22,7 @@ All inference routes through SLATE's PermissionGate and ActionGuard.
 All providers are FREE local-only (Ollama, Foundry, LM Studio).
 """
 
+import logging
 import sys
 from pathlib import Path
 from dataclasses import dataclass
@@ -200,7 +201,7 @@ class ForgeAIEngine:
                     ai_generated=True,
                 )
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     def _get_fallback(self, category: str, key: str = "") -> str:

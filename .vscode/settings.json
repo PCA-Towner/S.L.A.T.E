@@ -14,7 +14,8 @@
 		"${workspaceFolder}/plugins/slate-sdk",
 		"${workspaceFolder}/plugins/slate-copilot",
 		"${workspaceFolder}/slate_core",
-		"c:\\Users\\Dan\\.vscode\\extensions\\ms-security.ms-sentinel-1.1.1\\python"
+		"c:\\Users\\Dan\\.vscode\\extensions\\ms-security.ms-sentinel-1.1.1\\python",
+		"c:\\Users\\Dan\\.vscode\\extensions\\ms-security.ms-sentinel-1.2.0\\python"
 	],
 	"python.analysis.autoSearchPaths": true,
 	// ========================================
@@ -137,15 +138,27 @@
 	"helm-intellisense.chartRootPath": "${workspaceFolder}/helm",
 	// ========================================
 	// YAML (redhat.vscode-yaml) — K8s schema validation
+	// Modified: 2026-02-11T18:00:00Z | Author: COPILOT | Change: Exclude Kustomize files and CRD files from K8s schema to eliminate false positive errors
 	// ========================================
 	"yaml.schemas": {
 		"kubernetes": [
 			"k8s/*.yaml",
-			"k8s/**/*.yaml"
+			"k8s/**/*.yaml",
+			"!k8s/**/kustomization.yaml",
+			"!k8s/kustomization.yaml",
+			"!k8s/monitoring-crds.yaml",
+			"!k8s/runners-arc.yaml"
+		],
+		"https://json.schemastore.org/kustomization.json": [
+			"k8s/**/kustomization.yaml",
+			"k8s/kustomization.yaml"
 		]
 	},
 	"yaml.format.enable": true,
 	"yaml.validate": true,
+	"yaml.customTags": [
+		"!reference sequence"
+	],
 	"python.testing.unittestArgs": [
 		"-v",
 		"-s",

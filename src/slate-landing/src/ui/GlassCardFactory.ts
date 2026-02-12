@@ -1,11 +1,13 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create GlassCardFactory for SLATE-wide translucent UI
+// Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora unified theme — replace SLATE_TOKENS with Aurora
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── GlassCardFactory ──────────────────────────────────────────────────────
 // Reusable Phaser Graphics renderer for 100% translucent glassmorphism cards.
 // Cards are FULLY transparent — visible only through borders, glow, and accents.
 
 import Phaser from 'phaser';
-import { GLASS, SLATE_TOKENS, MOTION } from '../config';
+import { GLASS, MOTION } from '../config';
+import { FONTS, WEIGHT, FIFTH, aurora } from '../systems/AuroraTheme';
 
 export interface GlassCardOptions {
     x: number;
@@ -46,7 +48,7 @@ export class GlassCardFactory {
         const {
             x, y, width, height,
             radius = 12,
-            accentColor = SLATE_TOKENS.COPPER_PRIMARY,
+            accentColor = FIFTH.COPPER_HOT,
             borderWidth = 1,
             hasTopGlow = true,
             interactive = true,
@@ -191,18 +193,18 @@ export class GlassCardFactory {
 
             // Title
             const titleText = scene.add.text(0, -cardHeight * 0.02, card.title, {
-                fontFamily: "'Inter', system-ui, sans-serif",
+                fontFamily: FONTS.DISPLAY,
                 fontSize: '18px',
                 fontStyle: 'bold',
-                color: '#E8E2DE',
+                color: aurora.getTextPrimary(),
             }).setOrigin(0.5);
             result.container.add(titleText);
 
             // Description
             const descText = scene.add.text(0, cardHeight * 0.18, card.desc, {
-                fontFamily: "'Inter', system-ui, sans-serif",
+                fontFamily: FONTS.BODY,
                 fontSize: '13px',
-                color: '#9CA3AF',
+                color: aurora.getTextSecondary(),
                 align: 'center',
                 wordWrap: { width: cardWidth - 40 },
             }).setOrigin(0.5);
@@ -223,7 +225,7 @@ export class GlassCardFactory {
         scene: Phaser.Scene,
         x: number, y: number,
         width: number, height: number,
-        accentColor: number = SLATE_TOKENS.COPPER_PRIMARY,
+        accentColor: number = FIFTH.COPPER_HOT,
     ): GlassCardResult {
         return GlassCardFactory.create(scene, {
             x, y, width, height,
@@ -255,10 +257,10 @@ export class GlassCardFactory {
         });
 
         const text = scene.add.text(0, 0, label, {
-            fontFamily: "'Inter', system-ui, sans-serif",
+            fontFamily: FONTS.DISPLAY,
             fontSize: '14px',
             fontStyle: 'bold',
-            color: '#E8E2DE',
+            color: aurora.getTextPrimary(),
             letterSpacing: 1,
         }).setOrigin(0.5);
         card.container.add(text);

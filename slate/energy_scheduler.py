@@ -20,6 +20,7 @@ The scheduler respects user choice: if energy config is disabled or
 not configured, all operations run immediately (no scheduling).
 
 Usage:
+import logging
     from slate.energy_scheduler import EnergyScheduler
 
     scheduler = EnergyScheduler()
@@ -382,7 +383,7 @@ class EnergyScheduler:
                 if "enabled: true" in text:
                     return {"energy": {"enabled": True}}
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
             return {"energy": {"enabled": False}}
         except Exception:
             return {"energy": {"enabled": False}}
@@ -596,8 +597,7 @@ class EnergyScheduler:
                         except Exception:
                             continue
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Project cost for full month
         if days_elapsed > 0:
             daily_rate = actual_cost / days_elapsed

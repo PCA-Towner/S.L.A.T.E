@@ -69,7 +69,8 @@ class GammaAgent(AgentBase):
                 "model": "slate-planner",
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def health_check(self) -> dict:
         base = super().health_check()

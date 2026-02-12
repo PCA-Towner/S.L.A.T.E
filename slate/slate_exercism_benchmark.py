@@ -4,12 +4,15 @@
 
 Rules:
 - Read ONLY the test file (NOT the example solution)
+logger = logging.getLogger(__name__)
+
 - Generate the solution
 - Run the test
 - Measure pass/fail and time
 - No cheating: solutions must be generated fresh from the test requirements
 """
 
+import logging
 import json
 import os
 import subprocess
@@ -490,7 +493,8 @@ def run_exercise(name: str, solution: str) -> dict:
     except subprocess.TimeoutExpired:
         return {"name": name, "passed": False, "error": "TIMEOUT", "time_s": 30.0}
     except Exception as e:
-        return {"name": name, "passed": False, "error": str(e), "time_s": 0}
+        logger.exception("Unhandled error")
+        return {"name": name, "passed": False, "error": "Internal server error", "time_s": 0}
 
 
 def main():

@@ -5,26 +5,21 @@
 """Tests for slate/benchmark_safety.py — GPU safety module."""
 
 import time
-import threading
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 
 import pytest
 
-
 SAFETY_PATH = Path(__file__).parent.parent / "slate" / "benchmark_safety.py"
-
 
 # ─── Module Basics ──────────────────────────────────────────────────────
 
 def test_module_exists():
     assert SAFETY_PATH.exists()
 
-
 def test_syntax_valid():
     import py_compile
     py_compile.compile(str(SAFETY_PATH), doraise=True)
-
 
 @patch("subprocess.run")
 def test_import_does_not_crash(mock_run):
@@ -34,7 +29,6 @@ def test_import_does_not_crash(mock_run):
     assert hasattr(mod, "GPUGuard")
     assert hasattr(mod, "SafeBenchmarkRunner")
     assert hasattr(mod, "gradual_warmup")
-
 
 # ─── GPUGuard Preflight ────────────────────────────────────────────────
 
@@ -46,7 +40,6 @@ def _make_gpu_snapshots(temps, vram_used_pcts, vram_total=16303):
         free = vram_total - used
         lines.append(f"{i}, {temp}, {used}, {vram_total}, {free}, 10, 50.0")
     return "\n".join(lines)
-
 
 @patch("subprocess.run")
 def test_gpu_guard_preflight_safe(mock_run):
@@ -61,7 +54,6 @@ def test_gpu_guard_preflight_safe(mock_run):
     assert len(gpus) == 2
     assert all(g.temperature_c < 75 for g in gpus)
 
-
 @patch("subprocess.run")
 def test_gpu_guard_preflight_thermal_abort(mock_run):
     """Preflight should raise ThermalAbortError when GPU is too hot."""
@@ -74,7 +66,6 @@ def test_gpu_guard_preflight_thermal_abort(mock_run):
     with pytest.raises(ThermalAbortError, match="temperature 85"):
         guard.preflight_check()
 
-
 @patch("subprocess.run")
 def test_gpu_guard_preflight_vram_abort(mock_run):
     """Preflight should raise VRAMAbortError when VRAM is too full."""
@@ -86,7 +77,6 @@ def test_gpu_guard_preflight_vram_abort(mock_run):
     guard = GPUGuard()
     with pytest.raises(VRAMAbortError, match="VRAM"):
         guard.preflight_check()
-
 
 @patch("subprocess.run")
 def test_gpu_guard_check_now(mock_run):
@@ -101,7 +91,6 @@ def test_gpu_guard_check_now(mock_run):
     assert safe is True
     assert len(gpus) == 2
 
-
 @patch("subprocess.run")
 def test_gpu_guard_check_now_unsafe(mock_run):
     """check_now should return safe=False when temp exceeds threshold."""
@@ -113,7 +102,6 @@ def test_gpu_guard_check_now_unsafe(mock_run):
     guard = GPUGuard()
     safe, gpus = guard.check_now()
     assert safe is False
-
 
 # ─── SafeBenchmarkRunner ───────────────────────────────────────────────
 
@@ -136,7 +124,6 @@ def test_safe_runner_timeout(mock_run):
     assert result is None
     assert runner.report.tasks_timed_out == 1
 
-
 @patch("subprocess.run")
 def test_safe_runner_oom_recovery(mock_run):
     """OOM errors should be caught and recorded, not propagated."""
@@ -154,7 +141,6 @@ def test_safe_runner_oom_recovery(mock_run):
     result = runner.run_task(oom_task)
     assert result is None
     assert runner.report.tasks_oom == 1
-
 
 @patch("subprocess.run")
 def test_safe_runner_success(mock_run):
@@ -174,7 +160,6 @@ def test_safe_runner_success(mock_run):
     assert result == {"value": 42}
     assert runner.report.tasks_succeeded == 1
 
-
 # ─── Stability Score ───────────────────────────────────────────────────
 
 @patch("subprocess.run")
@@ -188,7 +173,6 @@ def test_stability_score_starts_at_100(mock_run):
     guard = GPUGuard()
     runner = SafeBenchmarkRunner(guard=guard)
     assert runner.report.stability_score == 100.0
-
 
 @patch("subprocess.run")
 def test_stability_score_deducted_on_timeout(mock_run):
@@ -207,7 +191,6 @@ def test_stability_score_deducted_on_timeout(mock_run):
     runner.run_task(slow)
     assert runner.report.stability_score == 85.0  # 100 - 15 for timeout
 
-
 @patch("subprocess.run")
 def test_stability_score_deducted_on_oom(mock_run):
     """OOM should deduct 25 points from stability score."""
@@ -221,7 +204,6 @@ def test_stability_score_deducted_on_oom(mock_run):
 
     runner.run_task(lambda: (_ for _ in ()).throw(MemoryError("CUDA OOM")))
     assert runner.report.stability_score == 75.0  # 100 - 25 for OOM
-
 
 @patch("subprocess.run")
 def test_stability_score_never_negative(mock_run):
@@ -240,7 +222,6 @@ def test_stability_score_never_negative(mock_run):
 
     assert runner.report.stability_score == 0.0
 
-
 # ─── Warmup Profile ───────────────────────────────────────────────────
 
 @patch("subprocess.run")
@@ -254,7 +235,6 @@ def test_warmup_profile_returned(mock_run):
     profile = gradual_warmup()
     assert isinstance(profile, WarmupProfile)
     assert profile.idle_temp_c > 0
-
 
 # ─── Convenience Functions ─────────────────────────────────────────────
 

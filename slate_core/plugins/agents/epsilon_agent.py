@@ -225,7 +225,8 @@ class EpsilonAgent(AgentBase):
                 "artifacts": [str(spec_path)],
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _gather_system_info(self) -> dict:
         """Gather current system information for capacity specs."""
@@ -249,8 +250,7 @@ class EpsilonAgent(AgentBase):
                         "memory_free_mb": int(parts[2]),
                     })
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         try:
             import psutil
             mem = psutil.virtual_memory()

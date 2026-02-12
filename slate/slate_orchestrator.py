@@ -194,8 +194,7 @@ class SlateOrchestrator:
                 print("  [OK] Runner process already running")
                 return True
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # SECOND: Check GitHub API for runner status
         try:
             from slate.slate_runner_manager import SlateRunnerManager
@@ -214,8 +213,7 @@ class SlateOrchestrator:
                     print("  [OK] Runner already online (GitHub)")
                     return True
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Start runner process (only if not already running)
         try:
             if os.name == "nt":
@@ -275,10 +273,9 @@ class SlateOrchestrator:
                                 print(f"  [*] Killed stale process on port 8080 (PID {pid_str})")
                                 time.sleep(1)
                             except Exception:
-                                pass
+                                logging.debug("Suppressed exception", exc_info=True)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         try:
             python = self._get_python()
             process = subprocess.Popen(
@@ -310,7 +307,7 @@ class SlateOrchestrator:
                         if analysis.get("needs_attention"):
                             manager.cleanup(dry_run=False)
                     except Exception:
-                        pass
+                        logging.debug("Suppressed exception", exc_info=True)
                     self._shutdown_event.wait(300)  # 5 minute interval
 
             thread = threading.Thread(target=monitor_loop, daemon=True, name="workflow-monitor")
@@ -348,8 +345,7 @@ class SlateOrchestrator:
                     )
                     urllib.request.urlopen(req, timeout=2)
                 except Exception:
-                    pass  # Dashboard may not be up yet
-
+                    logging.debug("Suppressed exception", exc_info=True)
             self._dev_reload_manager = DevReloadManager(
                 broadcast_callback=_broadcast_sync,
             )
@@ -366,6 +362,59 @@ class SlateOrchestrator:
         except Exception as e:
             print(f"  [!] File watcher error: {e}")
             return True  # Non-fatal
+
+    # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Add ML warmup method to orchestrator
+    def _start_ml_warmup(self) -> bool:
+        """Warm up ML models in Ollama VRAM for fast first inference.
+
+        Non-blocking — if Ollama is unavailable, logs a warning and continues.
+        Checks ChromaDB index freshness and reports stale indexing.
+        """
+        import socket
+
+        def _port_open(port: int) -> bool:
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                    s.settimeout(1)
+                    return s.connect_ex(("127.0.0.1", port)) == 0
+            except Exception:
+                return False
+
+        # Check Ollama
+        if not _port_open(11434):
+            print("  [~] ML Warmup: Ollama not running, skipping")
+            return False
+
+        try:
+            from slate.ml_orchestrator import MLOrchestrator
+            ml = MLOrchestrator()
+
+            # List available models
+            if hasattr(ml, 'provider') and hasattr(ml.provider, 'list_models'):
+                models = ml.provider.list_models()
+                slate_models = [m for m in models if isinstance(m, str) and m.startswith("slate-")]
+                print(f"  [OK] ML: {len(models)} models available, {len(slate_models)} SLATE models")
+            else:
+                print("  [OK] ML: Ollama connected")
+
+            # Check ChromaDB index freshness
+            if _port_open(8000):
+                try:
+                    import urllib.request
+                    resp = urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=3)
+                    if resp.status == 200:
+                        print("  [OK] ChromaDB: Healthy")
+                    else:
+                        print("  [~] ChromaDB: Port open but unhealthy")
+                except Exception:
+                    print("  [~] ChromaDB: Not responding")
+            else:
+                print("  [~] ChromaDB: Not running")
+
+            return True
+        except Exception as e:
+            print(f"  [~] ML Warmup failed: {e}")
+            return False
 
     def _auto_restart_service(self, service_name: str) -> bool:
         """Auto-restart a crashed service with exponential backoff."""
@@ -456,6 +505,11 @@ class SlateOrchestrator:
             if self.start_file_watcher():
                 services_started += 1
 
+        # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Add ML warmup step to orchestrator startup
+        # 5. ML Warmup (non-blocking — runs if Ollama is available)
+        print(f"  [{'5' if self.mode == 'dev' else '4'}/{'5' if self.mode == 'dev' else '4'}] ML Warmup...")
+        self._start_ml_warmup()
+
         # Verify dashboard is actually responding
         time.sleep(2)
         dashboard_ok = False
@@ -464,8 +518,7 @@ class SlateOrchestrator:
             resp = urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=5)
             dashboard_ok = resp.status == 200
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         if not dashboard_ok and "dashboard" in self.processes:
             # Dashboard process may have crashed silently on port conflict
             proc = self.processes["dashboard"]
@@ -565,8 +618,7 @@ class SlateOrchestrator:
                     capture_output=True
                 )
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         self._save_state({
             "status": "stopped",
             "stopped_at": datetime.now(timezone.utc).isoformat(),
@@ -618,8 +670,7 @@ class SlateOrchestrator:
                 result["runner"]["status"] = data.get("status", "unknown")
                 result["runner"]["busy"] = data.get("busy", False)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check dashboard
         # Modified: 2026-02-07T07:30:00Z | Author: COPILOT | Change: Use http.client for robust health check
         if skip_dashboard_check:
@@ -634,8 +685,7 @@ class SlateOrchestrator:
                 result["dashboard"]["running"] = resp.status == 200
                 conn.close()
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Check workflow
         try:
             from slate.slate_workflow_manager import SlateWorkflowManager
@@ -645,8 +695,7 @@ class SlateOrchestrator:
             result["workflow"]["healthy"] = not analysis.get("needs_attention", True)
             result["workflow"]["in_progress"] = analysis.get("by_status", {}).get("in-progress", 0)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check file watcher (dev mode)
         if self._dev_reload_manager:
             try:
@@ -654,8 +703,7 @@ class SlateOrchestrator:
                 result["file_watcher"]["running"] = watcher_status.get("watcher", {}).get("running", False)
                 result["file_watcher"]["registry"] = watcher_status.get("registry", {})
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Add Docker daemon status integration
         # Check Docker daemon
         try:
@@ -672,8 +720,7 @@ class SlateOrchestrator:
                 result["docker"]["containers"] = len(containers)
                 result["docker"]["running"] = len(running)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Modified: 2026-02-08T10:00:00Z | Author: COPILOT | Change: Add Semantic Kernel status to orchestrator
         # Check Semantic Kernel
         try:
@@ -684,8 +731,7 @@ class SlateOrchestrator:
             result["semantic_kernel"]["version"] = sk_core.get("version")
             result["semantic_kernel"]["ollama_connected"] = sk_info.get("ollama", {}).get("available", False)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Modified: 2026-02-09T03:00:00Z | Author: COPILOT | Change: Add Kubernetes cluster status to orchestrator
         # Check Kubernetes
         result["kubernetes"] = {"available": False, "namespace": False, "pods": 0, "deployments": 0}
@@ -710,7 +756,14 @@ class SlateOrchestrator:
                     result["kubernetes"]["pods"] = len(pods)
                     result["kubernetes"]["pods_running"] = running
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
+        
+        # Check Arxiv/Science availability
+        try:
+            import slate.slate_arxiv
+            result["science"] = {"available": True, "mode": "arxiv-public"}
+        except ImportError:
+            result["science"] = {"available": False}
 
         return result
 
@@ -802,6 +855,13 @@ class SlateOrchestrator:
         else:
             print("  Kubernetes:    Not connected")
 
+        # Science
+        sci = status.get("science", {})
+        if sci.get("available"):
+            print(f"  Science:       Active ({sci.get('mode')})")
+        else:
+            print(f"  Science:       Disabled")
+
         print(f"  Mode:          {mode.upper()}")
         print()
         print("=" * 60)
@@ -854,7 +914,7 @@ def main():
                 os.kill(existing, signal.SIGTERM)
                 time.sleep(3)
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         orchestrator.start()
 
     elif args.command == "status":

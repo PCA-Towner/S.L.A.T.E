@@ -32,6 +32,7 @@ Usage:
     python slate/copilot_agent_bridge.py --enqueue "task description"
 """
 
+import logging
 import argparse
 import json
 import sys
@@ -44,8 +45,10 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
 
 BRIDGE_QUEUE_FILE = WORKSPACE_ROOT / ".slate_copilot_bridge.json"
 BRIDGE_RESULTS_FILE = WORKSPACE_ROOT / ".slate_copilot_bridge_results.json"
@@ -176,8 +179,7 @@ class CopilotAgentBridge:
                     if (now - dt).total_seconds() > STALE_THRESHOLD_S:
                         stale += 1
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
         return {
             "queue_file": str(BRIDGE_QUEUE_FILE),
             "results_file": str(BRIDGE_RESULTS_FILE),
@@ -206,7 +208,7 @@ class CopilotAgentBridge:
                         cleaned += 1
                         continue
                 except Exception:
-                    pass
+                    logging.debug("Suppressed exception", exc_info=True)
             remaining.append(task)
 
         data["tasks"] = remaining
@@ -218,7 +220,8 @@ class CopilotAgentBridge:
 
     def _read_queue(self) -> dict:
         try:
-            return json.loads(BRIDGE_QUEUE_FILE.read_text(encoding="utf-8"))
+            result: dict = json.loads(BRIDGE_QUEUE_FILE.read_text(encoding="utf-8"))
+            return result
         except Exception:
             return {"tasks": []}
 
@@ -227,7 +230,8 @@ class CopilotAgentBridge:
 
     def _read_results(self) -> dict:
         try:
-            return json.loads(BRIDGE_RESULTS_FILE.read_text(encoding="utf-8"))
+            result: dict = json.loads(BRIDGE_RESULTS_FILE.read_text(encoding="utf-8"))
+            return result
         except Exception:
             return {"results": []}
 
@@ -262,8 +266,7 @@ class CopilotAgentBridge:
             if r.returncode == 0 and r.stdout.strip():
                 print(f"\n  K8s Bridge Pod:  {r.stdout.strip()}")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print("\n" + "=" * 60)
 
     def print_pending(self):

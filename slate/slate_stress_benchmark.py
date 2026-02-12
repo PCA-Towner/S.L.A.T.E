@@ -16,6 +16,7 @@ Usage:
     python slate/slate_stress_benchmark.py --json
 """
 
+import logging
 import concurrent.futures
 import json
 import subprocess
@@ -76,7 +77,7 @@ class GPUMonitor:
                                 "power_w": float(parts[4]),
                             })
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
             self._stop.wait(self.interval)
 
     def summary(self) -> dict:
@@ -292,8 +293,7 @@ def task_parallel_embed_burst(client: OllamaClient) -> dict:
             if vec:
                 embeddings.append(f.name)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     duration = time.perf_counter() - t0
     files_per_sec = len(embeddings) / duration if duration > 0 else 0
 

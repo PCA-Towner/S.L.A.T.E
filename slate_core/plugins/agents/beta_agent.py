@@ -72,7 +72,8 @@ class BetaAgent(AgentBase):
                 "error": result.stderr[:500] if result.returncode != 0 else None,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _run_tests(self, target_files: list) -> dict:
         """Run pytest on specified files or all tests."""
@@ -94,7 +95,8 @@ class BetaAgent(AgentBase):
                 "error": result.stderr[:500] if result.returncode != 0 else None,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _generate_tests(self, task: dict) -> dict:
         """Generate tests using slate-coder model."""
@@ -118,7 +120,8 @@ class BetaAgent(AgentBase):
                 "model": "slate-coder",
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def health_check(self) -> dict:
         base = super().health_check()

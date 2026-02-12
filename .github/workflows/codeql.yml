@@ -1,4 +1,5 @@
 # Modified: 2026-02-07T04:56:45Z | Author: COPILOT | Change: Normalize paths and clean workflow artifacts
+# Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add language:actions scanning with vendor exclusion, P012-QUALITY enforcement
 # CodeQL Security Analysis
 
 name: CodeQL Analysis
@@ -7,15 +8,18 @@ on:
   push:
     branches: [main, develop]
     paths:
-      - "**.py"
-      - "slate/**"
-      - "agents/**"
+      - '**.py'
+      - 'slate/**'
+      - 'agents/**'
+      - '.github/workflows/**'
+      - '.github/actions/**'
   pull_request:
     branches: [main]
     paths:
-      - "**.py"
+      - '**.py'
+      - '.github/workflows/**'
   schedule:
-    - cron: "30 3 * * 1"
+    - cron: '30 3 * * 1'
   workflow_dispatch:
 
 # Modified: 2026-02-10T05:16:00Z | Author: Gemini (Antigravity) | Change: Enable cancel-in-progress for push events to free runner during rapid pushes
@@ -34,20 +38,16 @@ defaults:
     shell: pwsh
 
 jobs:
-  analyze:
-    name: CodeQL Analysis
+  analyze-python:
+    name: CodeQL (Python)
     runs-on: [self-hosted, Windows, slate]
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        language: ["python"]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-slate-python
       - uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
+          languages: python
           queries: +security-extended,security-and-quality
           setup-python-dependencies: false
       - name: Verify Python
@@ -57,4 +57,34 @@ jobs:
         continue-on-error: true
       - uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:${{ matrix.language }}"
+          category: '/language:python'
+
+  analyze-actions:
+    name: CodeQL (Actions)
+    runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: actions
+          # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Exclude vendor submodules from actions scanning
+          config: |
+            paths-ignore:
+              - vendor
+              - vendor/**
+              - node_modules
+              - node_modules/**
+              - .venv
+              - .venv/**
+              - actions-runner
+              - actions-runner/**
+              - actions-runner-2
+              - actions-runner-2/**
+              - actions-runner-3
+              - actions-runner-3/**
+              - actions-runner-4
+              - actions-runner-4/**
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: '/language:actions'

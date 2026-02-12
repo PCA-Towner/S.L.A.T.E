@@ -1,8 +1,14 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════════
+ * DEPRECATED — This custom engine is superseded by Phaser 3 (Spec 028 FR-001, FR-011)
+ * ═══════════════════════════════════════════════════════════════════════════════
+ *
+ * Migration: npm create @phaserjs/game@latest forge-of-slate
+ * New source: src/forge-of-slate/ (Phaser CLI + Vite project)
+ * This directory (src/forge/) is retained as reference only.
+ *
  * THE FORGE OF SLATE — AI-Driven 2.5D Dungeon Scroller
  * Spec 028 | S.L.A.T.E. Project File
- * ═══════════════════════════════════════════════════════════════════════════════
  *
  * Art: 8-bit Da Vinci (sfumato dithering) + Turner (atmospheric fog)
  * Combat: D&D d20 mechanics with chemistry/engineering magic

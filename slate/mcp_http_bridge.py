@@ -4,6 +4,8 @@ MCP HTTP Bridge — Exposes SLATE MCP tools as REST endpoints.
 Modified: 2026-02-10T20:00:00Z | Author: COPILOT | Change: Create MCP HTTP bridge for Grok-SLATE browser client
 
 LOCAL ONLY — binds to 127.0.0.1:8081
+logger = logging.getLogger(__name__)
+
 No external APIs. No telemetry. No data leaves your machine.
 
 Usage:
@@ -15,6 +17,7 @@ The dashboard API (port 8080) handles most operations — this bridge is optiona
 and exposes the MCP tool layer (slate_status, slate_workflow, etc.) as REST.
 """
 
+import logging
 import argparse
 import asyncio
 import os
@@ -139,7 +142,8 @@ def run_tool(tool_name: str) -> dict:
     except subprocess.TimeoutExpired:
         return {'error': 'Timeout (60s)', 'tool': tool_name}
     except Exception as e:
-        return {'error': str(e), 'tool': tool_name}
+        logger.exception("Unhandled error")
+        return {'error': "Internal server error", 'tool': tool_name}
 
 
 def create_app():

@@ -14,6 +14,7 @@ Usage:
     python slate/system_profile.py --validate     # Validate current profile
 """
 
+import logging
 import argparse
 import json
 import os
@@ -134,7 +135,7 @@ def detect_cpu() -> dict:
                 if line.startswith("Name="):
                     info["name"] = line.split("=", 1)[1].strip()
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     # Try psutil for physical vs logical
     try:
         import psutil
@@ -199,7 +200,7 @@ def detect_gpus() -> list[GPUProfile]:
                         driver_version=driver,
                     ))
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return gpus
 
 

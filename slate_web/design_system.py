@@ -15,16 +15,14 @@ that can be injected into the dashboard HTML at build time.
 """
 
 import colorsys
-import hashlib
 import json
 import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Dict, Tuple, List
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # M3 TONAL PALETTE GENERATOR
@@ -63,7 +61,6 @@ class M3TonalPalette:
             chroma = max(0, min(1, chroma))
             palette[tone] = cls.hsl_to_hex(h, chroma, lightness)
         return palette
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SLATE DESIGN TOKENS
@@ -363,7 +360,6 @@ class SlateDesignTokens:
         lines.append("}")
         return "\n".join(lines)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # GEOMETRIC PATTERN GENERATOR
 # (Inspired by Anthropic's crystalline/geometric visual language)
@@ -485,7 +481,6 @@ class GeometricPatternGenerator:
             f'  {"".join(triangles)}\n'
             f'</svg>'
         )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # WATCHMAKER PATTERN GENERATOR
@@ -634,7 +629,6 @@ class WatchmakerPatternGenerator:
   <circle cx="{center*0.7}" cy="{center*0.7}" r="{size*0.1}" fill="rgba(255,255,255,0.4)"/>
 </svg>'''
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # LOGO GENERATOR
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -750,7 +744,6 @@ class SlateLogoGenerator:
                 f'</svg>'
             )
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # BUILD PIPELINE
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -814,7 +807,6 @@ def build_design_assets(output_dir: str = None) -> Dict[str, str]:
 
     print(f"[SLATE Design System] Built {len(assets)} assets -> {output_dir}")
     return assets
-
 
 if __name__ == "__main__":
     assets = build_design_assets()

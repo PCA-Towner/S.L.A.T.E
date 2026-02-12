@@ -1,6 +1,19 @@
 {
   "tasks": [
     {
+      "id": "phaser_onboarding_001",
+      "title": "Onboard Phaser CLI with SLATE + Google Integrations",
+      "description": "Integrated @phaserjs/create-game CLI (v1.3.1) into SLATE. Created /slate-phaser skill and slate-game-dev workflow. Implemented standard GoogleService pattern (Fonts/Analytics) in phaser-demo project for cost-free, privacy-conscious integration. Documented via docs/guides/phaser-google-integration.md.",
+      "priority": "high",
+      "assigned_to": "antigravity",
+      "source": "user_request",
+      "file_paths": ".agent/skills/slate-phaser/SKILL.md, .agent/workflows/slate-game-dev.md, docs/guides/phaser-google-integration.md, AGENTS.md, FORGE.md",
+      "status": "completed",
+      "created_at": "2026-02-11T18:00:00+00:00",
+      "completed_at": "2026-02-11T18:35:00+00:00",
+      "completed_by": "antigravity"
+    },
+    {
       "id": "claude_code_integration_010",
       "title": "Full Claude Code + SLATE Integration (Unified AI Backend)",
       "description": "Complete integration of Claude Code into SLATE: Created unified_ai_backend.py with 3 providers (Ollama, Claude Code, Foundry Local). Added CLAUDECODE agent to instruction_loader.py. Created claude-code-inference super prompt. Updated FORGE.md, AGENTS.md, CLAUDE.md, README.md, GitHub Pages, tech tree. All 26 validation checks passed. MCP server has 12 tools with full handlers. VS Code extensions compiled. 12 skills, 20 commands, 10 prompts operational.",
@@ -652,10 +665,88 @@
       "status": "completed",
       "completed_at": "2026-02-10T20:00:00Z",
       "created_at": "2026-02-11T00:58:34.286583+00:00"
+    },
+    {
+      "id": "copilot_1770842413_76124",
+      "title": "Enhance The Forge of SLATE game (docs/pages/dragon/src/game.js and rooms.js): Add visual feedback fo",
+      "description": "Enhance The Forge of SLATE game (docs/pages/dragon/src/game.js and rooms.js): Add visual feedback for the skill tree unlock system - when a player unlocks a new skill, add a brief golden particle burst animation effect on the canvas. Also add chapter transition effects using the existing lighting system. Ensure all changes maintain the Da Vinci/Turner 8-bit aesthetic.",
+      "priority": "medium",
+      "source": "copilot_chat",
+      "status": "completed",
+      "created_at": "2026-02-11T20:40:13.025694+00:00",
+      "started_at": "2026-02-11T20:40:57.223214+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-11T20:41:18.827944+00:00",
+      "completed_by": "autonomous_loop"
+    },
+    {
+      "id": "codebase_slate\\deep_magic_integrator.py_670",
+      "title": "TODO: in slate\\deep_magic_integrator.py:670",
+      "description": "TODO: Add assertions based on function behavior",
+      "priority": "low",
+      "assigned_to": "ALPHA",
+      "source": "codebase_scan",
+      "file_paths": "slate\\deep_magic_integrator.py",
+      "status": "completed",
+      "created_at": "2026-02-11T20:41:35.489891+00:00",
+      "registered_by": "autonomous_loop",
+      "started_at": "2026-02-11T20:41:35.538214+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-11T20:41:43.925831+00:00",
+      "completed_by": "autonomous_loop"
+    },
+    {
+      "id": "codebase_slate\\deep_magic_integrator.py_1406",
+      "title": "TODO: in slate\\deep_magic_integrator.py:1406",
+      "description": "TODO: Add property-specific assertions",
+      "priority": "low",
+      "assigned_to": "ALPHA",
+      "source": "codebase_scan",
+      "file_paths": "slate\\deep_magic_integrator.py",
+      "status": "completed",
+      "created_at": "2026-02-11T20:41:59.811159+00:00",
+      "registered_by": "autonomous_loop",
+      "started_at": "2026-02-11T20:41:59.856153+00:00",
+      "started_by": "autonomous_loop",
+      "completed_at": "2026-02-11T20:42:10.780702+00:00",
+      "completed_by": "autonomous_loop"
+    },
+    {
+      "id": "copilot_1770843084_114948",
+      "title": "Add smoke particle trails when enemies are defeated in The Forge of SLATE game (docs/pages/dragon/sr",
+      "description": "Add smoke particle trails when enemies are defeated in The Forge of SLATE game (docs/pages/dragon/src/game.js). Implement a lightweight ParticleSystem class that creates 8-bit styled smoke puffs using small canvas circles with decreasing opacity. Trigger on enemy death events. Keep the Da Vinci/Turner aesthetic with muted copper and amber tones.",
+      "priority": "medium",
+      "source": "copilot_chat",
+      "status": "pending",
+      "created_at": "2026-02-11T20:51:24.229576+00:00"
+    },
+    {
+      "id": "t1",
+      "title": "Research Arxiv papers on LLMs",
+      "description": "",
+      "priority": "low",
+      "assigned_to": "GAMMA",
+      "source": "ephemeral",
+      "file_paths": "",
+      "status": "pending",
+      "created_at": "2026-02-11T21:56:11.455773+00:00",
+      "registered_by": "autonomous_loop"
+    },
+    {
+      "id": "t2",
+      "title": "Analyze the codebase structure",
+      "description": "",
+      "priority": "low",
+      "assigned_to": "GAMMA",
+      "source": "ephemeral",
+      "file_paths": "",
+      "status": "pending",
+      "created_at": "2026-02-11T21:57:21.487295+00:00",
+      "registered_by": "autonomous_loop"
     }
   ],
   "created_at": "2026-02-06T04:19:10.197376+00:00",
-  "last_cleaned": "2026-02-11T14:55:40.433455+00:00",
-  "clean_reason": "Workflow cleanup: 0 removed, 0 reset",
-  "last_updated": "2026-02-11T14:55:40.433455+00:00"
+  "last_cleaned": "2026-02-11T20:43:59.722904+00:00",
+  "clean_reason": "Workflow cleanup: 1 removed, 0 reset",
+  "last_updated": "2026-02-11T21:57:21.487295+00:00"
 }

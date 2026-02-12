@@ -13,6 +13,7 @@ Architecture:
     slate/action_guard.py            →  ActionGuardInputGuardrail
 
 Usage:
+import logging
     from slate.claude_agent_sdk_integration import (
         create_slate_tools,          # MCP-style tool functions (backward compat)
         create_slate_hooks,          # ActionGuard hooks
@@ -408,8 +409,7 @@ class SlateHooks:
             with open(self.audit_log, "a") as f:
                 f.write(json.dumps(log_entry) + "\n")
         except Exception:
-            pass  # Non-critical, don't fail
-
+            logging.debug("Suppressed exception", exc_info=True)
         return {}
 
     async def user_prompt_scan(

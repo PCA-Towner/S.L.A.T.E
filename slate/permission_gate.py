@@ -17,6 +17,7 @@ The gate checks:
 5. Budget limits (token/API call quotas)
 
 Usage:
+import logging
     from slate.permission_gate import PermissionGate, PermissionResult
 
     gate = PermissionGate()
@@ -206,7 +207,7 @@ def _parse_minimal_yaml(path: Path) -> Dict[str, Any]:
                 val = stripped.split(":", 1)[1].strip()
                 config["default_tier"] = int(val)
     except Exception:
-        pass
+        logging.debug("Suppressed exception", exc_info=True)
     return config
 
 
@@ -530,8 +531,7 @@ class PermissionGate:
                 for line in lines[-limit:]:
                     entries.append(json.loads(line))
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return entries[-limit:]
 
     def __del__(self):
@@ -539,9 +539,7 @@ class PermissionGate:
         try:
             self.flush_audit()
         except Exception:
-            pass
-
-
+            logging.debug("Suppressed exception", exc_info=True)
 # ──────────────────────────────────────────────────────────
 # CLI
 # ──────────────────────────────────────────────────────────

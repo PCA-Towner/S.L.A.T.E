@@ -1107,7 +1107,8 @@ class InteractiveExperience:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     async def _run_shell_command(self, cmd: str, timeout: int = 120) -> Dict[str, Any]:
         """Run a shell command."""
@@ -1128,7 +1129,8 @@ class InteractiveExperience:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def get_learn_more(self, option_id: str) -> Dict[str, Any]:
         """Get expanded information about an option."""

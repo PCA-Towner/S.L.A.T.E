@@ -5,6 +5,8 @@
 # Purpose: Quick status check for SLATE system
 # ═══════════════════════════════════════════════════════════════════════════════
 """
+logger = logging.getLogger(__name__)
+
 SLATE Status Checker
 ====================
 Quick system status check.
@@ -14,6 +16,7 @@ Usage:
     python slate/slate_status.py --json
 """
 
+import logging
 import argparse
 import json
 import os
@@ -138,7 +141,8 @@ def get_pytorch_info():
     except ImportError:
         return {"installed": False}
     except Exception as e:
-        return {"installed": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"installed": False, "error": "Internal server error"}
 
 
 def get_ollama_info():
@@ -255,7 +259,8 @@ def get_antigravity_info():
             "models": plugin_data.get("models", {}),
         }
     except Exception as e:
-        return {"installed": False, "reason": str(e)}
+        logger.exception("Unhandled error")
+        return {"installed": False, "reason": "Internal server error"}
 
 
 # Modified: 2026-02-09T04:30:00Z | Author: COPILOT | Change: Add Kubernetes cluster info to system status

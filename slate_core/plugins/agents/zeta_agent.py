@@ -169,7 +169,8 @@ class ZetaAgent(AgentBase):
                 }
             return {"success": False, "error": result.stderr[:300]}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _benchmark_memory(self) -> dict:
         """Benchmark memory usage and availability."""
@@ -207,7 +208,8 @@ class ZetaAgent(AgentBase):
                 "data": results,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _benchmark_disk_io(self) -> dict:
         """Simple disk I/O benchmark."""
@@ -254,7 +256,8 @@ class ZetaAgent(AgentBase):
             }
         except Exception as e:
             test_file.unlink(missing_ok=True)
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _benchmark_full(self) -> dict:
         """Run full system benchmark suite."""
@@ -271,7 +274,8 @@ class ZetaAgent(AgentBase):
                 "agent": self.AGENT_ID,
             }
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def _save_benchmark(self, bench_type: str, data: dict) -> None:
         """Save benchmark results to disk with timestamp."""

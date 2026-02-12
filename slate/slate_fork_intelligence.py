@@ -23,6 +23,7 @@ Usage:
     python slate/slate_fork_intelligence.py --report           # Generate report
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -146,7 +147,7 @@ class ForkIntelligence:
                 data = json.loads(STATE_FILE.read_text())
                 return ForkIntelligenceState(**data)
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return ForkIntelligenceState()
 
     def _save_state(self):
@@ -158,7 +159,7 @@ class ForkIntelligence:
             try:
                 existing = json.loads(STATE_FILE.read_text())
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         # Merge: update runtime fields, preserve structural data
         existing.update({
             "last_run": self.state.last_run,

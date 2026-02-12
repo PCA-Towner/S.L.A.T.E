@@ -8,6 +8,7 @@ import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
+import yaml  # type: ignore[import-untyped]
 
 # Add workspace root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -66,7 +67,6 @@ class TestK8sManifestValidity:
     """Test that YAML manifests are valid."""
 
     def test_all_manifests_valid_yaml(self):
-        import yaml
         k8s_dir = Path(__file__).parent.parent / "k8s"
         errors = []
         for f in k8s_dir.rglob("*.yaml"):
@@ -77,14 +77,12 @@ class TestK8sManifestValidity:
         assert len(errors) == 0, f"Invalid YAML files: {errors}"
 
     def test_namespace_has_slate(self):
-        import yaml
         ns_file = Path(__file__).parent.parent / "k8s" / "namespace.yaml"
         docs = list(yaml.safe_load_all(ns_file.read_text(encoding="utf-8")))
         namespaces = [d for d in docs if d and d.get("kind") == "Namespace"]
         assert any(n["metadata"]["name"] == "slate" for n in namespaces)
 
     def test_deployments_have_images(self):
-        import yaml
         dep_file = Path(__file__).parent.parent / "k8s" / "deployments.yaml"
         docs = list(yaml.safe_load_all(dep_file.read_text(encoding="utf-8")))
         deployments = [d for d in docs if d and d.get("kind") == "Deployment"]
@@ -131,7 +129,6 @@ class TestHelmChart:
         assert vals.exists()
 
     def test_values_valid_yaml(self):
-        import yaml
         vals = Path(__file__).parent.parent / "helm" / "values.yaml"
         data = yaml.safe_load(vals.read_text(encoding="utf-8"))
         assert isinstance(data, dict)

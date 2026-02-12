@@ -1,12 +1,12 @@
-// Modified: 2026-02-10T08:00:00Z | Author: COPILOT | Change: v5.3.0 — Add auto-start SLATE systems on VS Code open, Copilot SDK dashboard integration
-// Modified: 2026-02-10T02:00:00Z | Author: COPILOT | Change: Replace static DASHBOARD_URL with K8s/Docker runtime adapter — dashboard served by K8s or Docker, not hardcoded local
-// Modified: 2026-02-08T22:00:00Z | Author: COPILOT | Change: Add K8s/Docker runtime backend — hybrid execution engine, deprecate local-only execution
+// Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Add Phaser webview import for agent constellation sidebar
+// Modified: 2026-02-13T06:00:00Z | Author: COPILOT | Change: Add prompt intelligence providers — completions, inline suggestions, quick prompt
 import * as vscode from 'vscode';
 import * as http from 'http';
 import { exec as cpExec, spawn } from 'child_process';
 import { registerSlateParticipant } from './slateParticipant';
 import { registerSlateTools } from './tools';
 import { SlateUnifiedDashboardViewProvider } from './slateUnifiedDashboardView';
+import { SlatePhaserViewProvider } from './slatePhaserView';
 import { registerServiceMonitor } from './slateServiceMonitor';
 import { registerAgentSdkHooks } from './slateAgentSdkHooks';
 import {
@@ -21,6 +21,8 @@ import { SlateCodeLensProvider } from './slateCodeLens';
 import { registerGitHubTools } from './slateGitHubIntegration';
 import { activateSlateRuntime, getSlateRuntime } from './slateRuntimeBackend';
 import { SlateRuntimeAdapter } from './slateRuntimeAdapter';
+import { SlateCompletionProvider, SlateInlineCompletionProvider, registerPromptQuickPick } from './slatePromptCompletions';
+import { SlateHeartbeatMonitor } from './slateHeartbeatMonitor';
 
 // DEPRECATED: 2026-02-10 | Reason: Static DASHBOARD_URL replaced by runtime adapter dynamic URL
 // const DASHBOARD_URL = 'http://127.0.0.1:8080';
@@ -92,6 +94,33 @@ export function activate(context: vscode.ExtensionContext) {
 	const codeLens = new SlateCodeLensProvider();
 	codeLens.activate(context);
 
+	// Prompt Intelligence: Autocomplete + inline suggestions + quick prompt picker
+	// Modified: 2026-02-13T06:00:00Z | Author: COPILOT | Change: Register prompt intelligence providers
+	const completionProvider = new SlateCompletionProvider();
+	completionProvider.activate(context);
+
+	const inlineProvider = new SlateInlineCompletionProvider();
+	inlineProvider.activate(context);
+
+	registerPromptQuickPick(context);
+
+	// Heartbeat Monitor: Watchdog for agent freeze detection + auto-continuation
+	// Modified: 2026-02-11T23:30:00Z | Author: COPILOT | Change: Wire heartbeat monitor into extension lifecycle
+	const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '';
+	if (workspaceRoot) {
+		const heartbeatMonitor = new SlateHeartbeatMonitor(workspaceRoot);
+		heartbeatMonitor.start();
+		context.subscriptions.push(heartbeatMonitor);
+
+		// Register freeze/fault callbacks
+		heartbeatMonitor.onFreeze((reason) => {
+			console.log(`[SLATE] Freeze callback: ${reason}`);
+		});
+		heartbeatMonitor.onFault((reason) => {
+			console.log(`[SLATE] Fault callback: ${reason}`);
+		});
+	}
+
 	// GitHub Integration: CI monitor, PR manager, issue tracker, git ops
 	registerGitHubTools(context);
 
@@ -122,6 +151,17 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.window.registerWebviewViewProvider(
 			SlateUnifiedDashboardViewProvider.viewType,
 			unifiedDashboardProvider,
+			{ webviewOptions: { retainContextWhenHidden: true } }
+		)
+	);
+
+	// Register Phaser-powered agent constellation view in sidebar
+	// Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Add Phaser webview for interactive agent visualization
+	const phaserViewProvider = new SlatePhaserViewProvider(context.extensionUri, context);
+	context.subscriptions.push(
+		vscode.window.registerWebviewViewProvider(
+			SlatePhaserViewProvider.viewType,
+			phaserViewProvider,
 			{ webviewOptions: { retainContextWhenHidden: true } }
 		)
 	);

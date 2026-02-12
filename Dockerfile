@@ -23,6 +23,32 @@
 #   - Spec Kit (spec processing, wiki generation)
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# Stage 0: Node.js — build Phaser frontends (landing page, Forge game)
+# Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Add Node.js build stage for Phaser projects
+# ═══════════════════════════════════════════════════════════════════════════════
+FROM node:22-alpine AS phaser-builder
+
+WORKDIR /phaser
+
+# Build SLATE Phaser SDK (shared library)
+COPY src/slate-phaser-sdk/package.json ./sdk/
+RUN cd sdk && npm install
+COPY src/slate-phaser-sdk/ ./sdk/
+RUN cd sdk && npm run build
+
+# Build landing page
+COPY src/slate-landing/package.json ./landing/
+RUN cd landing && npm install
+COPY src/slate-landing/ ./landing/
+RUN cd landing && npm run build
+
+# Build Forge game (if present)
+COPY src/forge-of-slate/package.json ./forge/
+RUN cd forge && npm install
+COPY src/forge-of-slate/ ./forge/
+RUN cd forge && npm run build
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # Stage 1: Builder — install dependencies (large, cached, discardable)
 # ═══════════════════════════════════════════════════════════════════════════════
 FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04 AS builder
@@ -37,6 +63,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.11-dev \
     python3-pip \
     git \
+    wget \
+    apt-transport-https \
+    software-properties-common \
+    && wget -q "https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb" \
+    && dpkg -i packages-microsoft-prod.deb \
+    && rm packages-microsoft-prod.deb \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends powershell \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.11 /usr/bin/python \
     && ln -sf /usr/bin/python3.11 /usr/bin/python3
@@ -68,11 +102,20 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
 # Install Python runtime only (no dev headers)
+# Install Python runtime and PowerShell
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.11 \
     python3-pip \
     git \
     tini \
+    wget \
+    apt-transport-https \
+    software-properties-common \
+    && wget -q "https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb" \
+    && dpkg -i packages-microsoft-prod.deb \
+    && rm packages-microsoft-prod.deb \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends powershell \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.11 /usr/bin/python \
     && ln -sf /usr/bin/python3.11 /usr/bin/python3
@@ -105,6 +148,11 @@ COPY templates/ ./templates/
 # Copy K8s & Helm configs (for self-management inside cluster)
 COPY k8s/ ./k8s/
 COPY helm/ ./helm/
+
+# Copy Phaser static builds from Node.js stage
+# Modified: 2026-02-12T06:00:00Z | Author: COPILOT | Change: Copy Phaser build outputs into runtime image
+COPY --from=phaser-builder /phaser/landing/dist ./static/landing/
+COPY --from=phaser-builder /phaser/forge/dist ./static/forge/
 
 # Set Python path
 ENV PYTHONPATH="/slate"

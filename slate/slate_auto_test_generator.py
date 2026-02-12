@@ -16,6 +16,7 @@ Usage:
     python slate/slate_auto_test_generator.py --auto-fix        # Fix failing generated tests
 """
 
+import logging
 import argparse
 import json
 import subprocess
@@ -270,7 +271,7 @@ Return ONLY the Python test file content, no markdown.
                 if content and "def test_" in content:
                     return content
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     def _generate_template(self, filepath: str, source: str, module_name: str) -> str:
@@ -390,7 +391,7 @@ Return ONLY the fixed Python test file, no markdown.
                 if content and "def test_" in content:
                     return content
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
 

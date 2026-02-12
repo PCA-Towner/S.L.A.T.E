@@ -1,6 +1,10 @@
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix lifecycle for NavBar re-entry + nav-switch events + fade transitions
+// Modified: 2026-02-11T23:25:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum bars
+// NOTE: All AIs modifying this file must add a dated comment.
+
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
+import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
 
 interface GpuData {
     name: string;
@@ -41,18 +45,18 @@ export class GPUScene extends Scene {
         this.gpuPanels.clear();
 
         // Fade in for smooth transition
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         // Header
         this.add.text(30, 20, '← GPU MONITOR', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '18px', fontStyle: 'bold', color: '#B85A3C',
+            fontFamily: FONTS.DISPLAY,
+            fontSize: '18px', fontStyle: WEIGHT.BOLD, color: aurora.getTextPrimary(),
         }).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
             this.game.events.emit('nav-switch', 0);
         });
 
         this.add.text(30, 48, '2× NVIDIA GeForce RTX 5070 Ti  ·  32 GB GDDR7  ·  Blackwell', {
-            fontFamily: '"Courier New", monospace', fontSize: '11px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '11px', color: aurora.getTextSecondary(),
         });
 
         // GPU panels
@@ -91,55 +95,59 @@ export class GPUScene extends Scene {
 
         // Temperature
         const tempText = this.add.text(innerX + innerW - 10, cy, '—°C', {
-            fontFamily: '"Courier New", monospace', fontSize: '24px', fontStyle: 'bold', color: '#22C55E',
+            fontFamily: FONTS.MONO, fontSize: '24px', fontStyle: WEIGHT.BOLD, color: '#22C55E',
         }).setOrigin(1, 0);
 
         // GPU Load bar
         cy += 8;
         this.add.text(innerX, cy, 'LOAD', {
-            fontFamily: '"Courier New", monospace', fontSize: '9px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '9px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
         });
         cy += 16;
-        this.add.rectangle(innerX + innerW / 2, cy + 8, innerW, 20, 0x1A1A2E)
-            .setStrokeStyle(1, SLATE_TOKENS.BLUEPRINT_GRID, 0.3);
-        const loadBar = this.add.rectangle(innerX, cy + 8, 0, 18, SLATE_TOKENS.JEWEL_ACTIVE)
+        const loadBgColor = aurora.getSurface();
+        this.add.rectangle(innerX + innerW / 2, cy + 8, innerW, 20, loadBgColor)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+        const loadBarColor = hslToHex(sampleAurora(0.33)); // green zone
+        const loadBar = this.add.rectangle(innerX, cy + 8, 0, 18, loadBarColor)
             .setOrigin(0, 0.5);
         const loadText = this.add.text(innerX + innerW / 2, cy + 8, '0%', {
-            fontFamily: '"Segoe UI", sans-serif', fontSize: '12px', color: '#E7E0D8',
+            fontFamily: FONTS.BODY, fontSize: '12px', color: aurora.getTextPrimary(),
         }).setOrigin(0.5);
 
         // VRAM bar
         cy += 30;
         this.add.text(innerX, cy, 'VRAM', {
-            fontFamily: '"Courier New", monospace', fontSize: '9px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '9px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
         });
         cy += 16;
-        this.add.rectangle(innerX + innerW / 2, cy + 8, innerW, 20, 0x1A1A2E)
-            .setStrokeStyle(1, SLATE_TOKENS.BLUEPRINT_GRID, 0.3);
-        const memBar = this.add.rectangle(innerX, cy + 8, 0, 18, SLATE_TOKENS.JEWEL_PENDING)
+        this.add.rectangle(innerX + innerW / 2, cy + 8, innerW, 20, loadBgColor)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+        const memBarColor = hslToHex(sampleAurora(0.15)); // amber zone
+        const memBar = this.add.rectangle(innerX, cy + 8, 0, 18, memBarColor)
             .setOrigin(0, 0.5);
         const memText = this.add.text(innerX + innerW / 2, cy + 8, '0 / 16 GB', {
-            fontFamily: '"Segoe UI", sans-serif', fontSize: '12px', color: '#E7E0D8',
+            fontFamily: FONTS.BODY, fontSize: '12px', color: aurora.getTextPrimary(),
         }).setOrigin(0.5);
 
         // Power draw
         cy += 30;
         this.add.text(innerX, cy, 'POWER', {
-            fontFamily: '"Courier New", monospace', fontSize: '9px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '9px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
         });
         const powerText = this.add.text(innerX + 50, cy, '— W', {
-            fontFamily: '"Segoe UI", sans-serif', fontSize: '12px', color: '#E7E0D8',
+            fontFamily: FONTS.BODY, fontSize: '12px', color: aurora.getTextPrimary(),
         });
 
         // Models loaded
         cy += 25;
         this.add.text(innerX, cy, 'MODELS', {
-            fontFamily: '"Courier New", monospace', fontSize: '9px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '9px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
         });
         const modelTexts: GameObjects.Text[] = [];
         for (let i = 0; i < 3; i++) {
+            const brandColors = aurora.getBrandColors('slate');
             const mt = this.add.text(innerX + 55, cy + i * 16, '', {
-                fontFamily: '"Courier New", monospace', fontSize: '10px', color: '#98C1D9',
+                fontFamily: FONTS.MONO, fontSize: '10px', color: hexToCSS(brandColors.accent),
             });
             modelTexts.push(mt);
         }
@@ -148,11 +156,11 @@ export class GPUScene extends Scene {
     }
 
     private createPanel(x: number, y: number, w: number, h: number, title: string): void {
-        this.add.rectangle(x + w / 2, y + h / 2, w, h, 0x0F1923, 0.8)
-            .setStrokeStyle(1, SLATE_TOKENS.BLUEPRINT_GRID, 0.3);
+        this.add.rectangle(x + w / 2, y + h / 2, w, h, aurora.getSurface(), 0.8)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
         this.add.text(x + 15, y + 10, title, {
-            fontFamily: '"Courier New", monospace',
-            fontSize: '11px', color: '#78716C', letterSpacing: 2,
+            fontFamily: FONTS.MONO,
+            fontSize: '11px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
         });
     }
 
@@ -166,12 +174,13 @@ export class GPUScene extends Scene {
         for (let i = 0; i < assignments.length; i++) {
             const ix = x + i * colW;
             const a = assignments[i];
-            this.add.circle(ix + 6, y + 6, 4, i < 2 ? 0x22C55E : 0x98C1D9);
+            const dotColor = hslToHex(sampleAurora(i * 0.3));
+            this.add.circle(ix + 6, y + 6, 4, dotColor);
             this.add.text(ix + 16, y, a.model, {
-                fontFamily: '"Segoe UI", sans-serif', fontSize: '11px', color: '#E7E0D8',
+                fontFamily: FONTS.BODY, fontSize: '11px', color: aurora.getTextPrimary(),
             });
             this.add.text(ix + 16, y + 16, `${a.gpu} · ${a.speed}`, {
-                fontFamily: '"Courier New", monospace', fontSize: '10px', color: '#78716C',
+                fontFamily: FONTS.MONO, fontSize: '10px', color: aurora.getTextSecondary(),
             });
         }
     }
@@ -182,15 +191,15 @@ export class GPUScene extends Scene {
         this.historyGraphics.clear();
 
         // Grid lines
-        this.historyGraphics.lineStyle(1, SLATE_TOKENS.BLUEPRINT_GRID, 0.1);
+        this.historyGraphics.lineStyle(1, aurora.getBorderColor(), 0.1);
         for (let i = 0; i <= 4; i++) {
             const ly = gy + (gh * i) / 4;
             this.historyGraphics.moveTo(gx, ly); this.historyGraphics.lineTo(gx + gw, ly);
         }
         this.historyGraphics.strokePath();
 
-        // Draw load lines for each GPU
-        const colors = [SLATE_TOKENS.JEWEL_ACTIVE, SLATE_TOKENS.JEWEL_PENDING];
+        // Draw load lines for each GPU — aurora spectrum colors
+        const colors = [hslToHex(sampleAurora(0.33)), hslToHex(sampleAurora(0.15))];
         for (let g = 0; g < 2; g++) {
             const pts = this.historyPoints[g];
             if (pts.length < 2) continue;

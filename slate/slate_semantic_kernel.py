@@ -68,7 +68,6 @@ SK_FALLBACK_MAP = {
     "slate-planner:latest": "mistral:latest",
 }
 
-
 def _check_sk_available() -> tuple[bool, str]:
     """Check if Semantic Kernel is importable."""
     try:
@@ -77,18 +76,15 @@ def _check_sk_available() -> tuple[bool, str]:
     except ImportError:
         return False, "not installed"
 
-
 def _check_ollama_available() -> bool:
     """Check if Ollama is running on localhost."""
     import urllib.request
-    import urllib.error
     try:
         req = urllib.request.Request(f"{OLLAMA_ENDPOINT}/api/tags")
         urllib.request.urlopen(req, timeout=3)
         return True
     except Exception:
         return False
-
 
 def _get_available_models() -> list[str]:
     """Get list of models available in Ollama."""
@@ -100,7 +96,6 @@ def _get_available_models() -> list[str]:
         return [m["name"] for m in data.get("models", [])]
     except Exception:
         return []
-
 
 def _resolve_model(role: str) -> str:
     """Resolve the best available model for a given role."""
@@ -115,7 +110,6 @@ def _resolve_model(role: str) -> str:
     if available:
         return available[0]
     return preferred  # Return preferred even if unavailable (will error at call time)
-
 
 # ── Semantic Kernel Setup ────────────────────────────────────────────────
 
@@ -179,7 +173,6 @@ async def create_slate_kernel(
 
     return kernel
 
-
 async def _attach_chromadb_memory(kernel: Any) -> None:
     """Attach ChromaDB-based memory to the kernel for RAG."""
     # Modified: 2026-02-08T10:00:00Z | Author: COPILOT | Change: ChromaDB memory connector
@@ -206,7 +199,6 @@ async def _attach_chromadb_memory(kernel: Any) -> None:
         logger.warning("chromadb not installed — memory disabled")
     except Exception as e:
         logger.warning(f"ChromaDB connection failed: {e}")
-
 
 def _register_slate_plugins(kernel: Any) -> None:
     """Register SLATE native functions as SK plugins."""
@@ -359,7 +351,6 @@ def _register_slate_plugins(kernel: Any) -> None:
     kernel.add_plugin(SlateAgentPlugin(), plugin_name="slate_agents")
     logger.info("Registered 3 SLATE SK plugins (system, search, agents)")
 
-
 # ── SK Invocation ────────────────────────────────────────────────────────
 
 async def invoke_sk(
@@ -450,7 +441,6 @@ async def invoke_sk(
     except Exception as e:
         return f"[SK Error]: {e}"
 
-
 # ── Status & Diagnostics ────────────────────────────────────────────────
 
 def get_sk_status() -> dict[str, Any]:
@@ -522,7 +512,6 @@ def get_sk_status() -> dict[str, Any]:
         "security": "ActionGuard enforced",
     }
 
-
 def print_status() -> None:
     """Print formatted SK integration status."""
     status = get_sk_status()
@@ -566,7 +555,6 @@ def print_status() -> None:
     print("=" * 60)
     print()
 
-
 async def run_benchmark() -> None:
     """Run a quick SK inference benchmark using local models."""
     # Modified: 2026-02-08T10:00:00Z | Author: COPILOT | Change: SK inference benchmark
@@ -607,7 +595,6 @@ async def run_benchmark() -> None:
     print("=" * 60)
     print()
 
-
 def list_plugins() -> None:
     """List all registered SK plugins and their functions."""
     print()
@@ -639,7 +626,6 @@ def list_plugins() -> None:
 
     print("=" * 60)
     print()
-
 
 # ── CLI ──────────────────────────────────────────────────────────────────
 
@@ -677,7 +663,6 @@ def main():
         print(result)
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

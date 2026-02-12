@@ -1,10 +1,11 @@
 // Modified: 2026-02-11T21:40:00-05:00 | Author: Gemini (Antigravity) | Change: Glassmorphism conversion (Spec 044)
-// Modified: 2026-02-11T19:25:00-05:00 | Author: Gemini (Antigravity) | Change: Quest-map learning hub scene
+// Modified: 2026-02-11T23:35:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — unified fonts, colors, spectrum
 // NOTE: All AIs modifying this file must add a dated comment.
 // Spec 029 | Isometric-style quest map with 4 quest lines, NPC dialogue, and in-game lesson panels
 
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
+import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEERING } from '../systems/AuroraTheme';
+import { DASHBOARD_CONFIG, GLASS, MOTION } from '../config';
 import { QUEST_LINES, QuestLine, QuestNode, QuestState, QuestSystem } from '../systems/QuestSystem';
 import { XPSystem } from '../systems/XPSystem';
 import { ProgressBridge } from '../systems/ProgressBridge';
@@ -23,11 +24,12 @@ const NPC_MAP: Record<string, { speaker: string; avatar: string }> = {
     'ql-security': { speaker: 'Guardian', avatar: '🛡️' },
 };
 
+// Aurora spectrum state colors
 const STATE_COLORS: Record<QuestState, number> = {
-    locked: 0x2A2D2F,
-    available: 0xB85A3C,
-    in_progress: 0xD4A054,
-    complete: 0x22C55E,
+    locked: hslToHex(sampleAurora(0.70)),  // indigo/dim
+    available: FIFTH.COPPER_HOT,               // copper accent
+    in_progress: hslToHex(sampleAurora(0.12)),   // amber
+    complete: hslToHex(sampleAurora(0.33)),    // green
 };
 
 export class LearnScene extends Scene {
@@ -56,7 +58,7 @@ export class LearnScene extends Scene {
 
     create(): void {
         const { width, height } = this.scale;
-        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
 
         this.nodeSprites.clear();
         this.isDialogueVisible = false;
@@ -91,18 +93,18 @@ export class LearnScene extends Scene {
     // ─── HUD ────────────────────────────────────────────
 
     private buildHUD(w: number, h: number): void {
-        // HUD background bar (glass — Spec 044)
+        // HUD background bar (glass)
         const hudBg = this.add.graphics();
         hudBg.fillStyle(0xFFFFFF, GLASS.BG_ALPHA);
         hudBg.fillRect(0, 0, w, 50);
-        hudBg.lineStyle(1, SLATE_TOKENS.WATCHMAKER_COPPER, 0.15);
+        hudBg.lineStyle(1, FIFTH.COPPER_HOT, 0.15);
         hudBg.lineBetween(0, 50, w, 50);
         this.hudContainer.add(hudBg);
 
         // Level icon + text
         this.levelText = this.add.text(20, 14, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '18px', fontStyle: 'bold', color: '#D4785A',
+            fontFamily: FONTS.DISPLAY,
+            fontSize: '18px', fontStyle: WEIGHT.BOLD, color: hexToCSS(FIFTH.COPPER_HOT),
         });
         this.hudContainer.add(this.levelText);
 
@@ -118,15 +120,14 @@ export class LearnScene extends Scene {
 
         // XP text
         this.xpText = this.add.text(340, 17, '', {
-            fontFamily: '"Courier New", monospace',
-            fontSize: '12px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '12px', color: aurora.getTextSecondary(),
         });
         this.hudContainer.add(this.xpText);
 
         // Badge count
         this.badgeCountText = this.add.text(w - 20, 14, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '16px', color: '#D4A054',
+            fontFamily: FONTS.BODY,
+            fontSize: '16px', color: hexToCSS(hslToHex(sampleAurora(0.12))),
         }).setOrigin(1, 0);
         this.hudContainer.add(this.badgeCountText);
     }
@@ -140,9 +141,9 @@ export class LearnScene extends Scene {
         this.xpText.setText(`${xpData.xp} XP`);
         this.badgeCountText.setText(`🏆 ${xpData.achievements.length} Badges`);
 
-        // XP bar fill
+        // XP bar fill — aurora copper
         this.xpBarFill.clear();
-        this.xpBarFill.fillStyle(0xB85A3C, 0.8);
+        this.xpBarFill.fillStyle(FIFTH.COPPER_HOT, 0.8);
         const fillWidth = Math.max(2, 200 * progress);
         this.xpBarFill.fillRoundedRect(130, 18, fillWidth, 14, 7);
     }
@@ -160,21 +161,19 @@ export class LearnScene extends Scene {
 
             // Quest line label
             const label = this.add.text(30, y - 24, `${ql.icon} ${ql.title}`, {
-                fontFamily: '"Segoe UI", system-ui, sans-serif',
-                fontSize: '14px',
-                fontStyle: 'bold',
-                color: lineState === 'locked' ? '#4B5563' : '#E7E0D8',
+                fontFamily: FONTS.DISPLAY,
+                fontSize: '14px', fontStyle: WEIGHT.BOLD,
+                color: lineState === 'locked' ? aurora.getTextSecondary() : aurora.getTextPrimary(),
             });
             this.mapContainer.add(label);
 
-            // Draw connector lines first
+            // Draw connector lines
             for (let i = 0; i < ql.nodes.length - 1; i++) {
                 const x1 = 140 + i * nodeSpacing;
                 const x2 = 140 + (i + 1) * nodeSpacing;
-                const connColor = QuestSystem.getNodeState(ql, ql.nodes[i], i) === 'complete'
-                    ? 0xB85A3C : 0xFFFFFF;
-                const connAlpha = QuestSystem.getNodeState(ql, ql.nodes[i], i) === 'complete'
-                    ? 0.4 : 0.06;
+                const nodeState = QuestSystem.getNodeState(ql, ql.nodes[i], i);
+                const connColor = nodeState === 'complete' ? FIFTH.COPPER_HOT : 0xFFFFFF;
+                const connAlpha = nodeState === 'complete' ? 0.4 : 0.06;
 
                 const line = this.add.graphics();
                 line.lineStyle(2, connColor, connAlpha);
@@ -193,43 +192,38 @@ export class LearnScene extends Scene {
         // Stats footer
         const stats = QuestSystem.getOverallStats();
         const statsText = this.add.text(w / 2, h - 40, `${stats.completedNodes} / ${stats.totalNodes} nodes complete (${stats.percent}%)`, {
-            fontFamily: '"Courier New", monospace',
-            fontSize: '12px', color: '#78716C',
+            fontFamily: FONTS.MONO, fontSize: '12px', color: aurora.getTextSecondary(),
         }).setOrigin(0.5);
         this.mapContainer.add(statsText);
     }
 
     private buildQuestNode(x: number, y: number, ql: QuestLine, node: QuestNode, nodeIndex: number, state: QuestState): void {
         const container = this.add.container(x, y);
-
-        // Node circle
         const circle = this.add.graphics();
         const radius = node.isQuiz ? 22 : 18;
+
         circle.fillStyle(STATE_COLORS[state], state === 'locked' ? 0.4 : 0.9);
         circle.fillCircle(0, 0, radius);
 
         if (state === 'available' || state === 'in_progress') {
-            circle.lineStyle(2, 0xB85A3C, 0.6);
+            circle.lineStyle(2, FIFTH.COPPER_HOT, 0.6);
             circle.strokeCircle(0, 0, radius + 3);
         }
         if (state === 'complete') {
-            circle.lineStyle(2, 0x22C55E, 0.4);
+            circle.lineStyle(2, STATE_COLORS.complete, 0.4);
             circle.strokeCircle(0, 0, radius + 3);
         }
         container.add(circle);
 
-        // Icon or state indicator
+        // Icon
         const iconText = state === 'complete' ? '✓' : state === 'locked' ? '🔒' : (node.isQuiz ? '❓' : ql.icon);
-        const icon = this.add.text(0, 0, iconText, {
-            fontSize: node.isQuiz ? '14px' : '16px',
-        }).setOrigin(0.5);
+        const icon = this.add.text(0, 0, iconText, { fontSize: node.isQuiz ? '14px' : '16px' }).setOrigin(0.5);
         container.add(icon);
 
-        // Node title (below)
+        // Node title
         const title = this.add.text(0, radius + 10, node.title, {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '10px',
-            color: state === 'locked' ? '#4B5563' : '#E7E0D8',
+            fontFamily: FONTS.BODY, fontSize: '10px',
+            color: state === 'locked' ? aurora.getTextSecondary() : aurora.getTextPrimary(),
             align: 'center',
         }).setOrigin(0.5);
         container.add(title);
@@ -237,9 +231,8 @@ export class LearnScene extends Scene {
         // XP label
         if (state !== 'complete') {
             const xpLabel = this.add.text(0, radius + 24, `${node.xpReward} XP`, {
-                fontFamily: '"Courier New", monospace',
-                fontSize: '9px',
-                color: state === 'locked' ? '#4B5563' : '#B85A3C',
+                fontFamily: FONTS.MONO, fontSize: '9px',
+                color: state === 'locked' ? aurora.getTextSecondary() : hexToCSS(FIFTH.COPPER_HOT),
             }).setOrigin(0.5);
             container.add(xpLabel);
         }
@@ -266,7 +259,6 @@ export class LearnScene extends Scene {
     }
 
     private updateNodePulses(): void {
-        // Pulse available nodes
         for (const ql of QUEST_LINES) {
             for (let i = 0; i < ql.nodes.length; i++) {
                 const state = QuestSystem.getNodeState(ql, ql.nodes[i], i);
@@ -285,30 +277,23 @@ export class LearnScene extends Scene {
         const npc = NPC_MAP[ql.id] || { speaker: 'SLATE', avatar: '⚡' };
 
         if (node.isQuiz) {
-            // Quiz challenge
             this.showDialogue({
-                speaker: npc.speaker,
-                avatar: npc.avatar,
+                speaker: npc.speaker, avatar: npc.avatar,
                 text: `Challenge time! "${node.title}" — test your knowledge. Visit the learn center to take this quiz and earn ${node.xpReward} XP.`,
             });
         } else {
-            // Section lesson
             this.showDialogue({
-                speaker: npc.speaker,
-                avatar: npc.avatar,
+                speaker: npc.speaker, avatar: npc.avatar,
                 text: `Quest node "${node.title}" — ready to learn? Completing this section awards ${node.xpReward} XP. Click ✓ in the dialogue to mark complete.`,
             });
         }
 
-        // Completion handler — mark complete, award XP, and rebuild map
         this.input.once('pointerdown', () => {
             if (this.isDialogueVisible) {
                 const awarded = QuestSystem.completeNode(ql, node);
                 if (awarded > 0) {
-                    const updatedXP = XPSystem.awardXP(awarded);
+                    XPSystem.awardXP(awarded);
                     this.showXPPopup(awarded);
-
-                    // Check for new achievements
                     const newAch = XPSystem.checkAchievements();
                     if (newAch.length > 0) {
                         this.time.delayedCall(800, () => {
@@ -320,7 +305,6 @@ export class LearnScene extends Scene {
                     }
                 }
                 this.hideDialogue();
-                // Rebuild map to reflect new states
                 this.rebuildMap();
             }
         });
@@ -328,21 +312,14 @@ export class LearnScene extends Scene {
 
     private showXPPopup(amount: number): void {
         const { width } = this.scale;
+        const greenCSS = hexToCSS(hslToHex(sampleAurora(0.33)));
         const popup = this.add.text(width / 2, 60, `+${amount} XP`, {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '24px',
-            fontStyle: 'bold',
-            color: '#22C55E',
-            stroke: '#0D1B2A',
-            strokeThickness: 3,
+            fontFamily: FONTS.DISPLAY, fontSize: '24px', fontStyle: WEIGHT.BOLD,
+            color: greenCSS, stroke: '#0D0D0D', strokeThickness: 3,
         }).setOrigin(0.5).setDepth(50);
 
         this.tweens.add({
-            targets: popup,
-            y: 30,
-            alpha: 0,
-            duration: 1200,
-            ease: 'Sine.easeOut',
+            targets: popup, y: 30, alpha: 0, duration: 1200, ease: 'Sine.easeOut',
             onComplete: () => popup.destroy(),
         });
     }
@@ -358,12 +335,10 @@ export class LearnScene extends Scene {
 
     private buildDialogueBox(w: number, h: number): void {
         this.dialogueBg = this.add.graphics();
-        // Glass dialogue box (Spec 044: translucent, copper border)
         this.dialogueBg.fillStyle(0xFFFFFF, GLASS.BG_ALPHA);
         this.dialogueBg.fillRoundedRect(w * 0.05, h * 0.72, w * 0.9, h * 0.22, 14);
-        this.dialogueBg.lineStyle(1, SLATE_TOKENS.WATCHMAKER_COPPER, 0.25);
+        this.dialogueBg.lineStyle(1, FIFTH.COPPER_HOT, 0.25);
         this.dialogueBg.strokeRoundedRect(w * 0.05, h * 0.72, w * 0.9, h * 0.22, 14);
-        // Top edge shine
         this.dialogueBg.fillStyle(0xFFFFFF, GLASS.SHINE_ALPHA);
         this.dialogueBg.fillRoundedRect(w * 0.05 + 1, h * 0.72 + 1, w * 0.9 - 2, 2, { tl: 14, tr: 14, bl: 0, br: 0 });
         this.dialogueContainer.add(this.dialogueBg);
@@ -372,21 +347,19 @@ export class LearnScene extends Scene {
         this.dialogueContainer.add(this.dialogueAvatar);
 
         this.dialogueSpeaker = this.add.text(w * 0.12, h * 0.75, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '14px', fontStyle: 'bold', color: '#D4785A',
+            fontFamily: FONTS.DISPLAY, fontSize: '14px', fontStyle: WEIGHT.BOLD,
+            color: hexToCSS(FIFTH.COPPER_HOT),
         });
         this.dialogueContainer.add(this.dialogueSpeaker);
 
         this.dialogueText = this.add.text(w * 0.08, h * 0.80, '', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '14px', color: '#E7E0D8',
+            fontFamily: FONTS.BODY, fontSize: '14px', color: aurora.getTextPrimary(),
             wordWrap: { width: w * 0.84 }, lineSpacing: 5,
         });
         this.dialogueContainer.add(this.dialogueText);
 
         const hint = this.add.text(w * 0.92, h * 0.91, '▸ Click to continue', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '11px', color: '#78716C',
+            fontFamily: FONTS.BODY, fontSize: '11px', color: aurora.getTextSecondary(),
         }).setOrigin(1, 0.5);
         this.dialogueContainer.add(hint);
     }
@@ -396,31 +369,22 @@ export class LearnScene extends Scene {
         this.dialogueSpeaker.setText(line.speaker);
         this.isDialogueVisible = true;
 
-        // Typewriter effect
         this.dialogueText.setText('');
         let idx = 0;
         this.time.addEvent({
-            delay: 25,
-            repeat: line.text.length - 1,
-            callback: () => {
-                idx++;
-                this.dialogueText.setText(line.text.substring(0, idx));
-            },
+            delay: 25, repeat: line.text.length - 1,
+            callback: () => { idx++; this.dialogueText.setText(line.text.substring(0, idx)); },
         });
 
         this.dialogueContainer.setVisible(true);
         this.dialogueContainer.setAlpha(0);
-        this.tweens.add({
-            targets: this.dialogueContainer,
-            alpha: 1, duration: 300,
-        });
+        this.tweens.add({ targets: this.dialogueContainer, alpha: 1, duration: 300 });
     }
 
     private hideDialogue(): void {
         this.isDialogueVisible = false;
         this.tweens.add({
-            targets: this.dialogueContainer,
-            alpha: 0, duration: 200,
+            targets: this.dialogueContainer, alpha: 0, duration: 200,
             onComplete: () => this.dialogueContainer.setVisible(false),
         });
     }
@@ -428,20 +392,15 @@ export class LearnScene extends Scene {
     // ─── NAVIGATION ─────────────────────────────────────
 
     private buildBackButton(w: number): void {
-        const btn = this.add.text(w - 30, 60, '🏆', {
-            fontSize: '24px',
-        }).setOrigin(0.5).setDepth(25).setInteractive({ useHandCursor: true });
+        const btn = this.add.text(w - 30, 60, '🏆', { fontSize: '24px' })
+            .setOrigin(0.5).setDepth(25).setInteractive({ useHandCursor: true });
 
         btn.on('pointerover', () => btn.setScale(1.2));
         btn.on('pointerout', () => btn.setScale(1));
-        btn.on('pointerdown', () => {
-            this.scene.start('AchievementScene');
-        });
+        btn.on('pointerdown', () => { this.scene.start('AchievementScene'); });
 
-        // Tooltip
-        const tooltip = this.add.text(w - 30, 82, 'Achievements', {
-            fontFamily: '"Segoe UI", system-ui, sans-serif',
-            fontSize: '9px', color: '#78716C',
+        this.add.text(w - 30, 82, 'Achievements', {
+            fontFamily: FONTS.BODY, fontSize: '9px', color: aurora.getTextSecondary(),
         }).setOrigin(0.5).setDepth(25);
     }
 }

@@ -4,6 +4,8 @@ SLATE Model Trainer — Build & Manage Custom SLATE Models
 =========================================================
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Initial SLATE model trainer
 
+logger = logging.getLogger(__name__)
+
 Builds custom Ollama models for the SLATE agentic system using Modelfiles.
 Manages model lifecycle: build, test, benchmark, and deploy across dual GPUs.
 
@@ -21,6 +23,7 @@ Usage:
     python slate/slate_model_trainer.py --update-context     # Update models with latest codebase
 """
 
+import logging
 import argparse
 import json
 import os
@@ -28,17 +31,20 @@ import subprocess
 import sys
 import time
 import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent
+logger = logging.getLogger(__name__)
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # Modified: 2026-02-11T00:15:00Z | Author: COPILOT | Change: Read OLLAMA_HOST from env to support port conflicts (Docker/K8s)
 OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
@@ -79,7 +85,6 @@ SLATE_MODELS = {
     },
 }
 
-
 class SlateModelTrainer:
     """Builds and manages custom SLATE Ollama models."""
 
@@ -95,9 +100,10 @@ class SlateModelTrainer:
         """Load trainer state."""
         if STATE_FILE.exists():
             try:
-                return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                loaded: dict = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                return loaded
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "models_built": {},
             "last_build": None,
@@ -130,7 +136,8 @@ class SlateModelTrainer:
         else:
             req = urllib.request.Request(url)
         resp = urllib.request.urlopen(req, timeout=timeout)
-        return json.loads(resp.read().decode("utf-8"))
+        result: dict = json.loads(resp.read().decode("utf-8"))
+        return result
 
     def _ollama_running(self) -> bool:
         """Check if Ollama is running."""
@@ -169,7 +176,7 @@ class SlateModelTrainer:
             self._log(f"Base model {config['base']} not found, pulling...", "WARN")
             try:
                 subprocess.run(
-                    ["ollama", "pull", config["base"]],
+                    ["ollama", "pull", str(config["base"])],
                     timeout=600, check=True,
                     capture_output=True, text=True,
                 )
@@ -220,7 +227,8 @@ class SlateModelTrainer:
         except subprocess.TimeoutExpired:
             return {"success": False, "error": "Build timed out (600s)"}
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error"}
 
     def build_all(self) -> dict:
         """Build all SLATE models."""
@@ -228,9 +236,9 @@ class SlateModelTrainer:
             self._log("Ollama not running!", "ERROR")
             return {"success": False, "error": "Ollama not running"}
 
-        results = {}
+        results: dict[str, Any] = {}
         # Build in priority order
-        ordered = sorted(SLATE_MODELS.items(), key=lambda x: x[1]["priority"])
+        ordered = sorted(SLATE_MODELS.items(), key=lambda x: int(str(x[1]["priority"])))
 
         for model_name, _ in ordered:
             self._log(f"\n{'='*50}")
@@ -281,11 +289,12 @@ class SlateModelTrainer:
             tok_per_sec = eval_count / max(eval_ns / 1e9, 0.001)
 
             # Check expected keywords
+            expected_kws: list[str] = list(config.get("expected_keywords", []))  # type: ignore[arg-type, call-overload]
             keywords_found = sum(
-                1 for kw in config.get("expected_keywords", [])
+                1 for kw in expected_kws
                 if kw.lower() in response
             )
-            total_keywords = len(config.get("expected_keywords", []))
+            total_keywords = len(expected_kws)
             keyword_score = keywords_found / max(total_keywords, 1)
 
             test_result = {
@@ -312,7 +321,8 @@ class SlateModelTrainer:
             return test_result
 
         except Exception as e:
-            return {"success": False, "error": str(e), "model": model_name}
+            logger.exception("Unhandled error")
+            return {"success": False, "error": "Internal server error", "model": model_name}
 
     def test_all(self) -> dict:
         """Test all built SLATE models."""
@@ -343,7 +353,7 @@ class SlateModelTrainer:
             "review": "Review: def check(): return subprocess.run(['nvidia-smi'], capture_output=True).returncode == 0",
         }
 
-        results = {}
+        results: dict[str, Any] = {}
         available = self._get_available_models()
 
         for model_name in SLATE_MODELS:
@@ -440,8 +450,7 @@ class SlateModelTrainer:
                 lines.append(f"- Pending tasks: {len(pending)}")
                 lines.append(f"- Completed tasks: {len(completed)}")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Module listing
         lines.append("\n### Key Modules")
         for py in sorted(slate_files, key=lambda p: p.name):
@@ -522,8 +531,7 @@ class SlateModelTrainer:
                 print(f"\n  K8s CronJob:")
                 print(f"    slate-model-trainer: {schedule} ({status_str}, last: {last})")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print("\n" + "=" * 65)
 
     def print_benchmark(self):
@@ -543,7 +551,6 @@ class SlateModelTrainer:
                 else:
                     print(f"{model:<20} {task:<12} {r['tokens']:<8} "
                           f"{r['tok_per_sec']} tok/s  {r['elapsed_s']}s")
-
 
 def main():
     """CLI entry point."""
@@ -582,7 +589,6 @@ def main():
         print(json.dumps(trainer.get_status(), indent=2, default=str))
     else:
         trainer.print_status()
-
 
 if __name__ == "__main__":
     main()

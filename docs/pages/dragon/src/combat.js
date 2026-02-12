@@ -111,6 +111,8 @@ class CombatSystem {
         this.systems.state.inCombat = true;
     }
 
+    // Modified: 2026-02-11T22:24:00-05:00 | Author: Gemini (Antigravity) | Change: Spawn smoke/spark particles on enemy defeat
+    // NOTE: All AIs modifying this file must add a dated comment.
     /** End combat (victory or flee) */
     endCombat(victory) {
         if (victory && this.currentEnemy) {
@@ -118,6 +120,41 @@ class CombatSystem {
             this.systems.state.player.xp = (this.systems.state.player.xp || 0) + xpGain;
             this.log(`🏆 Victory! +${xpGain} XP`);
             this.victoryTimer = 1.5;
+
+            // ── Smoke death effect — copper/amber puffs + gold sparks ──
+            const px = this.systems.state.player.x;
+            const particles = this.systems.state.particles;
+
+            // 15 smoke puffs — organic upward drift
+            for (let i = 0; i < 15; i++) {
+                particles.push({
+                    type: 'smoke',
+                    x: px + (Math.random() - 0.5) * 50,
+                    y: (Math.random() * 30) + 10, // Above ground
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: Math.random() * 2.5 + 1.0, // Drift upward
+                    life: 1.0,
+                    decay: 0.3 + Math.random() * 0.3, // 0.3-0.6 per sec
+                    size: 6 + Math.random() * 10,
+                    hue: 15 + Math.random() * 20 // 15-35 copper→amber range
+                });
+            }
+
+            // 8 sparks — fast outward burst
+            for (let i = 0; i < 8; i++) {
+                const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+                particles.push({
+                    type: 'spark',
+                    x: px + (Math.random() - 0.5) * 20,
+                    y: 20 + Math.random() * 10,
+                    vx: Math.cos(angle) * (3 + Math.random() * 2),
+                    vy: Math.sin(angle) * (2 + Math.random()) + 1.5,
+                    life: 1.0,
+                    decay: 1.2 + Math.random() * 0.5, // Fast fade
+                    size: 2 + Math.random() * 2,
+                    color: ['#FFD700', '#B85A3C', '#FFA500', '#FF8C00'][Math.floor(Math.random() * 4)]
+                });
+            }
         }
         this.turnPhase = 'victory';
     }

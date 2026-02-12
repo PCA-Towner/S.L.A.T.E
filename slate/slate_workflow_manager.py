@@ -20,6 +20,7 @@ Usage:
     python slate/slate_workflow_manager.py --enforce
 """
 
+import logging
 import json
 import sys
 from datetime import datetime, timezone
@@ -63,7 +64,7 @@ class SlateWorkflowManager:
                 from slate.security.events import EventWriter
                 self._event_writer = EventWriter()
             except Exception:
-                pass  # Event emission is optional; never break workflow ops
+                logging.debug("Suppressed exception", exc_info=True)
         return self._event_writer
 
     def _emit_task_event(
@@ -89,8 +90,7 @@ class SlateWorkflowManager:
             )
             writer.append(event)
         except Exception:
-            pass  # Event log must never break task operations
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _find_gh_cli(self) -> str:
         """Find gh CLI path."""
         gh_path = WORKSPACE_ROOT / ".tools" / "gh.exe"

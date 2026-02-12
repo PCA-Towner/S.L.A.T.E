@@ -16,6 +16,7 @@ Usage:
     python slate/slate_k8s_deploy.py --health            # Run K8s health check
 """
 
+import logging
 import argparse
 import json
 import os
@@ -64,7 +65,7 @@ PORT_FORWARDS = {
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 # Modified: 2026-02-08T23:20:00Z | Author: COPILOT | Change: Add input_data param for piping kustomize output to kubectl apply
-def run_cmd(cmd: list[str], check: bool = True, capture: bool = True, timeout: int = 120, input_data: str = None) -> subprocess.CompletedProcess:
+def run_cmd(cmd: list[str], check: bool = True, capture: bool = True, timeout: int = 120, input_data: str | None = None) -> subprocess.CompletedProcess:
     """Run a command and return result."""
     try:
         result = subprocess.run(
@@ -394,7 +395,7 @@ def _check_port_available(port: int) -> tuple[bool, int | None]:
                     pid = int(parts[-1])
                     return False, pid
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return False, None
 
 
@@ -420,11 +421,9 @@ def _kill_stale_kubectl_forwards():
                             subprocess.run(['taskkill', '/PID', pid, '/F'],
                                            capture_output=True, timeout=5)
                     except Exception:
-                        pass
+                        logging.debug("Suppressed exception", exc_info=True)
     except Exception:
-        pass
-
-
+        logging.debug("Suppressed exception", exc_info=True)
 def cmd_port_forward(background: bool = False):
     """Set up port forwarding for all SLATE services.
 
@@ -542,7 +541,7 @@ def cmd_preload_models():
         print(f"  ✗ {path} not found")
 
 
-def cmd_logs(component: str = None):
+def cmd_logs(component: str | None = None):
     """View logs for a SLATE component."""
     if component:
         label = f"app.kubernetes.io/component={component}"

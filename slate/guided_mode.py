@@ -247,8 +247,7 @@ class AIGuidanceNarrator:
             try:
                 return await self._ai_enhance_narration(base_text, step, event)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return base_text
 
     async def _ai_enhance_narration(self, base_text: str, step: GuidedStep, event: str) -> str:
@@ -281,8 +280,7 @@ Be encouraging and specific about what's happening."""
                     if enhanced and len(enhanced) < 200:
                         return enhanced
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return base_text
 
     async def explain_error(self, error: Exception, step: GuidedStep) -> str:
@@ -315,8 +313,7 @@ Be reassuring and actionable."""
                         data = response.json()
                         return data.get("response", base_explanation).strip()
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return base_explanation
 
 
@@ -489,8 +486,7 @@ class GuidedExecutor:
                 gpu_name = result.stdout.strip().split('\n')[0]
                 detected.append(f"GPU: {gpu_name}")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check Ollama
         try:
             import httpx
@@ -498,16 +494,14 @@ class GuidedExecutor:
             if response.status_code == 200:
                 detected.append("Ollama")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # Check Docker
         try:
             result = subprocess.run(["docker", "info"], capture_output=True, timeout=5)
             if result.returncode == 0:
                 detected.append("Docker")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=True,
             message=f"Detected: {', '.join(detected)}",
@@ -540,9 +534,8 @@ class GuidedExecutor:
                     message=f"Found {len(gpus)} GPU(s)",
                     details={"gpus": gpus}
                 )
-        except Exception as e:
-            pass
-
+        except Exception:
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=False,
             message="No NVIDIA GPU detected",
@@ -563,8 +556,7 @@ class GuidedExecutor:
                     details={"models": models}
                 )
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=False,
             message=f"Ollama not responding at {OLLAMA_URL}",
@@ -579,8 +571,7 @@ class GuidedExecutor:
             if response.status_code == 200:
                 return StepResult(success=True, message=f"Dashboard already running at {DASHBOARD_URL}")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=True,
             message="Dashboard server is being started...",
@@ -594,8 +585,7 @@ class GuidedExecutor:
             if result.returncode == 0:
                 return StepResult(success=True, message="GitHub CLI authenticated")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=False,
             message="GitHub CLI not authenticated",
@@ -609,8 +599,7 @@ class GuidedExecutor:
             if result.returncode == 0:
                 return StepResult(success=True, message="Docker daemon is running")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=False,
             message="Docker not available",
@@ -626,8 +615,7 @@ class GuidedExecutor:
                 if "mcpServers" in config and "slate" in config.get("mcpServers", {}):
                     return StepResult(success=True, message="Claude Code MCP server configured")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         return StepResult(
             success=False,
             message="Claude Code MCP not configured",
@@ -662,8 +650,7 @@ class GuidedExecutor:
             except Exception:
                 checks.append("Ollama: FAIL")
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         # GPU
         try:
             result = subprocess.run(["nvidia-smi"], capture_output=True, timeout=5)
@@ -802,7 +789,8 @@ async def transition_to_workflow_guide() -> Dict[str, Any]:
         engine = get_engine()
         return engine.start()
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        logger.exception("Unhandled error")
+        return {"success": False, "error": "Internal server error"}
 
 
 if __name__ == "__main__":

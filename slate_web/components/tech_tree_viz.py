@@ -22,8 +22,6 @@ Follows Watchmaker design philosophy:
 """
 
 import json
-from pathlib import Path
-
 
 def generate_tech_tree_styles() -> str:
     """Generate CSS styles for tech tree visualization."""
@@ -218,7 +216,6 @@ def generate_tech_tree_styles() -> str:
     border-color: var(--sl-glass-border-hover);
 }
 """
-
 
 def generate_tech_tree_script() -> str:
     """Generate D3.js tech tree visualization script."""
@@ -453,7 +450,6 @@ function initTechTree() {
 }
 """
 
-
 def generate_tech_tree_html() -> str:
     """Generate HTML for tech tree visualization card."""
     return """
@@ -466,11 +462,9 @@ def generate_tech_tree_html() -> str:
 </div>
 """
 
-
 def generate_d3_script_tag() -> str:
     """Generate D3.js script include."""
     return '<script src="https://d3js.org/d3.v7.min.js"></script>'
-
 
 if __name__ == "__main__":
     print("Tech Tree Visualization Component")

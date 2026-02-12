@@ -16,6 +16,7 @@ Features:
 - Ollama model placement
 
 Usage:
+import logging
     from slate_core.gpu_scheduler import GPUScheduler, get_available_gpu
 
     # Get best available GPU
@@ -121,8 +122,7 @@ class GPUScheduler:
                     ))
 
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
         return gpus
 
     def _get_architecture(self, compute_cap: str) -> str:
@@ -292,9 +292,7 @@ class GPUScheduler:
                 GPUAllocation(**a) for a in state.get("allocations", [])
             ]
         except Exception:
-            pass
-
-
+            logging.debug("Suppressed exception", exc_info=True)
 def get_available_gpu(memory_required: int = 0) -> Optional[int]:
     """
     Get the best available GPU ID.

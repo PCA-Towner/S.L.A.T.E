@@ -2,9 +2,11 @@
 // Modified: 2026-02-11T19:25:00-05:00 | Author: Gemini (Antigravity) | Change: Add Learn nav item for gamified learning (Spec 029)
 // Modified: 2026-02-12T07:00:00Z | Author: COPILOT | Change: Persistent NavBar scene — scene switcher overlay
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix lifecycle re-entry + nav-switch event listener for back buttons
+// Modified: 2026-02-11T23:15:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora integration — fonts, brand colors, slider-responsive theme
 // NOTE: All AIs modifying this file must add a dated comment.
 import { Scene, GameObjects } from 'phaser';
-import { SLATE_TOKENS, DASHBOARD_CONFIG } from '../config';
+import { aurora, hexToCSS, FONTS, WEIGHT, playSoundCue, SOUND_CUES } from '../systems/AuroraTheme';
+import { DASHBOARD_CONFIG } from '../config';
 
 interface NavItem {
     key: string;
@@ -39,41 +41,48 @@ export class NavBarScene extends Scene {
         const { width, height } = this.scale;
         const barH = DASHBOARD_CONFIG.NAV_BAR_HEIGHT;
 
-        // Reset state for re-entry (resize restart)
+        // Reset state for re-entry
         this.buttons = [];
 
-        // Listen for programmatic navigation from content scenes (back buttons)
+        // Listen for programmatic navigation
         const navHandler = (idx: number) => this.switchTo(idx);
         this.game.events.on('nav-switch', navHandler);
         this.events.once('shutdown', () => this.game.events.off('nav-switch', navHandler));
         const barY = height - barH;
 
-        // ─── Background bar ────────────────────────────────────────────
-        this.barBg = this.add.rectangle(width / 2, barY + barH / 2, width, barH, 0x070D15, 0.95)
-            .setStrokeStyle(1, SLATE_TOKENS.BLUEPRINT_GRID, 0.2);
+        // Get active aurora brand color
+        const brand = aurora.getBrandColors('slate');
+
+        // ─── Background bar ───────────────────────────────────────
+        const bgColor = aurora.getSurface();
+        this.barBg = this.add.rectangle(width / 2, barY + barH / 2, width, barH, bgColor, 0.95)
+            .setStrokeStyle(1, aurora.getBorderColor(), 0.2);
         this.barBg.setDepth(100);
 
-        // ─── Active indicator ──────────────────────────────────────────
+        // ─── Active indicator ─────────────────────────────────────
         const btnW = (width - 40) / NAV_ITEMS.length;
-        this.indicator = this.add.rectangle(0, barY + barH / 2, btnW - 10, barH - 6, SLATE_TOKENS.COPPER_PRIMARY, 0.15)
-            .setStrokeStyle(1, SLATE_TOKENS.COPPER_PRIMARY, 0.4)
-            .setDepth(101);
+        this.indicator = this.add.rectangle(
+            0, barY + barH / 2, btnW - 10, barH - 6,
+            brand.primary, 0.15,
+        ).setStrokeStyle(1, brand.primary, 0.4).setDepth(101);
 
-        // ─── Buttons ───────────────────────────────────────────────────
+        // ─── Buttons ──────────────────────────────────────────────
         for (let i = 0; i < NAV_ITEMS.length; i++) {
             const item = NAV_ITEMS[i];
             const bx = 20 + i * btnW + btnW / 2;
+            const isActive = i === 0;
 
             const icon = this.add.text(0, -6, item.icon, {
-                fontFamily: '"Segoe UI Symbol", "Segoe UI", sans-serif',
+                fontFamily: FONTS.BODY,
                 fontSize: '14px',
-                color: i === 0 ? '#B85A3C' : '#6B7280',
+                color: isActive ? hexToCSS(brand.primary) : aurora.getTextSecondary(),
             }).setOrigin(0.5).setDepth(102);
 
             const label = this.add.text(0, 10, item.label.toUpperCase(), {
-                fontFamily: '"Courier New", monospace',
+                fontFamily: FONTS.MONO,
                 fontSize: '8px',
-                color: i === 0 ? '#E7E0D8' : '#4B5563',
+                fontStyle: WEIGHT.MEDIUM,
+                color: isActive ? aurora.getTextPrimary() : aurora.getTextSecondary(),
                 letterSpacing: 1,
             }).setOrigin(0.5).setDepth(102);
 
@@ -84,17 +93,22 @@ export class NavBarScene extends Scene {
             const container = this.add.container(bx, barY + barH / 2, [icon, label, hitArea]);
             container.setDepth(102);
 
-            hitArea.on('pointerdown', () => this.switchTo(i));
+            hitArea.on('pointerdown', () => {
+                playSoundCue(SOUND_CUES.CLICK);
+                this.switchTo(i);
+            });
             hitArea.on('pointerover', () => {
+                playSoundCue(SOUND_CUES.HOVER);
                 if (i !== this.activeIdx) {
-                    icon.setColor('#98C1D9');
-                    label.setColor('#98C1D9');
+                    const accentColor = aurora.getBrandColors('slate').accent;
+                    icon.setColor(hexToCSS(accentColor));
+                    label.setColor(hexToCSS(accentColor));
                 }
             });
             hitArea.on('pointerout', () => {
                 if (i !== this.activeIdx) {
-                    icon.setColor('#6B7280');
-                    label.setColor('#4B5563');
+                    icon.setColor(aurora.getTextSecondary());
+                    label.setColor(aurora.getTextSecondary());
                 }
             });
 
@@ -104,10 +118,13 @@ export class NavBarScene extends Scene {
         // Position indicator on first button
         this.moveIndicator(0, false);
 
-        // ─── SLATE branding in the bar ─────────────────────────────────
-        this.add.text(width - 10, barY + barH / 2, 'S.L.A.T.E.', {
-            fontFamily: '"Courier New", monospace',
-            fontSize: '8px', color: '#2A2622', letterSpacing: 2,
+        // ─── SLATE AURORA branding in the bar ─────────────────────
+        this.add.text(width - 10, barY + barH / 2, 'S.L.A.T.E. AURORA', {
+            fontFamily: FONTS.MONO,
+            fontSize: '8px',
+            fontStyle: WEIGHT.MEDIUM,
+            color: aurora.getTextSecondary(),
+            letterSpacing: 2,
         }).setOrigin(1, 0.5).setDepth(101);
 
         // Listen for resize
@@ -119,6 +136,7 @@ export class NavBarScene extends Scene {
 
         const previous = this.activeIdx;
         this.activeIdx = idx;
+        const brand = aurora.getBrandColors('slate');
 
         // Update button styles
         for (let i = 0; i < this.buttons.length; i++) {
@@ -126,24 +144,21 @@ export class NavBarScene extends Scene {
             const icon = container.list[0] as GameObjects.Text;
             const label = container.list[1] as GameObjects.Text;
             if (i === idx) {
-                icon.setColor('#B85A3C');
-                label.setColor('#E7E0D8');
+                icon.setColor(hexToCSS(brand.primary));
+                label.setColor(aurora.getTextPrimary());
             } else {
-                icon.setColor('#6B7280');
-                label.setColor('#4B5563');
+                icon.setColor(aurora.getTextSecondary());
+                label.setColor(aurora.getTextSecondary());
             }
         }
 
-        // Move indicator with tween
+        // Move indicator
         this.moveIndicator(idx, true);
 
         // Scene transition
         const target = NAV_ITEMS[idx].scene;
-        const prev = NAV_ITEMS[previous].scene;
-
-        // Stop all content scenes, keep BackgroundScene + NavBarScene running
-        const keepAlive = ['BackgroundScene', 'NavBarScene', 'BootScene'];
-        const extraScenes = ['OnboardingScene', 'AchievementScene', 'FeaturesScene', 'HowItWorksScene', 'SocialProofScene']; // Extra scenes not in NAV_ITEMS
+        const keepAlive = ['BackgroundScene', 'NavBarScene', 'AuroraBootScene'];
+        const extraScenes = ['OnboardingScene', 'AchievementScene', 'FeaturesScene', 'HowItWorksScene', 'SocialProofScene'];
         for (const item of NAV_ITEMS) {
             if (!keepAlive.includes(item.scene) && this.scene.isActive(item.scene)) {
                 this.scene.stop(item.scene);
@@ -165,8 +180,7 @@ export class NavBarScene extends Scene {
         if (animate) {
             this.tweens.add({
                 targets: this.indicator,
-                x: targetX,
-                duration: 200,
+                x: targetX, duration: 200,
                 ease: 'Cubic.easeOut',
             });
         } else {

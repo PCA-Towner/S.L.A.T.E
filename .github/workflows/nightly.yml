@@ -336,10 +336,149 @@ jobs:
         run: ${{ matrix.script }}
         continue-on-error: true
 
+  # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add ML model drift detection — compares inference speed baselines nightly
+  # ------------ ML Model Drift Detection (Nightly) ------------
+  ml-drift-detection:
+    name: ML Drift Detection
+    runs-on: [self-hosted, Windows, slate, gpu]
+    timeout-minutes: 15
+    env:
+      CUDA_VISIBLE_DEVICES: '0,1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Check Ollama availability
+        id: ollama
+        run: |
+          $available = $false
+          try {
+            $response = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 5
+            if ($response) { $available = $true; Write-Host "Ollama: $($response.models.Count) models" }
+          } catch { }
+          "available=$available" | Out-File -Append $env:GITHUB_OUTPUT
+      - name: Benchmark SLATE models
+        if: steps.ollama.outputs.available == 'True'
+        run: |
+          python -c @"
+          import json, time, urllib.request
+
+          baselines = {'slate-coder': 80, 'slate-fast': 250, 'slate-planner': 120}
+          results = {}
+
+          for model, min_tps in baselines.items():
+              try:
+                  payload = json.dumps({'model': model, 'prompt': 'Explain SLATE agent routing in 50 words.', 'stream': False}).encode()
+                  req = urllib.request.Request('http://127.0.0.1:11434/api/generate', data=payload,
+                      headers={'Content-Type': 'application/json'})
+                  start = time.perf_counter()
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      data = json.loads(resp.read())
+                  elapsed = time.perf_counter() - start
+                  tokens = data.get('eval_count', 0)
+                  tps = tokens / elapsed if elapsed > 0 else 0
+                  drift_pct = ((tps - min_tps) / min_tps) * 100
+                  status = 'OK' if tps >= min_tps * 0.8 else 'DRIFT'  # 20% tolerance
+                  results[model] = {'tps': round(tps, 1), 'baseline': min_tps, 'drift_pct': round(drift_pct, 1), 'status': status}
+                  icon = 'OK' if status == 'OK' else 'DRIFT'
+                  print(f'  [{icon}] {model}: {tps:.1f} tok/s (baseline: {min_tps}, drift: {drift_pct:+.1f}%)')
+              except Exception as e:
+                  results[model] = {'tps': 0, 'baseline': min_tps, 'drift_pct': -100, 'status': 'ERROR'}
+                  print(f'  [ERROR] {model}: {e}')
+
+          drifted = [m for m, r in results.items() if r['status'] == 'DRIFT']
+          if drifted:
+              print(f'WARNING: {len(drifted)} models drifted below baseline: {drifted}')
+          else:
+              print(f'All {len(results)} models within baseline tolerance')
+
+          with open('ml_drift_report.json', 'w') as f:
+              json.dump(results, f, indent=2)
+          "@
+      - name: ChromaDB health and index check
+        if: steps.ollama.outputs.available == 'True'
+        run: |
+          python -c @"
+          import urllib.request, json, sys
+          try:
+              req = urllib.request.urlopen('http://127.0.0.1:8000/api/v2/heartbeat', timeout=5)
+              print('ChromaDB: HEALTHY')
+          except Exception as e:
+              print(f'ChromaDB: UNREACHABLE ({e})')
+              sys.exit(0)
+
+          try:
+              req = urllib.request.urlopen('http://127.0.0.1:8000/api/v2/collections', timeout=5)
+              collections = json.loads(req.read())
+              total = sum(c.get('count', 0) for c in collections) if isinstance(collections, list) else 0
+              print(f'ChromaDB: {len(collections)} collections, {total} total embeddings')
+              if total < 1000:
+                  print('WARNING: Embedding count low — consider reindex')
+          except Exception as e:
+              print(f'ChromaDB collections check failed: {e}')
+          "@
+        continue-on-error: true
+      - name: Upload drift report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ml-drift-report
+          path: ml_drift_report.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add Docker service health check to nightly
+  # ------------ Docker Service Health (Nightly) ----------------
+  docker-health:
+    name: Docker Health
+    runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Docker daemon check
+        run: |
+          try {
+            $info = docker info --format '{{json .}}' 2>$null | ConvertFrom-Json
+            Write-Host "Docker: Running (Containers: $($info.ContainersRunning)/$($info.Containers))"
+            Write-Host "  Images: $($info.Images)"
+            Write-Host "  Driver: $($info.Driver)"
+          } catch {
+            Write-Host "Docker: Not available"
+          }
+        continue-on-error: true
+      - name: SLATE container status
+        run: |
+          $containers = docker ps --filter "label=com.slate.component" --format "{{.Names}}\t{{.Status}}\t{{.Ports}}" 2>$null
+          if ($containers) {
+            Write-Host "SLATE Containers:"
+            $containers | ForEach-Object { Write-Host "  $_" }
+          } else {
+            Write-Host "No SLATE containers running (K8s may be primary)"
+          }
+        continue-on-error: true
+      - name: GPU runtime check
+        run: |
+          try {
+            docker run --rm --gpus all nvidia/cuda:12.8.0-base-ubuntu22.04 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>$null
+          } catch {
+            Write-Host "GPU runtime not available in Docker (expected if using K8s)"
+          }
+        continue-on-error: true
+      - name: SLATE image audit
+        run: |
+          $images = docker images --filter "reference=slate*" --format "{{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}" 2>$null
+          if ($images) {
+            Write-Host "SLATE Images:"
+            $images | ForEach-Object { Write-Host "  $_" }
+          } else {
+            Write-Host "No SLATE images found"
+          }
+        continue-on-error: true
+
   summary:
     name: Nightly Summary
     runs-on: [self-hosted, Windows, slate]
-    needs: [full-test-suite, slate-health, sdk-import-audit, dependency-check, ai-codebase-analysis, transformer-nightly, semantic-kernel-nightly]
+    needs: [full-test-suite, slate-health, sdk-import-audit, dependency-check, ai-codebase-analysis, transformer-nightly, semantic-kernel-nightly, ml-drift-detection, docker-health]
     if: always()
     steps:
       - name: Generate summary
@@ -354,6 +493,8 @@ jobs:
           "| AI Analysis | ${{ needs.ai-codebase-analysis.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Transformer Analysis (matrix) | ${{ needs.transformer-nightly.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "| Semantic Kernel | ${{ needs.semantic-kernel-nightly.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| ML Drift Detection | ${{ needs.ml-drift-detection.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Docker Health | ${{ needs.docker-health.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "Run at $(Get-Date -Format 'yyyy-MM-dd HH:mm UTC')" | Out-File -Append $env:GITHUB_STEP_SUMMARY
 
   # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Add release health check to nightly

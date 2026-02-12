@@ -12,6 +12,7 @@ Architecture:
                                       → SSE broadcast    ← Dashboard listens
 
 Usage:
+import logging
     from slate.install_tracker import InstallTracker
     tracker = InstallTracker()
     tracker.start_step("python_check", "Checking Python Version")
@@ -123,9 +124,7 @@ def _broadcast_sse(event_type: str, data: dict):
             try:
                 cb(event_type, data)
             except Exception:
-                pass
-
-
+                logging.debug("Suppressed exception", exc_info=True)
 # ─── Install Tracker ──────────────────────────────────────────────────────────
 
 class InstallTracker:
@@ -234,8 +233,7 @@ class InstallTracker:
             with open(self.STATE_FILE, "w") as f:
                 json.dump(self.state.to_dict(), f, indent=2, default=str)
         except Exception:
-            pass
-
+            logging.debug("Suppressed exception", exc_info=True)
     def _log(self, message: str, level: str = "INFO"):
         """Append to install log."""
         ts = datetime.now().strftime("%H:%M:%S")
@@ -245,7 +243,7 @@ class InstallTracker:
             with open(self.LOG_FILE, "a") as f:
                 f.write(entry + "\n")
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         # Also print to console
         icon = {"INFO": "ℹ", "OK": "✓", "WARN": "⚠", "ERROR": "✗", "STEP": "→"}.get(level, "·")
         print(f"  {icon} {message}")
@@ -385,7 +383,7 @@ class InstallTracker:
                 with open(cls.STATE_FILE) as f:
                     return json.load(f)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return None
 
     @classmethod
@@ -395,5 +393,5 @@ class InstallTracker:
             if cls.LOG_FILE.exists():
                 return cls.LOG_FILE.read_text().strip().split("\n")
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
         return []

@@ -1,5 +1,5 @@
 # SLATE Discord Bot — Secure Container Image
-# Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Add discord_agents.py and discord_ai_router.py modules
+# Modified: 2026-02-11T22:00:00Z | Author: Claude Opus 4.6 | Change: Add discord_webhooks, discord_live_dashboard modules
 #
 # Security:
 #   - Multi-stage build (no build deps in runtime)
@@ -85,6 +85,12 @@ COPY slate/discord_ai_router.py slate/
 
 # Bot security (bot detection, verification, AI disclosure, intent classification)
 COPY slate/discord_bot_security.py slate/
+
+# Webhook notification engine (event-driven alerts, status updates)
+COPY slate/discord_webhooks.py slate/
+
+# Live dashboard (real-time status channel, editable embeds)
+COPY slate/discord_live_dashboard.py slate/
 
 # Discord webhook config (embeds, colors)
 COPY slate/slate_discord.py slate/

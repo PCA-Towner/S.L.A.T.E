@@ -4,6 +4,8 @@ SLATE Spec-Kit Wiki Integration
 ================================
 # Modified: 2026-02-07T12:00:00Z | Author: Claude | Change: Initial implementation
 
+logger = logging.getLogger(__name__)
+
 Parses specifications and generates wiki documentation using local AI.
 Integrates with Ollama for section-by-section analysis.
 
@@ -22,6 +24,7 @@ Usage:
     python slate/slate_spec_kit.py --json                          # JSON output
 """
 
+import logging
 import argparse
 import json
 import re
@@ -43,7 +46,6 @@ SPECS_DIR = WORKSPACE_ROOT / "specs"
 WIKI_DIR = WORKSPACE_ROOT / "docs" / "wiki"
 STATE_FILE = WORKSPACE_ROOT / ".slate_spec_kit.json"
 ANALYSIS_DIR_NAME = "analysis"
-
 
 @dataclass
 class SpecSection:
@@ -70,7 +72,6 @@ class SpecSection:
             "analysis": self.analysis,
         }
 
-
 @dataclass
 class ParsedSpec:
     """Represents a fully parsed specification."""
@@ -92,7 +93,6 @@ class ParsedSpec:
             result.append(section)
             result.extend(section.subsections)
         return result
-
 
 class SpecParser:
     """Parses spec.md files into structured sections."""
@@ -210,7 +210,6 @@ class SpecParser:
         if not self.specs_dir.exists():
             return []
         return sorted(self.specs_dir.glob("*/spec.md"))
-
 
 class WikiGenerator:
     """Generates wiki pages from parsed specifications."""
@@ -370,7 +369,6 @@ class WikiGenerator:
         sidebar_path.write_text(existing, encoding="utf-8")
         return sidebar_path
 
-
 class SpecKitRunner:
     """Runs AI analysis on spec sections using Ollama."""
 
@@ -402,7 +400,6 @@ Respond ONLY with valid JSON, no markdown formatting or code blocks."""
     def _create_minimal_client(self):
         """Create a minimal Ollama client if ml_orchestrator unavailable."""
         import urllib.request
-        import urllib.error
 
         class MinimalOllamaClient:
             def __init__(self):
@@ -488,7 +485,8 @@ Provide structured analysis in JSON format."""
                     "dependencies": [],
                 }
         except Exception as e:
-            return {"error": str(e)}
+            logger.exception("Unhandled error")
+            return {"error": "Internal server error"}
 
     def analyze_spec(self, spec: ParsedSpec, save_results: bool = True) -> ParsedSpec:
         """Analyze all sections in a spec."""
@@ -524,7 +522,6 @@ Provide structured analysis in JSON format."""
         analysis_path = analysis_dir / "section_analysis.json"
         analysis_path.write_text(json.dumps(analysis_data, indent=2), encoding="utf-8")
 
-
 class SpecKitOrchestrator:
     """Main orchestrator for Spec-Kit Wiki Integration."""
 
@@ -541,7 +538,7 @@ class SpecKitOrchestrator:
             try:
                 return json.loads(STATE_FILE.read_text(encoding="utf-8"))
             except Exception:
-                pass
+                logging.debug("Suppressed exception", exc_info=True)
         return {
             "last_run": None,
             "specs_processed": 0,
@@ -663,11 +660,9 @@ class SpecKitOrchestrator:
                 lines = [l for l in r.stdout.strip().splitlines() if l.strip()]
                 print(f"\n  K8s Resources: {len(lines)} objects in slate namespace")
         except Exception:
-            pass  # K8s not available
-
+            logging.debug("Suppressed exception", exc_info=True)
         print()
         print("=" * 70)
-
 
 def main():
     """CLI entry point."""
@@ -713,7 +708,7 @@ Examples:
                                 title_match = content.split('\n')[0].strip('#').strip()
                                 name = title_match or spec_dir.name
                             except Exception:
-                                pass
+                                logging.debug("Suppressed exception", exc_info=True)
                         specs.append({"id": spec_dir.name, "name": name})
 
         if args.json:
@@ -752,8 +747,7 @@ Examples:
                                 "task_count": task_count,
                             })
                         except Exception:
-                            pass
-
+                            logging.debug("Suppressed exception", exc_info=True)
         if args.json:
             print(json.dumps(roadmap, indent=2))
         else:
@@ -801,7 +795,6 @@ Examples:
             orchestrator.print_status()
     else:
         orchestrator.print_status()
-
 
 if __name__ == "__main__":
     main()

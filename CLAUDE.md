@@ -1275,7 +1275,7 @@ docs/pages/
 ├── tech-tree.html    # Progress — feature completion, roadmap
 ├── avatar.html       # 3D avatar — TRELLIS.2 integration
 ├── components.html   # UI library — reusable components
-├── forge.html        # Game engine — Project Phoenix
+├── forge.html        # Game — The Forge of SLATE (Phaser 3 via CLI)
 ├── 404.html          # Custom 404 page
 ├── css/              # Shared stylesheets
 └── assets/           # Logos, schematics, images
@@ -1495,6 +1495,17 @@ draft → specified → planned → tasked → implementing → complete
 - External integrations (APIs, SDKs, services)
 - Security-sensitive changes
 - User-facing workflows
+
+### ArcVX Documentation Requirement (Mandatory)
+
+**All specs MUST include ArcVX architecture documentation.** Added 2026-02-11.
+
+Every spec must include:
+- **Architecture Context** — system layer, dependencies, dependents, data flow
+- **ArcVX Diagram Reference** — component placement, connections, integration points
+- **Export Formats** — Mermaid, JSON, SVG checklist
+
+This ensures every feature is documented in relation to the broader SLATE architecture and can be exported to architecture visualization tools. See spec template: `.specify/templates/spec-template.md`
 
 ### Spec Commands
 

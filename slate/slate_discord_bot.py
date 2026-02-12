@@ -132,6 +132,14 @@ OWNER_ID = os.environ.get("DISCORD_OWNER_ID", "")
 
 # ── System-Busy Fallback ─────────────────────────────────────────────
 
+def _get_ollama_url() -> str:
+    """Get Ollama URL from environment (Docker: ollama:11434, host: 127.0.0.1:11434)."""
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+    if host.startswith("http"):
+        return host
+    return f"http://{host}"
+
+
 def _check_system_busy() -> tuple[bool, str]:
     """
     Check if the SLATE system is too busy to handle AI requests.
@@ -141,15 +149,16 @@ def _check_system_busy() -> tuple[bool, str]:
     """
     import urllib.request
 
+    ollama_url = _get_ollama_url()
+
     # Check Ollama availability
     ollama_up = False
     try:
-        req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
+        req = urllib.request.Request(f"{ollama_url}/api/tags", method="GET")
         with urllib.request.urlopen(req, timeout=2) as resp:
             ollama_up = resp.status == 200
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     if not ollama_up:
         return True, "AI inference is offline"
 
@@ -167,8 +176,7 @@ def _check_system_busy() -> tuple[bool, str]:
             if avg_util > 95:
                 return True, "GPU at maximum capacity"
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     return False, ""
 
 
@@ -234,7 +242,7 @@ def _is_locked() -> bool:
             data = json.loads(LOCKDOWN_FILE.read_text(encoding="utf-8"))
             return data.get("locked", True)
         except Exception:
-            pass
+            logging.debug("Suppressed exception", exc_info=True)
     return True  # Default: locked until explicitly unlocked
 
 
@@ -345,7 +353,8 @@ def get_sanitized_status() -> dict:
     # Check Ollama (safe: just up/down)
     try:
         import urllib.request
-        req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
+        ollama_url = _get_ollama_url()
+        req = urllib.request.Request(f"{ollama_url}/api/tags", method="GET")
         with urllib.request.urlopen(req, timeout=3) as resp:
             if resp.status == 200:
                 status["ai_backend"] = "Online"
@@ -363,8 +372,7 @@ def get_sanitized_status() -> dict:
             lines = result.stdout.strip().split("\n")
             status["gpu_count"] = len(lines)
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     # Tech tree completion (safe: percentage only)
     try:
         if TECH_TREE_PATH.exists():
@@ -375,8 +383,7 @@ def get_sanitized_status() -> dict:
                 total = len(nodes)
                 status["tech_tree_completion"] = f"{complete}/{total} ({100 * complete // total}%)"
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     return status
 
 
@@ -399,8 +406,7 @@ def get_tech_tree_summary() -> dict:
                     summary["phases"][phase]["complete"] += 1
                     summary["complete"] += 1
     except Exception:
-        pass
-
+        logging.debug("Suppressed exception", exc_info=True)
     return summary
 
 
@@ -565,7 +571,7 @@ class SlateBot:
                             )
                             break
                 except Exception:
-                    pass
+                    logging.debug("Suppressed exception", exc_info=True)
                 await guild.leave()
                 return
 
@@ -601,8 +607,7 @@ class SlateBot:
                 try:
                     self.rolling_buffer.record(message)
                 except Exception:
-                    pass  # Never fail on buffer recording
-
+                    logging.debug("Suppressed exception", exc_info=True)
             # Block DMs — slate.bot is community-only, no private conversations
             if not message.guild:
                 dm_embed = discord.Embed(
@@ -840,8 +845,7 @@ class SlateBot:
             try:
                 self.user_tracker.record_user_message(message.author.id, question)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             # Show typing indicator while generating response
             async with message.channel.typing():
                 # Get per-user conversation history for multi-turn awareness
@@ -852,8 +856,7 @@ class SlateBot:
                     if user_history and user_history[-1].get("role") == "user":
                         user_history = user_history[:-1]
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
                 # Build knowledge context from all SLATE sources
                 knowledge_ctx = ""
                 try:
@@ -931,8 +934,7 @@ class SlateBot:
             try:
                 self.user_tracker.record_bot_response(message.author.id, ai_response[:300])
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             # ML logging for response
             ml.log_interaction(
                 "ai_response", message.author.id,
@@ -1294,8 +1296,7 @@ class SlateBot:
                         clean_question, interaction.channel_id,
                     )
                 except Exception:
-                    pass
-
+                    logging.debug("Suppressed exception", exc_info=True)
                 ai_answer = None
                 if not is_busy:
                     # Try knowledge-aware AI first (local Ollama with context)
@@ -2515,8 +2516,7 @@ class SlateBot:
                 if profile:
                     user_tier = profile.get("tier", "observer")
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
             result = await router.route_and_respond(
                 question=question,
                 channel_id=interaction.channel_id,

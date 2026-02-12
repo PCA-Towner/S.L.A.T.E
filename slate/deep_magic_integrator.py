@@ -1117,7 +1117,7 @@ class DeepMagicIntegrator:
 
         except Exception as e:
             logger.error(f"DMI tool call failed: {action} — {e}")
-            return {"error": str(e), "action": action}
+            return {"error": "Internal server error", "action": action}
 
     # ═══════════════════════════════════════════════════════════════════════
     # PRIVATE HELPER METHODS

@@ -29,18 +29,16 @@ Usage:
 """
 
 import json
-import os
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 CONSTITUTION_PATH = WORKSPACE_ROOT / ".specify" / "memory" / "constitution.md"
 MEMORY_DIR = WORKSPACE_ROOT / ".specify" / "memory"
 MEMORY_STORE_PATH = MEMORY_DIR / "memory_store.json"
-
 
 class ConstitutionMemory:
     """
@@ -225,11 +223,9 @@ class ConstitutionMemory:
             encoding="utf-8"
         )
 
-
 # Global instance
 _memory_instance: Optional[ConstitutionMemory] = None
 _memory_lock = threading.Lock()
-
 
 def get_memory() -> ConstitutionMemory:
     """Get the global memory instance."""
@@ -239,26 +235,21 @@ def get_memory() -> ConstitutionMemory:
             _memory_instance = ConstitutionMemory()
         return _memory_instance
 
-
 def get_constitution(force_reload: bool = False) -> str:
     """Get the SLATE constitution."""
     return get_memory().get_constitution(force_reload)
-
 
 def remember(key: str, value: Any) -> None:
     """Store a value in memory."""
     get_memory().set(key, value)
 
-
 def recall(key: str, default: Any = None) -> Any:
     """Retrieve a value from memory."""
     return get_memory().get(key, default)
 
-
 def forget(key: str) -> bool:
     """Delete a value from memory."""
     return get_memory().delete(key)
-
 
 if __name__ == "__main__":
     import argparse

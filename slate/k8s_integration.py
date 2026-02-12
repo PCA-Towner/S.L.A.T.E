@@ -349,7 +349,8 @@ class SlateK8sIntegration:
                     last_check=datetime.now(timezone.utc).isoformat(),
                 )
             else:
-                self._health_cache[service.name] = result
+                if isinstance(result, ServiceHealth):
+                    self._health_cache[service.name] = result
 
         self._last_check = datetime.now(timezone.utc)
         return self._health_cache
@@ -463,7 +464,8 @@ class SlateK8sIntegration:
         output = self._kubectl(*args, "-o", "json")
         if output:
             try:
-                return json.loads(output)
+                result: dict[str, Any] | None = json.loads(output)
+                return result
             except json.JSONDecodeError:
                 return None
         return None
@@ -777,11 +779,11 @@ class SlateK8sIntegration:
                     except Exception as e:
                         logger.warning(f"Could not read ConfigMap file {file_path}: {e}")
 
-            logger.debug(f"Read ConfigMap '{name}' with {len(data)} entries")
+            logger.debug("Read ConfigMap '%s' with %d entries", name, len(data))
             return data if data else None
 
         except Exception as e:
-            logger.error(f"Error reading ConfigMap '{name}': {e}")
+            logger.error("Error reading ConfigMap '%s': %s", name, e)
             return None
 
     def read_configmap_key(

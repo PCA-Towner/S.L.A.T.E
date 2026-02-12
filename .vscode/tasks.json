@@ -68,6 +68,20 @@
 			}
 		},
 		{
+			"label": "SLATE: Full Start",
+			"type": "shell",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": ["${workspaceFolder}/slate_startup.py", "--full"],
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"focus": true
+			},
+			"detail": "Full SLATE startup: GPU check, Dashboard, Ollama, ChromaDB, ML model warmup, Docker services"
+		},
+		{
 			"label": "SLATE: Dashboard",
 			"type": "shell",
 			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
@@ -776,6 +790,174 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"detail": "Send a chat prompt to a GitHub Models model"
+		},
+		{
+			"label": "Forge: Create Game (Phaser CLI)",
+			"type": "shell",
+			"command": "npm",
+			"args": ["create", "@phaserjs/game@latest", "forge-of-slate"],
+			"options": {
+				"cwd": "${workspaceFolder}/src"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"focus": true
+			},
+			"detail": "Scaffold Forge game project via Phaser CLI (npm create @phaserjs/game@latest)"
+		},
+		{
+			"label": "Forge: Dev Server",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "dev"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/forge-of-slate"
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"focus": true
+			},
+			"group": "build",
+			"detail": "Start Phaser + Vite HMR dev server for Forge game"
+		},
+		{
+			"label": "Forge: Build",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/forge-of-slate"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"group": "build",
+			"detail": "Production build → dist/ for GitHub Pages deployment"
+		},
+		{
+			"label": "Forge: Install Dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": ["install"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/forge-of-slate"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"detail": "Install Phaser game dependencies"
+		},
+		{
+			"label": "Landing: Install Dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": ["install"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-landing"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"detail": "Install SLATE Phaser landing page dependencies"
+		},
+		{
+			"label": "Landing: Dev Server",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "dev"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-landing"
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"focus": true
+			},
+			"group": "build",
+			"detail": "Start Phaser landing page dev server (Vite HMR, port 3000)"
+		},
+		{
+			"label": "Landing: Build",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-landing"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"group": "build",
+			"detail": "Production build SLATE Phaser landing page → dist/"
+		},
+		{
+			"label": "SDK: Install Dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": ["install"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-phaser-sdk"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"detail": "Install @slate/phaser-sdk dependencies"
+		},
+		{
+			"label": "SDK: Build",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-phaser-sdk"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"group": "build",
+			"detail": "Build @slate/phaser-sdk TypeScript → dist/"
+		},
+		{
+			"label": "SDK: Watch",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "dev"],
+			"options": {
+				"cwd": "${workspaceFolder}/src/slate-phaser-sdk"
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"detail": "Watch @slate/phaser-sdk for changes (tsc --watch)"
 		},
 		{
 			"label": "SLATE: K8s Status",

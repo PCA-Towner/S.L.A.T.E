@@ -20,6 +20,8 @@ Architecture:
                        → slate_personalization.py → Custom logo/theme generation
 """
 
+# Modified: 2026-02-13T06:00:00Z | Author: COPILOT | Change: Add Optional, Union, Any, Dict, List typing imports for type safety
+import logging
 import argparse
 import json
 import os
@@ -29,11 +31,14 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Union
 
 # Fix Windows console encoding for Unicode characters (═, ✓, ✗, etc.)
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
 
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Sync extension version to 2.6.1
 SLATE_REPO = "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git"
@@ -51,7 +56,7 @@ def _is_windows() -> bool:
 
 
 # Modified: 2026-02-07T22:30:00Z | Author: COPILOT | Change: Fix _run to resolve .cmd wrappers on Windows (npm, vsce, code)
-def _run(cmd: list, timeout: int = 120, cwd: str = None, env: dict = None) -> subprocess.CompletedProcess:
+def _run(cmd: list, timeout: int = 120, cwd: Optional[str] = None, env: Optional[Dict[str, str]] = None) -> subprocess.CompletedProcess:
     """Run a subprocess with sensible defaults."""
     merged_env = {**os.environ, **(env or {})}
     resolved_cmd = [str(c) for c in cmd]
@@ -104,7 +109,7 @@ def detect_python() -> dict:
 
 def detect_git() -> dict:
     """Detect Git installation."""
-    info = {"installed": False, "version": None, "path": None}
+    info: Dict[str, Any] = {"installed": False, "version": None, "path": None}
     try:
         result = _run(["git", "--version"], timeout=10)
         if result.returncode == 0:
@@ -118,7 +123,7 @@ def detect_git() -> dict:
 
 def detect_nvidia_gpu() -> dict:
     """Detect NVIDIA GPU(s) via nvidia-smi."""
-    info = {"installed": False, "gpus": [], "cuda_version": None, "driver_version": None}
+    info: Dict[str, Any] = {"installed": False, "gpus": [], "cuda_version": None, "driver_version": None}
     try:
         result = _run(
             ["nvidia-smi", "--query-gpu=name,compute_cap,memory.total,driver_version",
@@ -177,7 +182,7 @@ def detect_pytorch() -> dict:
 
 def detect_ollama() -> dict:
     """Detect Ollama installation and running state."""
-    info = {"installed": False, "version": None, "running": False, "models": []}
+    info: Dict[str, Any] = {"installed": False, "version": None, "running": False, "models": []}
     try:
         result = _run(["ollama", "--version"], timeout=10)
         if result.returncode == 0:
@@ -199,7 +204,7 @@ def detect_ollama() -> dict:
 
 def detect_docker() -> dict:
     """Detect Docker installation."""
-    info = {"installed": False, "version": None, "running": False, "compose": False}
+    info: Dict[str, Any] = {"installed": False, "version": None, "running": False, "compose": False}
     try:
         result = _run(["docker", "--version"], timeout=10)
         if result.returncode == 0:
@@ -220,7 +225,7 @@ def detect_docker() -> dict:
 
 def detect_vscode() -> dict:
     """Detect VS Code installation and installed extensions."""
-    info = {"installed": False, "version": None, "slate_extension": False, "extensions": []}
+    info: Dict[str, Any] = {"installed": False, "version": None, "slate_extension": False, "extensions": []}
     try:
         result = _run(["code", "--version"], timeout=15)
         if result.returncode == 0:
@@ -269,14 +274,14 @@ def detect_all() -> dict:
 class SlateInstaller:
     """Full SLATE ecosystem installer."""
 
-    def __init__(self, workspace: Path = None, tracker=None):
+    def __init__(self, workspace: Optional[Path] = None, tracker: Any = None):
         self.workspace = workspace or Path.cwd()
         self.tracker = tracker
-        self.results = {}
-        self.errors = []
-        self._venv_python = None
-        self._venv_pip = None
-        self._scan_report = None  # Stores dependency scan results
+        self.results: Dict[str, Any] = {}
+        self.errors: List[str] = []
+        self._venv_python: Optional[Path] = None
+        self._venv_pip: Optional[Path] = None
+        self._scan_report: Any = None  # Stores dependency scan results
 
     def _python(self) -> Path:
         if self._venv_python:
@@ -304,8 +309,7 @@ class SlateInstaller:
             try:
                 self.tracker.add_log(msg)
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
     # ── Step 0: Dependency Scan (SLATE Installation Ethos) ───────────────
 
     def step_dependency_scan(self) -> bool:
@@ -375,7 +379,7 @@ class SlateInstaller:
 
     # ── Step 1: Git Clone / Init ─────────────────────────────────────────
 
-    def step_git_setup(self, target_dir: str = None, beta: bool = False) -> bool:
+    def step_git_setup(self, target_dir: Optional[str] = None, beta: bool = False) -> bool:
         """Clone SLATE repository or verify existing git setup."""
         _print_header("Step 1: Git Repository Setup")
 
@@ -929,7 +933,7 @@ class SlateInstaller:
 
     # ── Step 10: Personalization (Fork Identity) ─────────────────────────
 
-    def step_personalization(self, interactive: bool = True, fork_name: str = None) -> bool:
+    def step_personalization(self, interactive: bool = True, fork_name: Optional[str] = None) -> bool:
         """Set up personalized fork identity with custom name, logo, and theme."""
         _print_header("Step 10: Personalization - Create Your SLATE Identity")
 
@@ -948,8 +952,9 @@ class SlateInstaller:
         # Check if already configured
         if manager.is_configured():
             config = manager.get_config()
-            self._log("✓", f"Already personalized as: {config.fork_name}")
-            self.results["personalization"] = {"status": "exists", "name": config.fork_name}
+            if config is not None:
+                self._log("✓", f"Already personalized as: {config.fork_name}")
+                self.results["personalization"] = {"status": "exists", "name": config.fork_name}
             return True
 
         if not interactive:
@@ -1142,8 +1147,7 @@ class SlateInstaller:
                     self.results["guided_mode"] = {"status": "already_completed"}
                     return True
             except Exception:
-                pass
-
+                logging.debug("Suppressed exception", exc_info=True)
         # Initialize guided mode state
         state_dir.mkdir(parents=True, exist_ok=True)
         initial_state = {
@@ -1269,7 +1273,12 @@ class SlateInstaller:
         origin_url = remote_result.stdout.strip()
         # Extract owner/repo from URL
         repo_slug = None
-        if "github.com" in origin_url:
+        # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
+        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+        from urllib.parse import urlparse
+        parsed_url = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
+        is_github = parsed_url.hostname and (parsed_url.hostname == "github.com" or parsed_url.hostname.endswith(".github.com"))
+        if is_github:
             # Handle https://github.com/owner/repo.git or git@github.com:owner/repo.git
             if origin_url.startswith("https://"):
                 parts = origin_url.replace("https://github.com/", "").replace(".git", "").strip("/")
@@ -1372,10 +1381,10 @@ class SlateInstaller:
 
     def run_install(
         self,
-        target_dir: str = None,
+        target_dir: Optional[str] = None,
         beta: bool = False,
         personalize: bool = True,
-        fork_name: str = None,
+        fork_name: Optional[str] = None,
         interactive: bool = True,
     ) -> dict:
         """
@@ -1396,7 +1405,7 @@ class SlateInstaller:
         print("═" * 64)
 
         start_time = time.time()
-        steps = [
+        steps: list[tuple[str, Callable[[], Any]]] = [
             ("Dependency Scan", self.step_dependency_scan),  # Scan first - SLATE ethos
             ("Git Repository", lambda: self.step_git_setup(target_dir, beta)),
             ("Virtual Environment", self.step_venv_setup),

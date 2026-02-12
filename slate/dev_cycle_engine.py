@@ -414,7 +414,7 @@ class DevCycleEngine:
         try:
             entered = datetime.fromisoformat(self.state.stage_entered_at.replace("Z", "+00:00"))
             duration = int((datetime.now(timezone.utc) - entered).total_seconds())
-        except:
+        except Exception:
             duration = 0
 
         # Count completed activities in stage being left
@@ -441,9 +441,8 @@ class DevCycleEngine:
                 parts = self.state.current_iteration.split(".")
                 parts[-1] = str(int(parts[-1]) + 1)
                 self.state.current_iteration = ".".join(parts)
-            except:
-                pass
-
+            except Exception:
+                logging.debug("Suppressed exception", exc_info=True)
         # Update state
         self.state.current_stage = to_stage
         self.state.stage_entered_at = now
@@ -633,7 +632,7 @@ class DevCycleEngine:
         check_fn = checks.get(name, lambda: False)
         try:
             return check_fn()
-        except:
+        except Exception:
             return False
 
     def _check_service(self, url: str) -> bool:
@@ -642,7 +641,7 @@ class DevCycleEngine:
             import httpx
             response = httpx.get(url, timeout=2)
             return response.status_code == 200
-        except:
+        except Exception:
             return False
 
     def _check_command(self, cmd: str, args: List[str]) -> bool:
@@ -655,7 +654,7 @@ class DevCycleEngine:
                 timeout=5,
             )
             return result.returncode == 0
-        except:
+        except Exception:
             return False
 
     # ─── Visualization Data ───────────────────────────────────────────────────
