@@ -10,7 +10,7 @@ import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FIFTH, ENGINEERING, FONTS, WEIGHT, BRANDS } from '../systems/AuroraTheme';
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { AuroraLogoRenderer, LogoInstance } from '../systems/AuroraLogoRenderer';
-import { LANDING_CONFIG, COMMERCIAL_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { LANDING_CONFIG, COMMERCIAL_CONFIG, DASHBOARD_CONFIG, isLocalDev } from '../config';
 
 interface StatusData {
     system: string;
@@ -263,6 +263,11 @@ export class HeroScene extends Scene {
 
     // ── LIVE STATUS FETCH ──────────────────────────────────────
     private async fetchStatus(): Promise<void> {
+        // Only fetch from localhost when running locally — never on GH Pages
+        if (!isLocalDev()) {
+            this.statusData = { system: 'operational', agents: 8, gpus: 2, models: 11, mode: 'NORMAL' };
+            return;
+        }
         try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), LANDING_CONFIG.API_TIMEOUT_MS);

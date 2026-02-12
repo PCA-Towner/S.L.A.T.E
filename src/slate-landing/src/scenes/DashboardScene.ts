@@ -8,7 +8,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
-import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { LANDING_CONFIG, DASHBOARD_CONFIG, isLocalDev } from '../config';
 import { SimulationEngine } from '../systems/SimulationEngine';
 
 import { MetricCardsRow } from '../panels/MetricCardsRow';
@@ -204,8 +204,13 @@ export class DashboardScene extends Scene {
         });
         this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
 
-        this.fetchAll();
-        this.pollTimer = this.time.addEvent({ delay: 3000, loop: true, callback: () => this.fetchAll() });
+        // On GitHub Pages: skip all localhost API calls, go straight to demo
+        if (isLocalDev()) {
+            this.fetchAll();
+            this.pollTimer = this.time.addEvent({ delay: 3000, loop: true, callback: () => this.fetchAll() });
+        } else {
+            this.enableDemoMode();
+        }
     }
 
     update(_time: number, delta: number): void {
@@ -359,6 +364,7 @@ export class DashboardScene extends Scene {
     }
 
     private async postBehavioral(action: 'start' | 'stop' | 'single'): Promise<void> {
+        if (!isLocalDev()) return; // No localhost calls on GH Pages
         try {
             const res = await fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/behavioral/${action}`, { method: 'POST' });
             if (res.ok) this.time.delayedCall(500, () => this.fetchBehavioral());

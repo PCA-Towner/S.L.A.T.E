@@ -5,7 +5,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
-import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { LANDING_CONFIG, DASHBOARD_CONFIG, isLocalDev } from '../config';
 
 interface Task {
     id: string;
@@ -222,6 +222,7 @@ export class WorkflowScene extends Scene {
     // ─── Data ───────────────────────────────────────────────────────────
 
     private async fetchTasks(): Promise<void> {
+        if (!isLocalDev()) return; // No localhost calls on GH Pages
         try {
             const res = await fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/tasks`, {
                 signal: AbortSignal.timeout(3000),

@@ -174,10 +174,21 @@ export const LANDING_CONFIG = {
     GRID_SPACING: 60,
     GRID_ALPHA: 0.08,
 
-    // SLATE API (for live status — optional)
+    // SLATE API (for live status — ONLY used when running locally)
     API_ENDPOINT: 'http://127.0.0.1:8080',
     API_TIMEOUT_MS: 2000,
 } as const;
+
+/**
+ * Returns true only when running on localhost (dev server).
+ * When false, no fetch() calls to localhost should be made —
+ * this prevents the "wants to access your local network" browser prompt
+ * on the public GitHub Pages site.
+ */
+export function isLocalDev(): boolean {
+    const host = window.location.hostname;
+    return host === '127.0.0.1' || host === 'localhost';
+}
 
 // ─── DASHBOARD CONFIG ──────────────────────────────────────────────────────
 

@@ -5,6 +5,7 @@ import { Scene, GameObjects } from 'phaser';
 import { DashboardPanel, PanelConfig } from './DashboardPanel';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
 import { LANDING_CONFIG } from '../config';
+import { isLocalDev } from '../config';
 
 interface BehavioralStatus {
     status: string;
@@ -234,7 +235,9 @@ export class BehavioralPanel extends DashboardPanel {
         bg.on('pointerout', () => { bg.setFillStyle(aurora.getSurface(), 0.6); bg.setStrokeStyle(1, accentColor, 0.3); });
         bg.on('pointerdown', () => {
             this.scene.tweens.add({ targets: container, scaleX: 0.95, scaleY: 0.95, duration: 60, yoyo: true });
-            fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/behavioral/status`).catch(() => { });
+            if (isLocalDev()) {
+                fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/behavioral/status`).catch(() => { });
+            }
         });
         return container;
     }

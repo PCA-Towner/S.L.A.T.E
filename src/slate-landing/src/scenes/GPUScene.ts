@@ -5,7 +5,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, ENGINEERING } from '../systems/AuroraTheme';
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
-import { LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { LANDING_CONFIG, DASHBOARD_CONFIG, isLocalDev } from '../config';
 
 interface GpuData {
     name: string;
@@ -218,6 +218,7 @@ export class GPUScene extends Scene {
     }
 
     private async fetchGpuData(): Promise<void> {
+        if (!isLocalDev()) return; // No localhost calls on GH Pages
         try {
             const res = await fetch(`${LANDING_CONFIG.API_ENDPOINT}/api/status`, {
                 signal: AbortSignal.timeout(3000),
