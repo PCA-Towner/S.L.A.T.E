@@ -28,36 +28,38 @@ from slate.slate_discord_bot import (
 
 # ── Status Sanitization ──────────────────────────────────────────────
 
+# Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Cache get_sanitized_status in module fixture — saves ~13s (5 calls × 2.7s each → 1 call)
+@pytest.fixture(scope="module")
+def cached_sanitized_status():
+    """Module-scoped cached sanitized status — avoids redundant subprocess calls."""
+    return get_sanitized_status()
+
+
 class TestSanitizedStatus:
     """Verify that status output contains NO system internals."""
 
-    def test_status_returns_dict(self):
-        status = get_sanitized_status()
-        assert isinstance(status, dict)
+    def test_status_returns_dict(self, cached_sanitized_status):
+        assert isinstance(cached_sanitized_status, dict)
 
-    def test_status_has_required_keys(self):
-        status = get_sanitized_status()
-        assert "dashboard" in status
-        assert "ai_backend" in status
-        assert "gpu_count" in status
-        assert "tech_tree_completion" in status
+    def test_status_has_required_keys(self, cached_sanitized_status):
+        assert "dashboard" in cached_sanitized_status
+        assert "ai_backend" in cached_sanitized_status
+        assert "gpu_count" in cached_sanitized_status
+        assert "tech_tree_completion" in cached_sanitized_status
 
-    def test_status_no_ip_addresses(self):
-        status = get_sanitized_status()
-        status_str = json.dumps(status)
+    def test_status_no_ip_addresses(self, cached_sanitized_status):
+        status_str = json.dumps(cached_sanitized_status)
         assert "127.0.0.1" not in status_str
         assert "192.168" not in status_str
         assert "0.0.0.0" not in status_str
 
-    def test_status_no_port_numbers(self):
-        status = get_sanitized_status()
-        status_str = json.dumps(status)
+    def test_status_no_port_numbers(self, cached_sanitized_status):
+        status_str = json.dumps(cached_sanitized_status)
         assert ":8080" not in status_str
         assert ":11434" not in status_str
 
-    def test_status_no_file_paths(self):
-        status = get_sanitized_status()
-        status_str = json.dumps(status)
+    def test_status_no_file_paths(self, cached_sanitized_status):
+        status_str = json.dumps(cached_sanitized_status)
         assert "E:\\" not in status_str
         assert "/home/" not in status_str
 

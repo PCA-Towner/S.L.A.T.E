@@ -81,6 +81,23 @@ export class DashboardScene extends Scene {
     }
 
     create(): void {
+        try {
+            this._create();
+        } catch (err) {
+            console.error('[DashboardScene] CRASH in create():', err);
+            const { width, height } = this.scale;
+            this.add.rectangle(width / 2, height / 2, width, height, 0x0D1117);
+            this.add.text(width / 2, height / 2 - 30, '⚠ Dashboard Error', {
+                fontFamily: FONTS.DISPLAY, fontSize: '24px', color: '#ff6b6b',
+            }).setOrigin(0.5);
+            this.add.text(width / 2, height / 2 + 10, String(err), {
+                fontFamily: FONTS.MONO, fontSize: '12px', color: '#aaaaaa',
+                wordWrap: { width: width - 100 },
+            }).setOrigin(0.5, 0);
+        }
+    }
+
+    private _create(): void {
         const { width, height } = this.scale;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
@@ -177,8 +194,16 @@ export class DashboardScene extends Scene {
             fontFamily: FONTS.MONO, fontSize: '10px', color: aurora.getTextSecondary(), align: 'center',
         }).setOrigin(0.5);
 
-        // ─── Resize + Polling ───────────────────────────────────
-        this.scale.on('resize', () => this.scene.restart());
+        // ─── Resize (debounced to prevent infinite restart) ─────
+        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        this.scale.on('resize', () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (this.scene.isActive('DashboardScene')) this.scene.restart();
+            }, 300);
+        });
+        this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
+
         this.fetchAll();
         this.pollTimer = this.time.addEvent({ delay: 3000, loop: true, callback: () => this.fetchAll() });
     }

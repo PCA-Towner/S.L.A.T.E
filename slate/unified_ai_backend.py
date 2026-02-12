@@ -190,6 +190,7 @@ VERIFICATION_ROUTING = {
 @dataclass
 class InferenceResult:
     """Result from an AI inference call."""
+    # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Add prompt_tokens, eval_duration_ms for accurate metering
     success: bool
     provider: str
     model: str
@@ -198,6 +199,8 @@ class InferenceResult:
     duration_ms: float = 0
     cost: str = "FREE"
     error: str = ""
+    prompt_tokens: int = 0        # Real prompt token count (from provider API)
+    eval_duration_ms: float = 0   # Pure eval time excluding prompt processing
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -206,7 +209,9 @@ class InferenceResult:
             "model": self.model,
             "response": self.response[:500] + "..." if len(self.response) > 500 else self.response,
             "tokens": self.tokens,
+            "prompt_tokens": self.prompt_tokens,
             "duration_ms": round(self.duration_ms, 1),
+            "eval_duration_ms": round(self.eval_duration_ms, 1),
             "cost": self.cost,
             "error": self.error,
         }
@@ -294,13 +299,17 @@ class OllamaProvider:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
                 duration = (time.time() - start) * 1000
+                # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Capture prompt_eval_count + eval_duration from Ollama API for accurate metering
+                eval_duration_ns = result.get("eval_duration", 0)
                 return InferenceResult(
                     success=True,
                     provider=self.name,
                     model=model,
                     response=result.get("response", ""),
                     tokens=result.get("eval_count", 0),
+                    prompt_tokens=result.get("prompt_eval_count", 0),
                     duration_ms=duration,
+                    eval_duration_ms=eval_duration_ns / 1_000_000 if eval_duration_ns else duration,
                     cost="FREE",
                 )
         except Exception as e:
@@ -1237,16 +1246,17 @@ class UnifiedAIBackend:
         This is best-effort — analytics failures never block inference.
         Both systems are append-only and thread-safe.
         """
-        # Estimate prompt vs completion token split
-        # InferenceResult only has total `tokens`; split heuristically
-        total_tokens = result.tokens or 0
-        duration_ms = result.duration_ms or 0
+        # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Use real prompt_tokens from InferenceResult instead of heuristic split
+        completion_tokens = result.tokens or 0
+        duration_ms = result.eval_duration_ms or result.duration_ms or 0
 
-        # Heuristic: prompt ≈ 30% of total, completion ≈ 70% for generative tasks
-        # This is imprecise but better than 0. Providers with real counts
-        # (like Ollama API response) will override via record_from_ollama_response.
-        prompt_tokens = int(total_tokens * 0.3)
-        completion_tokens = total_tokens - prompt_tokens
+        # Use real prompt token count if available (Ollama provides this);
+        # fall back to heuristic only for providers that don't report it.
+        if result.prompt_tokens > 0:
+            prompt_tokens = result.prompt_tokens
+        else:
+            # Heuristic fallback for providers without prompt token reporting
+            prompt_tokens = int(completion_tokens * 0.4)
 
         # ── 1. TokenCounter (per-call JSONL ledger) ────────────────────────
         counter = _get_token_counter()
@@ -1272,7 +1282,7 @@ class UnifiedAIBackend:
                 )
                 counter.record(event)
                 logger.debug(
-                    f"Traffic: Recorded {total_tokens} tokens "
+                    f"Traffic: Recorded {prompt_tokens}+{completion_tokens} tokens "
                     f"({model} on {provider_name}, {duration_ms:.0f}ms)"
                 )
             except Exception as e:

@@ -223,29 +223,32 @@ class TestGetSkInfo:
 
 # ── get_status ──────────────────────────────────────────────────────────
 
+# Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Cache get_status() in module-scoped fixture — saves ~15s (7 calls × 2.5s each → 1 call)
+@pytest.fixture(scope="module")
+def cached_status():
+    """Module-scoped cached get_status() — one call shared across all tests."""
+    return get_status()
+
 
 class TestGetStatus:
     """Tests for get_status()."""
 
-    def test_returns_dict(self):
-        status = get_status()
-        assert isinstance(status, dict)
+    def test_returns_dict(self, cached_status):
+        assert isinstance(cached_status, dict)
 
-    def test_has_all_sections(self):
-        status = get_status()
-        assert "timestamp" in status
-        assert "python" in status
-        assert "gpu" in status
-        assert "system" in status
-        assert "pytorch" in status
-        assert "ollama" in status
-        assert "semantic_kernel" in status
+    def test_has_all_sections(self, cached_status):
+        assert "timestamp" in cached_status
+        assert "python" in cached_status
+        assert "gpu" in cached_status
+        assert "system" in cached_status
+        assert "pytorch" in cached_status
+        assert "ollama" in cached_status
+        assert "semantic_kernel" in cached_status
 
-    def test_timestamp_is_iso_format(self):
-        status = get_status()
+    def test_timestamp_is_iso_format(self, cached_status):
         from datetime import datetime
         # Should not raise
-        datetime.fromisoformat(status["timestamp"])
+        datetime.fromisoformat(cached_status["timestamp"])
 
 
 # ── print_quick_status ──────────────────────────────────────────────────
@@ -254,9 +257,8 @@ class TestGetStatus:
 class TestPrintQuickStatus:
     """Tests for print_quick_status()."""
 
-    def test_prints_output(self, capsys):
-        status = get_status()
-        print_quick_status(status)
+    def test_prints_output(self, capsys, cached_status):
+        print_quick_status(cached_status)
         captured = capsys.readouterr()
         assert "S.L.A.T.E." in captured.out
         assert "Python:" in captured.out
@@ -359,14 +361,12 @@ class TestGetGitHubModelsInfo:
             assert isinstance(info, dict)
             # Should still return a dict (either available or not)
 
-    def test_status_includes_github_models(self):
+    def test_status_includes_github_models(self, cached_status):
         """get_status() includes the github_models key."""
-        status = get_status()
-        assert "github_models" in status
+        assert "github_models" in cached_status
 
-    def test_quick_status_shows_gh_models(self, capsys):
+    def test_quick_status_shows_gh_models(self, capsys, cached_status):
         """print_quick_status shows GH Model line."""
-        status = get_status()
-        print_quick_status(status)
+        print_quick_status(cached_status)
         captured = capsys.readouterr()
         assert "GH Model" in captured.out
