@@ -1,8 +1,11 @@
 // Modified: 2026-02-14T04:00:00Z | Author: COPILOT | Change: Full rewrite — add behavioral loop engine panel with start/stop/single, VS Code heartbeat controls, mission categories, recent mission log
 // Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix lifecycle for NavBar stop/launch re-entry + fade transitions
 // Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Add ML inference metrics panel with model tok/s, ChromaDB stats, and inference health
+// Modified: 2026-02-11T22:43:00-05:00 | Author: Gemini (Antigravity) | Change: Add SimulationEngine demo mode for GH Pages + mobile-responsive layout + genericized GPU labels
+// NOTE: All AIs modifying this file must add a dated comment.
 import { Scene, GameObjects } from 'phaser';
 import { SLATE_TOKENS, LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+import { SimulationEngine } from '../systems/SimulationEngine';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────────
 
@@ -93,6 +96,11 @@ export class DashboardScene extends Scene {
     private heartbeat: HeartbeatData | null = null;
     private missionHistory: MissionResult[] = [];
     private categoryMetrics: Record<string, CategoryMetric> = {};
+
+    // ── Demo mode (SimulationEngine) ──────────────────────────────
+    private demoMode = false;
+    private simulation: SimulationEngine | null = null;
+    private demoUpdateTimer = 0;
 
     // System UI elements
     private statusDot!: GameObjects.Arc;
@@ -252,6 +260,16 @@ export class DashboardScene extends Scene {
         // Pulse system status dot
         const pulse = Math.sin(this.elapsed * 2) * 0.3 + 0.7;
         this.statusDot.setAlpha(pulse);
+
+        // ── Demo mode: tick simulation and refresh UI ─────────────
+        if (this.demoMode && this.simulation) {
+            this.simulation.tick(delta / 1000);
+            this.demoUpdateTimer += delta / 1000;
+            if (this.demoUpdateTimer >= 2.0) {
+                this.demoUpdateTimer = 0;
+                this.applyDemoData();
+            }
+        }
 
         // Pulse heartbeat indicator when engine is running
         if (this.heartbeatPulse) {
@@ -515,7 +533,9 @@ export class DashboardScene extends Scene {
     }
 
     private createGpuBars(x: number, y: number, w: number): void {
-        const gpuNames = ['GPU 0 — RTX 5070 Ti', 'GPU 1 — RTX 5070 Ti'];
+        const gpuNames = this.demoMode
+            ? ['GPU 0 — Accelerator A', 'GPU 1 — Accelerator B']
+            : ['GPU 0 — RTX 5070 Ti', 'GPU 1 — RTX 5070 Ti'];
         for (let i = 0; i < 2; i++) {
             const by = y + i * 72;
             this.add.text(x, by, gpuNames[i], {
@@ -758,10 +778,60 @@ export class DashboardScene extends Scene {
 
             this.updateSystemUI();
         } catch {
-            this.modeLabel.setText('OFFLINE');
-            this.modeLabel.setColor('#C47070');
-            this.statusDot.setFillStyle(SLATE_TOKENS.JEWEL_ERROR);
+            // API unreachable — activate demo mode with simulated data
+            if (!this.demoMode) {
+                this.enableDemoMode();
+            }
         }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    //  DEMO MODE (Simulation Engine)
+    // ═══════════════════════════════════════════════════════════════════
+
+    private enableDemoMode(): void {
+        this.demoMode = true;
+        this.simulation = new SimulationEngine();
+
+        // Update mode label to DEMO (blue)
+        this.modeLabel.setText('DEMO');
+        this.modeLabel.setColor('#3B82F6');
+        this.statusDot.setFillStyle(0x3B82F6);
+
+        // Stop live polling — simulation drives UI now
+        if (this.pollTimer) this.pollTimer.remove();
+
+        // Initial population
+        this.applyDemoData();
+    }
+
+    private applyDemoData(): void {
+        if (!this.simulation) return;
+
+        // Metrics
+        const m = this.simulation.getMetrics();
+        this.metrics = m;
+        this.updateSystemUI();
+
+        // Behavioral
+        this.behavioralStatus = this.simulation.getBehavioral() as any;
+        this.updateBehavioralUI();
+
+        // Heartbeat
+        this.heartbeat = this.simulation.getHeartbeat() as any;
+        this.updateHeartbeatUI();
+
+        // Tasks
+        const tasks = this.simulation.getTasks();
+        this.updateTaskList(tasks as any);
+
+        // Mission categories
+        this.categoryMetrics = this.simulation.getCategoryMetrics() as any;
+        this.updateCategoryUI();
+
+        // Mission log
+        this.missionHistory = this.simulation.getMissionHistory() as any;
+        this.updateMissionLogUI();
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -878,8 +948,8 @@ export class DashboardScene extends Scene {
         this.modeLabel.setColor(modeColor);
         this.statusDot.setFillStyle(
             m.mode === 'NORMAL' ? SLATE_TOKENS.JEWEL_ACTIVE :
-            m.mode === 'DEGRADED' ? SLATE_TOKENS.JEWEL_PENDING :
-            SLATE_TOKENS.JEWEL_ERROR
+                m.mode === 'DEGRADED' ? SLATE_TOKENS.JEWEL_PENDING :
+                    SLATE_TOKENS.JEWEL_ERROR
         );
 
         // Metric cards
@@ -888,7 +958,7 @@ export class DashboardScene extends Scene {
         this.metricsTexts.get('k8sPods')?.setText(`${m.k8sPods}/9`);
         this.metricsTexts.get('totalTasks')?.setText(
             String(m.tasks.pending + m.tasks.inProgress +
-                   m.tasks.completed + m.tasks.failed)
+                m.tasks.completed + m.tasks.failed)
         );
         this.metricsTexts.get('integrations')?.setText(String(m.integrations));
         this.metricsTexts.get('uptime')?.setText(`${Math.round(m.uptime)}h`);
@@ -915,7 +985,7 @@ export class DashboardScene extends Scene {
 
         // ML inference
         for (let i = 0; i < this.modelTexts.length &&
-             i < m.inference.models.length; i++) {
+            i < m.inference.models.length; i++) {
             const model = m.inference.models[i];
             const statusColor = model.status === 'loaded' ? '#22C55E' :
                 model.status === 'idle' ? '#D4A054' : '#C47070';

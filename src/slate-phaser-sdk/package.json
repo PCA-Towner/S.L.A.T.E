@@ -1,0 +1,20 @@
+{
+  "name": "@slate/phaser-sdk",
+  "version": "1.0.0",
+  "description": "SLATE Phaser SDK — shared plugin library bridging SLATE Python backend with Phaser 3 frontends",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.0"
+  }
+}
