@@ -1,4 +1,5 @@
 // Created: 2026-02-11T23:34:00-05:00 | Author: Gemini (Antigravity) | Change: Modular mission panel
+// Modified: 2026-02-12T01:58:00-05:00 | Author: Gemini (Antigravity) | Change: Larger text, lit glow, better category display
 // NOTE: All AIs modifying this file must add a dated comment.
 
 import { GameObjects } from 'phaser';
@@ -35,6 +36,7 @@ const CATEGORIES = ['stability', 'execution', 'infrastructure', 'security', 'ali
 
 export class MissionPanel extends DashboardPanel {
     private categoryTexts: GameObjects.Text[] = [];
+    private categoryDots: GameObjects.Arc[] = [];
     private missionLogTexts: GameObjects.Text[] = [];
 
     // Takes two configs: one for category panel, one for log panel
@@ -49,25 +51,48 @@ export class MissionPanel extends DashboardPanel {
         // ── Categories ──────────────────────────────────────
         const { x, y } = this.config;
         const cx = x + 15;
-        const cy = y + 32;
+        const cy = y + 35;
 
         for (let i = 0; i < CATEGORIES.length; i++) {
-            const iy = cy + i * 22;
+            const iy = cy + i * 26;
             const cat = CATEGORIES[i];
             const color = CATEGORY_COLORS[cat] ?? aurora.getBorderColor();
-            this.scene.add.circle(cx + 4, iy + 6, 3, color, 0.8);
-            const text = this.mono(cx + 14, iy, `${cat.toUpperCase()}: —`, hexToCSS(aurora.getBrandColors('slate').accent));
+
+            // Glow behind dot
+            const glowDot = this.scene.add.graphics();
+            glowDot.fillStyle(color, 0.12);
+            glowDot.fillCircle(cx + 5, iy + 7, 8);
+
+            // Status dot — larger
+            const dot = this.scene.add.circle(cx + 5, iy + 7, 4, color, 0.8);
+            this.categoryDots.push(dot);
+
+            // Category text — larger with glow
+            const text = this.mono(cx + 16, iy, `${cat.toUpperCase()}: —`, hexToCSS(aurora.getBrandColors('slate').accent));
+            text.setFontSize(12);
+            text.setShadow(0, 0, hexToCSS(color), 4, true, false);
             this.categoryTexts.push(text);
         }
 
         // ── Mission Log texts (frame is drawn by DashboardScene orchestrator) ─
         if (this.logConfig.width > 0) {
             const lx = this.logConfig.x + 15;
-            const ly = this.logConfig.y + 32;
+            const ly = this.logConfig.y + 35;
             for (let i = 0; i < 3; i++) {
-                const text = this.mono(lx, ly + i * 14, '—');
+                const text = this.mono(lx, ly + i * 20, '—');
+                text.setFontSize(12);
+                text.setShadow(0, 0, 'rgba(255,255,255,0.1)', 3, true, false);
                 this.missionLogTexts.push(text);
             }
+        }
+    }
+
+    update(delta: number): void {
+        super.update(delta);
+        // Subtle pulse on category dots
+        for (let i = 0; i < this.categoryDots.length; i++) {
+            const pulse = 0.6 + Math.sin(this.elapsed * 1.2 + i * 1.1) * 0.3;
+            this.categoryDots[i].setAlpha(pulse);
         }
     }
 
@@ -85,7 +110,9 @@ export class MissionPanel extends DashboardPanel {
                     const greenCSS = hexToCSS(hslToHex(sampleAurora(0.33)));
                     const amberCSS = hexToCSS(hslToHex(sampleAurora(0.12)));
                     const redCSS = hexToCSS(hslToHex(sampleAurora(0.0)));
-                    this.categoryTexts[i].setColor(rate >= 0.8 ? greenCSS : rate >= 0.5 ? amberCSS : redCSS);
+                    const color = rate >= 0.8 ? greenCSS : rate >= 0.5 ? amberCSS : redCSS;
+                    this.categoryTexts[i].setColor(color);
+                    this.categoryTexts[i].setShadow(0, 0, color, 4, true, false);
                 } else {
                     this.categoryTexts[i].setText(`${cat.toUpperCase()}: —`);
                     this.categoryTexts[i].setColor(aurora.getTextSecondary());
@@ -103,9 +130,10 @@ export class MissionPanel extends DashboardPanel {
                     const color = m.success
                         ? hexToCSS(hslToHex(sampleAurora(0.33)))
                         : hexToCSS(hslToHex(sampleAurora(0.0)));
-                    const name = (m.mission ?? '').substring(0, 28);
+                    const name = (m.mission ?? '').substring(0, 32);
                     this.missionLogTexts[i].setText(`${icon} ${name} (${m.durationMs?.toFixed(0) ?? '?'}ms)`);
                     this.missionLogTexts[i].setColor(color);
+                    this.missionLogTexts[i].setShadow(0, 0, color, 3, true, false);
                 } else {
                     this.missionLogTexts[i].setText('');
                 }

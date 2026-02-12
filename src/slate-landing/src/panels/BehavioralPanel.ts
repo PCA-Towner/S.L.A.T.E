@@ -1,4 +1,5 @@
 // Created: 2026-02-11T23:32:00-05:00 | Author: Gemini (Antigravity) | Change: Modular behavioral loop panel
+// Modified: 2026-02-12T01:58:00-05:00 | Author: Gemini (Antigravity) | Change: Larger text, lit glow, premium buttons
 // NOTE: All AIs modifying this file must add a dated comment.
 
 import { Scene, GameObjects } from 'phaser';
@@ -58,11 +59,17 @@ export class BehavioralPanel extends DashboardPanel {
         const blueColor = hslToHex(sampleAurora(0.55));
 
         // ── Status row ──────────────────────────────────────────────
-        this.loopStatusDot = this.scene.add.circle(x + 6, y + 8, 6, hslToHex(sampleAurora(0.70)));
-        this.loopStatusText = this.mono(x + 18, y, 'STOPPED');
-        this.loopStatusText.setFontSize(13).setFontStyle(WEIGHT.BOLD);
-        this.loopMissionText = this.scene.add.text(x + 18, y + 18, 'No active mission', {
-            fontFamily: FONTS.BODY, fontSize: '10px', color: aurora.getTextSecondary(),
+        this.loopStatusDot = this.scene.add.circle(x + 8, y + 10, 7, hslToHex(sampleAurora(0.70)));
+        this.loopStatusText = this.mono(x + 22, y, 'STOPPED');
+        this.loopStatusText.setFontSize(15).setFontStyle(WEIGHT.BOLD);
+        this.loopStatusText.setShadow(0, 0, 'rgba(255,255,255,0.2)', 8, true, false);
+        this.loopMissionText = this.scene.add.text(x + 22, y + 20, 'No active mission', {
+            fontFamily: FONTS.BODY, fontSize: '12px', color: aurora.getTextSecondary(),
+            shadow: {
+                offsetX: 0, offsetY: 0, blur: 3,
+                color: 'rgba(255,255,255,0.08)',
+                fill: true, stroke: false,
+            },
         });
 
         // ── Control buttons (START / STOP / SINGLE) ─────────────────
@@ -83,12 +90,14 @@ export class BehavioralPanel extends DashboardPanel {
         this.createVsCodeButton(x + 330, cmdY - 4, '⊘ Disarm');
 
         // ── Heartbeat indicator ─────────────────────────────────────
-        const hbY = y + 58;
-        this.heartbeatPulse = this.scene.add.circle(x + 6, hbY + 6, 5, hslToHex(sampleAurora(0.70)), 0.3);
-        this.heartbeatText = this.mono(x + 18, hbY - 2, 'Heartbeat: Waiting...');
+        const hbY = y + 62;
+        this.heartbeatPulse = this.scene.add.circle(x + 8, hbY + 7, 6, hslToHex(sampleAurora(0.70)), 0.3);
+        this.heartbeatText = this.mono(x + 22, hbY - 2, 'Heartbeat: Waiting...');
+        this.heartbeatText.setFontSize(12);
+        this.heartbeatText.setShadow(0, 0, 'rgba(255,255,255,0.1)', 3, true, false);
 
         // ── Stats grid (MISSIONS / SUCCESS / AVG TIME / RUNTIME) ────
-        const statsY = y + 80;
+        const statsY = y + 88;
         const statsSpacing = (panelW - 30) / 4;
         const statDefs = [
             { key: 'attempted', label: 'MISSIONS', initial: '0' },

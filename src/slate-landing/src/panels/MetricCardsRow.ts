@@ -1,4 +1,5 @@
 // Created: 2026-02-11T23:32:00-05:00 | Author: Gemini (Antigravity) | Change: Modular metric cards row
+// Modified: 2026-02-12T01:58:00-05:00 | Author: Gemini (Antigravity) | Change: Larger cards, lit glow values, glass hover
 // NOTE: All AIs modifying this file must add a dated comment.
 
 import { GameObjects } from 'phaser';
@@ -31,17 +32,54 @@ export class MetricCardsRow extends DashboardPanel {
             const cx = x + i * cardW;
             const card = CARDS[i];
 
-            this.scene.add.rectangle(cx + cardW / 2, y + 22, cardW - 8, 44, aurora.getSurface(), 0.8)
-                .setStrokeStyle(1, aurora.getBorderColor(), 0.2);
+            // Glass card with visible surface
+            const bg = this.scene.add.rectangle(cx + cardW / 2, y + 28, cardW - 10, 56, aurora.getSurface(), 0.12)
+                .setStrokeStyle(1.5, aurora.getBorderColor(), 0.2);
 
-            this.label(cx + cardW / 2 - 20, y + 6, card.label);
+            // Top shine line
+            const shine = this.scene.add.graphics();
+            shine.fillStyle(0xFFFFFF, 0.06);
+            shine.fillRect(cx + 6, y + 1, cardW - 14, 1);
 
-            const valText = this.scene.add.text(cx + cardW / 2, y + 22, card.initial, {
-                fontFamily: FONTS.BODY,
-                fontSize: '18px', fontStyle: WEIGHT.BOLD, color: aurora.getTextPrimary(),
-                align: 'center',
+            // Label above value — engineering style
+            this.scene.add.text(cx + cardW / 2, y + 8, card.label, {
+                fontFamily: FONTS.MONO,
+                fontSize: '11px',
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
+                letterSpacing: 2,
+                shadow: {
+                    offsetX: 0, offsetY: 0, blur: 4,
+                    color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
+                    fill: true, stroke: false,
+                },
             }).setOrigin(0.5, 0);
+
+            // Value — large, bold, glowing
+            const valText = this.scene.add.text(cx + cardW / 2, y + 30, card.initial, {
+                fontFamily: FONTS.BODY,
+                fontSize: '26px',
+                fontStyle: WEIGHT.BOLD,
+                color: aurora.getTextPrimary(),
+                align: 'center',
+                shadow: {
+                    offsetX: 0, offsetY: 0, blur: 12,
+                    color: 'rgba(255,255,255,0.3)',
+                    fill: true, stroke: false,
+                },
+            }).setOrigin(0.5, 0.5);
             this.texts.set(card.key, valText);
+
+            // Hover glow effect
+            const hitArea = this.scene.add.rectangle(cx + cardW / 2, y + 28, cardW - 10, 56, 0xffffff, 0)
+                .setInteractive({ useHandCursor: false });
+            hitArea.on('pointerover', () => {
+                bg.setStrokeStyle(2, aurora.getBorderColor(), 0.5);
+                bg.setFillStyle(aurora.getSurface(), 0.18);
+            });
+            hitArea.on('pointerout', () => {
+                bg.setStrokeStyle(1.5, aurora.getBorderColor(), 0.2);
+                bg.setFillStyle(aurora.getSurface(), 0.12);
+            });
         }
     }
 
