@@ -1,0 +1,162 @@
+// Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Add fadeIn transition for NavBar lifecycle
+import { Scene, GameObjects } from 'phaser';
+import { SLATE_TOKENS, LANDING_CONFIG, DASHBOARD_CONFIG } from '../config';
+
+interface AgentNode {
+    id: string;
+    name: string;
+    role: string;
+    color: number;
+    x: number;
+    y: number;
+    sprite: GameObjects.Image;
+    ring: GameObjects.Image;
+    glow: GameObjects.Image;
+    label: GameObjects.Text;
+    roleLabel: GameObjects.Text;
+    pulseOffset: number;
+}
+
+export class AgentMapScene extends Scene {
+    private nodes: Map<string, AgentNode> = new Map();
+    private connectionGraphics!: GameObjects.Graphics;
+    private dataFlowGraphics!: GameObjects.Graphics;
+    private elapsed = 0;
+
+    constructor() {
+        super('AgentMapScene');
+    }
+
+    create(): void {
+        const { width, height } = this.scale;
+
+        // Fade in for smooth transition
+        this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 7, 13, 26);
+
+        // Connection lines (drawn behind nodes)
+        this.connectionGraphics = this.add.graphics();
+        this.dataFlowGraphics = this.add.graphics();
+
+        // Create agent nodes
+        for (const agent of LANDING_CONFIG.AGENTS) {
+            const ax = agent.x * width;
+            const ay = agent.y * height;
+
+            const glow = this.add.image(ax, ay, 'glow')
+                .setScale(1.5)
+                .setTint(agent.color)
+                .setAlpha(0.3);
+
+            const ring = this.add.image(ax, ay, 'ring')
+                .setTint(agent.color)
+                .setAlpha(0.5);
+
+            const sprite = this.add.image(ax, ay, 'node')
+                .setTint(agent.color)
+                .setScale(0.6)
+                .setAlpha(0.9)
+                .setInteractive({ useHandCursor: true });
+
+            const label = this.add.text(ax, ay + 35, agent.name, {
+                fontFamily: '"Segoe UI", system-ui, sans-serif',
+                fontSize: '13px',
+                color: '#E7E0D8',
+                fontStyle: 'bold',
+                align: 'center',
+            }).setOrigin(0.5);
+
+            const roleLabel = this.add.text(ax, ay + 52, agent.role, {
+                fontFamily: '"Segoe UI", system-ui, sans-serif',
+                fontSize: '10px',
+                color: '#78716C',
+                align: 'center',
+            }).setOrigin(0.5);
+
+            const node: AgentNode = {
+                id: agent.id,
+                name: agent.name,
+                role: agent.role,
+                color: agent.color,
+                x: ax,
+                y: ay,
+                sprite,
+                ring,
+                glow,
+                label,
+                roleLabel,
+                pulseOffset: Math.random() * Math.PI * 2,
+            };
+
+            // Hover effects
+            sprite.on('pointerover', () => {
+                this.tweens.add({ targets: [sprite, ring], scale: 1.0, duration: 200, ease: 'Back.easeOut' });
+                glow.setAlpha(0.6);
+                label.setStyle({ color: '#FFFFFF', fontSize: '15px' });
+            });
+
+            sprite.on('pointerout', () => {
+                this.tweens.add({ targets: sprite, scale: 0.6, duration: 200 });
+                this.tweens.add({ targets: ring, scale: 1.0, duration: 200 });
+                glow.setAlpha(0.3);
+                label.setStyle({ color: '#E7E0D8', fontSize: '13px' });
+            });
+
+            this.nodes.set(agent.id, node);
+        }
+
+        // Draw static connections
+        this.drawConnections();
+    }
+
+    update(_time: number, delta: number): void {
+        this.elapsed += delta / 1000;
+
+        // Animate node pulses
+        for (const node of this.nodes.values()) {
+            const pulse = Math.sin(this.elapsed * 1.5 + node.pulseOffset) * 0.1 + 1.0;
+            node.ring.setScale(pulse);
+            node.glow.setScale(1.3 + Math.sin(this.elapsed * 0.8 + node.pulseOffset) * 0.2);
+        }
+
+        // Animate data flow along connections
+        this.drawDataFlow();
+    }
+
+    private drawConnections(): void {
+        const g = this.connectionGraphics;
+        g.clear();
+
+        for (const [fromId, toId] of LANDING_CONFIG.CONNECTIONS) {
+            const from = this.nodes.get(fromId);
+            const to = this.nodes.get(toId);
+            if (!from || !to) continue;
+
+            g.lineStyle(1.5, SLATE_TOKENS.CONNECTION_LINE, 0.3);
+            g.moveTo(from.x, from.y);
+            g.lineTo(to.x, to.y);
+        }
+
+        g.strokePath();
+    }
+
+    private drawDataFlow(): void {
+        const g = this.dataFlowGraphics;
+        g.clear();
+
+        for (let i = 0; i < LANDING_CONFIG.CONNECTIONS.length; i++) {
+            const [fromId, toId] = LANDING_CONFIG.CONNECTIONS[i];
+            const from = this.nodes.get(fromId);
+            const to = this.nodes.get(toId);
+            if (!from || !to) continue;
+
+            // Animated dot along connection
+            const t = ((this.elapsed * 0.3 + i * 0.15) % 1);
+            const dx = Phaser.Math.Linear(from.x, to.x, t);
+            const dy = Phaser.Math.Linear(from.y, to.y, t);
+
+            const dotAlpha = Math.sin(t * Math.PI) * 0.6;
+            g.fillStyle(SLATE_TOKENS.BLUEPRINT_ACCENT, dotAlpha);
+            g.fillCircle(dx, dy, 3);
+        }
+    }
+}
