@@ -30,8 +30,10 @@ Models:
 Cost: $0.00 (all local GPU inference)
 """
 
+import json
 import os
 import sys
+from pathlib import Path
 
 # Ensure workspace is on sys.path
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -282,6 +284,34 @@ def cmd_status(router: SubagentRouter, args: list[str]):
 
     print("\nTotal cost: $0.00")
 
+# Modified: 2026-02-12T22:45:00Z | Author: COPILOT | Change: Add breakthroughs command for empirical magic alert monitoring
+def cmd_breakthroughs(router: SubagentRouter, args: list[str]):
+    """Show discovered empirical magic breakthroughs and alerts."""
+    _print_header("breakthroughs", "none")
+
+    alert_file = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) / ".slate_analytics" / "breakthrough_alerts.json"
+    bt_log = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) / "data" / "breakthroughs.jsonl"
+
+    if alert_file.exists():
+        with open(alert_file, "r", encoding="utf-8") as f:
+            alert = json.load(f)
+        print(f"ALERT LEVEL: {alert.get('alert_level', 'NONE')}")
+        print(f"BREAKTHROUGHS: {alert.get('count', 0)}")
+        print(f"TIMESTAMP: {alert.get('timestamp', 'unknown')}")
+        for bt in alert.get("breakthroughs", []):
+            print(f"\n  [{bt['type'].upper()}] {bt['name']}")
+            print(f"    {bt['description']}")
+            print(f"    Metric: {bt.get('metric', 0):.1f}")
+    else:
+        print("No breakthroughs discovered yet.")
+        print("Run: python slate/empirical_magic_benchmark.py --full")
+
+    if bt_log.exists():
+        count = sum(1 for line in open(bt_log, "r", encoding="utf-8") if line.strip())
+        print(f"\nTotal historical breakthroughs: {count}")
+
+    print(f"\nCost: $0.00")
+
 COMMANDS = {
     "classify": cmd_classify,
     "plan": cmd_plan,
@@ -294,6 +324,7 @@ COMMANDS = {
     "multi": cmd_multi,
     "reduce": cmd_reduce,
     "status": cmd_status,
+    "breakthroughs": cmd_breakthroughs,
 }
 
 def main():

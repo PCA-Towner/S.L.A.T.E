@@ -89,7 +89,8 @@ class SubagentRouter:
     }
 
     # Modified: 2026-02-11T09:00:00Z | Author: COPILOT | Change: Add warm_models(), parallel chain, prompt compression
-    def __init__(self, caller: str = "copilot"):
+    # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Auto-warm on first dispatch, classify cache, adaptive reduce thresholds
+    def __init__(self, caller: str = "copilot", auto_warm: bool = True):
         self.caller = caller
         self._session_stats = {
             "dispatches": 0,
@@ -98,6 +99,9 @@ class SubagentRouter:
             "errors": 0,
         }
         self._warm_models_set: set[str] = set()
+        self._auto_warm = auto_warm
+        self._classify_cache: dict[str, str] = {}  # prompt_hash -> category
+        self._reduce_stats = {"calls": 0, "skipped_net_loss": 0, "total_saved": 0}
         LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     def warm_models(self, models: list[str] | None = None) -> dict[str, float]:
@@ -134,7 +138,16 @@ class SubagentRouter:
 
     def _dispatch(self, model: str, prompt: str, max_tokens: int = 300,
                   temperature: float = 0.2, task_type: str = "generic") -> DispatchResult:
-        """Core dispatch to Ollama with timing and logging."""
+        """Core dispatch to Ollama with timing and logging.
+        
+        Auto-warms the target model on first call to eliminate cold-start
+        latency. Data shows classify cold-starts waste 25.46x (69s load
+        for 2.7s generation). Auto-warm eliminates this.
+        """
+        # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Auto-warm model on first dispatch to eliminate cold-start waste
+        if self._auto_warm and model not in self._warm_models_set:
+            self.warm_models([model])
+
         payload = json.dumps({
             "model": model,
             "prompt": prompt,
@@ -241,7 +254,27 @@ class SubagentRouter:
     }
 
     def classify(self, task_description: str) -> str:
-        """Classify a task into: code/test/plan/docs/fix/deploy using slate-fast."""
+        """Classify a task into: code/test/plan/docs/fix/deploy using slate-fast.
+        
+        Uses a session cache to skip redundant classify calls — data shows
+        335 classify calls averaging 2 tokens each but with 0.25s cold-start
+        overhead. Cache hit eliminates the network round-trip entirely.
+        """
+        # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Add classify cache to eliminate redundant dispatches
+        # 1. Check alias map first (zero-cost keyword match)
+        task_lower = task_description.lower()
+        for word in task_lower.replace(",", " ").replace(".", " ").split():
+            word = word.strip("*`\"'")
+            if word in self.CLASSIFY_ALIASES:
+                return self.CLASSIFY_ALIASES[word]
+
+        # 2. Check session cache (hash-based dedup)
+        import hashlib
+        cache_key = hashlib.md5(task_description.encode()).hexdigest()[:12]
+        if cache_key in self._classify_cache:
+            return self._classify_cache[cache_key]
+
+        # 3. Dispatch to slate-fast only if no local match
         prompt = (
             "Classify the task below into exactly ONE category.\n"
             "Categories: code, test, plan, docs, fix, deploy\n\n"

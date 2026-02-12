@@ -430,9 +430,11 @@ export class SpecScene extends Scene {
             const angle = (Math.PI / 3) * i - Math.PI / 2;
             hexPoints.push(cx + Math.cos(angle) * hexR, cy + Math.sin(angle) * hexR);
         }
-        g.strokePoints(hexPoints.map((_, i) => i % 2 === 0
-            ? new Phaser.Geom.Point(hexPoints[i], hexPoints[i + 1]) : null)
-            .filter(Boolean) as Phaser.Geom.Point[], true);
+        const hexPts: Phaser.Geom.Point[] = [];
+        for (let i = 0; i < hexPoints.length; i += 2) {
+            hexPts.push(new Phaser.Geom.Point(hexPoints[i], hexPoints[i + 1]));
+        }
+        g.strokePoints(hexPts, true);
 
         // Inner hexagon (double-stroke)
         const innerR = hexR * 0.72;
