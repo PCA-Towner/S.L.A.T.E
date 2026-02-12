@@ -1,5 +1,6 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create HowItWorksScene — animated data flow
 // Modified: 2026-02-11T23:26:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum particles
+// Modified: 2026-02-12T03:35:00-05:00 | Author: Gemini (Antigravity) | Change: Add parallax movement for consistent depth across views
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── HowItWorksScene ───────────────────────────────────────────────────────
 // Spec 032 Section 3: "HOW IT WORKS" — animated flow diagram
@@ -11,6 +12,7 @@ import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEE
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
+import { ParallaxManager } from '../systems/ParallaxManager';
 
 interface FlowNode {
     x: number;
@@ -26,6 +28,7 @@ export class HowItWorksScene extends Scene {
     private flowParticles: Array<{ x: number; y: number; targetX: number; targetY: number; progress: number; speed: number; color: number }> = [];
     private particleGraphics: GameObjects.Graphics | null = null;
     private nodes: FlowNode[] = [];
+    private parallax!: ParallaxManager;
 
     constructor() {
         super('HowItWorksScene');
@@ -37,6 +40,7 @@ export class HowItWorksScene extends Scene {
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
         AuroraSliderBridge.wire(this);
+        this.parallax = new ParallaxManager(this);
 
         // ── Section header ─────────────────────────────────────
         const label = this.add.text(cx, height * 0.04, 'HOW IT WORKS', {
@@ -54,6 +58,7 @@ export class HowItWorksScene extends Scene {
             align: 'center',
             lineSpacing: 8,
         }).setOrigin(0.5).setAlpha(0);
+        this.parallax.register(heading, 0.02);
 
         // ── Flow diagram nodes ─────────────────────────────────
         const slateBrand = aurora.getBrandColors('slate');
@@ -142,6 +147,7 @@ export class HowItWorksScene extends Scene {
 
     update(_time: number, delta: number): void {
         this.elapsed += delta / 1000;
+        this.parallax.update();
 
         // Animate flow particles along paths
         if (this.particleGraphics && this.flowParticles.length > 0) {

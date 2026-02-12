@@ -1,17 +1,17 @@
 # Modified: 2026-02-11T06:45:00Z | Author: COPILOT | Change: Create concurrent GPU benchmark — parallel inference across dual RTX 5070 Ti
 # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Fix benchmark — use only 3 SLATE models, direct Ollama API, sane concurrency [1,2,3,4]
+# Modified: 2026-02-12T23:00:00Z | Author: COPILOT | Change: Fix freeze — shorter timeouts, proper stdout flushing, graceful error handling
 """
 SLATE Concurrent GPU Benchmark (Round 4)
 =========================================
-Exercises both RTX 5070 Ti GPUs simultaneously with parallel inference.
-Uses ONLY the 3 SLATE custom models (slate-fast, slate-planner, slate-coder)
-via direct Ollama HTTP API to eliminate unified_ai_backend overhead.
-Tests concurrency levels 1→4 (MAX_CONCURRENT_GPU_TASKS=4).
+Direct Ollama HTTP API benchmark. 3 SLATE models only.
+Concurrency levels 1→4. No unified_ai_backend overhead.
 """
 
 import json
 import os
 import sys
+import subprocess
 import time
 import urllib.request
 import urllib.error
@@ -19,51 +19,56 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Ensure workspace root is on path
 WORKSPACE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(WORKSPACE))
 os.chdir(WORKSPACE)
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
+TASK_TIMEOUT = 60  # seconds per task
+
+
+def log(msg: str):
+    """Print with immediate flush."""
+    print(msg, flush=True)
 
 
 # ── Benchmark Tasks ──────────────────────────────────────────────────────────
-# 12 tasks across 3 SLATE models only — no VRAM eviction thrashing
 QUICK_TASKS = [
-    ("slate-coder", "code_generation", "Write a Python decorator that retries a function on exception with exponential backoff. Just the code, no explanation."),
-    ("slate-coder", "code_generation", "Write a Python context manager for timing code blocks that prints elapsed. Just the code."),
-    ("slate-coder", "code_generation", "Write a Python async generator that yields fibonacci numbers up to N. Just the code."),
-    ("slate-coder", "code_generation", "Write a thread-safe LRU cache class in Python with get/put methods. Just the code."),
-    ("slate-planner", "planning", "List 5 steps to implement a CI/CD pipeline for a Python project. Be concise, bullet points only."),
-    ("slate-planner", "planning", "Outline the architecture for a local AI agent orchestration system in 5 bullet points."),
-    ("slate-planner", "planning", "Plan a database migration strategy for a production app. 5 steps, concise."),
-    ("slate-planner", "planning", "Design a caching strategy for an API with 10K RPM. 5 bullet points."),
-    ("slate-fast", "classification", "Classify as bug/feature/docs: 'The login button does not respond when clicked'. One word answer."),
-    ("slate-fast", "classification", "Classify as bug/feature/docs: 'Add dark mode support to the dashboard'. One word answer."),
-    ("slate-fast", "classification", "Classify as bug/feature/docs: 'Update API reference for v3 endpoints'. One word answer."),
-    ("slate-fast", "classification", "Classify as bug/feature/docs: 'GPU memory leak after 1000 inferences'. One word answer."),
+    ("slate-coder", "code_gen", "Write a Python decorator that retries on exception. Just code."),
+    ("slate-coder", "code_gen", "Write a Python context manager for timing code blocks. Just code."),
+    ("slate-coder", "code_gen", "Write a Python generator for fibonacci numbers. Just code."),
+    ("slate-coder", "code_gen", "Write a thread-safe counter class in Python. Just code."),
+    ("slate-planner", "planning", "List 5 steps for a CI/CD pipeline. Bullet points only."),
+    ("slate-planner", "planning", "Outline a local AI orchestration architecture. 5 bullets."),
+    ("slate-planner", "planning", "Plan a database migration strategy. 5 steps."),
+    ("slate-planner", "planning", "Design a caching strategy for 10K RPM API. 5 bullets."),
+    ("slate-fast", "classify", "Classify as bug/feature/docs: 'Login button not responding'. One word."),
+    ("slate-fast", "classify", "Classify as bug/feature/docs: 'Add dark mode'. One word."),
+    ("slate-fast", "classify", "Classify as bug/feature/docs: 'Update API docs'. One word."),
+    ("slate-fast", "classify", "Classify as bug/feature/docs: 'GPU memory leak'. One word."),
 ]
 
 
+def ollama_generate(model: str, prompt: str, num_predict: int = 256) -> dict:
+    """Single Ollama HTTP call. Returns raw response dict or raises."""
+    payload = json.dumps({
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "options": {"num_predict": num_predict, "temperature": 0.7},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        OLLAMA_URL, data=payload,
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=TASK_TIMEOUT) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def run_single_task(model: str, task_type: str, prompt: str, task_id: int) -> dict:
-    """Execute a single inference task via direct Ollama HTTP API and return metrics."""
+    """Execute a single inference task via direct Ollama HTTP API."""
     start = time.perf_counter()
     try:
-        payload = json.dumps({
-            "model": model,
-            "prompt": prompt,
-            "stream": False,
-            "options": {"num_predict": 256, "temperature": 0.7},
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            OLLAMA_URL,
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-
+        data = ollama_generate(model, prompt, num_predict=256)
         elapsed = time.perf_counter() - start
         gen_tokens = data.get("eval_count", 0)
         prompt_tokens = data.get("prompt_eval_count", 0)
@@ -71,34 +76,22 @@ def run_single_task(model: str, task_type: str, prompt: str, task_id: int) -> di
         prompt_ns = data.get("prompt_eval_duration", 0)
         gen_tok_s = round(gen_tokens / (eval_ns / 1e9), 1) if eval_ns > 0 else 0
         prompt_tok_s = round(prompt_tokens / (prompt_ns / 1e9), 1) if prompt_ns > 0 else 0
-
         return {
-            "task_id": task_id,
-            "model": model,
-            "task_type": task_type,
-            "gen_tokens": gen_tokens,
-            "prompt_tokens": prompt_tokens,
+            "task_id": task_id, "model": model, "task_type": task_type,
+            "gen_tokens": gen_tokens, "prompt_tokens": prompt_tokens,
             "total_tokens": gen_tokens + prompt_tokens,
             "duration_s": round(elapsed, 3),
-            "gen_tok_s": gen_tok_s,
-            "prompt_tok_s": prompt_tok_s,
-            "success": True,
-            "error": None,
+            "gen_tok_s": gen_tok_s, "prompt_tok_s": prompt_tok_s,
+            "success": True, "error": None,
         }
     except Exception as e:
         elapsed = time.perf_counter() - start
         return {
-            "task_id": task_id,
-            "model": model,
-            "task_type": task_type,
-            "gen_tokens": 0,
-            "prompt_tokens": 0,
-            "total_tokens": 0,
+            "task_id": task_id, "model": model, "task_type": task_type,
+            "gen_tokens": 0, "prompt_tokens": 0, "total_tokens": 0,
             "duration_s": round(elapsed, 3),
-            "gen_tok_s": 0,
-            "prompt_tok_s": 0,
-            "success": False,
-            "error": str(e)[:200],
+            "gen_tok_s": 0, "prompt_tok_s": 0,
+            "success": False, "error": str(e)[:150],
         }
 
 
@@ -168,121 +161,122 @@ def _per_model_stats(successes: list[dict]) -> dict:
 
 
 def main():
-    print()
-    print("  ╔═══════════════════════════════════════════════════════════════════════╗")
-    print("  ║   S.L.A.T.E. CONCURRENT GPU BENCHMARK (Round 4)                     ║")
-    print("  ║   Dual RTX 5070 Ti • SCHED_SPREAD • Direct Ollama API               ║")
-    print("  ║   3 SLATE Models Only • MAX_CONCURRENT_GPU_TASKS=4                   ║")
-    print("  ╚═══════════════════════════════════════════════════════════════════════╝")
-    print()
+    log("")
+    log("  ╔═══════════════════════════════════════════════════════════════════════╗")
+    log("  ║   S.L.A.T.E. CONCURRENT GPU BENCHMARK (Round 4)                     ║")
+    log("  ║   Dual RTX 5070 Ti • SCHED_SPREAD • Direct Ollama API               ║")
+    log("  ║   3 SLATE Models Only • MAX_CONCURRENT_GPU_TASKS=4                   ║")
+    log("  ╚═══════════════════════════════════════════════════════════════════════╝")
+    log("")
 
-    # Warm up all 3 models first
-    print("  ── Pre-warming SLATE models ──")
-    for model in ["slate-fast", "slate-planner", "slate-coder"]:
-        print(f"     Loading {model}...", end=" ", flush=True)
-        start = time.perf_counter()
-        try:
-            payload = json.dumps({
-                "model": model, "prompt": "hello", "stream": False,
-                "options": {"num_predict": 1},
-            }).encode("utf-8")
-            req = urllib.request.Request(OLLAMA_URL, data=payload,
-                                         headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                resp.read()
-            elapsed = time.perf_counter() - start
-            print(f"ready ({elapsed:.1f}s)")
-        except Exception as e:
-            print(f"FAILED: {e}")
-    print()
-
-    # Check VRAM after warmup
-    print("  ── GPU State After Warmup ──")
+    # Quick connectivity check
+    log("  ── Checking Ollama ──")
     try:
-        import subprocess
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=5) as r:
+            tags = json.loads(r.read().decode("utf-8"))
+            models = [m["name"] for m in tags.get("models", [])]
+            slate_models = [m for m in models if m.startswith("slate-")]
+            log(f"     Ollama OK — {len(models)} models, SLATE: {slate_models}")
+    except Exception as e:
+        log(f"     FATAL: Ollama unreachable — {e}")
+        return
+    log("")
+
+    # Pre-warm each model with a tiny 1-token generation
+    log("  ── Pre-warming SLATE models ──")
+    for model in ["slate-fast", "slate-planner", "slate-coder"]:
+        log(f"     Loading {model}...")
+        t0 = time.perf_counter()
+        try:
+            ollama_generate(model, "hi", num_predict=1)
+            log(f"     {model} ready ({time.perf_counter() - t0:.1f}s)")
+        except Exception as e:
+            log(f"     {model} FAILED ({time.perf_counter() - t0:.1f}s): {e}")
+    log("")
+
+    # GPU state after warmup
+    log("  ── GPU State After Warmup ──")
+    try:
         nv = subprocess.run(
             ["nvidia-smi", "--query-gpu=index,memory.used,memory.total,memory.free,utilization.gpu",
              "--format=csv,noheader"],
-            capture_output=True, text=True, timeout=5
+            capture_output=True, text=True, timeout=5,
         )
         for line in nv.stdout.strip().split("\n"):
             parts = [p.strip() for p in line.split(",")]
             if len(parts) >= 5:
-                print(f"     GPU {parts[0]}: {parts[1]} used / {parts[2]} total ({parts[4]} util)")
+                log(f"     GPU {parts[0]}: {parts[1]} used / {parts[2]} total | {parts[3]} free | {parts[4]} util")
     except Exception:
-        print("     (nvidia-smi unavailable)")
-    print()
+        log("     (nvidia-smi unavailable)")
+    log("")
 
-    # Test concurrency levels: 1, 2, 3, 4
+    # Run benchmark levels
     CONCURRENCY_LEVELS = [1, 2, 3, 4]
     batch_results = []
 
     for level in CONCURRENCY_LEVELS:
-        tasks = [(m, t, p) for m, t, p in QUICK_TASKS]
-
-        print(f"  ── Concurrency Level {level} ({'serial' if level == 1 else f'{level} parallel'}) ──")
-        print(f"     Running {len(tasks)} tasks with {level} workers...")
+        tasks = list(QUICK_TASKS)
+        log(f"  ── Concurrency={level} ({'serial' if level == 1 else f'{level} parallel'}) — {len(tasks)} tasks ──")
 
         batch = run_concurrent_batch(level, tasks)
         batch_results.append(batch)
 
-        print(f"     ✓ {batch['successes']}/{batch['tasks']} succeeded")
-        print(f"       Gen Tokens: {batch['total_gen_tokens']:,}  |  Wall: {batch['wall_time_s']:.1f}s  |  Compute: {batch['compute_time_s']:.1f}s")
-        print(f"       Throughput: {batch['throughput_tok_s']:.1f} gen tok/s  |  Avg per-task: {batch['avg_gen_tok_s']:.1f} tok/s")
-        print(f"       Speedup:   {batch['speedup_vs_serial']:.2f}x (compute/wall)")
+        log(f"     Pass: {batch['successes']}/{batch['tasks']}")
+        log(f"     GenTok: {batch['total_gen_tokens']:,}  Wall: {batch['wall_time_s']:.1f}s  Compute: {batch['compute_time_s']:.1f}s")
+        log(f"     Throughput: {batch['throughput_tok_s']:.1f} gen tok/s  AvgPerTask: {batch['avg_gen_tok_s']:.1f} tok/s")
+        log(f"     Speedup: {batch['speedup_vs_serial']:.2f}x (compute/wall)")
         if batch["per_model"]:
             for m, s in batch["per_model"].items():
-                print(f"         {m}: {s['count']} tasks, {s['gen_tokens']} tok, {s['avg_gen_tok_s']} tok/s")
+                log(f"       {m}: {s['count']} tasks, {s['gen_tokens']} tok, {s['avg_gen_tok_s']} tok/s")
         if batch["failures"] > 0:
-            print(f"       ✗ Failed: {batch['failures']} — {', '.join(batch['failed_models'])}")
-            for err in batch["error_details"][:3]:
-                print(f"         {err['model']}: {err['error'][:100]}")
-        print()
+            log(f"     FAIL: {batch['failures']} — {', '.join(batch['failed_models'])}")
+            for err in batch["error_details"][:2]:
+                log(f"       {err['model']}: {err['error'][:80]}")
+        log("")
 
     # Summary table
-    print("  ╔═════════════════════════════════════════════════════════════════════╗")
-    print("  ║   CONCURRENCY SCALING RESULTS                                      ║")
-    print("  ╚═════════════════════════════════════════════════════════════════════╝")
-    print()
-    print(f"  {'Level':>8s} {'Pass':>6s} {'GenTok':>8s} {'Wall(s)':>8s} {'Compute':>8s} {'GenTok/s':>10s} {'WallSpd':>8s} {'ComputeSpd':>11s}")
-    print(f"  {'─' * 8} {'─' * 6} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 10} {'─' * 8} {'─' * 11}")
+    log("  ╔═════════════════════════════════════════════════════════════════════╗")
+    log("  ║   CONCURRENCY SCALING RESULTS                                      ║")
+    log("  ╚═════════════════════════════════════════════════════════════════════╝")
+    log("")
+    log(f"  {'Level':>8s} {'Pass':>6s} {'GenTok':>8s} {'Wall':>7s} {'Compute':>8s} {'Tok/s':>8s} {'WallSpd':>8s} {'CmpSpd':>8s}")
+    log(f"  {'─' * 8} {'─' * 6} {'─' * 8} {'─' * 7} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 8}")
 
     serial_wall = batch_results[0]["wall_time_s"] if batch_results else 1
     for b in batch_results:
         label = "serial" if b["concurrency"] == 1 else f"{b['concurrency']}x par"
-        wall_speedup = round(serial_wall / b["wall_time_s"], 2) if b["wall_time_s"] > 0 else 0
-        print(
+        wall_spd = round(serial_wall / b["wall_time_s"], 2) if b["wall_time_s"] > 0 else 0
+        log(
             f"  {label:>8s} "
-            f"{b['successes']:>4d}/12 "
+            f"{b['successes']:>3d}/12 "
             f"{b['total_gen_tokens']:>8,} "
-            f"{b['wall_time_s']:>8.1f} "
-            f"{b['compute_time_s']:>8.1f} "
-            f"{b['throughput_tok_s']:>7.1f} t/s "
-            f"{wall_speedup:>7.2f}x "
-            f"{b['speedup_vs_serial']:>10.2f}x"
+            f"{b['wall_time_s']:>6.1f}s "
+            f"{b['compute_time_s']:>7.1f}s "
+            f"{b['throughput_tok_s']:>6.1f}t/s "
+            f"{wall_spd:>6.2f}x "
+            f"{b['speedup_vs_serial']:>6.2f}x"
         )
+    log("")
 
-    print()
-
-    # Token compression analysis
+    # Token efficiency analysis
     if len(batch_results) >= 2:
         serial = batch_results[0]
         best = max(batch_results, key=lambda b: b["throughput_tok_s"])
-        print("  ── TOKEN EFFICIENCY ANALYSIS ──")
-        print(f"     Serial baseline:      {serial['throughput_tok_s']:.1f} gen tok/s")
-        print(f"     Best concurrent:      {best['throughput_tok_s']:.1f} gen tok/s ({best['concurrency']}x parallel)")
+        log("  ── TOKEN EFFICIENCY ANALYSIS ──")
+        log(f"     Serial baseline:   {serial['throughput_tok_s']:.1f} gen tok/s")
+        log(f"     Best concurrent:   {best['throughput_tok_s']:.1f} gen tok/s ({best['concurrency']}x)")
         if serial["throughput_tok_s"] > 0:
-            improvement = (best["throughput_tok_s"] / serial["throughput_tok_s"] - 1) * 100
-            print(f"     Throughput gain:      +{improvement:.1f}%")
+            gain = (best["throughput_tok_s"] / serial["throughput_tok_s"] - 1) * 100
+            log(f"     Throughput gain:   +{gain:.1f}%")
         if serial["wall_time_s"] > 0 and best["wall_time_s"] > 0:
-            time_saved = serial["wall_time_s"] - best["wall_time_s"]
-            pct_saved = (time_saved / serial["wall_time_s"]) * 100
-            print(f"     Wall time saved:      {time_saved:.1f}s ({pct_saved:.0f}% reduction)")
-        total_tokens_all = sum(b["total_gen_tokens"] for b in batch_results)
-        total_wall_all = sum(b["wall_time_s"] for b in batch_results)
-        print(f"     Total generated:      {total_tokens_all:,} tokens in {total_wall_all:.1f}s")
-        print(f"     Cost:                 $0.00 (all local Ollama)")
-        print()
+            saved = serial["wall_time_s"] - best["wall_time_s"]
+            pct = (saved / serial["wall_time_s"]) * 100
+            log(f"     Wall time saved:   {saved:.1f}s ({pct:.0f}% reduction)")
+        tot_tok = sum(b["total_gen_tokens"] for b in batch_results)
+        tot_wall = sum(b["wall_time_s"] for b in batch_results)
+        log(f"     Total generated:   {tot_tok:,} tokens in {tot_wall:.1f}s")
+        log(f"     Cost:              $0.00 (all local)")
+        log("")
 
     # Save results
     out_file = Path(".slate_analytics/benchmark_concurrent_r4.json")
@@ -300,15 +294,13 @@ def main():
         "total_wall_time_s": sum(b["wall_time_s"] for b in batch_results),
     }
     out_file.write_text(json.dumps(save_data, indent=2), encoding="utf-8")
-    print(f"  Results saved to {out_file}")
+    log(f"  Saved: {out_file}")
 
-    # Grand totals
     grand_gen = sum(b["total_gen_tokens"] for b in batch_results)
     grand_wall = sum(b["wall_time_s"] for b in batch_results)
-    total_calls = sum(b["tasks"] for b in batch_results)
-    total_success = sum(b["successes"] for b in batch_results)
-    print(f"\n  GRAND TOTAL: {total_success}/{total_calls} calls  |  {grand_gen:,} gen tokens  |  {grand_wall:.1f}s  |  $0.00")
-    print()
+    total_ok = sum(b["successes"] for b in batch_results)
+    log(f"\n  TOTAL: {total_ok}/48 calls | {grand_gen:,} gen tokens | {grand_wall:.1f}s | $0.00")
+    log("")
 
 
 if __name__ == "__main__":

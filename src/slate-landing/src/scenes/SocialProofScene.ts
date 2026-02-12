@@ -1,5 +1,6 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create SocialProofScene — GitHub stats + community
 // Modified: 2026-02-11T23:26:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, spectrum progress
+// Modified: 2026-02-12T03:35:00-05:00 | Author: Gemini (Antigravity) | Change: Add parallax movement for consistent depth
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── SocialProofScene ─────────────────────────────────────────────────────
 // Spec 032 Section 4: "WHO USES IT" — Social proof + progress
@@ -10,6 +11,7 @@ import { aurora, sampleAurora, hslToHex, hexToCSS, FONTS, WEIGHT, FIFTH, ENGINEE
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
+import { ParallaxManager } from '../systems/ParallaxManager';
 
 interface GitHubData {
     stars: number;
@@ -20,6 +22,7 @@ interface GitHubData {
 
 export class SocialProofScene extends Scene {
     private elapsed = 0;
+    private parallax!: ParallaxManager;
 
     constructor() {
         super('SocialProofScene');
@@ -31,6 +34,7 @@ export class SocialProofScene extends Scene {
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
         AuroraSliderBridge.wire(this);
+        this.parallax = new ParallaxManager(this);
 
         // ── Section header ─────────────────────────────────────
         const label = this.add.text(cx, height * 0.04, 'BUILT IN THE OPEN', {
@@ -47,6 +51,7 @@ export class SocialProofScene extends Scene {
             color: aurora.getTextPrimary(),
             align: 'center',
         }).setOrigin(0.5).setAlpha(0);
+        this.parallax.register(heading, 0.02);
 
         // ── GitHub stats cards (fetched from API) ──────────────
         const statsY = height * 0.30;
@@ -168,6 +173,7 @@ export class SocialProofScene extends Scene {
 
     update(_time: number, delta: number): void {
         this.elapsed += delta / 1000;
+        this.parallax.update();
     }
 
     // ── GitHub API fetch ───────────────────────────────────────

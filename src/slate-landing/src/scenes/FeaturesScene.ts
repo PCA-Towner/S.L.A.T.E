@@ -1,5 +1,6 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create FeaturesScene — animated feature showcase
 // Modified: 2026-02-11T23:25:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, engineering labels
+// Modified: 2026-02-12T03:35:00-05:00 | Author: Gemini (Antigravity) | Change: Add parallax movement, lock theme consistency
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── FeaturesScene ─────────────────────────────────────────────────────────
 // Spec 032 Section 2: "WHAT IT DOES" — 5 feature glass cards with animation
@@ -10,9 +11,11 @@ import { aurora, hexToCSS, FONTS, WEIGHT, ENGINEERING, FIFTH } from '../systems/
 import { AuroraSliderBridge } from '../systems/AuroraSliderBridge';
 import { COMMERCIAL_CONFIG, DASHBOARD_CONFIG, MOTION, SDK_CONFIG } from '../config';
 import { GlassCardFactory } from '../ui/GlassCardFactory';
+import { ParallaxManager } from '../systems/ParallaxManager';
 
 export class FeaturesScene extends Scene {
     private elapsed = 0;
+    private parallax!: ParallaxManager;
 
     constructor() {
         super('FeaturesScene');
@@ -24,6 +27,7 @@ export class FeaturesScene extends Scene {
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
         AuroraSliderBridge.wire(this);
+        this.parallax = new ParallaxManager(this);
 
         // ── Section header ─────────────────────────────────────
         const headerLine = this.add.graphics();
@@ -45,6 +49,7 @@ export class FeaturesScene extends Scene {
             align: 'center',
             lineSpacing: 8,
         }).setOrigin(0.5).setAlpha(0);
+        this.parallax.register(heading, 0.02);
 
         // ── Feature cards (5 cards — Miller's Law) ─────────────
         const cardWidth = Math.min(280, (width - 100) / 5 - 16);
@@ -102,5 +107,6 @@ export class FeaturesScene extends Scene {
 
     update(_time: number, delta: number): void {
         this.elapsed += delta / 1000;
+        this.parallax.update();
     }
 }
