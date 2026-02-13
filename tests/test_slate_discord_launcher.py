@@ -2,6 +2,7 @@
 
 from unittest.mock import patch, Mock
 from slate.slate_discord_launcher import main, signal_handler, _running
+import unittest
 
 def test_signal_handler():
     # Test that _running is set to False when signal_handler is called

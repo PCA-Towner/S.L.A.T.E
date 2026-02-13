@@ -2,6 +2,7 @@ import pytest
 from datetime import timedelta, datetime
 from unittest.mock import patch
 from slate.slate_doc_maintainer import DocMaintainer, WORKSPACE_ROOT, STALENESS_THRESHOLD_DAYS
+import unittest
 
 @pytest.fixture
 def doc_maintainer():

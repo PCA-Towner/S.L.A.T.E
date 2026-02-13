@@ -218,7 +218,6 @@ class OllamaTarget:
     def _check_available(self) -> bool:
         """Check if Ollama is running."""
         try:
-            import urllib.request
             req = urllib.request.Request(f"{self.host}/api/tags", method="GET")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))

@@ -1,6 +1,7 @@
 # tests/test_subagent_dispatch.py
 
 import pytest
+import json
 from slate.subagent_dispatch import (
     dispatch_to_model,
     analyze_tasks,

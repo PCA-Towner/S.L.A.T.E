@@ -4,6 +4,7 @@
 import subprocess
 from unittest.mock import patch
 from slate.slate_k8s import run, detect_provider, NAMESPACE
+import unittest
 
 def test_namespace_is_slate():
     """NAMESPACE constant should be 'slate'."""

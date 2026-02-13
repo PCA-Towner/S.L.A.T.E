@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import unittest
 # Modified: 2026-02-12T08:30:00Z | Author: COPILOT | Change: Complete rewrite — fix dead import, mock all HTTP calls
 # NOTE: All AIs modifying this file must add a dated comment.
 """Tests for slate/benchmark_orchestration_proof.py — 5-pattern orchestration proof."""

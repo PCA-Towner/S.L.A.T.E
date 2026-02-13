@@ -118,8 +118,6 @@ TOPIC_PROMPTS = {
 
 def _call_ollama(prompt: str, model: str = "slate-fast", timeout: int = 30) -> str:
     """Call Ollama via HTTP API (no curl — uses urllib)."""
-    import urllib.request
-    import urllib.error
 
     url = "http://127.0.0.1:11434/api/generate"
     payload = json.dumps({

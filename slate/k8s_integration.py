@@ -17,7 +17,6 @@ Features:
 - Environment-aware configuration
 
 Usage:
-    from slate.k8s_integration import get_k8s_integration, SlateK8sIntegration
 
     k8s = get_k8s_integration()
     if k8s.is_k8s_environment():
@@ -30,8 +29,6 @@ import json
 import logging
 import os
 import subprocess
-import urllib.request
-import urllib.error
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path

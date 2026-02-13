@@ -1,5 +1,6 @@
 # Modified: 2026-02-13T12:00:00Z | Author: COPILOT | Change: Rewrite tests — mock all HTTP calls to prevent hanging on Windows
 """Tests for slate_mermaid module — detect_system_state and diagram generation."""
+import unittest
 
 from unittest.mock import patch, MagicMock
 import json

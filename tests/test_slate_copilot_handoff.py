@@ -24,6 +24,7 @@ from unittest.mock import patch
 
 import pytest
 
+import unittest
 from slate.slate_copilot_handoff import (
     EMHLHandoff,
     HandoffContext,

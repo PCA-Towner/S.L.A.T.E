@@ -4,7 +4,6 @@
 # Other AIs: include your own timestamp when modifying this file.
 """
 SLATE Firestore Sync
-logger = logging.getLogger(__name__)
 
 ======================
 Optional cross-device state synchronization using Firebase Firestore (free tier).
@@ -20,7 +19,6 @@ Requirements:
     pip install firebase-admin
 
 Usage:
-    from slate.slate_firestore_sync import FirestoreSync
     sync = FirestoreSync()
     if sync.available:
         sync.push_tasks()

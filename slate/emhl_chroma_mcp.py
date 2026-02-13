@@ -44,7 +44,6 @@ Rot Mitigation Strategy (from Chroma Research 2025):
     5. Generative benchmarking: periodic sim_score validation
 
 Usage:
-    from slate.emhl_chroma_mcp import EMHLChromaMemory
     mem = EMHLChromaMemory()
     mem.store_episode(domain, handoff_id, content, conf_score, agent, stage)
     results = mem.retrieve(query, domain, min_conf=0.5, k=5)

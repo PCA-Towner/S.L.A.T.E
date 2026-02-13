@@ -18,6 +18,7 @@ import importlib
 import json
 import sys
 from pathlib import Path
+import subprocess
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 PYTHON = WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe"

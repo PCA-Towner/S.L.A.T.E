@@ -122,22 +122,23 @@ FALLBACK_DIALOGUES = {
     ],
 }
 
+# Modified: 2026-02-15T05:00:00Z | Author: COPILOT | Change: Fix implicit string concat — use explicit concatenation
 FALLBACK_NARRATIONS = [
-    ("The corridor stretches before you, blueprint-grid tiles humming with ancient energy. "
-     "Copper pipes line the walls, condensation catching the torchlight like Turner's mist."),
-    ("Gears grind overhead as you step into a vaulted chamber. Da Vinci's sketches "
-     "could not have imagined mechanisms this vast, this alive."),
-    ("The air thickens with the scent of sulfur and oil. Somewhere deep below, "
-     "something exhales, and the walls shudder."),
+    "The corridor stretches before you, blueprint-grid tiles humming with ancient energy. "
+    "Copper pipes line the walls, condensation catching the torchlight like Turner's mist.",
+    "Gears grind overhead as you step into a vaulted chamber. Da Vinci's sketches "
+    "could not have imagined mechanisms this vast, this alive.",
+    "The air thickens with the scent of sulfur and oil. Somewhere deep below, "
+    "something exhales, and the walls shudder.",
 ]
 
 FALLBACK_DEATHS = [
-    ("The mechanism claimed another. Your body joins the gears, "
-     "another component in the endless turning. The timeline resets."),
-    ("Fire and iron. The old recipe for endings. Your story dissolves "
-     "into the vault's memory, a footnote in the dragon's long vigil."),
-    ("The alchemist's warning echoes in the silence that follows: "
-     "every reaction has a price. Yours was paid in full."),
+    "The mechanism claimed another. Your body joins the gears, "
+    "another component in the endless turning. The timeline resets.",
+    "Fire and iron. The old recipe for endings. Your story dissolves "
+    "into the vault's memory, a footnote in the dragon's long vigil.",
+    "The alchemist's warning echoes in the silence that follows: "
+    "every reaction has a price. Yours was paid in full.",
 ]
 
 # ─── Engine ───────────────────────────────────────────────────────────────────

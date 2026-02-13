@@ -4,6 +4,7 @@
 import pytest
 from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
+import unittest
 from slate.slate_token_system import (
     TokenType, DEFAULT_TTL, TOKEN_PREFIXES, AGENTS, SERVICES,
     Token, SlateTokenSystem, TokenScope,

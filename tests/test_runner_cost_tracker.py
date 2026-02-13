@@ -6,6 +6,8 @@ runner type detection, and savings analysis.
 
 from unittest.mock import patch
 
+import pytest
+import unittest
 from slate.runner_cost_tracker import (
     RUNNER_COSTS,
     DEFAULT_DATA,

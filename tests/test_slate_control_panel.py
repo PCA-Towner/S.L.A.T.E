@@ -3,6 +3,8 @@
 
 import pytest
 from unittest.mock import patch, MagicMock
+import sys
+import unittest
 from slate.slate_control_panel import (
     ActionState,
     ControlAction,

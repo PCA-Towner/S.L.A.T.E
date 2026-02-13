@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Modified: 2026-02-08T07:25:00Z | Author: COPILOT | Change: Create stability module tests — retry, circuit breaker, health monitor, resource guard
 """Tests for slate.stability module."""
+import unittest
 
 import time
 import pytest

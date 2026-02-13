@@ -22,7 +22,6 @@ Parameters:
   θ (THETA)  = 0.7   — accuracy threshold
 
 Usage:
-    from slate.emmht_rl_feedback import RLFeedbackEngine
     engine = RLFeedbackEngine()
     result = engine.update("cold-start", accuracy=0.85, alloc_steps=5)
     convergence = engine.check_convergence("cold-start")

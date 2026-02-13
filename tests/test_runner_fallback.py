@@ -7,6 +7,7 @@ mode switching.
 import json
 from unittest.mock import patch
 
+import unittest
 from slate.runner_fallback import (
     DEFAULT_CONFIG,
     load_config,

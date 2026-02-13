@@ -15,7 +15,6 @@ import logging
 import json
 import sys
 import subprocess
-import urllib.request
 import webbrowser
 import base64
 import zlib

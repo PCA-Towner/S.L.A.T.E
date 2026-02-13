@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+import sys
 
 # Ensure workspace root is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -255,7 +256,6 @@ class GrokHeavySlateProcedure:
             return self._ollama_available
 
         try:
-            import urllib.request
             req = urllib.request.Request(f"{OLLAMA_HOST}/api/tags", method="GET")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))

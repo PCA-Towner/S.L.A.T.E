@@ -3,6 +3,7 @@
 import pytest
 from slate.docker_watchdog import is_docker_running, start_docker_desktop, get_ctr_status
 from unittest.mock import patch
+import unittest
 
 def test_is_docker_running():
     # Mock the subprocess.run to simulate Docker daemon being responsive

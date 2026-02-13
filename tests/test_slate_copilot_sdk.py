@@ -8,6 +8,7 @@ and configuration generation without requiring live Copilot CLI.
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
+import unittest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -15,7 +16,6 @@ class TestSlateCopilotSdkImport:
     """Test module imports correctly."""
 
     def test_import_module(self):
-        import slate.slate_copilot_sdk
         assert hasattr(slate.slate_copilot_sdk, 'create_slate_tools')
         assert hasattr(slate.slate_copilot_sdk, 'SlateCopilotPlugin')
         assert hasattr(slate.slate_copilot_sdk, 'create_session_hooks')

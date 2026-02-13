@@ -5,7 +5,6 @@ SLATE Discord Webhook Notification Engine
 
 Spec-027 §1 — Webhook Notification Engine
 
-logger = logging.getLogger(__name__)
 
 Lightweight module that posts branded Discord embeds via webhook URLs.
 No discord.py required — uses aiohttp for async delivery with fallback
@@ -26,8 +25,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
-import urllib.error
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path

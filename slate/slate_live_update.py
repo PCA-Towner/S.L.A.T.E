@@ -39,6 +39,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+import json
+import time
 
 # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Initial live update implementation
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
@@ -131,7 +133,6 @@ class LiveUpdateManager:
 
         # Ollama models
         try:
-            import urllib.request
             req = urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=5)
             data = json.loads(req.read())
             snapshot["ollama_models"] = [m["name"] for m in data.get("models", [])]

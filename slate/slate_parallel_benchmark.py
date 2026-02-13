@@ -13,9 +13,7 @@ import time
 import json
 import logging
 import argparse
-import concurrent.futures
 import statistics
-import urllib.request
 from typing import List, Dict
 from slate.slate_gpu_manager import GPUManager
 

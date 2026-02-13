@@ -16,7 +16,6 @@ Features:
 - ChromaDB integration for vector storage
 
 Usage:
-    from slate_core.memory import ConstitutionMemory, get_constitution
 
     # Get constitution
     constitution = get_constitution()
@@ -33,6 +32,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import threading
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 CONSTITUTION_PATH = WORKSPACE_ROOT / ".specify" / "memory" / "constitution.md"

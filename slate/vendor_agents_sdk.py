@@ -16,7 +16,6 @@ Solution:
     sys.modules, import SDK classes, then restore everything.
 
 Usage:
-    from slate.vendor_agents_sdk import (
         Agent, function_tool, FunctionTool,
         InputGuardrail, OutputGuardrail,
         Runner, Handoff, handoff as handoff_factory,

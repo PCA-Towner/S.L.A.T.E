@@ -5,6 +5,7 @@ Tests for slate/slate_ai_scheduler.py — AI task scheduler
 
 import pytest
 from unittest.mock import MagicMock, patch
+import unittest
 
 try:
     from slate.slate_ai_scheduler import (

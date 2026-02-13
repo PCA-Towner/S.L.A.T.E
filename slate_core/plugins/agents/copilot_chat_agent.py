@@ -180,7 +180,7 @@ class CopilotChatAgent(AgentBase):
         try:
             self._enqueue_bridge_task(bridge_task)
         except Exception as e:
-            return {"success": False, "error": f"Bridge queue write failed: {e}"}
+            return {"success": False, "error": "Internal server error"}
 
         # Poll for result (with timeout)
         start = time.time()

@@ -5,6 +5,7 @@ Tests for slate/release.py — Release management
 
 import pytest
 from unittest.mock import MagicMock, patch
+import unittest
 
 try:
     from slate.release import (

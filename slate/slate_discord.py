@@ -4,7 +4,6 @@ SLATE Discord Integration
 ===========================
 
 Provides Discord webhook-based notifications and slash command stubs for
-logger = logging.getLogger(__name__)
 
 SLATE system events. Uses webhook URLs (no bot token required) for
 zero-dependency notification delivery.
@@ -34,12 +33,11 @@ Bot Mode (future):
 import json
 import os
 import time
-import urllib.request
-import urllib.error
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+import logging
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 CONFIG_DIR = WORKSPACE_ROOT / ".slate_identity"

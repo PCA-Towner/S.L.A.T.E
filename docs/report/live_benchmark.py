@@ -17,7 +17,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -82,7 +81,7 @@ def get_gpu_info():
                 })
         return gpus
     except Exception as e:
-        return [{"error": str(e)}]
+        return [{"error": "Internal server error"}]
 
 
 def get_loaded_models():
@@ -100,7 +99,7 @@ def get_loaded_models():
             })
         return models
     except Exception as e:
-        return [{"error": str(e)}]
+        return [{"error": "Internal server error"}]
 
 
 def benchmark_inference(model, prompt, max_tokens=50):
@@ -143,7 +142,7 @@ def benchmark_inference(model, prompt, max_tokens=50):
             "error": None
         }
     except Exception as e:
-        return {"model": model, "error": str(e)}
+        return {"model": model, "error": "Internal server error"}
 
 
 def get_system_resources():
@@ -165,7 +164,7 @@ def get_system_resources():
             "ollama_processes": ollama_procs,
         }
     except Exception as e:
-        return {"error": str(e)}
+        return {"error": "Internal server error"}
 
 
 def main():
@@ -190,7 +189,7 @@ def main():
         except BenchmarkSafetyError as e:
             print(f"  [SAFETY] ⛔ Cannot benchmark: {e}")
             print(f"  Exiting safely — no risk to system.")
-            return {"error": str(e), "aborted": True}
+            return {"error": "Internal server error", "aborted": True}
     else:
         print("[0/5] Safety module not available — running unprotected")
 

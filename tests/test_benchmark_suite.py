@@ -1,3 +1,4 @@
+import unittest
 # Modified: 2026-02-11T00:00:00Z | Author: GPU (slate-fast) + Claude Opus 4.6
 # Change: GPU-generated skeleton, fixed by Claude (wrong imports, truncated)
 """Tests for slate/benchmark_suite.py — GPU-generated skeleton."""

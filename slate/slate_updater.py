@@ -4,7 +4,6 @@
 SLATE Updater — Upstream Update System
 ========================================
 Pulls updates from the upstream SLATE repository, handles merge conflicts,
-logger = logging.getLogger(__name__)
 
 re-validates the ecosystem, updates Docker images, and syncs K8s configs.
 
@@ -45,6 +44,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import logging
 
 # Modified: 2026-02-09T23:00:00Z | Author: COPILOT | Change: Initial updater module
 

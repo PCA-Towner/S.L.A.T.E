@@ -5,7 +5,6 @@ SLATE GPU Performance Analysis & Optimization Suite
 # Modified: 2026-02-10T23:10:00-05:00 | Author: Gemini (Antigravity)
 # Other AIs: When modifying, add a comment with date, time, and your AI marker.
 
-logger = logging.getLogger(__name__)
 
 Comprehensive performance analysis that tests EVERY tunable parameter
 to find the absolute maximum tok/s for the current hardware.
@@ -27,9 +26,9 @@ Hardware: 2x RTX 5070 Ti (16GB each, 504 GB/s bandwidth each)
 import logging
 import subprocess
 import time
-import urllib.request
 from datetime import datetime
 from pathlib import Path
+import json
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 WORKSPACE = Path(__file__).parent.parent

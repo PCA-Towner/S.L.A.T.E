@@ -21,8 +21,6 @@ import json
 import time
 import sys
 import subprocess
-import urllib.request
-import urllib.error
 from pathlib import Path
 from datetime import datetime
 

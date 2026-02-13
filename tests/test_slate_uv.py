@@ -4,6 +4,7 @@
 
 from unittest.mock import patch
 from pathlib import Path
+import unittest
 from slate.slate_uv import (
     get_uv_version,
     get_lock_package_count,

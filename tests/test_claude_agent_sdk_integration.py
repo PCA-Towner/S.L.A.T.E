@@ -10,6 +10,8 @@ from unittest.mock import patch
 from pathlib import Path
 import sys
 import asyncio
+import logging
+import unittest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -17,7 +19,6 @@ class TestClaudeAgentSdkImport:
     """Test module imports correctly."""
 
     def test_import_module(self):
-        import slate.claude_agent_sdk_integration
         assert hasattr(slate.claude_agent_sdk_integration, 'create_slate_tools')
         assert hasattr(slate.claude_agent_sdk_integration, 'SlateHooks')
         assert hasattr(slate.claude_agent_sdk_integration, 'create_slate_hooks')

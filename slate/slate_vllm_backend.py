@@ -349,7 +349,6 @@ class VLLMBackend:
     def is_running(self) -> bool:
         """Check if vLLM server is responding."""
         try:
-            import urllib.request
             req = urllib.request.Request(
                 f"{VLLM_API_URL}/health",
                 method="GET"

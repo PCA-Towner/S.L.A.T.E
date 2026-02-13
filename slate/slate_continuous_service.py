@@ -143,7 +143,6 @@ class SlateContinuousService:
 
     def _check_ollama(self) -> bool:
         """Check Ollama is running and models are available."""
-        import urllib.request
         try:
             req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=5)
             data = json.loads(req.read().decode())

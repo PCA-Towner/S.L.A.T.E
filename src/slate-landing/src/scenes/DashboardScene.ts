@@ -116,7 +116,7 @@ export class DashboardScene extends Scene {
         // Sub-status line showcasing the triad
         this.add.text(30, headerY + 32, 'HARDWARE: ONLINE  |  SOFTWARE: ONLINE  |  TOKENWARE: ACTIVE', {
             fontFamily: FONTS.MONO, fontSize: '10px',
-            color: aurora.getBrandColors('slate').accent, letterSpacing: 1,
+            color: hexToCSS(aurora.getBrandColors('slate').accent), letterSpacing: 1,
         }).setAlpha(0.8);
 
         const greenColor = hslToHex(sampleAurora(0.33));

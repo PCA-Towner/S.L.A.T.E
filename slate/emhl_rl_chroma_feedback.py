@@ -30,7 +30,6 @@ MCP Tools Exposed:
     emhl_rl_convergence      — Check convergence for a domain
 
 Usage:
-    from slate.emhl_rl_chroma_feedback import EMHLRLChromaFeedback
     fb = EMHLRLChromaFeedback()
     result = fb.update("cold-start", handoff_id="run_001",
                        accuracy=0.92, was_correct=True)

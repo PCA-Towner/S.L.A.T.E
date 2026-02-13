@@ -4,7 +4,6 @@ SLATE ML Orchestrator - Local GPU Inference Management
 ======================================================
 # Modified: 2026-07-12T02:55:00Z | Author: COPILOT | Change: Wire AI tracing into inference pipeline
 
-logger = logging.getLogger(__name__)
 
 Manages local ML inference using Ollama and PyTorch on dual GPUs.
 Provides model routing, embedding indexing, and inference APIs for
@@ -32,7 +31,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 

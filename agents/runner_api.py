@@ -14,8 +14,6 @@ import logging
 import json
 import subprocess
 import sys
-import urllib.request
-import urllib.error
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional

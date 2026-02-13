@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 from slate.slate_forge import read_forge, append_forge, forge_status
+import unittest
 
 def test_read_forge_no_args():
     """Test reading FORGE.md without arguments."""

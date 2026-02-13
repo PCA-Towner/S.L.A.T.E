@@ -179,7 +179,6 @@ class TestEpsilonAgent:
 
     def test_generate_capacity_spec(self, tmp_path):
         # Arrange
-        import slate_core.plugins.agents.epsilon_agent as eps_mod
         original = eps_mod.SPECS_DIR
         eps_mod.SPECS_DIR = tmp_path
 
@@ -217,7 +216,6 @@ class TestZetaAgent:
 
     def test_save_benchmark(self, tmp_path):
         # Arrange
-        import slate_core.plugins.agents.zeta_agent as zeta_mod
         original = zeta_mod.BENCH_DIR
         zeta_mod.BENCH_DIR = tmp_path
 

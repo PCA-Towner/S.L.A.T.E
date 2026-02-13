@@ -4,7 +4,6 @@ SLATE Unified Autonomous Loop
 ==============================
 # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: Initial implementation
 
-logger = logging.getLogger(__name__)
 
 Adaptive autonomous agent that discovers, routes, and executes tasks
 using local GPU inference. Pulls from KANBAN, tech tree, and codebase
@@ -483,7 +482,6 @@ class UnifiedAutonomousLoop:
                 return []
 
             # Fetch issues with 'autonomous' or 'slate-task' labels
-            import urllib.request
             api_url = (
                 "https://api.github.com/repos/SynchronizedLivingArchitecture/S.L.A.T.E",
                 "/issues?state=open&labels=autonomous&per_page=10"

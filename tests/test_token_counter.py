@@ -5,6 +5,7 @@
 
 from slate.token_counter import TokenCounter, InferenceEvent, ThroughputReport, LifetimeStats
 from datetime import datetime, timezone, timedelta
+import pytest
 
 @pytest.fixture
 def counter(tmp_path):

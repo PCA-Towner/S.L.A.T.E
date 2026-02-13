@@ -11,6 +11,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
+import subprocess
+import unittest
 from slate.slate_service_watchdog import (
     DASHBOARD_PORT,
     DASHBOARD_URL,

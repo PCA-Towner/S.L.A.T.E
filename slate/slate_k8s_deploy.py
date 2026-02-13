@@ -499,7 +499,6 @@ def cmd_port_forward(background: bool = False):
 
 def _verify_port_forward_health(processes: list):
     """Quick health check on port-forwarded services."""
-    import urllib.request
     ok_count = 0
     for name, proc, lport in processes:
         if proc.poll() is not None:

@@ -2,6 +2,7 @@
 
 import pytest
 from slate.slate_stress_benchmark import GPUMonitor
+import unittest
 
 @pytest.fixture
 def mock_client():

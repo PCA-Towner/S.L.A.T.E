@@ -5,6 +5,7 @@ Tests for slate/vendor_integration.py — Unified vendor SDK integration
 
 import pytest
 from unittest.mock import patch
+import unittest
 
 try:
     from slate.vendor_integration import (

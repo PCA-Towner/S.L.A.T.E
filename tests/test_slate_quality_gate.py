@@ -2,6 +2,8 @@
 
 from unittest.mock import patch, MagicMock
 from slate.slate_quality_gate import get_github_token, github_api_get
+import os
+import unittest
 
 def test_get_github_token_with_git_credential_manager():
     with patch("subprocess.run") as mock_run:

@@ -4,7 +4,6 @@
 SLATE Codebase Honesty Audit
 =============================
 Measures actual codebase composition with zero sugar coating.
-logger = logging.getLogger(__name__)
 
 Detects instruction duplication, boilerplate ratios, effective logic lines,
 test quality, and produces a corrected productivity multiplier.

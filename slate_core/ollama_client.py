@@ -4,7 +4,6 @@ Shared Ollama Client for SLATE
 Single canonical Ollama API client used by all SLATE modules.
 
 Replaces 4 independent OllamaClient implementations that were in:
-logger = logging.getLogger(__name__)
 
 - slate/ml_orchestrator.py
 - slate/slate_ai_orchestrator.py
@@ -12,7 +11,6 @@ logger = logging.getLogger(__name__)
 - slate/slate_workflow_hub.py
 
 Usage:
-    from slate_core.ollama_client import OllamaClient
 
     client = OllamaClient()
     if client.is_running():
@@ -21,7 +19,6 @@ Usage:
 """
 
 import json
-import urllib.request
 from typing import Optional
 
 OLLAMA_DEFAULT_URL = "http://127.0.0.1:11434"

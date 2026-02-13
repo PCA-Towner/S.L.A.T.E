@@ -5,6 +5,8 @@ Tests for slate/slate_ai_tracing.py — inference tracing, metrics, export.
 
 from unittest.mock import patch, MagicMock
 
+import subprocess
+import unittest
 from slate.slate_ai_tracing import (
     InferenceTrace,
     ModelMetrics,

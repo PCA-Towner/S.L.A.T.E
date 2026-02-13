@@ -36,6 +36,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
+import sys
 
 # Ensure vendor SDK is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()

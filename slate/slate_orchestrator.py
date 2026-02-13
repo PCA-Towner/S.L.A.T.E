@@ -335,7 +335,6 @@ class SlateOrchestrator:
             def _broadcast_sync(message: dict):
                 """Synchronous wrapper for WebSocket broadcast."""
                 try:
-                    import urllib.request
                     data = json.dumps(message).encode('utf-8')
                     req = urllib.request.Request(
                         'http://127.0.0.1:8080/api/watcher-event',
@@ -675,7 +674,6 @@ class SlateOrchestrator:
             result["dashboard"]["running"] = True
         else:
             try:
-                import http.client
                 conn = http.client.HTTPConnection("127.0.0.1", 8080, timeout=3)
                 conn.request("GET", "/health")
                 resp = conn.getresponse()
@@ -756,7 +754,6 @@ class SlateOrchestrator:
         
         # Check Arxiv/Science availability
         try:
-            import slate.slate_arxiv
             result["science"] = {"available": True, "mode": "arxiv-public"}
         except ImportError:
             result["science"] = {"available": False}

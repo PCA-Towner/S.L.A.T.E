@@ -6,6 +6,7 @@ import pytest
 import json
 from unittest.mock import patch
 from slate.slate_brand import SLATEBrand, BrandAsset, TokenValidation, BrandReport, ANSI
+import unittest
 
 
 # ── Existing tests ────────────────────────────────────────────────────

@@ -22,8 +22,6 @@ Data is persisted to: .slate_analytics/token_ledger.jsonl
   (append-only, one JSON line per inference call)
 
 Usage:
-import logging
-    from slate.token_counter import TokenCounter
 
     counter = TokenCounter()
     counter.record(InferenceEvent(...))
@@ -47,6 +45,7 @@ from datetime import datetime, timezone, timedelta, date
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Dict, Any, Deque
+import logging
 
 # ──────────────────────────────────────────────────────────
 # Configuration

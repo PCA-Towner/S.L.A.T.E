@@ -5,13 +5,13 @@ Tests focus on handler factories, SERVICES mapping, and CLI parsing
 without starting real HTTP servers.
 """
 
-import http.server
 import json
 import io
 import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
+import unittest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -20,7 +20,6 @@ class TestK8sEntrypointsImport:
     """Test that the module imports correctly."""
 
     def test_import_module(self):
-        import slate.k8s_entrypoints
         assert hasattr(slate.k8s_entrypoints, 'SERVICES')
         assert hasattr(slate.k8s_entrypoints, 'main')
 

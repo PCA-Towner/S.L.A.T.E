@@ -7,7 +7,6 @@ Kernel-style modular agent system with runtime registration,
 hot-load/unload, health checks, and dependency tracking.
 
 Usage:
-    from slate_core.plugins import AgentRegistry, get_agent_registry
 
     registry = get_agent_registry()
     registry.discover_agents()          # Auto-scan slate_core/plugins/agents/

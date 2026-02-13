@@ -16,8 +16,6 @@ Features:
 - Ollama model placement
 
 Usage:
-import logging
-    from slate_core.gpu_scheduler import GPUScheduler, get_available_gpu
 
     # Get best available GPU
     gpu_id = get_available_gpu()
@@ -36,6 +34,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import logging
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 
@@ -90,8 +89,8 @@ class GPUScheduler:
             result = subprocess.run(
                 [
                     "nvidia-smi",
-                    "--query-gpu=index,name,memory.total,memory.used,memory.free,",
-                    "utilization.gpu,temperature.gpu,compute_cap",
+                    # Modified: 2026-02-15T05:00:00Z | Author: COPILOT | Change: Fix implicit string concat — join query args into single string
+                    "--query-gpu=index,name,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu,compute_cap",
                     "--format=csv,noheader,nounits"
                 ],
                 capture_output=True, text=True, timeout=10

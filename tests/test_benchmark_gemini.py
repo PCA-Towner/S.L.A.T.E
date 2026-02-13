@@ -2,6 +2,7 @@
 # Modified: 2026-02-12T08:40:00Z | Author: COPILOT | Change: Complete rewrite — mock all HTTP calls, test actual return format
 # NOTE: All AIs modifying this file must add a dated comment.
 """Tests for slate/benchmark_gemini.py — Gemini vs Ollama benchmark suite."""
+import unittest
 
 import json
 from unittest.mock import patch, MagicMock

@@ -20,8 +20,6 @@ The scheduler respects user choice: if energy config is disabled or
 not configured, all operations run immediately (no scheduling).
 
 Usage:
-import logging
-    from slate.energy_scheduler import EnergyScheduler
 
     scheduler = EnergyScheduler()
     decision = scheduler.should_execute("nightly_ci")
@@ -45,6 +43,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Tuple
 from enum import Enum
+import logging
 
 # ──────────────────────────────────────────────────────────
 # Configuration

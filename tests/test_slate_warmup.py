@@ -7,6 +7,7 @@ PRELOAD_MODELS config, OLLAMA_ENV_CONFIG constants.
 import json
 from unittest.mock import patch
 
+import unittest
 from slate.slate_warmup import (
     SlateWarmup,
     PRELOAD_MODELS,

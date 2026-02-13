@@ -4,7 +4,6 @@
 SLATE AI Orchestrator
 ======================
 Central orchestrator for all local AI operations across SLATE.
-logger = logging.getLogger(__name__)
 
 Manages Ollama models, training schedules, and AI-powered automation.
 
@@ -23,13 +22,16 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
+import logging
+import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-import hashlib
 
+import sys
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 

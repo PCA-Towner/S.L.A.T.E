@@ -3,6 +3,8 @@
 
 import pytest
 from unittest.mock import patch
+import subprocess
+import unittest
 from slate.k8s_integration import (
     ServiceStatus,
     ServiceHealth,

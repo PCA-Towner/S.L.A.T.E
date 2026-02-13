@@ -7,7 +7,9 @@ Tests focus on logic paths without requiring a live cluster.
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
+import pytest
 
+import unittest
 # Add workspace root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -15,7 +17,6 @@ class TestK8sDeployImport:
     """Test that the module can be imported."""
 
     def test_import_module(self):
-        import slate.slate_k8s_deploy
         assert hasattr(slate.slate_k8s_deploy, 'check_prerequisites')
         assert hasattr(slate.slate_k8s_deploy, 'cmd_status')
         assert hasattr(slate.slate_k8s_deploy, 'cmd_health')

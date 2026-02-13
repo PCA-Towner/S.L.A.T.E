@@ -95,11 +95,12 @@ export class FeaturesScene extends Scene {
         }).setOrigin(0.5).setAlpha(0);
 
         // ── Bottom tagline ─────────────────────────────────────
-        const tagline = this.add.text(cx, height * 0.88, 'All three SDKs. One unified system. Zero cloud costs.', {
+        const tagline = this.add.text(cx, height * 0.88, 'HARDWARE · SOFTWARE · TOKENWARE\nOne unified system. Zero cloud costs.', {
             fontFamily: FONTS.BODY,
             fontSize: '14px',
             color: aurora.getTextSecondary(),
             align: 'center',
+            lineSpacing: 6,
         }).setOrigin(0.5).setAlpha(0);
 
         // ── Animations ─────────────────────────────────────────

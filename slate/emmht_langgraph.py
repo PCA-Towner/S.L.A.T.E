@@ -27,7 +27,6 @@ Hypotheses tested (from science-hypothesis-gen):
   HYP-004: Conditional edges improve routing accuracy (target: ≥15%)
 
 Usage:
-    from slate.emmht_langgraph import EMMHTGraph
     graph = EMMHTGraph()
     result = graph.run_pipeline("cold-start-optimization")
 

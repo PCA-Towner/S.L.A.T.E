@@ -3,6 +3,8 @@
 # Change: Full rewrite — real functional tests for benchmark infrastructure
 #   validates suite runner, baseline storage, regression detection, MCP integration
 """Tests for slate/slate_benchmark.py — functional validation of benchmark infrastructure."""
+import json
+import unittest
 
 import sys
 from pathlib import Path
@@ -299,7 +301,6 @@ class TestCLI:
 
 class TestModuleIntegrity:
     def test_module_imports(self):
-        import slate.slate_benchmark
         assert hasattr(slate.slate_benchmark, "run_suite")
         assert hasattr(slate.slate_benchmark, "save_baseline")
         assert hasattr(slate.slate_benchmark, "detect_regressions")

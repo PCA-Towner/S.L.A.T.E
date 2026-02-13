@@ -1,5 +1,6 @@
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_multi_runner.py
 """Tests for slate/slate_multi_runner.py — Multi-runner parallel coordination."""
+import unittest
 
 from unittest.mock import patch, MagicMock
 

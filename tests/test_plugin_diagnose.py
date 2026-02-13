@@ -3,6 +3,7 @@
 
 from pathlib import Path
 from slate.plugin_diagnose import find_plugin_root, check_python, check_plugin_structure, check_commands, check_skills
+import pytest
 
 def test_find_plugin_root():
     root = find_plugin_root()

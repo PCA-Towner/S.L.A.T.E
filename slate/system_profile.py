@@ -23,6 +23,7 @@ import subprocess
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
+import sys
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 PROFILE_DIR = WORKSPACE_ROOT / ".slate_config"

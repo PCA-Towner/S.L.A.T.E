@@ -42,6 +42,7 @@ Usage:
 import argparse
 import json
 import logging
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -116,7 +117,6 @@ def _run(cmd: List[str], timeout: int = 30, cwd: Optional[str] = None) -> subpro
 def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool, int, str]:
     """Check HTTP endpoint health. Returns (ok, status_code, body_snippet)."""
     try:
-        import http.client
         conn = http.client.HTTPConnection(host, port, timeout=timeout)
         conn.request("GET", path)
         resp = conn.getresponse()

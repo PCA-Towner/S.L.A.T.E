@@ -7,6 +7,8 @@ SLA compliance, failover chains, production readiness.
 import json
 from unittest.mock import patch, MagicMock
 
+import subprocess
+import unittest
 from slate.slate_ai_production import (
     SLA_TARGETS,
     FAILOVER_CHAINS,

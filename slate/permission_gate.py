@@ -17,8 +17,6 @@ The gate checks:
 5. Budget limits (token/API call quotas)
 
 Usage:
-import logging
-    from slate.permission_gate import PermissionGate, PermissionResult
 
     gate = PermissionGate()
     result = gate.check("antigravity", "write", "slate/new_module.py")
@@ -38,6 +36,7 @@ from enum import Enum
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+import logging
 
 # Workspace root detection
 WORKSPACE_ROOT = Path(os.environ.get("SLATE_WORKSPACE", Path(__file__).parent.parent))

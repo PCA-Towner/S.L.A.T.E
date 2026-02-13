@@ -18,6 +18,7 @@ All button callbacks go through the security gate and respect rate limits.
 Interactions are logged to the ML pipeline for analysis and model improvement.
 """
 
+import discord
 import json
 import logging
 import time

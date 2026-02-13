@@ -18,6 +18,7 @@ Usage:
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 
 WORKSPACE = Path(__file__).resolve().parent.parent
 FORGE_PATH = WORKSPACE / 'FORGE.md'

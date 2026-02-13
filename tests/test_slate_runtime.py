@@ -6,6 +6,7 @@ check_integration helper.
 
 from unittest.mock import patch
 
+import unittest
 from slate.slate_runtime import (
     check_integration,
     check_python,

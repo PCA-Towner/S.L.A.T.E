@@ -19,7 +19,6 @@ Features:
 - Thread-safe access
 
 Usage:
-    from slate.instruction_loader import get_instruction_loader
 
     loader = get_instruction_loader()
 

@@ -11,6 +11,7 @@ from unittest.mock import patch, MagicMock
 
 
 from slate.subagent_router import SubagentRouter
+import unittest
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

@@ -4,7 +4,6 @@
 """
 SLATE One-Shot Hardware-Aware Benchmark
 ========================================
-logger = logging.getLogger(__name__)
 
 Spec 040: Every phase does REAL work. Any success = a win.
 
@@ -262,7 +261,6 @@ def phase3_dual_gpu_spread() -> PhaseResult:
     """Phase 3: Test both GPUs active simultaneously."""
     t0 = time.perf_counter()
     try:
-        import concurrent.futures
 
         client = OllamaClient()
         snapshot_gpu_vram()

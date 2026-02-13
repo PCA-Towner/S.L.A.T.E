@@ -4,7 +4,6 @@
 
 Rules:
 - Read ONLY the test file (NOT the example solution)
-logger = logging.getLogger(__name__)
 
 - Generate the solution
 - Run the test

@@ -9,6 +9,8 @@ and model selection WITHOUT requiring a live Discord connection or Ollama.
 
 from pathlib import Path
 from unittest.mock import patch
+import sys
+import unittest
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))

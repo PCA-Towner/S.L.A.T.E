@@ -4,7 +4,6 @@ SLATE Integrated Autonomous Loop
 ==================================
 # Modified: 2026-02-07T04:30:00Z | Author: COPILOT | Change: Initial implementation
 
-logger = logging.getLogger(__name__)
 
 Top-level integration layer that ties all SLATE autonomous components into
 a single adaptive system:
@@ -137,7 +136,6 @@ class IntegratedAutonomousLoop:
     def _check_ollama(self) -> dict:
         """Check if Ollama is running and has models."""
         try:
-            import urllib.request
             req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode())

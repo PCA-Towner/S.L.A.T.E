@@ -5,7 +5,6 @@
 # Purpose: GPU detection and PyTorch optimization
 # ═══════════════════════════════════════════════════════════════════════════════
 """
-logger = logging.getLogger(__name__)
 
 SLATE Hardware Optimizer - Automatic GPU detection and PyTorch optimization.
 

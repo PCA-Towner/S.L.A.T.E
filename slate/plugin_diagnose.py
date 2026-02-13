@@ -10,6 +10,7 @@ Can be run from any location - automatically detects plugin root.
 import json
 import os
 from pathlib import Path
+import sys
 
 def find_plugin_root() -> Path:
     """Find the plugin root directory."""

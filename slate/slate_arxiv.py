@@ -17,8 +17,6 @@ Features:
 - Summarize papers using local AI models (slate-fast/slate-planner)
 """
 
-import urllib.request
-import urllib.parse
 import xml.etree.ElementTree as ET
 import time
 import logging

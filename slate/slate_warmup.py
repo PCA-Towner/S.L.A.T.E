@@ -4,7 +4,6 @@ SLATE Warmup — GPU Model Preloading & System Initialization
 =============================================================
 # Modified: 2026-02-07T08:00:00Z | Author: COPILOT | Change: Initial warmup system
 
-logger = logging.getLogger(__name__)
 
 Initializes the SLATE agentic system by:
 1. Configuring Ollama for dual-GPU with persistent model keep-alive
@@ -30,7 +29,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 

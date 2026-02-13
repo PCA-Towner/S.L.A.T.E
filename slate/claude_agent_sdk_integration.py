@@ -13,8 +13,6 @@ Architecture:
     slate/action_guard.py            →  ActionGuardInputGuardrail
 
 Usage:
-import logging
-    from slate.claude_agent_sdk_integration import (
         create_slate_tools,          # MCP-style tool functions (backward compat)
         create_slate_hooks,          # ActionGuard hooks
         get_slate_agent_options,     # Full agent options dict
@@ -29,6 +27,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
 from datetime import datetime
+import json
+import logging
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent

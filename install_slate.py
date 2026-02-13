@@ -170,7 +170,6 @@ def step_dep_scan(tracker, args):
     tracker.update_progress("dep_scan", 10, "Initializing dependency scanner...")
 
     try:
-        import concurrent.futures
         from slate.slate_dependency_scanner import DependencyScanner
 
         scanner = DependencyScanner(workspace=WORKSPACE_ROOT, verbose=False)
@@ -759,7 +758,6 @@ def step_vllm_setup(tracker, args):
 
     # Check if vLLM is already running (OpenAI-compatible /v1/models endpoint)
     try:
-        import urllib.request
         req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
         req.add_header("Accept", "application/json")
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -1115,10 +1113,10 @@ def step_instruction_files(tracker, args):
         if remote.returncode == 0:
             url = remote.stdout.strip()
             # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
-            # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+            # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match only
             from urllib.parse import urlparse
             parsed = urlparse(url if url.startswith("http") else f"https://{url}")
-            if parsed.hostname and (parsed.hostname == "github.com" or parsed.hostname.endswith(".github.com")):
+            if parsed.hostname and parsed.hostname == "github.com":
                 slug = parsed.path.strip("/").replace(".git", "")
                 if "/" in slug:
                     fork_name = slug.split("/")[-1]
@@ -1341,15 +1339,14 @@ def _setup_github_pages(tracker, origin_url, details_parts):
     which contains the Watchmaker Dashboard, component showcase, etc.
     """
     # Modified: 2026-02-07T22:00:00Z | Author: COPILOT | Change: Add Pages auto-setup for forks
-    import urllib.error
 
     # Extract owner/repo from origin URL
     owner, repo = None, None
     try:
         # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
-        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+        # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match only
         parsed = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
-        is_github = parsed.hostname and (parsed.hostname == "github.com" or parsed.hostname.endswith(".github.com"))
+        is_github = parsed.hostname and parsed.hostname == "github.com"
         if is_github:
             # Handle both HTTPS and SSH URLs
             if origin_url.startswith("git@"):
@@ -2010,9 +2007,9 @@ def step_github_pages(tracker, args):
     origin_url = remote_result.stdout.strip()
     repo_slug = None
     # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
-    # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+    # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match only
     parsed_origin = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
-    is_gh = parsed_origin.hostname and (parsed_origin.hostname == "github.com" or parsed_origin.hostname.endswith(".github.com"))
+    is_gh = parsed_origin.hostname and parsed_origin.hostname == "github.com"
     if is_gh:
         if origin_url.startswith("https://"):
             repo_slug = parsed_origin.path.strip("/").replace(".git", "")

@@ -181,7 +181,6 @@ def get_tech_tree_stats(tech_tree: dict) -> dict:
 
 def check_service_health(node: dict) -> str:
     """Check if a service node is healthy. Returns: 'active', 'pending', 'error', 'unknown'."""
-    import urllib.request
 
     port = node.get("port")
     service = node.get("service")

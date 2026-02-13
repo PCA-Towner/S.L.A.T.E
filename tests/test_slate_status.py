@@ -10,6 +10,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+import subprocess
+import unittest
 from slate.slate_status import (
     get_github_models_info,
     get_gpu_info,

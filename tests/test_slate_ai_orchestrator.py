@@ -1,5 +1,6 @@
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_ai_orchestrator.py
 """Tests for slate/slate_ai_orchestrator.py — Central AI operations orchestrator."""
+import unittest
 
 from unittest.mock import patch
 

@@ -8,6 +8,7 @@ AAA (Arrange-Act-Assert) pattern throughout.
 
 import threading
 from pathlib import Path
+import sys
 
 # Ensure workspace is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent

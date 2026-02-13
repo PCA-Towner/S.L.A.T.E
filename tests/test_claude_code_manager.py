@@ -4,6 +4,8 @@ import os
 import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
+import sys
+import unittest
 from slate.claude_code_manager import (
     get_user_claude_dir,
     get_project_claude_dir,

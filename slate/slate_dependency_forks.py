@@ -4,7 +4,6 @@
 
 SLATE Dependency Fork Manager
 
-logger = logging.getLogger(__name__)
 
 Manages organizational forks of SLATE's upstream dependencies under the
 SynchronizedLivingArchitecture GitHub org. Each fork tracks its upstream
@@ -29,10 +28,9 @@ import logging
 import argparse
 import json
 import subprocess
-import urllib.request
-import urllib.error
 from pathlib import Path
 from typing import Optional
+import sys
 
 WORKSPACE = Path(__file__).parent.parent
 ORG = "SynchronizedLivingArchitecture"

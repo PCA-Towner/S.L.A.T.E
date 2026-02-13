@@ -15,7 +15,6 @@ Free tier limits (Spark plan):
   - Gemini 2.5 Pro:          100 RPD,  5 RPM, 250K TPM
 
 Usage:
-    from slate.slate_gemini import GeminiClient
     client = GeminiClient()
     if client.available:
         resp = client.chat("Explain this code", system="You are a code reviewer")

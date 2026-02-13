@@ -37,6 +37,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+import subprocess
 
 # Modified: 2026-02-08T14:00:00Z | Author: COPILOT | Change: Initial SDK bridge implementation
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()

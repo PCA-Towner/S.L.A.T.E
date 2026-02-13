@@ -6,6 +6,7 @@ run_gh, list_projects structure.
 
 from unittest.mock import patch, MagicMock
 
+import unittest
 from slate.slate_project_board import (
     PROJECTS,
     PROJECT_OWNER,

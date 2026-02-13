@@ -1,6 +1,7 @@
 # tests/test_interactive_tutor.py
 
 from unittest.mock import MagicMock
+import unittest
 from slate.interactive_tutor import (
     LearningStep,
     StepCategory,

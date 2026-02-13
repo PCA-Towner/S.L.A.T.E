@@ -24,7 +24,6 @@ Security:
 
 Usage:
     # As a thread inside the orchestrator:
-    from slate.slate_watcher import SlateFileWatcher
     watcher = SlateFileWatcher(on_change=my_callback)
     watcher.start()   # starts background thread
     watcher.stop()
@@ -40,6 +39,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
+import json
+import threading
 
 logger = logging.getLogger("slate.watcher")
 

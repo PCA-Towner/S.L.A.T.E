@@ -4,7 +4,6 @@ SLATE Model Trainer — Build & Manage Custom SLATE Models
 =========================================================
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Initial SLATE model trainer
 
-logger = logging.getLogger(__name__)
 
 Builds custom Ollama models for the SLATE agentic system using Modelfiles.
 Manages model lifecycle: build, test, benchmark, and deploy across dual GPUs.
@@ -30,7 +29,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any

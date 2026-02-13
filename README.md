@@ -4,9 +4,11 @@
 
 SLATE is a next-generation agentic orchestration platform that unifies the three pillars of modern computing:
 
-1.  **Hardware:** Local GPU acceleration and resource management.
-2.  **Software:** Traditional compiled code, APIs, and deterministic logic.
-3.  **Tokenware:** Inference-based operations, probabilistic flows, and autonomous agent reasoning.
+1.  **Hardware (The Machine):** Local GPU acceleration, resource management, and the physical substrate.
+2.  **Software (The Logic):** Traditional compiled code, APIs, plugins, and deterministic algorithms.
+3.  **Tokenware (The Mind):** Inference-based operations, probabilistic flows, autonomous agents, and emergent behavior.
+
+> **"Code is the skeleton. Hardware is the muscle. Tokenware is the soul."**
 
 ---
 

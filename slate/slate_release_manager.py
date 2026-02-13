@@ -40,6 +40,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+import subprocess
 
 # Modified: 2026-02-08T14:30:00Z | Author: COPILOT | Change: Initial release manager implementation
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
@@ -376,7 +377,6 @@ class ReleaseManager:
                     break
 
             if token:
-                import urllib.request
                 req = urllib.request.Request(
                     "https://api.github.com/repos/SynchronizedLivingArchitecture/S.L.A.T.E/releases/latest",
                     headers={

@@ -5,6 +5,8 @@
 
 from unittest.mock import patch, MagicMock
 
+import subprocess
+import unittest
 from slate.slate_gpu_manager import (
     GPU_MODEL_MAP,
     GPUManager,

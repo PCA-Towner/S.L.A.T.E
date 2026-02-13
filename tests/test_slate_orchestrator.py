@@ -9,6 +9,8 @@ import os
 import time
 from unittest.mock import patch
 
+import sys
+import unittest
 from slate.slate_orchestrator import (
     WORKSPACE_ROOT,
     detect_mode,

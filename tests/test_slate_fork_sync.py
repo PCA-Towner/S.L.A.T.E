@@ -5,6 +5,7 @@ Tests for slate/slate_fork_sync.py — Fork sync with vendor deps
 
 import pytest
 from unittest.mock import patch
+import unittest
 
 try:
     from slate.slate_fork_sync import (

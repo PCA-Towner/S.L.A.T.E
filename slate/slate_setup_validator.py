@@ -4,7 +4,6 @@
 SLATE Setup Validator
 ======================
 Comprehensive pre-flight and post-install validation for SLATE installations.
-logger = logging.getLogger(__name__)
 
 Checks all prerequisites, validates configuration, and reports readiness.
 
@@ -40,6 +39,9 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+import json
+import logging
+import time
 
 # Modified: 2026-02-09T23:30:00Z | Author: COPILOT | Change: Initial setup validator
 

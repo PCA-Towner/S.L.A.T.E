@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+import json
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 GRAPH_DIR = WORKSPACE_ROOT / ".slate_index" / "graphrag"

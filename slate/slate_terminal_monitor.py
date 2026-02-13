@@ -4,7 +4,6 @@ SLATE Terminal Monitor - Safe command execution with timeouts.
 # Modified: 2026-02-12T10:20:00Z | Author: COPILOT | Change: Add ActionGuard validation, use shlex.split to avoid shell=True where possible
 
 Usage:
-logger = logging.getLogger(__name__)
 
     python slate/slate_terminal_monitor.py --status
     python slate/slate_terminal_monitor.py --advice "pip install torch"

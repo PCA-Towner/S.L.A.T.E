@@ -8,6 +8,7 @@ and security integration without modifying real config files.
 import json
 from pathlib import Path
 import tempfile
+import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -15,7 +16,6 @@ class TestClaudeCodeValidatorImport:
     """Test module imports correctly."""
 
     def test_import_module(self):
-        import slate.claude_code_validator
         assert hasattr(slate.claude_code_validator, 'ClaudeCodeValidator')
         assert hasattr(slate.claude_code_validator, 'ValidationResult')
         assert hasattr(slate.claude_code_validator, 'ClaudeCodeConfig')

@@ -4,7 +4,6 @@
 SLATE Fork Sync System
 =======================
 
-logger = logging.getLogger(__name__)
 
 Manages 35 forked dependencies across 15 upstream organizations,
 syncs with upstream, and analyzes changes that benefit SLATE integrations.

@@ -1,5 +1,6 @@
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_dependency_forks.py
 """Tests for slate/slate_dependency_forks.py — Organizational fork management."""
+import unittest
 
 import json
 from unittest.mock import patch, MagicMock

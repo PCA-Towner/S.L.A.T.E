@@ -16,8 +16,8 @@ import logging
 import json
 import os
 import time
-import urllib.request
 from datetime import datetime, timezone
+import subprocess
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 MODEL = "mistral-nemo"

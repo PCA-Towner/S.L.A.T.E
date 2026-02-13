@@ -4,7 +4,6 @@
 
 Detects and auto-fixes security issues flagged by CodeQL, Pylint, and VS Code:
 - py/unused-import: Remove unused imports (437 alerts)
-logger = logging.getLogger(__name__)
 
 - py/empty-except: Replace bare except with specific exception types (316 alerts)
 - py/stack-trace-exposure: Sanitize error responses in FastAPI endpoints (100 alerts)
@@ -725,7 +724,6 @@ def sync_github_alerts() -> Dict:
     except (IndexError, subprocess.SubprocessError):
         return {"error": "Could not get GitHub token", "alerts": 0}
 
-    import urllib.request
 
     page = 1
     all_alerts = []

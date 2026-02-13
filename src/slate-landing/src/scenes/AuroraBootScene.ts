@@ -98,6 +98,10 @@ export class AuroraBootScene extends Scene {
 
         // ─── Graphics layers ───────────────────────────────────
         this.bgGraphics = this.add.graphics();
+
+        // ─── Generate procedural textures (Tokenware) ──────────
+        this.generateTextures();
+
         this.auroraGraphics = this.add.graphics();
         this.scanGraphics = this.add.graphics();
         this.engGraphics = this.add.graphics();
@@ -488,5 +492,81 @@ export class AuroraBootScene extends Scene {
         this.detailText.setText('[ ALL SYSTEMS NOMINAL ] Aurora is online');
         this.detailText.setColor('#22C55E');
         this.progressBar.setFillStyle(0x22C55E);
+    }
+
+
+    // ─── Tokenware Texture Generation ──────────────────────────────────────
+
+    private generateTextures(): void {
+        // 1. Particle (soft glow)
+        if (!this.textures.exists('particle')) {
+            const g = this.make.graphics({ x: 0, y: 0 });
+            g.fillStyle(0xffffff, 1);
+            g.fillCircle(4, 4, 4);
+            g.generateTexture('particle', 8, 8);
+            g.destroy();
+        }
+
+        // 2. Node (Agent/Tokenware)
+        if (!this.textures.exists('node')) {
+            const g = this.make.graphics({ x: 0, y: 0 });
+            const size = 64;
+            const cx = size / 2;
+
+            // Hexagon base (Tokenware shape)
+            g.fillStyle(FIFTH.CYAN_DEEP, 0.8);
+            g.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = Phaser.Math.DegToRad(60 * i - 30);
+                const px = cx + Math.cos(angle) * (size * 0.4);
+                const py = cx + Math.sin(angle) * (size * 0.4);
+                if (i === 0) g.moveTo(px, py);
+                else g.lineTo(px, py);
+            }
+            g.closePath();
+            g.fillPath();
+
+            // Inner circle (Core)
+            g.fillStyle(FIFTH.CYAN_BRIGHT, 1);
+            g.fillCircle(cx, cx, size * 0.15);
+
+            // Tech markings
+            g.lineStyle(2, FIFTH.CYAN_GLOW, 0.6);
+            g.strokeCircle(cx, cx, size * 0.35);
+
+            g.generateTexture('node', size, size);
+            g.destroy();
+        }
+
+        // 3. Ring (Selection/Pulse)
+        if (!this.textures.exists('ring')) {
+            const g = this.make.graphics({ x: 0, y: 0 });
+            const size = 96;
+            g.lineStyle(2, FIFTH.COPPER_NEON, 0.8);
+            g.strokeCircle(size / 2, size / 2, size * 0.45);
+
+            // Dashed outer ring
+            g.lineStyle(1, FIFTH.COPPER_HOT, 0.4);
+            g.strokeCircle(size / 2, size / 2, size * 0.35);
+
+            g.generateTexture('ring', size, size);
+            g.destroy();
+        }
+
+        // 4. Glow (Ambient)
+        if (!this.textures.exists('glow')) {
+            const size = 128;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d')!;
+            const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+            gradient.addColorStop(0, 'rgba(34, 211, 238, 0.4)'); // Cyan glow
+            gradient.addColorStop(0.5, 'rgba(34, 211, 238, 0.1)');
+            gradient.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            this.textures.addCanvas('glow', canvas);
+        }
     }
 }

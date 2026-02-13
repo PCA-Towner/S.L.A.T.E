@@ -12,8 +12,6 @@ Architecture:
                                       → SSE broadcast    ← Dashboard listens
 
 Usage:
-import logging
-    from slate.install_tracker import InstallTracker
     tracker = InstallTracker()
     tracker.start_step("python_check", "Checking Python Version")
     tracker.complete_step("python_check", success=True, details="Python 3.11.9")
@@ -28,6 +26,7 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Callable, Optional
+import logging
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 

@@ -4,6 +4,7 @@ Tests for slate/slate_workflow_analyzer.py — workflow categorization,
 deprecation detection, redundancy checking, health analysis.
 """
 
+import pytest
 from slate.slate_workflow_analyzer import (
     WorkflowAnalyzer,
     WORKFLOW_CATEGORIES,

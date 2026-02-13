@@ -11,6 +11,7 @@ All tests are offline (no real API calls) unless explicitly opted in.
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+import sys
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))

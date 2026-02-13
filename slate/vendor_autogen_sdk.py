@@ -14,7 +14,6 @@ Solution:
     sys.path manipulation to import from vendor/autogen submodule.
 
 Usage:
-    from slate.vendor_autogen_sdk import (
         Agent, BaseAgent, AgentRuntime,
         AgentId, AgentType, AgentProxy,
         MessageContext, TopicId,
@@ -91,7 +90,6 @@ def _import_sdk() -> bool:
             sys.path.insert(0, str(AUTOGEN_AGENTCHAT_SRC))
 
         # Mock the version metadata lookup to prevent PackageNotFoundError
-        import importlib.metadata
         _original_version = importlib.metadata.version
         def _mock_version(name):
             if name in ("autogen_core", "autogen_agentchat", "autogen-core", "autogen-agentchat"):

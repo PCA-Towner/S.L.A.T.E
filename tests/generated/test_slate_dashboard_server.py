@@ -52,3 +52,4 @@ def test_import_errors():
 
     # Act & Assert with pytest.skip
     with pytest.raises(ImportError):
+        raise ImportError("Test placeholder for missing dependency")

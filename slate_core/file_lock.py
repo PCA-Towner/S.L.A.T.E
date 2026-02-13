@@ -14,8 +14,6 @@ conditions when multiple processes (dashboard, runner, workflow manager) are
 reading and writing simultaneously.
 
 Usage:
-import logging
-    from slate_core.file_lock import FileLock, file_lock
 
     # Context manager style
     with file_lock("current_tasks.json") as f:
@@ -41,6 +39,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Generator, Optional, TextIO, Union
+import logging
 
 # Windows compatibility
 if os.name == "nt":

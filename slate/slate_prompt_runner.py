@@ -109,7 +109,6 @@ def run_prompt(name: str, model_override: str = None) -> str:
 
     # Execute via Ollama
     try:
-        import urllib.request
         url = f'{OLLAMA_HOST}/api/generate'
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add num_gpu 999 to force GPU VRAM
         payload = json.dumps({

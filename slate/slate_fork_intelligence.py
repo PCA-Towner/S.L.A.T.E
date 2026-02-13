@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified: 2026-02-12T20:00:00Z | Author: COPILOT | Change: Add cross-fork data isolation, PII redaction for downstream fork data
 # Modified: 2026-02-07T07:30:00Z | Author: Claude | Change: Agentic fork intelligence system
 """
 SLATE Fork Intelligence System
@@ -8,6 +9,12 @@ Agentic AI-powered fork monitoring that uses local LLMs to analyze:
 2. DOWNSTREAM: Repos that have forked SLATE (community forks)
 
 Uses Ollama (mistral-nemo) for local analysis - no cloud API costs.
+
+Security:
+- Downstream fork owner usernames are stored LOCALLY ONLY (.slate_fork_intelligence.json)
+- This file is gitignored — never committed to the repository
+- Fork data is NEVER transmitted to other forks or third parties
+- AI analysis prompts do NOT include fork owner PII (only repo names)
 
 Capabilities:
 - Detect breaking changes in upstream dependencies
@@ -121,6 +128,26 @@ class ForkIntelligence:
         self.ai = LocalAIAnalyzer()
         self.state = self._load_state()
 
+    @staticmethod
+    def _redact_fork_owner(full_name: str) -> str:
+        """Redact fork owner username from a 'owner/repo' string.
+
+        # Modified: 2026-02-12T21:00:00Z | Author: COPILOT | Change: PII redaction for downstream fork owners
+        SECURITY: Downstream fork owners are real users. Their GitHub handles
+        must not appear in reports, logs, JSON output, or AI prompts that
+        could be committed, shared, or transmitted between fork systems.
+
+        Returns e.g. 'ab***/S.L.A.T.E' for 'alice-bob/S.L.A.T.E'
+        """
+        if "/" not in full_name:
+            return full_name
+        owner, repo = full_name.split("/", 1)
+        if len(owner) <= 2:
+            redacted = "***"
+        else:
+            redacted = owner[:2] + "***"
+        return f"{redacted}/{repo}"
+
     def _find_gh_cli(self) -> str:
         """Find GitHub CLI."""
         local_gh = self.workspace / ".tools" / "gh.exe"
@@ -147,7 +174,11 @@ class ForkIntelligence:
         return ForkIntelligenceState()
 
     def _save_state(self):
-        """Save state to file, preserving enriched fork intelligence data."""
+        """Save state to file, preserving enriched fork intelligence data.
+
+        SECURITY: This file is gitignored. It contains downstream fork
+        owner usernames (GitHub handles). Never commit or transmit this data.
+        """
         self.state.last_run = datetime.now(timezone.utc).isoformat()
         # Load existing state to preserve enriched data (fork_summary, best_practices)
         existing = {}
@@ -166,6 +197,20 @@ class ForkIntelligence:
         if "upstream_commits" in existing:
             for key in existing["upstream_commits"]:
                 existing["upstream_commits"][key]["last_sync"] = self.state.last_run
+
+        # Verify gitignore protection before writing
+        gitignore_path = self.workspace / ".gitignore"
+        if gitignore_path.exists():
+            gitignore_content = gitignore_path.read_text(encoding="utf-8")
+            if ".slate_fork_intelligence.json" not in gitignore_content:
+                logging.warning(
+                    "SECURITY: .slate_fork_intelligence.json is NOT in .gitignore. "
+                    "This file contains fork owner usernames. Adding to .gitignore automatically."
+                )
+                with open(gitignore_path, "a", encoding="utf-8") as f:
+                    f.write("\n# Fork intelligence state (contains fork owner data — never commit)\n")
+                    f.write(".slate_fork_intelligence.json\n")
+
         STATE_FILE.write_text(json.dumps(existing, indent=2))
 
     def get_upstream_forks(self) -> List[str]:
@@ -293,8 +338,10 @@ Recent commit messages:
 
             # AI analysis for contribution potential
             if self.ai.available and change.commit_count > 0:
+                # SECURITY: Strip fork owner username from AI prompt — only send repo name
+                fork_repo_name = fork.split("/")[-1] if "/" in fork else fork
                 context = f"""
-Community fork: {fork}
+Community fork: [anonymous]/{fork_repo_name}
 Commits ahead of SLATE: {change.commit_count}
 Changed files: {', '.join(change.files_changed[:10])}
 Recent commit messages:
@@ -352,7 +399,8 @@ Recent commit messages:
             change = self.check_downstream_changes(fork)
             if change:
                 results["downstream"].append(change)
-                print(f"        [>] {fork}: {change.commit_count} commits ahead")
+                # SECURITY: Redact fork owner username in console output
+                print(f"        [>] {self._redact_fork_owner(fork)}: {change.commit_count} commits ahead")
 
         # Summary
         results["summary"] = {
@@ -437,7 +485,8 @@ Recent commit messages:
         if results["downstream"]:
             report.append("\n## Community Fork Activity")
             for change in results["downstream"]:
-                report.append(f"\n### {change.repo}")
+                # SECURITY: Redact fork owner username in reports (could be committed/shared)
+                report.append(f"\n### {self._redact_fork_owner(change.repo)}")
                 report.append(f"- Commits ahead: {change.commit_count}")
                 report.append(f"- Recommendation: {change.recommendation}")
                 if change.ai_analysis:
@@ -476,9 +525,15 @@ def main():
         results = intel.analyze_all()
         if args.json:
             # Convert dataclasses to dicts for JSON
+            # SECURITY: Redact fork owner usernames in downstream entries
+            downstream_safe = []
+            for c in results["downstream"]:
+                d = vars(c).copy()
+                d["repo"] = ForkIntelligence._redact_fork_owner(d["repo"])
+                downstream_safe.append(d)
             output = {
                 "upstream": [vars(c) for c in results["upstream"]],
-                "downstream": [vars(c) for c in results["downstream"]],
+                "downstream": downstream_safe,
                 "summary": results["summary"]
             }
             print(json.dumps(output, indent=2))
@@ -501,7 +556,8 @@ def main():
         for fork in downstreams:
             change = intel.check_downstream_changes(fork)
             if change:
-                print(f"{fork}: {change.commit_count} ahead - {change.recommendation}")
+                # SECURITY: Redact fork owner username in output
+                print(f"{ForkIntelligence._redact_fork_owner(fork)}: {change.commit_count} ahead - {change.recommendation}")
 
     elif args.sync:
         intel.sync_all_upstream()

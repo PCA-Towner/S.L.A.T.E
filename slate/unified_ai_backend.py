@@ -51,7 +51,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -153,39 +152,40 @@ TASK_MODELS = {
 
 # Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: vLLM-first routing, Ollama demoted to last-resort failover
 # Provider priority per task type (first = preferred, vLLM is primary GPU backend)
+# Modified: 2026-02-13T03:15:00Z | Author: Claude Opus 4.6 | Change: Fix routing — Ollama primary for GPU tasks (11ms, 12 models, online), claude_code for reasoning, vLLM/LMStudio/Foundry demoted to last-resort (all offline)
 TASK_ROUTING = {
-    "code_generation":    ["vllm", "claude_code", "gemini", "lmstudio", "foundry", "ollama"],
-    "code_review":        ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "test_generation":    ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "bug_fix":            ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "refactoring":        ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "documentation":      ["vllm", "gemini", "copilot", "lmstudio", "ollama"],
-    "analysis":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "research":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "planning":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "classification":     ["vllm", "lmstudio", "ollama"],
-    "prompt_engineering": ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
-    "verification":       ["vllm", "gemini", "copilot", "lmstudio", "ollama"],
-    "game_content":       ["vllm", "claude_code", "lmstudio", "ollama"],
+    "code_generation":    ["ollama", "claude_code", "vllm", "gemini", "copilot", "foundry", "lmstudio"],
+    "code_review":        ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "test_generation":    ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "bug_fix":            ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "refactoring":        ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "documentation":      ["ollama", "gemini", "copilot", "vllm", "claude_code", "lmstudio"],
+    "analysis":           ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "research":           ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "planning":           ["ollama", "claude_code", "gemini", "vllm", "copilot", "lmstudio"],
+    "classification":     ["ollama", "vllm", "lmstudio", "gemini"],
+    "prompt_engineering": ["claude_code", "ollama", "gemini", "vllm", "copilot", "lmstudio"],
+    "verification":       ["gemini", "ollama", "copilot", "vllm", "lmstudio"],
+    "game_content":       ["ollama", "claude_code", "vllm", "lmstudio"],
     "3d_generation":      ["trellis2"],
     "avatar_generation":  ["trellis2"],
     "asset_generation":   ["trellis2"],
 }
 
-# Cross-verification mapping: task_type → which provider verifies the work
-# Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: vLLM replaces Ollama as verifier
+# Cross-verification mapping: task_type -> which provider verifies the work
+# Modified: 2026-02-13T03:15:00Z | Author: Claude Opus 4.6 | Change: Gemini as primary verifier (free, independent), Ollama for fast tasks. vLLM removed — offline.
 VERIFICATION_ROUTING = {
     "code_generation":    "gemini",
-    "code_review":        "vllm",
+    "code_review":        "gemini",
     "test_generation":    "gemini",
     "bug_fix":            "gemini",
     "refactoring":        "gemini",
     "documentation":      "copilot",
-    "analysis":           "vllm",
-    "research":           "vllm",
+    "analysis":           "gemini",
+    "research":           "ollama",
     "planning":           "gemini",
     "prompt_engineering": "gemini",
-    "verification":       "vllm",  # meta-verify
+    "verification":       "ollama",  # meta-verify via fast local model
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════

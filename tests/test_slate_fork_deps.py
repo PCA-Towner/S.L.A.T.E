@@ -8,6 +8,8 @@ import json
 from unittest.mock import MagicMock, patch
 
 
+import sys
+import unittest
 from slate.slate_fork_deps import (
     FORKED_DEPS,
     WORKSPACE_ROOT,

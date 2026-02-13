@@ -16,7 +16,6 @@ Features:
 - Cycle history and analytics
 
 Usage:
-    from slate.dev_cycle_engine import get_engine
 
     engine = get_engine()
     state = await engine.get_current_state()
@@ -34,6 +33,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 import uuid
 
+import sys
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))

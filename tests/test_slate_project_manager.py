@@ -5,6 +5,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from unittest.mock import patch
 from slate.slate_project_manager import SlateProjectManager
+import unittest
 
 @pytest.fixture
 def mock_state_file(tmp_path):

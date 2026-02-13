@@ -5,6 +5,7 @@ Tests for slate/monitoring.py — Prometheus-compatible monitoring system
 
 import pytest
 from unittest.mock import MagicMock, patch
+import unittest
 
 try:
     from slate.monitoring import (

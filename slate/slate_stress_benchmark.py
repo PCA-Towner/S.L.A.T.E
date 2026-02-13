@@ -17,7 +17,6 @@ Usage:
 """
 
 import logging
-import concurrent.futures
 import json
 import subprocess
 import sys

@@ -17,7 +17,6 @@ Features:
     - Availability SLO tracking
 
 Usage:
-    from slate.monitoring import MetricsExporter, start_metrics_server
 
     exporter = MetricsExporter()
     exporter.record_inference("slate-coder", latency=1.5, tokens=128)
@@ -36,6 +35,8 @@ from dataclasses import dataclass, field
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any, Optional
+import subprocess
+import time
 
 WORKSPACE = Path(__file__).parent.parent
 
@@ -288,7 +289,6 @@ class MetricsExporter:
 
     def collect_service_metrics(self) -> None:
         """Check health of SLATE services."""
-        import urllib.request
 
         # Ollama
         try:

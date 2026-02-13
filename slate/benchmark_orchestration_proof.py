@@ -19,8 +19,6 @@ Each pattern proves a different orchestration capability:
 import json
 import time
 import sys
-import urllib.request
-import concurrent.futures
 from pathlib import Path
 from datetime import datetime, timezone
 

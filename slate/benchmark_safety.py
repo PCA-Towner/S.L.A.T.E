@@ -401,7 +401,6 @@ def gradual_warmup(guard: Optional['GPUGuard'] = None) -> WarmupProfile:
         _raw_ollama = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
         ollama_url = _raw_ollama if _raw_ollama.startswith("http") else f"http://{_raw_ollama}"
         try:
-            import urllib.request
             payload = json.dumps({
                 "model": "slate-fast:latest",
                 "prompt": "Respond with one word: OK",

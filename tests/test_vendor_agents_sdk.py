@@ -7,6 +7,7 @@ import pytest
 from unittest.mock import patch
 from pathlib import Path
 import sys
+import unittest
 
 try:
     from slate.vendor_agents_sdk import (

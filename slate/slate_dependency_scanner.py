@@ -4,7 +4,6 @@
 SLATE Dependency Scanner
 ========================
 Implements the SLATE installation ethos:
-logger = logging.getLogger(__name__)
 
     1. SCAN: Detect if dependencies exist outside the environment (other folders/drives)
     2. LINK: If a dependency exists elsewhere, create a symlink/junction to reuse it

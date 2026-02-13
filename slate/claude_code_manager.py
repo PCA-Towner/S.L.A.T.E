@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
+import json
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent

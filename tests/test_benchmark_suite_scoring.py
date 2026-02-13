@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 import py_compile
 
+import unittest
 from slate.benchmark_suite import (
     BenchmarkCategory,
     BenchmarkResult,

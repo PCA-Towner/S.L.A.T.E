@@ -78,7 +78,6 @@ def _check_sk_available() -> tuple[bool, str]:
 
 def _check_ollama_available() -> bool:
     """Check if Ollama is running on localhost."""
-    import urllib.request
     try:
         req = urllib.request.Request(f"{OLLAMA_ENDPOINT}/api/tags")
         urllib.request.urlopen(req, timeout=3)
@@ -484,7 +483,7 @@ def get_sk_status() -> dict[str, Any]:
             "collections": len(collections),
             "documents": total_docs,
         }
-    except BaseException:
+    except Exception:
         pass
 
     return {

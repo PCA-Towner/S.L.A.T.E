@@ -18,7 +18,6 @@ quality (response length/completeness), and throughput.
 import json
 import time
 import sys
-import urllib.request
 from pathlib import Path
 from datetime import datetime, timezone
 

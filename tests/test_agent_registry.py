@@ -7,6 +7,8 @@ All tests follow Arrange-Act-Assert (AAA) pattern.
 
 import threading
 from pathlib import Path
+import pytest
+import sys
 
 # Ensure workspace root is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent

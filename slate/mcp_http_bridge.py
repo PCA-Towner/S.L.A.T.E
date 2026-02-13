@@ -4,7 +4,6 @@ MCP HTTP Bridge — Exposes SLATE MCP tools as REST endpoints.
 Modified: 2026-02-10T20:00:00Z | Author: COPILOT | Change: Create MCP HTTP bridge for Grok-SLATE browser client
 
 LOCAL ONLY — binds to 127.0.0.1:8081
-logger = logging.getLogger(__name__)
 
 No external APIs. No telemetry. No data leaves your machine.
 

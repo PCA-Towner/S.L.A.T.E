@@ -4,6 +4,7 @@ Tests for slate/sdk_source_guard.py — SDKSourceGuard package validation,
 typosquat detection, container image validation, Helm chart validation.
 """
 
+import pytest
 from slate.sdk_source_guard import (
     SDKSourceGuard,
     SourceValidation,

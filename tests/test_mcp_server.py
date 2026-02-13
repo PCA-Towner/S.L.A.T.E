@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 import py_compile
 
+import unittest
 
 MCP_PATH = Path(__file__).parent.parent / "slate" / "mcp_server.py"
 

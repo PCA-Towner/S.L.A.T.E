@@ -17,7 +17,6 @@ Pipeline:
   └──────────────── EMHL Orchestrator (feedback loop) ─────────────┘
 
 Usage:
-    from slate.slate_copilot_handoff import EMHLHandoff
 
     handoff = EMHLHandoff()
     result = handoff.execute(

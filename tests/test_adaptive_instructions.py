@@ -5,6 +5,7 @@ Tests for slate/adaptive_instructions.py — K8s adaptive instruction layer
 
 import pytest
 from unittest.mock import MagicMock, patch
+import unittest
 
 # Import from the module (wrap in try/except for optional dependencies)
 try:

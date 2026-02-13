@@ -1,5 +1,7 @@
+# Modified: 2026-02-12T21:10:00Z | Author: COPILOT | Change: Add PII redaction security tests
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_fork_intelligence.py
 """Tests for slate/slate_fork_intelligence.py — AI-powered fork monitoring."""
+import unittest
 
 from unittest.mock import patch, MagicMock
 from dataclasses import asdict
@@ -118,3 +120,71 @@ class TestForkIntelligence:
         fi = ForkIntelligence()
         report = fi.generate_report()
         assert isinstance(report, str)
+
+
+class TestForkOwnerRedaction:
+    """Tests for PII redaction of downstream fork owner usernames.
+
+    # Modified: 2026-02-12T21:10:00Z | Author: COPILOT | Change: Security tests for fork owner PII
+    SECURITY: Downstream fork owners are real users. Their GitHub handles
+    must never appear unredacted in reports, JSON output, console, or AI prompts.
+    """
+
+    def test_redact_standard_username(self):
+        """Standard username 'alice-bob/S.L.A.T.E' -> 'al***/S.L.A.T.E'"""
+        result = ForkIntelligence._redact_fork_owner("alice-bob/S.L.A.T.E")
+        assert result == "al***/S.L.A.T.E"
+        assert "alice" not in result
+
+    def test_redact_short_username(self):
+        """Short username 'ab/S.L.A.T.E' -> '***/S.L.A.T.E'"""
+        result = ForkIntelligence._redact_fork_owner("ab/S.L.A.T.E")
+        assert result == "***/S.L.A.T.E"
+
+    def test_redact_single_char_username(self):
+        """Single char username 'x/repo' -> '***/repo'"""
+        result = ForkIntelligence._redact_fork_owner("x/repo")
+        assert result == "***/repo"
+
+    def test_redact_preserves_repo_name(self):
+        """Repo name is preserved — only owner is redacted."""
+        result = ForkIntelligence._redact_fork_owner("someuser/S.L.A.T.E")
+        assert result.endswith("/S.L.A.T.E")
+        assert "someuser" not in result
+
+    def test_redact_no_slash(self):
+        """Input without slash is returned as-is (not a user/repo format)."""
+        result = ForkIntelligence._redact_fork_owner("just-a-name")
+        assert result == "just-a-name"
+
+    def test_redact_empty_string(self):
+        """Empty string is returned as-is."""
+        result = ForkIntelligence._redact_fork_owner("")
+        assert result == ""
+
+    def test_upstream_not_affected(self):
+        """Upstream fork names (org forks) use the same redaction for consistency."""
+        result = ForkIntelligence._redact_fork_owner("microsoft/semantic-kernel")
+        assert result == "mi***/semantic-kernel"
+
+    def test_report_does_not_leak_fork_owners(self):
+        """generate_report() must not contain raw downstream fork usernames."""
+        with patch("slate.slate_fork_intelligence.subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(returncode=1, stdout="", stderr="")
+            fi = ForkIntelligence()
+            # Inject a fake downstream change with a known username
+            fi.check_downstream_changes = MagicMock(return_value=ForkChange(
+                repo="secretuser123/S.L.A.T.E",
+                direction="downstream",
+                commit_count=5,
+                files_changed=["README.md"],
+                summary="5 commits ahead",
+                recommendation="MONITOR",
+            ))
+            fi.get_upstream_forks = MagicMock(return_value=[])
+            fi.get_downstream_forks = MagicMock(return_value=["secretuser123/S.L.A.T.E"])
+            fi.ai = MagicMock(available=False)
+
+            report = fi.generate_report()
+            assert "secretuser123" not in report
+            assert "se***" in report  # Redacted form should appear

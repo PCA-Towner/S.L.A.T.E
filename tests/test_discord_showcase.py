@@ -5,6 +5,7 @@ import pytest
 from discord.ext import commands
 from discord import Guild, Channel
 from slate.discord_showcase import SHOWCASE_CHANNEL, ShowcaseScheduler
+import unittest
 
 @pytest.fixture
 def bot():

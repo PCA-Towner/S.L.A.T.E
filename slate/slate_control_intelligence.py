@@ -15,8 +15,6 @@ All inference is LOCAL ONLY (127.0.0.1:11434).
 """
 
 import json
-import urllib.request
-import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Any

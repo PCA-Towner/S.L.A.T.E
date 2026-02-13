@@ -5,6 +5,7 @@ from unittest.mock import patch
 import os
 import subprocess
 from slate.slate_gpu_benchmark_ab import ollama_request, start_ollama, get_gpu_status
+import unittest
 
 @pytest.fixture(autouse=True)
 def mock_env(mocker):

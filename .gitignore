@@ -87,6 +87,13 @@ actions-runner-*/
 # Fork identity (generated per-user during install — never share upstream)
 .slate_identity/
 
+# Fork manager state (contains user PII: name, email, fork URLs — never commit)
+# Modified: 2026-02-12T20:00:00Z | Author: COPILOT | Change: Add .slate_fork/ and fork intelligence state to gitignore for PII protection
+.slate_fork/
+
+# Fork intelligence state (contains downstream fork owner usernames — never commit)
+.slate_fork_intelligence.json
+
 # Modified: 2026-02-09T14:01:00-05:00 | Author: Gemini (Antigravity)
 # User config (populated during onboarding with personal data: ZIP code, provider, budgets)
 # Track templates in templates/.slate_config/ for reference

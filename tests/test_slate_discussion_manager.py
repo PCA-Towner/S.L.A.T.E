@@ -6,6 +6,8 @@ event tracking, Q&A tracking, utility functions.
 
 from unittest.mock import patch
 
+import pytest
+import unittest
 from slate.slate_discussion_manager import (
     load_discussion_log,
     save_discussion_log,

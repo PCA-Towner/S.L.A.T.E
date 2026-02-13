@@ -5,7 +5,6 @@ K8s Entrypoints — Launches real SLATE services inside Kubernetes containers.
 Each function is a container entrypoint that starts the actual SLATE service
 rather than a heartbeat stub. These are invoked via K8s deployment command:
 
-logger = logging.getLogger(__name__)
 
   command: ["python", "slate/k8s_entrypoints.py", "--service", "<name>"]
 
@@ -240,7 +239,6 @@ def start_agent_router():
 # ─────────────────────────────────────────────────────────────────────────────
 def start_autonomous_loop():
     """Start Autonomous Loop — discovers and executes tasks via Ollama."""
-    import urllib.request
 
     loop_stats = {
         "cycles": 0,

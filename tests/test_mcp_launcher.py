@@ -4,6 +4,8 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from slate.mcp_launcher import main
+import sys
+import unittest
 
 def test_main_detects_workspace_root_with_env_var(monkeypatch, tmp_path):
     """When SLATE_PLUGIN_ROOT is set, main() uses it as workspace root."""

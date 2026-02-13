@@ -8,6 +8,7 @@ without running actual pip installs.
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
+import unittest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -15,7 +16,6 @@ class TestInstallCopilotSdkImport:
     """Test module imports correctly."""
 
     def test_import_module(self):
-        import slate.install_copilot_sdk
         assert hasattr(slate.install_copilot_sdk, 'check_dependency')
         assert hasattr(slate.install_copilot_sdk, 'check_install_status')
         assert hasattr(slate.install_copilot_sdk, 'install_dependency')

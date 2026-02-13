@@ -11,6 +11,7 @@ import subprocess
 from dataclasses import asdict
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+import unittest
 
 
 MODULE_PATH = Path(__file__).parent.parent / "slate" / "behavioral_loop.py"

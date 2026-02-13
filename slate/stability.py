@@ -4,7 +4,6 @@
 """
 SLATE Stability Module
 ======================
-logger = logging.getLogger(__name__)
 
 Production-grade resilience primitives for local AI orchestration.
 
@@ -20,8 +19,6 @@ Features:
     - Planning context deduplication (prevents redundant info in extended contexts)
 
 Usage:
-    from slate.stability import retry_with_backoff, CircuitBreaker, HealthMonitor
-    from slate.stability import DriftMitigator, AdaptiveOrchestrator, AvailabilityTracker
 
     # Retry any function with backoff
     result = retry_with_backoff(flaky_api_call, max_attempts=5)
@@ -61,6 +58,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Optional, TypeVar
+import json
+import subprocess
 
 WORKSPACE = Path(__file__).parent.parent
 
@@ -385,7 +384,6 @@ class HealthMonitor:
     def check_ollama(self) -> dict:
         """Check Ollama service health."""
         try:
-            import urllib.request
             req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))

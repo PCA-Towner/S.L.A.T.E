@@ -1,5 +1,6 @@
 # Modified: 2026-02-08T08:20:00Z | Author: COPILOT | Change: Add test coverage for slate_watcher.py
 """Tests for slate/slate_watcher.py — Filesystem watcher and dev hot-reload."""
+import unittest
 
 from unittest.mock import patch, MagicMock
 from pathlib import Path

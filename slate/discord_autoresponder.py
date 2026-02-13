@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Any
+import logging
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.autoresponder")

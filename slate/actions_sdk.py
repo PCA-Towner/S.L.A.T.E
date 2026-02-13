@@ -15,7 +15,6 @@ Provides Pythonic equivalents of:
     - @actions/io       → Disk I/O helpers
 
 Usage:
-    from slate.actions_sdk import ActionsCore, ActionsExec, ActionsCache, ActionsGitHub
 
     # Core operations
     core = ActionsCore()
@@ -424,7 +423,6 @@ class ActionsGitHub:
 
     def _request(self, method: str, endpoint: str, data: Optional[dict] = None) -> dict:
         """Make an authenticated GitHub API request."""
-        import urllib.request
 
         url = f"{self.API_BASE}/{endpoint}" if not endpoint.startswith("http") else endpoint
         body = json.dumps(data).encode("utf-8") if data else None

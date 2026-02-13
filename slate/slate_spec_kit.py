@@ -4,7 +4,6 @@ SLATE Spec-Kit Wiki Integration
 ================================
 # Modified: 2026-02-07T12:00:00Z | Author: Claude | Change: Initial implementation
 
-logger = logging.getLogger(__name__)
 
 Parses specifications and generates wiki documentation using local AI.
 Integrates with Ollama for section-by-section analysis.
@@ -399,7 +398,6 @@ Respond ONLY with valid JSON, no markdown formatting or code blocks."""
 
     def _create_minimal_client(self):
         """Create a minimal Ollama client if ml_orchestrator unavailable."""
-        import urllib.request
 
         class MinimalOllamaClient:
             def __init__(self):

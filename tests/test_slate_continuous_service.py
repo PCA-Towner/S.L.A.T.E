@@ -2,6 +2,7 @@
 
 import pytest
 from slate.slate_continuous_service import SlateContinuousService, WORKSPACE, STATE_FILE, LOG_DIR
+import os
 
 @pytest.fixture
 def service():

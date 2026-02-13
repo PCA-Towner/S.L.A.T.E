@@ -10,6 +10,9 @@ from unittest.mock import patch
 
 import pytest
 
+import json
+import sys
+import unittest
 from slate.slate_chromadb import (
     COLLECTIONS,
     WORKSPACE_ROOT,
@@ -23,7 +26,7 @@ def _chromadb_client_healthy():
         _ = db.client  # triggers lazy-load
         db.client.list_collections()
         return True
-    except BaseException:
+    except Exception:
         return False
 
 _CHROMADB_OK = _chromadb_client_healthy()

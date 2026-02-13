@@ -9,6 +9,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+import sys
+import unittest
 
 # Ensure workspace root is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent

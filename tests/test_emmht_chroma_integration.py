@@ -27,6 +27,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
+import unittest
 
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if WORKSPACE not in sys.path:

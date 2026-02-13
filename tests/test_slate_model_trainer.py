@@ -7,6 +7,7 @@ SlateModelTrainer state management, constants.
 import json
 from unittest.mock import patch
 
+import unittest
 from slate.slate_model_trainer import (
     SLATE_MODELS,
     SlateModelTrainer,

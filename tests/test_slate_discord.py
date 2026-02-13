@@ -4,6 +4,7 @@
 
 from unittest.mock import patch
 from slate.slate_discord import DiscordEmbed, DiscordConfig, SendResult, SlateDiscord, EMBED_COLORS
+import unittest
 
 
 class TestDiscordEmbed:

@@ -59,6 +59,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Optional
+import json
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
@@ -1135,7 +1136,6 @@ class AgenticSupport:
             return self._available
 
         try:
-            import urllib.request
             req = urllib.request.Request(
                 f"{self.OLLAMA_URL}/api/tags", method="GET"
             )

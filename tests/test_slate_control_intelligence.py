@@ -2,7 +2,6 @@
 # test_slate_control_intelligence.py
 
 import pytest
-import urllib.request
 import json
 from slate.slate_control_intelligence import SlateControlIntelligence
 

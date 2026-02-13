@@ -114,7 +114,6 @@ class ServiceWatchdog:
         """
         # Modified: 2026-02-07T07:30:00Z | Author: COPILOT | Change: Use http.client for robust health check
         try:
-            import http.client
             conn = http.client.HTTPConnection("127.0.0.1", DASHBOARD_PORT, timeout=5)
             conn.request("GET", "/health")
             resp = conn.getresponse()

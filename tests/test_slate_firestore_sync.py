@@ -5,6 +5,7 @@ from unittest.mock import patch, MagicMock
 from slate.slate_firestore_sync import FirestoreSync
 import firebase_admin
 from pathlib import Path
+import unittest
 
 TASK_FILE = Path("tasks.json")
 

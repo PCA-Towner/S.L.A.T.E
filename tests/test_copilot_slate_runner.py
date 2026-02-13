@@ -7,6 +7,7 @@ queue operations, constants.
 import json
 from unittest.mock import patch
 
+import unittest
 from slate.copilot_slate_runner import (
     CopilotSlateRunner,
     STATE_FILE,

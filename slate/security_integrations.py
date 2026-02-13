@@ -34,7 +34,6 @@ All scanners run 100% locally. No cloud APIs. All from trusted publishers
 (Microsoft, ProtectAI) that pass SDK Source Guard.
 
 Usage:
-    from slate.security_integrations import SecurityPipeline
     pipeline = SecurityPipeline()
     result = pipeline.scan_input("user prompt here")
     if result.safe:

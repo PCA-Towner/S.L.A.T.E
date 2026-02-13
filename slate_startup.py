@@ -191,7 +191,6 @@ def check_chromadb() -> bool:
         return False
 
     def _check_health():
-        import urllib.request
         resp = urllib.request.urlopen(f"http://127.0.0.1:{CHROMADB_PORT}/api/v2/heartbeat", timeout=5)
         if resp.status == 200:
             print(f"  ChromaDB:  [OK] Healthy on port {CHROMADB_PORT}")

@@ -65,7 +65,6 @@ class RealMultiRunnerManager:
 
     def _api_get(self, endpoint: str) -> dict:
         """Make authenticated GET to GitHub API."""
-        import urllib.request
         token = self._get_token()
         req = urllib.request.Request(
             f"{self.API_BASE}/{endpoint}",
@@ -184,8 +183,9 @@ class RealMultiRunnerManager:
         pids = {}
         try:
             result = subprocess.run(
+                # Modified: 2026-02-15T05:00:00Z | Author: COPILOT | Change: Fix implicit string concat — join PowerShell command into single string
                 ["powershell", "-Command",
-                 "Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | ",
+                 "Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | "
                  "Select-Object Id, @{n='Dir';e={$_.Path}} | "
                  "ForEach-Object { \"$($_.Id)|$($_.Dir)\" }"],
                 capture_output=True, text=True, timeout=10,
@@ -235,8 +235,9 @@ class RealMultiRunnerManager:
         results = {}
         try:
             procs = subprocess.run(
+                # Modified: 2026-02-15T05:00:00Z | Author: COPILOT | Change: Fix implicit string concat — join PowerShell command into single string
                 ["powershell", "-Command",
-                 "Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | ",
+                 "Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | "
                  "ForEach-Object { Stop-Process -Id $_.Id -Force; \"Stopped $($_.ProcessName) PID $($_.Id)\" }"],
                 capture_output=True, text=True, timeout=15,
             )

@@ -4,7 +4,6 @@
 S.L.A.T.E. Dependency Resolver
 ================================
 Scans the local system for existing Python environments, packages, and tools
-logger = logging.getLogger(__name__)
 
 BEFORE installing anything. If a dependency already exists on another drive or
 folder, it creates a symlink/junction or adds it to sys.path rather than

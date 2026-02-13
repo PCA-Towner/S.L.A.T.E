@@ -23,6 +23,7 @@ import argparse
 import json
 from pathlib import Path
 from typing import Dict, List, Optional
+import re
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 SPECS_DIR = WORKSPACE_ROOT / "specs"

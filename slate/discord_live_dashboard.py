@@ -31,6 +31,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import json
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 
@@ -107,7 +108,6 @@ def collect_gpu_data() -> List[Dict[str, Any]]:
 def collect_ollama_data() -> Dict[str, Any]:
     """Collect Ollama model status."""
     try:
-        import urllib.request
         req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
         with urllib.request.urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode("utf-8"))

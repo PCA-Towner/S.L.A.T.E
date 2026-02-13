@@ -348,7 +348,9 @@ def main():
                     profile="light",
                     gpu=None,
                 ))
-            coordinator._save_config(config)
+            # Modified: 2026-02-15T05:15:00Z | Author: COPILOT | Change: Fix wrong-arguments — _save_config takes no args
+            coordinator.config = config
+            coordinator._save_config()
         print(f"Scaled to {len(config.runners)} runners")
         coordinator.print_status()
     elif args.init:

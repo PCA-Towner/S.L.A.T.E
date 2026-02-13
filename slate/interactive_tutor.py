@@ -14,7 +14,6 @@ Features:
 - Personalized recommendations based on tech stack
 
 Usage:
-    from slate.interactive_tutor import get_tutor
 
     tutor = get_tutor()
     await tutor.start_learning_session("slate-fundamentals")
@@ -31,6 +30,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
+import sys
 
 # Add workspace root to path
 WORKSPACE_ROOT = Path(__file__).parent.parent

@@ -31,6 +31,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
+import time
 
 # Fix Windows console encoding for Unicode characters (═, ✓, ✗, etc.)
 if sys.platform == "win32":
@@ -631,7 +632,6 @@ class SlateInstaller:
         self._log("ℹ", f"Checking vLLM at {vllm_host}/v1/models ...")
 
         try:
-            import urllib.request
             req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
             req.add_header("Accept", "application/json")
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -1289,10 +1289,10 @@ class SlateInstaller:
         # Extract owner/repo from URL
         repo_slug = None
         # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
-        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
+        # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match only
         from urllib.parse import urlparse
         parsed_url = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
-        is_github = parsed_url.hostname and (parsed_url.hostname == "github.com" or parsed_url.hostname.endswith(".github.com"))
+        is_github = parsed_url.hostname and parsed_url.hostname == "github.com"
         if is_github:
             # Handle https://github.com/owner/repo.git or git@github.com:owner/repo.git
             if origin_url.startswith("https://"):

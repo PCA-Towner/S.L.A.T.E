@@ -4,7 +4,6 @@
 SLATE Secure AI Training Pipeline
 ==================================
 
-logger = logging.getLogger(__name__)
 
 Ingests the ENTIRE git repository for local AI model training while
 ensuring secrets, credentials, and sensitive data are NEVER included.

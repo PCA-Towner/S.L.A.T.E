@@ -126,7 +126,6 @@ def benchmark_gpu_inference() -> BenchmarkResult:
     Modified: 2026-02-12T05:23:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama CLI with vLLM API
     AI contributors: Add date/time + marker when modifying this function.
     """
-    import urllib.request
 
     vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
 

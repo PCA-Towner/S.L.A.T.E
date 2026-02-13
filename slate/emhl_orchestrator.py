@@ -21,7 +21,6 @@ Architecture:
     - .agent.md template generation for new agents
 
 Usage:
-    from slate.emhl_orchestrator import EMHLOrchestrator
     orch = EMHLOrchestrator()
     orch.run_full_pipeline("latency-optimization")
     orch.simulate(n=1000)

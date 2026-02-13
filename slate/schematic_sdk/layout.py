@@ -80,11 +80,10 @@ class HierarchicalLayout(LayoutEngine):
         available_height = config.height - (padding * 2)
 
         # Calculate layer positions
+        # Modified: 2026-02-15T05:10:00Z | Author: COPILOT | Change: Initialize both vars to fix CodeQL uninitialized-local
         num_layers = len(sorted_layers)
-        if self.direction in ("TB", "BT"):
-            layer_height = available_height / max(num_layers, 1)
-        else:
-            layer_width = available_width / max(num_layers, 1)
+        layer_height = available_height / max(num_layers, 1)
+        layer_width = available_width / max(num_layers, 1)
 
         for layer_idx, layer_num in enumerate(sorted_layers):
             layer_components = layers[layer_num]

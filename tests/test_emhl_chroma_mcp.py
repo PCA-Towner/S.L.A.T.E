@@ -17,6 +17,7 @@ Uses in-memory ChromaDB (EphemeralClient) for isolation.
 from unittest.mock import MagicMock
 
 import pytest
+import unittest
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

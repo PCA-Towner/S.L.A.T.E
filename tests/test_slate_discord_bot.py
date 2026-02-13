@@ -3,6 +3,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from slate.slate_discord_bot import DiscordBot
+import unittest
 
 @pytest.fixture
 def bot():

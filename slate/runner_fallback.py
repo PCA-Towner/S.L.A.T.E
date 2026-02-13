@@ -4,7 +4,6 @@ SLATE Runner Fallback Manager
 Manages intelligent fallback between self-hosted and GitHub-hosted runners.
 Priority: self-hosted (free) -> GitHub-hosted (paid, fallback only)
 
-logger = logging.getLogger(__name__)
 
 Usage:
     python slate/runner_fallback.py --status     # Check runner availability

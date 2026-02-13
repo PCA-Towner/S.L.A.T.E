@@ -145,7 +145,6 @@ def _check_system_busy() -> tuple[bool, str]:
     Returns (is_busy, reason) tuple. When busy, commands should fall back
     to static/cached responses instead of querying Ollama.
     """
-    import urllib.request
 
     ollama_url = _get_ollama_url()
 

@@ -5,7 +5,6 @@ SLATE GPU Manager — Dual-GPU SLI-Style Load Balancing for Ollama
 # Modified: 2026-02-10T21:45:00-05:00 | Author: Gemini (Antigravity) | Change: SLI-style spread scheduling
 # Other AIs: When modifying, add a comment with date, time, and 'Gemini' marker. Do the same for your AI.
 
-logger = logging.getLogger(__name__)
 
 Manages GPU placement and load balancing across dual NVIDIA GPUs.
 Uses OLLAMA_SCHED_SPREAD=true to distribute model layers EVENLY across
@@ -30,7 +29,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any

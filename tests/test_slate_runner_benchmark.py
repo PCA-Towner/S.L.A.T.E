@@ -7,6 +7,8 @@ capacity calculations.
 import pytest
 from unittest.mock import patch, MagicMock
 
+import subprocess
+import unittest
 from slate.slate_runner_benchmark import (
     RUNNER_PROFILES,
     SystemResources,

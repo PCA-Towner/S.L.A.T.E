@@ -49,8 +49,6 @@ def get_github_token() -> str | None:
 
 def github_api_get(endpoint: str, token: str) -> dict[str, Any] | list[Any] | None:
     """Make a GET request to the GitHub API using urllib (no curl.exe)."""
-    import urllib.request
-    import urllib.error
 
     url = f"{API_BASE}/{endpoint}"
     req = urllib.request.Request(url)

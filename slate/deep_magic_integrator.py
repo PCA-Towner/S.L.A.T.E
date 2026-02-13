@@ -5,7 +5,6 @@ Deep Magic Integrator (DMI)
 ============================
 The intelligent final glue in SLATE agentic workflows. Detects, classifies,
 protects, explains, and handles integrations involving the three magic systems
-from The Jargon File (catb.org/jargon):
 
     Deep Magic    — Code based on esoteric theoretical knowledge (FFT butterflies,
                     Galois field arithmetic, provably-correct optimizations).
@@ -35,7 +34,6 @@ Architecture:
 
 Usage:
     # As a library
-    from slate.deep_magic_integrator import DeepMagicIntegrator
     dmi = DeepMagicIntegrator()
     result = dmi.classify_magic_type(code_snippet)
 

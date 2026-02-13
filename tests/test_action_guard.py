@@ -6,6 +6,8 @@ blocked patterns, rate limiting, K8s manifest validation, container images.
 
 import pytest
 
+import os
+import pathlib
 from slate.action_guard import (
     ActionGuard,
     ActionResult,

@@ -4,7 +4,6 @@
 SLATE Schematic API - Dashboard Integration
 
 Provides FastAPI routes for schematic diagram generation and real-time
-logger = logging.getLogger(__name__)
 
 visualization in the SLATE dashboard. Part of Generative UI protocols.
 """
@@ -16,6 +15,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
+import json
 
 # Add workspace root for imports
 WORKSPACE_ROOT = Path(__file__).parent.parent

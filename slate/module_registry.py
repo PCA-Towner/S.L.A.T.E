@@ -24,7 +24,6 @@ Security:
 - Log injection prevention: module names sanitized before logging
 
 Usage:
-    from slate.module_registry import ModuleRegistry
 
     registry = ModuleRegistry()
     registry.register("agents.runner_api")
@@ -46,6 +45,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+import threading
 logger = logging.getLogger("slate.module_registry")
 
 WORKSPACE_ROOT = Path(__file__).parent.parent

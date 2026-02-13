@@ -1,3 +1,4 @@
+import unittest
 # Modified: 2026-02-12T00:00:00Z | Author: Claude Opus 4.6
 # Change: Tests for slate/npu_runtime.py — NPU detection, inference engine, task scorer, daemon
 """Tests for the SLATE NPU Runtime — Intel AI Boost integration."""

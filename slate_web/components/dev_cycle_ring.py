@@ -238,8 +238,8 @@ class DevCycleRingGenerator:
         # Stage icon at midpoint
         mid_angle = (start_angle + end_angle) / 2
         icon_radius = self.outer_radius + self.config.stroke_width / 2 + 20
-        icon_x = self.center + icon_radius * math.cos(math.radians(mid_angle))
-        icon_y = self.center + icon_radius * math.sin(math.radians(mid_angle))
+        _icon_x = self.center + icon_radius * math.cos(math.radians(mid_angle))
+        _icon_y = self.center + icon_radius * math.sin(math.radians(mid_angle))
 
         segment += '</g>'
         return segment

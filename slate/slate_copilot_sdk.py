@@ -5,7 +5,6 @@ SLATE Copilot SDK Integration
 ===============================
 Connects SLATE to GitHub Copilot via the official Copilot SDK (github-copilot-sdk).
 
-logger = logging.getLogger(__name__)
 
 Architecture:
     +---------------------------------------------------------------+

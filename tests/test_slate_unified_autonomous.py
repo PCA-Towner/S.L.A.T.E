@@ -7,6 +7,8 @@ task classification, state management, stale detection.
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
 
+import pytest
+import unittest
 from slate.slate_unified_autonomous import (
     AGENT_PATTERNS,
     UnifiedAutonomousLoop,

@@ -2,6 +2,7 @@
 
 import pytest
 from slate.security_integrations import SecurityPipeline, PromptInjectionPatterns
+import re
 
 @pytest.fixture
 def pipeline():

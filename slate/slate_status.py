@@ -21,7 +21,6 @@ import logging
 import os
 import subprocess
 import sys
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 

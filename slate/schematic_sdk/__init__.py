@@ -5,7 +5,6 @@ Circuit-board style diagram generation for system visualization.
 Part of SLATE Generative UI protocols.
 
 Usage:
-    from slate.schematic_sdk import (
         SchematicEngine, SchematicConfig,
         ServiceNode, AINode, GPUNode, DatabaseNode,
         FlowConnector, DashedConnector,

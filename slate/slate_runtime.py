@@ -5,7 +5,6 @@
 # Purpose: Runtime integration checker
 # ═══════════════════════════════════════════════════════════════════════════════
 """
-logger = logging.getLogger(__name__)
 
 SLATE Runtime Checker - Check all integrations and dependencies.
 
@@ -20,7 +19,6 @@ import json
 import os
 import subprocess
 import sys
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -41,7 +39,7 @@ def check_integration(name, check_fn, details_fn=None):
         status = check_fn()
         details = details_fn() if details_fn and status else None
         return {"name": name, "status": "active" if status else "inactive", "details": details}
-    except BaseException:
+    except Exception:
         logger.exception("Unhandled error")
         return {"name": name, "status": "error", "error": "Internal server error"}
 
@@ -191,7 +189,7 @@ def semantic_kernel_details():
         status = get_sk_status()
         if status.get("ollama", {}).get("available"):
             return f"{version} (Ollama connected)"
-    except BaseException:
+    except Exception:
         pass
     return version
 

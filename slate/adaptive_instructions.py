@@ -32,22 +32,26 @@ Usage:
     python slate/adaptive_instructions.py --json         # JSON output
 
     # Python API
-import logging
-    from slate.adaptive_instructions import AdaptiveInstructionController
     controller = AdaptiveInstructionController()
     context = controller.evaluate_system_state()
     instructions = controller.generate_instructions(context)
     controller.apply_to_configmap(instructions)
 """
 
+# Modified: 2026-02-13T03:20:00Z | Author: Claude Opus 4.6 | Change: Add missing subprocess, logging imports (were either missing or trapped inside docstring)
 import argparse
 import json
+import logging
 import os
+import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "AdaptiveInstructionController",
@@ -127,7 +131,7 @@ class SystemState:
 
     @property
     def overall_health(self) -> str:
-        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Relax health check — K8s being down is degraded, not critical, when GPU + inference are available
+        # Modified: 2026-02-13T03:45:00Z | Author: Claude Opus 4.6 | Change: Fix logic bug — 0/0 K8s deployments was reported as "healthy". Empty namespace = degraded. PyTorch CPU-only on GPU machine = degraded.
         """Calculate overall system health."""
         has_inference = (
             self.ollama_available or self.lmstudio_available
@@ -135,6 +139,9 @@ class SystemState:
         )
         if self.gpu_available and has_inference:
             if self.k8s_available:
+                # 0/0 deployments = empty namespace = NOT healthy
+                if self.k8s_deployments == 0:
+                    return "degraded"
                 required_ready = self.k8s_deployments_ready >= self.k8s_deployments * 0.7
                 if required_ready:
                     return "healthy"
@@ -290,7 +297,6 @@ class AdaptiveInstructionController:
 
     def _collect_service_state(self, state: SystemState) -> None:
         """Collect service availability state."""
-        import urllib.request
 
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio health check to service collection
         # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add vLLM and GitHub Models service detection
