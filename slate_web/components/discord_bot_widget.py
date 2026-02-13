@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2024-2026 Daniel Perry. All Rights Reserved.
+# Licensed under EOSL-1.0. See LICENSE for details.
+# S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution
 # Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Discord bot generative UI widget
 """
 Discord Bot Widget UI Component.
@@ -226,7 +229,7 @@ class DiscordBotWidget:
     border: 1px solid var(--sl-border, rgba(255,255,255,0.06));
     border-radius: var(--sl-radius-lg, 16px);
     padding: 20px;
-    font-family: var(--sl-font-sans, 'Segoe UI', sans-serif);
+    font-family: var(--sl-font-sans, 'JetBrains Mono', monospace);
     color: var(--sl-text-primary, #E8E2DE);
 }
 

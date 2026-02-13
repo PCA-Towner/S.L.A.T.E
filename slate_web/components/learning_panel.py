@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2024-2026 Daniel Perry. All Rights Reserved.
+# Licensed under EOSL-1.0. See LICENSE for details.
+# S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution
 # Modified: 2026-02-07T15:45:00Z | Author: COPILOT | Change: Initial creation of learning panel component
 """
 Learning Panel UI Component.
@@ -320,7 +323,7 @@ class LearningPanelGenerator:
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 16px;
     padding: 20px;
-    font-family: "Segoe UI", sans-serif;
+    font-family: "JetBrains Mono", monospace;
     color: #F5F0EB;
     overflow: hidden;
 }

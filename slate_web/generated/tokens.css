@@ -1,4 +1,4 @@
-/* SLATE Design Tokens - Generated 2026-02-10T04:08:46.386496+00:00 */
+/* SLATE Design Tokens - Generated 2026-02-13T13:45:52.830548+00:00 */
 
 /* Dark Theme (default) */
 :root {
@@ -64,9 +64,9 @@
     --sl-ambient-violet: radial-gradient(ellipse 30% 30% at 20% 70%, rgba(107,142,35,0.08), transparent 50%);
     --sl-holo-gradient: linear-gradient(135deg, #B85A3C, #5D5D74, #6B8E23);
     --sl-holo-text: linear-gradient(90deg, #B85A3C 0%, #D4785A 25%, #5D5D74 50%, #6B8E23 75%, #B85A3C 100%);
-    --sl-font-sans: 'Inter', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    --sl-font-sans: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
     --sl-font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
-    --sl-font-display: 'Inter', 'SF Pro Display', system-ui, sans-serif;
+    --sl-font-display: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
     --sl-space-1: 5px;
     --sl-space-2: 8px;
     --sl-space-3: 13px;
@@ -127,9 +127,9 @@
     --sl-glass-border: rgba(184,115,51,0.10);
     --sl-glass-blur: 20px;
     --sl-glass-saturate: 1.1;
-    --sl-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --sl-font-sans: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
     --sl-font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
-    --sl-font-display: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --sl-font-display: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
     --sl-space-1: 4px;
     --sl-space-2: 8px;
     --sl-space-3: 12px;

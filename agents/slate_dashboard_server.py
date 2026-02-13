@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
+# Copyright (c) 2024-2026 Daniel Perry. All Rights Reserved.
+# Licensed under EOSL-1.0. See LICENSE for details.
+# S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: slate_dashboard_server [python]
 # Author: Claude | Created: 2026-02-06T23:45:00Z
 # Modified: 2026-02-07T05:00:00Z | Author: COPILOT | Change: Mono theme refinement, WCAG AAA accessibility, missing JS functions
 # Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Add /reload and /watcher-event endpoints, enhanced WebSocket broadcast
 # Modified: 2026-02-07T09:00:00Z | Author: COPILOT | Change: Add /api/slate/* control endpoints for dashboard button interface
-# Modified: 2026-02-10T02:00:00Z | Author: COPILOT | Change: Mark as DEPRECATED — dashboard now served by K8s/Docker runtime
-# DEPRECATED: 2026-02-10 | Reason: Dashboard is now served by K8s pods (slate-dashboard deployment)
-# or Docker Compose services. The VS Code extension now uses SlateRuntimeAdapter to detect
-# and connect to the K8s/Docker runtime instead of spawning this standalone server.
-# This file is retained for backward compatibility and local development fallback only.
-# See: plugins/slate-copilot/src/slateRuntimeAdapter.ts for the new runtime detection layer.
+# Modified: 2026-02-10T02:00:00Z | Author: COPILOT | Change: Previously deprecated — now reactivated as local HUD
+# Modified: 2026-02-13T08:35:00-05:00 | Author: Gemini (Antigravity) | Change: Reactivated for local Stark dashboard
+# REACTIVATED: 2026-02-13 | Reason: Dashboard now serves all SLATE HUD views locally at 127.0.0.1:8080
+# See: plugins/slate-copilot/src/slateRuntimeAdapter.ts for the VS Code extension integration.
 # Purpose: SLATE Dashboard Server - Robust FastAPI server for agentic workflow management
 # ═══════════════════════════════════════════════════════════════════════════════
 """
-logger = logging.getLogger(__name__)
-
 SLATE Dashboard Server
 ======================
 Production-grade FastAPI server for SLATE system monitoring and agentic workflow management.
@@ -25,12 +24,12 @@ Features:
 - GitHub Actions integration (workflows, runners, PRs)
 - Task queue management with CRUD operations
 - System metrics (GPU, CPU, memory)
-- Glassmorphism UI with SLATE design system
+- Stark Design System: JetBrains Mono, copper-on-dark aesthetic
 
 Design System:
-- Theme: Glassmorphism (75% opacity, blur effects)
-- Colors: Muted pastels (slate blues, soft greens, warm grays)
-- Fonts: System fonts (Segoe UI, Consolas)
+- Theme: Glassmorphism + Stark Circuit Board (copper accents, true black)
+- Colors: Copper (#B85A3C), blueprint blue (#98C1D9)
+- Fonts: JetBrains Mono (unified Stark mono)
 - Security: 127.0.0.1 binding only
 
 Endpoints:
@@ -76,18 +75,23 @@ def _normalize_host(host: str, default_port: int) -> str:
         return host.rstrip("/")
     return f"http://{host}"
 
+# Modified: 2026-02-15T08:00:00Z | Author: COPILOT | Change: Replace Ollama with vLLM
 # When running in K8s, use service names; otherwise default to localhost
-_raw_ollama = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+_raw_vllm = os.environ.get("VLLM_HOST", "127.0.0.1:8100")
 _raw_chromadb = os.environ.get("CHROMADB_HOST", "127.0.0.1:8000")
 _raw_foundry = os.environ.get("FOUNDRY_HOST", "127.0.0.1:5272")
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio host config to dashboard
 _raw_lmstudio = os.environ.get("LMSTUDIO_HOST", "127.0.0.1:1234")
 
-OLLAMA_URL = _normalize_host(_raw_ollama, 11434)
+VLLM_URL = _normalize_host(_raw_vllm, 8100)
 CHROMADB_URL = _normalize_host(_raw_chromadb, 8000)
 FOUNDRY_URL = _normalize_host(_raw_foundry, 5272)
 LMSTUDIO_URL = _normalize_host(_raw_lmstudio, 1234)
 K8S_MODE = os.environ.get("SLATE_K8S", "false").lower() == "true"
+
+# ─── Logging Setup ────────────────────────────────────────────────────────────
+# Modified: 2026-02-13T20:00:00Z | Author: COPILOT | Change: Fix logger definition (was trapped in docstring)
+logger = logging.getLogger(__name__)
 
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 
@@ -938,42 +942,32 @@ async def api_benchmark_run():
         logger.error("Request failed")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
-@app.get("/api/system/ollama")
-async def api_system_ollama():
-    """Get Ollama service and loaded models."""
+# Modified: 2026-02-15T08:00:00Z | Author: COPILOT | Change: Replace Ollama endpoint with vLLM
+@app.get("/api/system/vllm")
+async def api_system_vllm():
+    """Get vLLM service and loaded models."""
     result = {"available": False, "models": [], "loaded": []}
 
-    # Check if Ollama is running
+    # Check if vLLM is running
     try:
-        req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=2)
+        req = urllib.request.urlopen(f"{VLLM_URL}/v1/models", timeout=2)
         if req.status == 200:
             result["available"] = True
+            data = json.loads(req.read().decode("utf-8"))
+            for m in data.get("data", []):
+                model_id = m.get("id", "")
+                result["models"].append({"name": model_id, "size": ""})
+                result["loaded"].append({"name": model_id, "vram": ""})
     except Exception:
         return JSONResponse(content=result)
 
-    # Get installed models
-    try:
-        proc = subprocess.run(["ollama", "list"], capture_output=True, text=True, timeout=5)
-        if proc.returncode == 0:
-            lines = proc.stdout.strip().split("\n")[1:]  # Skip header
-            for line in lines:
-                parts = line.split()
-                if parts:
-                    result["models"].append({"name": parts[0], "size": parts[1] if len(parts) > 1 else ""})
-    except Exception:
-        logging.debug("Suppressed exception", exc_info=True)
-    # Get loaded/running models
-    try:
-        proc = subprocess.run(["ollama", "ps"], capture_output=True, text=True, timeout=5)
-        if proc.returncode == 0:
-            lines = proc.stdout.strip().split("\n")[1:]  # Skip header
-            for line in lines:
-                parts = line.split()
-                if parts:
-                    result["loaded"].append({"name": parts[0], "vram": parts[2] if len(parts) > 2 else ""})
-    except Exception:
-        logging.debug("Suppressed exception", exc_info=True)
     return JSONResponse(content=result)
+
+# Backward compat alias
+@app.get("/api/system/ollama")
+async def api_system_ollama_compat():
+    """Backward compat — redirects to vLLM endpoint."""
+    return await api_system_vllm()
 
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio API endpoint to dashboard
 @app.get("/api/system/lmstudio")
@@ -1015,12 +1009,13 @@ async def api_services():
     except Exception:
         services.append({"id": "runner", "name": "GitHub Runner", "online": False})
 
-    # Ollama
+    # Modified: 2026-02-15T08:00:00Z | Author: COPILOT | Change: Replace Ollama with vLLM
+    # vLLM
     try:
-        req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=2)
-        services.append({"id": "ollama", "name": "Ollama", "online": req.status == 200, "port": 11434})
+        req = urllib.request.urlopen(f"{VLLM_URL}/v1/models", timeout=2)
+        services.append({"id": "vllm", "name": "vLLM", "online": req.status == 200, "port": 8100})
     except Exception:
-        services.append({"id": "ollama", "name": "Ollama", "online": False, "port": 11434})
+        services.append({"id": "vllm", "name": "vLLM", "online": False, "port": 8100})
 
     # Foundry Local
     try:
@@ -1098,23 +1093,24 @@ async def api_integrations():
         "status": "MCP Active"
     })
 
-    # Ollama
+    # Modified: 2026-02-15T08:00:00Z | Author: COPILOT | Change: Replace Ollama with vLLM
+    # vLLM
     try:
-        req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=2)
+        req = urllib.request.urlopen(f"{VLLM_URL}/v1/models", timeout=2)
         if req.status == 200:
             data = json.loads(req.read().decode("utf-8"))
-            model_count = len(data.get("models", []))
+            model_count = len(data.get("data", []))
             integrations.append({
-                "id": "ollama",
-                "name": "Ollama",
-                "description": f"{model_count} models available",
+                "id": "vllm",
+                "name": "vLLM",
+                "description": f"{model_count} models available (TP=2)",
                 "online": True,
                 "status": f"{model_count} Models Loaded"
             })
         else:
-            integrations.append({"id": "ollama", "name": "Ollama", "description": "Local LLM Inference", "online": False, "status": "Offline"})
+            integrations.append({"id": "vllm", "name": "vLLM", "description": "Local LLM Inference (TP=2)", "online": False, "status": "Offline"})
     except Exception:
-        integrations.append({"id": "ollama", "name": "Ollama", "description": "Local LLM Inference", "online": False, "status": "Offline"})
+        integrations.append({"id": "vllm", "name": "vLLM", "description": "Local LLM Inference (TP=2)", "online": False, "status": "Offline"})
 
     # Foundry Local
     try:

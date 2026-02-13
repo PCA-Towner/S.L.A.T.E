@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2024-2026 Daniel Perry. All Rights Reserved.
+# Licensed under EOSL-1.0. See LICENSE for details.
+# S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution
 # Modified: 2026-02-09T20:00:00Z | Author: Claude Opus 4.6 | Change: Unify colors with .slate_identity/design-tokens.json
 # Purpose: M3 Material + Awwwards-inspired design token generator for SLATE dashboards
 """
@@ -15,8 +18,10 @@ that can be injected into the dashboard HTML at build time.
 """
 
 import colorsys
+import json
 import math
 import os
+import random
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Tuple
@@ -245,11 +250,12 @@ class SlateDesignTokens:
                 "--sl-holo-text": "linear-gradient(90deg, #B85A3C 0%, #D4785A 25%, #5D5D74 50%, #6B8E23 75%, #B85A3C 100%)",
 
                 # ═══════════════════════════════════════════════════════════════
-                # TYPOGRAPHY — Premium Fonts
+                # TYPOGRAPHY — Stark Unified Mono (matches logo)
+                # Modified: 2026-02-13T08:35:00-05:00 | Author: Gemini (Antigravity) | Change: All fonts → JetBrains Mono
                 # ═══════════════════════════════════════════════════════════════
-                "--sl-font-sans": "'Inter', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif",
+                "--sl-font-sans": "'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace",
                 "--sl-font-mono": "'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace",
-                "--sl-font-display": "'Inter', 'SF Pro Display', system-ui, sans-serif",
+                "--sl-font-display": "'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace",
 
                 # ═══════════════════════════════════════════════════════════════
                 # SPACING — Golden Ratio (Fibonacci)
@@ -328,9 +334,9 @@ class SlateDesignTokens:
                 "--sl-glass-blur": "20px",
                 "--sl-glass-saturate": "1.1",
 
-                "--sl-font-sans": "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
+                "--sl-font-sans": "'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace",
                 "--sl-font-mono": "'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace",
-                "--sl-font-display": "'Inter', 'Segoe UI', system-ui, sans-serif",
+                "--sl-font-display": "'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace",
 
                 "--sl-space-1": "4px", "--sl-space-2": "8px", "--sl-space-3": "12px",
                 "--sl-space-4": "16px", "--sl-space-5": "20px", "--sl-space-6": "24px",
@@ -725,18 +731,18 @@ class SlateLogoGenerator:
                 f'  {"".join(connections)}\n'
                 f'  {"".join(inner_nodes)}\n'
                 f'  {center_glow}\n'
-                f'  <text x="{size + 16}" y="{half - 8}" fill="#F5F0EB" font-family="Inter, Segoe UI, sans-serif" '
+                f'  <text x="{size + 16}" y="{half - 8}" fill="#F5F0EB" font-family="JetBrains Mono, monospace" '
                 f'font-size="{size*0.28}" font-weight="700" letter-spacing="0.08em">S.L.A.T.E.</text>\n'
-                f'  <text x="{size + 16}" y="{half + size*0.16}" fill="#78716C" font-family="Inter, Segoe UI, sans-serif" '
+                f'  <text x="{size + 16}" y="{half + size*0.16}" fill="#78716C" font-family="JetBrains Mono, monospace" '
                 f'font-size="{size*0.1}" font-weight="400" letter-spacing="0.15em">SYNCHRONIZED LIVING ARCHITECTURE</text>\n'
                 f'</svg>'
             )
         else:
             return (
                 f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60" width="400" height="60">\n'
-                f'  <text x="0" y="38" fill="#F5F0EB" font-family="Inter, Segoe UI, sans-serif" '
+                f'  <text x="0" y="38" fill="#F5F0EB" font-family="JetBrains Mono, monospace" '
                 f'font-size="36" font-weight="700" letter-spacing="0.08em">S.L.A.T.E.</text>\n'
-                f'  <text x="0" y="55" fill="#78716C" font-family="Inter, Segoe UI, sans-serif" '
+                f'  <text x="0" y="55" fill="#78716C" font-family="JetBrains Mono, monospace" '
                 f'font-size="11" font-weight="400" letter-spacing="0.15em">SYNCHRONIZED LIVING ARCHITECTURE</text>\n'
                 f'</svg>'
             )
