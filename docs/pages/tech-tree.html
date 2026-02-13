@@ -1,5 +1,231 @@
 <!DOCTYPE html>
-<html><head>
-<meta http-equiv="refresh" content="0;url=index.html#techtree">
-<script>window.location.replace('index.html#techtree');</script>
-</head><body><a href="index.html#techtree">Redirecting...</a></body></html>
+<html lang="en">
+<!-- Modified: 2026-02-13T07:05:00-05:00 | Author: Gemini (Antigravity) | Change: Full standalone tech tree page replacing Phaser redirect stub -->
+<!-- NOTE: All AIs modifying this file must add a dated comment. -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="S.L.A.T.E. Tech Tree — research and development roadmap for AI capabilities.">
+    <title>Tech Tree — S.L.A.T.E.</title>
+    <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/slate-v7.css">
+    <style>
+        /* Modified: 2026-02-13T07:05:00-05:00 | Author: Gemini (Antigravity) | Change: Tech tree specific styles */
+        .tree-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .tree-node {
+            position: relative;
+        }
+
+        .tree-node .feature-icon {
+            font-size: 36px;
+        }
+
+        .tree-node h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .tree-node p {
+            font-size: 13px;
+            color: var(--sl-text-dim);
+        }
+
+        .tree-node .tree-cost {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--sl-copper-light);
+            margin-top: 8px;
+        }
+
+        .tree-node--unlocked {
+            border-color: rgba(34, 197, 94, 0.25);
+        }
+
+        .tree-node--unlocked::before {
+            background: linear-gradient(90deg, transparent, #22C55E, transparent);
+        }
+
+        .tree-node--locked {
+            opacity: 0.6;
+        }
+
+        .tree-node--locked::before {
+            background: linear-gradient(90deg, transparent, #71797E, transparent);
+        }
+
+        .tree-legend {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tree-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--sl-text-dim);
+        }
+
+        .tree-legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .tree-category {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--sl-text-muted);
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div id="slate-nav"></div>
+
+    <section class="hero">
+        <div class="container">
+            <p class="section-label reveal">RESEARCH & DEVELOPMENT</p>
+            <h1 class="reveal"><span class="gradient">Tech Tree</span></h1>
+            <p class="hero-sub reveal">SLATE's capability roadmap — from foundational agents to advanced perception and
+                security systems.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="tree-legend reveal">
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#22C55E;"></div> Unlocked
+                </div>
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#71797E;"></div> Locked
+                </div>
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#B87333;"></div> Foundation
+                </div>
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#0F52BA;"></div> AI
+                </div>
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#DAA520;"></div> Tools
+                </div>
+                <div class="tree-legend-item">
+                    <div class="tree-legend-dot" style="background:#E0115F;"></div> Advanced
+                </div>
+            </div>
+
+            <div class="tree-grid">
+                <!-- Foundation -->
+                <div class="glass-card feature-card tree-node tree-node--unlocked reveal" style="--accent: #B87333">
+                    <span class="tree-category">foundation</span>
+                    <span class="feature-icon">🤖</span>
+                    <h3>Basic Agents</h3>
+                    <p>Core agent capabilities — coding, testing, planning, bridging.</p>
+                    <span class="tree-cost">COST: FREE</span>
+                </div>
+
+                <!-- AI Tier -->
+                <div class="glass-card feature-card tree-node tree-node--unlocked reveal" style="--accent: #0F52BA">
+                    <span class="tree-category">ai</span>
+                    <span class="feature-icon">🧠</span>
+                    <h3>Memory</h3>
+                    <p>Persistent vector database access via ChromaDB.</p>
+                    <span class="tree-cost">COST: 100 XP</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--unlocked reveal" style="--accent: #0F52BA">
+                    <span class="tree-category">ai</span>
+                    <span class="feature-icon">🛠️</span>
+                    <h3>Tool Use</h3>
+                    <p>Execute external commands, file operations, API calls.</p>
+                    <span class="tree-cost">COST: 100 XP</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #0F52BA">
+                    <span class="tree-category">ai</span>
+                    <span class="feature-icon">👁️</span>
+                    <h3>Perception</h3>
+                    <p>Multimodal input processing — images, screenshots, video.</p>
+                    <span class="tree-cost">COST: 150 XP · 🔒 LOCKED</span>
+                </div>
+
+                <!-- Advanced Tier -->
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #E0115F">
+                    <span class="tree-category">advanced</span>
+                    <span class="feature-icon">📚</span>
+                    <h3>Long Term Memory</h3>
+                    <p>Infinite context window simulation across sessions.</p>
+                    <span class="tree-cost">COST: 300 XP · 🔒 LOCKED</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #E0115F">
+                    <span class="tree-category">advanced</span>
+                    <span class="feature-icon">🪞</span>
+                    <h3>Reflection</h3>
+                    <p>Self-correction loops — agents evaluate and improve their own output.</p>
+                    <span class="tree-cost">COST: 300 XP · 🔒 LOCKED</span>
+                </div>
+
+                <!-- Tools Tier -->
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #DAA520">
+                    <span class="tree-category">tools</span>
+                    <span class="feature-icon">🌐</span>
+                    <h3>Browser</h3>
+                    <p>Web interaction, scraping, and automated browsing.</p>
+                    <span class="tree-cost">COST: 200 XP · 🔒 LOCKED</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--unlocked reveal" style="--accent: #DAA520">
+                    <span class="tree-category">tools</span>
+                    <span class="feature-icon">💻</span>
+                    <h3>Terminal</h3>
+                    <p>System command execution in sandboxed environments.</p>
+                    <span class="tree-cost">COST: 200 XP</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #E0115F">
+                    <span class="tree-category">advanced</span>
+                    <span class="feature-icon">🔒</span>
+                    <h3>Security</h3>
+                    <p>Sandboxed execution, permission gates, forensic protection.</p>
+                    <span class="tree-cost">COST: 500 XP · 🔒 LOCKED</span>
+                </div>
+
+                <div class="glass-card feature-card tree-node tree-node--locked reveal" style="--accent: #E0115F">
+                    <span class="tree-category">advanced</span>
+                    <span class="feature-icon">📷</span>
+                    <h3>Computer Vision</h3>
+                    <p>Image analysis, screenshot understanding, visual reasoning.</p>
+                    <span class="tree-cost">COST: 400 XP · 🔒 LOCKED</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="slate-footer"></div>
+    <script>window.SLATE_PAGE = 'tech-tree';</script>
+    <script src="js/slate-components.js"></script>
+</body>
+
+</html>

@@ -658,6 +658,422 @@ body {
     text-decoration-color: rgba(212, 120, 90, 0.8);
 }
 
+/* ─── Aurora Canvas ──────────────────────────────────────────────────────── */
+/* Modified: 2026-02-13T07:05:00-05:00 | Author: Gemini (Antigravity) | Change: Add HTML landing page sections */
+.aurora-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* ─── Section Spacing ────────────────────────────────────────────────────── */
+.section {
+    padding: var(--space-4xl) 0;
+    position: relative;
+}
+
+/* ─── Hero Enhancements ──────────────────────────────────────────────────── */
+.hero-logo {
+    margin-bottom: 28px;
+}
+
+.hero-logo-img {
+    width: clamp(80px, 15vw, 140px);
+    height: auto;
+    filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.3));
+    animation: hero-pulse 3s ease-in-out infinite;
+}
+
+@keyframes hero-pulse {
+    0%, 100% { filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.3)); }
+    50% { filter: drop-shadow(0 0 50px rgba(184, 90, 60, 0.5)); }
+}
+
+.hero-value {
+    font-size: 1rem;
+    color: var(--sl-text-dim);
+    max-width: 580px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+}
+
+.hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+    padding: 8px 20px;
+    background: rgba(34, 197, 94, 0.06);
+    border: 1px solid rgba(34, 197, 94, 0.15);
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--sl-green);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--sl-green);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.hero-subsystems-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: rgba(152, 193, 217, 0.4);
+    text-align: center;
+    margin-top: 48px;
+    margin-bottom: 16px;
+}
+
+/* ─── Brand Row ──────────────────────────────────────────────────────────── */
+.brand-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--sl-text-dim);
+    transition: all 0.3s var(--ease-out);
+}
+
+.brand-chip:hover {
+    border-color: var(--sl-copper);
+    background: rgba(184, 90, 60, 0.08);
+    color: var(--sl-copper-light);
+    transform: translateY(-2px);
+}
+
+.brand-icon {
+    font-size: 16px;
+}
+
+/* ─── Features Grid ──────────────────────────────────────────────────────── */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 48px;
+}
+
+.feature-card {
+    text-align: center;
+    padding: 36px 20px;
+}
+
+.feature-card::before {
+    background: linear-gradient(90deg, transparent, var(--accent, var(--sl-copper)), transparent);
+}
+
+.feature-card:hover {
+    border-color: var(--accent, var(--sl-border-hover));
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 25px color-mix(in srgb, var(--accent, #B85A3C) 15%, transparent);
+}
+
+.feature-icon {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 14px;
+}
+
+.feature-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--sl-text);
+}
+
+.feature-card p {
+    font-size: 14px;
+    color: var(--sl-text-dim);
+    line-height: 1.5;
+}
+
+/* ─── SDK Grid ───────────────────────────────────────────────────────────── */
+.sdk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.sdk-card {
+    text-align: center;
+    padding: 28px 20px;
+}
+
+.sdk-card::before {
+    background: linear-gradient(90deg, transparent, var(--accent, var(--sl-copper)), transparent);
+}
+
+.sdk-card:hover {
+    border-color: var(--accent, var(--sl-border-hover));
+}
+
+.sdk-icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.sdk-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.sdk-caps {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--sl-text-dim);
+    letter-spacing: 0.5px;
+}
+
+/* ─── Tagline ────────────────────────────────────────────────────────────── */
+.tagline {
+    text-align: center;
+    font-size: 14px;
+    color: var(--sl-text-dim);
+    line-height: 1.8;
+}
+
+/* ─── How It Works — Flow Diagram ────────────────────────────────────────── */
+.flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 48px auto;
+    flex-wrap: wrap;
+    max-width: 900px;
+}
+
+.flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 24px;
+    background: var(--sl-surface-glass);
+    border: 1px solid var(--sl-border);
+    border-radius: var(--r-lg);
+    min-width: 100px;
+    transition: all 0.3s var(--ease-out);
+}
+
+.flow-node:hover {
+    border-color: var(--sl-copper);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.flow-node--slate {
+    border-color: rgba(184, 90, 60, 0.3);
+    background: rgba(184, 90, 60, 0.08);
+}
+
+.flow-node--agent {
+    border-color: color-mix(in srgb, var(--agent-color, #B85A3C) 30%, transparent);
+}
+
+.flow-emoji {
+    font-size: 32px;
+}
+
+.flow-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--sl-text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.flow-arrow {
+    font-size: 24px;
+    color: var(--sl-copper);
+    opacity: 0.5;
+    animation: arrow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes arrow-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+}
+
+.flow-agents {
+    display: flex;
+    gap: 12px;
+}
+
+/* ─── How Cards ──────────────────────────────────────────────────────────── */
+.how-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 48px;
+}
+
+.how-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--sl-copper-light);
+}
+
+.how-card p {
+    font-size: 14px;
+    color: var(--sl-text-dim);
+    line-height: 1.7;
+}
+
+/* ─── Stats Grid ─────────────────────────────────────────────────────────── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+    margin-bottom: 48px;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 32px 16px;
+}
+
+.stat-number {
+    display: block;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+    font-family: var(--font-sans);
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--sl-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ─── Tech Tree Preview ──────────────────────────────────────────────────── */
+.techtree-preview {
+    text-align: center;
+}
+
+.techtree-preview h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.techtree-bar {
+    width: min(100%, 500px);
+    height: 8px;
+    background: var(--sl-surface-elevated);
+    border-radius: 4px;
+    margin: 0 auto 12px;
+    overflow: hidden;
+}
+
+.techtree-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sl-copper), var(--sl-copper-glow));
+    border-radius: 4px;
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.techtree-label {
+    font-size: 13px;
+    color: var(--sl-text-dim);
+}
+
+.techtree-label a {
+    color: var(--sl-copper-light);
+    text-decoration: none;
+}
+
+.techtree-label a:hover {
+    text-decoration: underline;
+}
+
+/* ─── Version Badge ──────────────────────────────────────────────────────── */
+.version-badge {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: rgba(152, 193, 217, 0.25);
+    letter-spacing: 1px;
+    z-index: 50;
+    pointer-events: none;
+}
+
+/* ─── Responsive Additions ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .flow-diagram {
+        flex-direction: column;
+    }
+
+    .flow-arrow {
+        transform: rotate(90deg);
+    }
+
+    .flow-agents {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .flow-agents .flow-node {
+        width: 100%;
+    }
+
+    .brand-row {
+        gap: 8px;
+    }
+
+    .brand-chip {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sdk-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 /* ─── Reduced Motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     .reveal {
@@ -667,6 +1083,19 @@ body {
     }
 
     .circuit-pulse {
+        animation: none;
+    }
+
+    .hero-logo-img {
+        animation: none;
+    }
+
+    .flow-arrow {
+        animation: none;
+        opacity: 0.5;
+    }
+
+    .status-dot {
         animation: none;
     }
 

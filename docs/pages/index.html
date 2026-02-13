@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Modified: 2026-02-11 | Author: Claude Opus 4.6 | Change: Unified Phaser site — entire GitHub Pages served by this app -->
-<!-- This is the ONLY index.html. The entire public site is one Phaser 3 application with hash routing. -->
+<!-- Modified: 2026-02-13T07:05:00-05:00 | Author: Gemini (Antigravity) | Change: Full rewrite — remove Phaser canvas, build multi-section HTML/CSS/JS landing page -->
+<!-- NOTE: All AIs modifying this file must add a dated comment. -->
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="S.L.A.T.E. — The AI orchestration layer that interfaces with your local coding agents. Works with Claude Code, GitHub Copilot, and Google Antigravity (Gemini). Free, private, GPU-accelerated.">
     <meta name="keywords"
-        content="slate, ai orchestration, claude code, github copilot, antigravity, gemini, local ai, ollama, free ai, local llm, gpu accelerated, phaser, dashboard">
+        content="slate, ai orchestration, claude code, github copilot, antigravity, gemini, local ai, ollama, free ai, local llm, gpu accelerated, dashboard">
     <meta name="author" content="S.L.A.T.E.">
     <meta name="robots" content="index, follow">
 
@@ -27,12 +27,21 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="S.L.A.T.E. — AI Agent Orchestration">
-    <meta name="twitter:description" content="Unify Claude Code, Copilot, and Antigravity with a local AI system. Free and GPU-accelerated.">
-    <meta name="twitter:image" content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
+    <meta name="twitter:description"
+        content="Unify Claude Code, Copilot, and Antigravity with a local AI system. Free and GPU-accelerated.">
+    <meta name="twitter:image"
+        content="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/assets/og-image.png">
 
     <title>S.L.A.T.E. — AI Agent Orchestration Platform</title>
     <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
     <link rel="canonical" href="https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -50,80 +59,272 @@
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock"
         },
-        "description": "Free, open-source AI agent orchestration framework. GPU-accelerated Phaser 3 dashboard with ML workflow learning.",
+        "description": "Free, open-source AI agent orchestration framework. GPU-accelerated dashboard with ML workflow learning.",
         "url": "https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/",
         "downloadUrl": "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E",
-        "softwareVersion": "3.0.0",
+        "softwareVersion": "4.0.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "isAccessibleForFree": true
     }
     </script>
 
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body {
-            background: #0D1B2A;
-            overflow: hidden;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-        #dashboard-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-        #dashboard-container canvas {
-            display: block;
-        }
-        /* SEO: Hidden text content for crawlers that don't execute JS */
-        .seo-content {
-            position: absolute;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-    </style>
-  <script type="module" crossorigin src="/S.L.A.T.E/assets/index-BZ7CNGH7.js"></script>
-  <link rel="modulepreload" crossorigin href="/S.L.A.T.E/assets/phaser-Czz4FBZH.js">
+    <link rel="stylesheet" href="css/slate-v7.css">
 </head>
 
 <body>
-    <div id="dashboard-container"></div>
+    <!-- Background layers -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-accent"></div>
+    <canvas id="aurora-canvas" class="aurora-canvas"></canvas>
 
-    <!-- SEO fallback content for crawlers -->
-    <div class="seo-content">
-        <h1>S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution</h1>
-        <p>S.L.A.T.E. is an AI agent orchestration platform that interfaces your local coding agents
-           (Claude Code, GitHub Copilot, Google Antigravity/Gemini) with a unified local AI system.</p>
-        <h2>Features</h2>
-        <ul>
-            <li>ML Workflow Learning — learns your development patterns and predicts next actions</li>
-            <li>Local AI Inference — free Ollama + Foundry Local models, zero cloud cost</li>
-            <li>GPU-Accelerated Dashboard — Phaser 3 rendered at 244Hz</li>
-            <li>26+ Specifications — comprehensive tech tree and development roadmap</li>
-            <li>Dual GPU Support — load balanced across RTX 5070 Ti</li>
-        </ul>
-        <h2>Navigation</h2>
-        <nav>
-            <a href="#landing">Home</a>
-            <a href="#about">How It Works</a>
-            <a href="#brand">Brand Identity</a>
-            <a href="#learn">Learn</a>
-            <a href="#hub">Dashboard</a>
-            <a href="#workflow">Workflows</a>
-            <a href="#agents">Agents</a>
-            <a href="#techtree">Tech Tree</a>
-            <a href="#inference">Inference</a>
-            <a href="#analytics">Analytics</a>
-            <a href="#control">Control Panel</a>
-        </nav>
-    </div>
-
+    <!-- Nav injected by slate-components.js -->
+    <div id="slate-nav"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         HERO SECTION — 8-second hook (Spec 032)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="hero" class="hero">
+        <div class="container">
+            <div class="hero-logo reveal">
+                <img src="assets/slate-logo-v2.svg" alt="S.L.A.T.E. Logo" class="hero-logo-img" id="hero-logo-img">
+            </div>
+            <h1 class="reveal" style="transition-delay:.1s">
+                <span class="gradient">Your AI Agents.</span><br>Working Together.
+            </h1>
+            <p class="hero-sub reveal" style="transition-delay:.2s" id="hero-subheadline">
+                HARDWARE · SOFTWARE · TOKENWARE
+            </p>
+            <p class="hero-value reveal" style="transition-delay:.25s">
+                SLATE orchestrates Claude Code, GitHub Copilot, and Antigravity — on your local hardware, with zero cloud costs.
+            </p>
+            <div class="hero-cta reveal" style="transition-delay:.3s">
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank"
+                    class="btn btn-primary" id="cta-github">⭐ Star on GitHub</a>
+                <a href="#features" class="btn btn-ghost" id="cta-features">◫ Explore Features</a>
+                <a href="learn/index.html" class="btn btn-ghost" id="cta-learn">📖 Learn</a>
+            </div>
+
+            <!-- Live status bar -->
+            <div class="hero-status reveal" style="transition-delay:.5s" id="hero-status">
+                <span class="status-dot"></span>
+                <span id="status-text">operational | 8 agents | 2 GPUs | 11 models</span>
+            </div>
+
+            <!-- Integrated subsystems label -->
+            <p class="hero-subsystems-label reveal" style="transition-delay:.6s">─── INTEGRATED SUBSYSTEMS ───</p>
+
+            <!-- Brand row -->
+            <div class="brand-row reveal" style="transition-delay:.7s">
+                <div class="brand-chip"><span class="brand-icon">🧠</span> Claude Code</div>
+                <div class="brand-chip"><span class="brand-icon">🤖</span> GitHub Copilot</div>
+                <div class="brand-chip"><span class="brand-icon">🌌</span> Antigravity</div>
+                <div class="brand-chip"><span class="brand-icon">🦙</span> Ollama</div>
+                <div class="brand-chip"><span class="brand-icon">🔧</span> Foundry Local</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         FEATURES SECTION — "What SLATE Does" (Spec 032 Section 2)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="features" class="section">
+        <div class="container">
+            <p class="section-label reveal">WHAT SLATE DOES</p>
+            <h2 class="section-title reveal">Everything You Need.<br>Nothing You Don't.</h2>
+            <p class="section-sub reveal">Five core capabilities — built for developers who want full control.</p>
+
+            <div class="features-grid" id="features-grid">
+                <div class="glass-card feature-card reveal" style="--accent: #B87333">
+                    <span class="feature-icon">🔗</span>
+                    <h3>Unify Agents</h3>
+                    <p>Claude, Copilot, and Antigravity share context</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #DAA520">
+                    <span class="feature-icon">🖥️</span>
+                    <h3>Run Locally</h3>
+                    <p>All inference on your GPU, zero cloud costs</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #50C878">
+                    <span class="feature-icon">🔒</span>
+                    <h3>Stay Private</h3>
+                    <p>Your code never leaves your machine</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #0F52BA">
+                    <span class="feature-icon">📊</span>
+                    <h3>See Everything</h3>
+                    <p>GPU dashboard with live system metrics</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #E0115F">
+                    <span class="feature-icon">🚀</span>
+                    <h3>Ship Faster</h3>
+                    <p>Autonomous task routing to best agent</p>
+                </div>
+            </div>
+
+            <!-- SDK Architecture -->
+            <div class="cta-accent"></div>
+            <p class="section-label reveal">SDK INTEGRATIONS</p>
+            <div class="sdk-grid" id="sdk-grid">
+                <div class="glass-card sdk-card reveal" style="--accent: #F59E0B">
+                    <span class="sdk-icon">🧠</span>
+                    <h3>Claude Code</h3>
+                    <p class="sdk-caps">MCP Tools · ActionGuard Hooks · Subagents · Session Mgmt</p>
+                </div>
+                <div class="glass-card sdk-card reveal" style="--accent: #B85A3C">
+                    <span class="sdk-icon">🤖</span>
+                    <h3>GitHub Copilot</h3>
+                    <p class="sdk-caps">Code Completion · Chat Extensions · Agent Mode · Workspace Context</p>
+                </div>
+                <div class="glass-card sdk-card reveal" style="--accent: #9333EA">
+                    <span class="sdk-icon">🌌</span>
+                    <h3>Antigravity</h3>
+                    <p class="sdk-caps">Browser Agent · Terminal Agent · Task Boundary · Image Gen</p>
+                </div>
+            </div>
+
+            <p class="tagline reveal">HARDWARE · SOFTWARE · TOKENWARE<br>One unified system. Zero cloud costs.</p>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         HOW IT WORKS SECTION
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="how-it-works" class="section">
+        <div class="container">
+            <p class="section-label reveal">HOW IT WORKS</p>
+            <h2 class="section-title reveal">From Code to Results.<br>In One Pipeline.</h2>
+            <p class="section-sub reveal">SLATE sits between your IDE and your AI agents, orchestrating the flow of context, tasks, and results.</p>
+
+            <div class="flow-diagram reveal">
+                <div class="flow-node flow-node--code">
+                    <span class="flow-emoji">💻</span>
+                    <span class="flow-label">Your Code</span>
+                </div>
+                <div class="flow-arrow"><span>→</span></div>
+                <div class="flow-node flow-node--slate">
+                    <span class="flow-emoji">⚙️</span>
+                    <span class="flow-label">SLATE Orchestrator</span>
+                </div>
+                <div class="flow-arrow"><span>→</span></div>
+                <div class="flow-agents">
+                    <div class="flow-node flow-node--agent" style="--agent-color: #F59E0B">
+                        <span class="flow-emoji">🧠</span>
+                        <span class="flow-label">Claude</span>
+                    </div>
+                    <div class="flow-node flow-node--agent" style="--agent-color: #B85A3C">
+                        <span class="flow-emoji">🤖</span>
+                        <span class="flow-label">Copilot</span>
+                    </div>
+                    <div class="flow-node flow-node--agent" style="--agent-color: #9333EA">
+                        <span class="flow-emoji">🌌</span>
+                        <span class="flow-label">Antigravity</span>
+                    </div>
+                </div>
+                <div class="flow-arrow"><span>→</span></div>
+                <div class="flow-node flow-node--results">
+                    <span class="flow-emoji">✅</span>
+                    <span class="flow-label">Results</span>
+                </div>
+            </div>
+
+            <div class="how-cards">
+                <div class="glass-card how-card reveal">
+                    <h3>1. Context Sharing</h3>
+                    <p>SLATE maintains a shared memory layer. All agents see the same codebase state, vector embeddings, and task history — no context fragmentation.</p>
+                </div>
+                <div class="glass-card how-card reveal">
+                    <h3>2. Task Routing</h3>
+                    <p>Each task is dispatched to the best-fit agent based on capability, cost, and latency. Claude for deep reasoning, Copilot for code completion, Antigravity for browser automation.</p>
+                </div>
+                <div class="glass-card how-card reveal">
+                    <h3>3. Local Inference</h3>
+                    <p>Ollama and Foundry Local run models on your GPU. No API keys required for local tasks. SLATE balances load across available hardware — including dual-GPU SLI systems.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SOCIAL PROOF / STATS SECTION
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="social-proof" class="section">
+        <div class="container">
+            <p class="section-label reveal">BY THE NUMBERS</p>
+            <h2 class="section-title reveal">Built in the Open.</h2>
+
+            <div class="stats-grid">
+                <div class="glass-card stat-card reveal">
+                    <span class="stat-number" data-target="43">0</span>
+                    <span class="stat-label">Specifications</span>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <span class="stat-number" data-target="170">0</span>
+                    <span class="stat-label">Automated Tests</span>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <span class="stat-number" data-target="8">0</span>
+                    <span class="stat-label">AI Agents</span>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <span class="stat-number" data-target="11">0</span>
+                    <span class="stat-label">Local Models</span>
+                </div>
+            </div>
+
+            <!-- Tech Tree Preview -->
+            <div class="cta-accent"></div>
+            <div class="techtree-preview reveal">
+                <h3>📐 Tech Tree Progress</h3>
+                <div class="techtree-bar">
+                    <div class="techtree-fill" id="techtree-fill" style="width:0%"></div>
+                </div>
+                <span class="techtree-label">43 specs defined — <a href="tech-tree.html">view full tree →</a></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         QUICKSTART SECTION
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="quickstart" class="section">
+        <div class="container">
+            <p class="section-label reveal">GET STARTED</p>
+            <h2 class="section-title reveal">Up and Running in Minutes.</h2>
+            <p class="section-sub reveal">Clone, install, run. SLATE handles the rest.</p>
+
+            <div class="code-block reveal">
+                <button class="code-copy" onclick="navigator.clipboard.writeText('git clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git\ncd S.L.A.T.E\npython install_slate.py')">Copy</button>
+                <code>
+<span class="comment"># Clone the repository</span>
+<span class="cmd">git clone</span> https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git
+<span class="cmd">cd</span> S.L.A.T.E
+
+<span class="comment"># Install — benchmarks your GPU, sets up agents</span>
+<span class="cmd">python</span> install_slate.py
+
+<span class="comment"># Start the orchestrator</span>
+<span class="cmd">python</span> slate_startup.py
+                </code>
+            </div>
+
+            <div class="hero-cta reveal" style="margin-top:40px">
+                <a href="https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E" target="_blank"
+                    class="btn btn-primary">View on GitHub ↗</a>
+                <a href="how-it-works.html" class="btn btn-ghost">Read the Docs</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Version badge -->
+    <div class="version-badge">v4.0.0 · AURORA</div>
+
+    <!-- Footer injected by slate-components.js -->
+    <div id="slate-footer"></div>
+
+    <script>window.SLATE_PAGE = 'home';</script>
+    <script src="js/slate-components.js"></script>
+    <script src="js/slate-animations.js"></script>
 </body>
 
 </html>

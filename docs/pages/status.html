@@ -1,5 +1,112 @@
 <!DOCTYPE html>
-<html><head>
-<meta http-equiv="refresh" content="0;url=index.html#hub">
-<script>window.location.replace('index.html#hub');</script>
-</head><body><a href="index.html#hub">Redirecting...</a></body></html>
+<html lang="en">
+<!-- Modified: 2026-02-13T07:05:00-05:00 | Author: Gemini (Antigravity) | Change: Full standalone capabilities page replacing Phaser redirect stub -->
+<!-- NOTE: All AIs modifying this file must add a dated comment. -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="S.L.A.T.E. system capabilities — agents, GPU support, ML inference, and workflow automation.">
+    <title>Capabilities — S.L.A.T.E.</title>
+    <link rel="icon" type="image/svg+xml" href="assets/slate-logo-v2.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/slate-v7.css">
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div id="slate-nav"></div>
+
+    <section class="hero">
+        <div class="container">
+            <p class="section-label reveal">SYSTEM STATUS</p>
+            <h1 class="reveal"><span class="gradient">Capabilities</span></h1>
+            <p class="hero-sub reveal">Everything SLATE can do — from agent orchestration to GPU-accelerated local
+                inference.</p>
+        </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="glass-card feature-card reveal" style="--accent: #B87333">
+                    <span class="feature-icon">🔗</span>
+                    <h3>Multi-Agent Orchestration</h3>
+                    <p>Coordinate Claude Code, Copilot, and Antigravity simultaneously with shared context.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #DAA520">
+                    <span class="feature-icon">🖥️</span>
+                    <h3>Local GPU Inference</h3>
+                    <p>Run Ollama + Foundry Local on your hardware. Dual-GPU SLI load balancing.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #50C878">
+                    <span class="feature-icon">🔒</span>
+                    <h3>Privacy & Security</h3>
+                    <p>Permission gates, ActionGuard hooks, and code that never leaves your machine.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #0F52BA">
+                    <span class="feature-icon">📊</span>
+                    <h3>Real-Time Dashboard</h3>
+                    <p>GPU metrics, agent status, workflow progress, and system health — all live.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #E0115F">
+                    <span class="feature-icon">🚀</span>
+                    <h3>Autonomous Workflows</h3>
+                    <p>Task routing, error recovery, and ML-driven workflow optimization.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #9333EA">
+                    <span class="feature-icon">🧪</span>
+                    <h3>170+ Automated Tests</h3>
+                    <p>CI/CD pipeline with comprehensive test coverage across all subsystems.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #C9A959">
+                    <span class="feature-icon">🧠</span>
+                    <h3>Vector Memory (ChromaDB)</h3>
+                    <p>Codebase embeddings, conversation history, and semantic search.</p>
+                </div>
+                <div class="glass-card feature-card reveal" style="--accent: #71797E">
+                    <span class="feature-icon">📐</span>
+                    <h3>43 Specifications</h3>
+                    <p>Complete tech tree from basic agents to advanced perception and security.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Requirements -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title reveal">System Requirements</h2>
+            <div class="how-cards">
+                <div class="glass-card how-card reveal">
+                    <h3>Minimum</h3>
+                    <p>• Python 3.10+<br>• 8GB RAM<br>• Any modern GPU (4GB+ VRAM)<br>• Windows 10/11, Linux, or macOS
+                    </p>
+                </div>
+                <div class="glass-card how-card reveal">
+                    <h3>Recommended</h3>
+                    <p>• Python 3.12+<br>• 32GB RAM<br>• NVIDIA RTX 3060+ (8GB+ VRAM)<br>• NVMe SSD for model storage
+                    </p>
+                </div>
+                <div class="glass-card how-card reveal">
+                    <h3>Optimal</h3>
+                    <p>• Python 3.12+<br>• 64GB RAM<br>• Dual NVIDIA RTX 5070 Ti (16GB each)<br>• Dedicated CUDA cores
+                        for inference</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="slate-footer"></div>
+    <script>window.SLATE_PAGE = 'capabilities';</script>
+    <script src="js/slate-components.js"></script>
+</body>
+
+</html>
