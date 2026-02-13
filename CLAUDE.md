@@ -1159,6 +1159,7 @@ The `discussion-automation.yml` workflow:
 - Tracks Q&A response times
 
 ## Test-Driven Development (Constitution Mandate)
+<!-- Modified: 2026-02-13T12:00:00-05:00 | Author: Claude Opus 4.6 + Grok-4 Heavy | Change: Add test quality guardrails from cross-agent diagnosis -->
 
 All code changes must be accompanied by tests. Target 50%+ coverage for `slate/` and `slate_core/`.
 
@@ -1169,6 +1170,16 @@ All code changes must be accompanied by tests. Target 50%+ coverage for `slate/`
 4. RUN TEST → verify it passes (green)
 5. REFACTOR → clean up while keeping tests green
 ```
+
+### Permanent Test Quality Rules
+
+These rules were established after a cross-agent diagnostic (Claude Opus 4.6 + Grok-4 Heavy, Feb 13 2026) discovered 274 files with docstring-trapped imports and 12 test files with completely hallucinated API targets.
+
+1. **Copilot-generated tests are forbidden.** All tests must be manually verified or generated from clean templates. Test coverage claims must be proven by running `pytest --collectonly` before commit.
+2. **Any test file referencing a class not present in the live `slate/` directory is auto-archived.** Hallucinated test targets are moved to `tests/archive/hallucinated_YYYY-MM-DD/` — never deleted, always documented.
+3. **No code inside docstrings.** Import statements must be at module top-level, never trapped inside triple-quote blocks. The `fix_imports.py` script validates this.
+4. **Test collection must be 100% clean.** `pytest --collectonly` must report zero errors before any commit that touches `tests/` or `slate/`.
+5. **Archive directory is excluded from test collection.** The `tests/archive/` directory is listed in `pyproject.toml` `norecursedirs` and is never executed.
 
 ## Dual-Repository System
 

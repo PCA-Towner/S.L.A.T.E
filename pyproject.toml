@@ -122,6 +122,7 @@ ignore = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+norecursedirs = ["tests/archive", "vendor", ".git", "__pycache__", ".venv"]
 addopts = "--capture=sys"
 timeout = 10
 timeout_method = "thread"

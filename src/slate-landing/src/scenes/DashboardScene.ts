@@ -129,95 +129,174 @@ export class DashboardScene extends Scene {
         this.createButton(width - 210, headerY - 6, '↻ Refresh', () => this.fetchAll());
 
         // ─── Compose modular panels ─────────────────────────────
-        const cardsY = 64;
-        this.metricCards = new MetricCardsRow(this, { x: 30, y: cardsY, width: width - 60, height: 50 });
+        const isMobile = width < 800;
+
+        // Mobile: Stack vertically with gaps
+        // Desktop: Grid layout
+
+        let currentY = isMobile ? headerY + 50 : 64;
+        const gutter = isMobile ? 16 : 0;
+
+        // Row 1: Metrics
+        this.metricCards = new MetricCardsRow(this, {
+            x: 30,
+            y: currentY,
+            width: width - 60,
+            height: isMobile ? 80 : 50 // Taller on mobile for two rows if needed
+        });
         this.metricCards.create();
 
-        const row2Y = 120;
-        const engineW = Math.floor(width * 0.55);
-        const gpuW = width - engineW - 50;
+        currentY += isMobile ? 90 + gutter : 56; // Grid row1 height + gap
 
-        this.behavioralPanel = new BehavioralPanel(this, { x: 30, y: row2Y, width: engineW, height: 200 });
-        this.behavioralPanel.init('⚙ BEHAVIORAL LOOP ENGINE');
-        this.behavioralPanel.onEngineAction = (action) => this.postBehavioral(action);
+        // Row 2: Engine + GPU
+        if (isMobile) {
+            // Stacked
+            this.behavioralPanel = new BehavioralPanel(this, { x: 30, y: currentY, width: width - 60, height: 260 }); // Taller for touch
+            this.behavioralPanel.init('⚙ BEHAVIORAL LOOP');
+            this.behavioralPanel.onEngineAction = (action) => this.postBehavioral(action);
+            currentY += 260 + gutter;
 
-        this.gpuPanel = new GPUStatusPanel(this, { x: engineW + 40, y: row2Y, width: gpuW, height: 200 });
-        this.gpuPanel.init('GPU STATUS');
+            this.gpuPanel = new GPUStatusPanel(this, { x: 30, y: currentY, width: width - 60, height: 200 });
+            this.gpuPanel.init('GPU STATUS');
+            currentY += 200 + gutter;
+        } else {
+            // Side by side
+            const engineW = Math.floor(width * 0.55);
+            const gpuW = width - engineW - 50;
+            this.behavioralPanel = new BehavioralPanel(this, { x: 30, y: currentY, width: engineW, height: 200 });
+            this.behavioralPanel.init('⚙ BEHAVIORAL LOOP ENGINE');
+            this.behavioralPanel.onEngineAction = (action) => this.postBehavioral(action);
 
-        const row3Y = 335;
-        const col1W = Math.floor(width * 0.28);
-        const col2W = Math.floor(width * 0.35);
-        const col3W = width - col1W - col2W - 70;
+            this.gpuPanel = new GPUStatusPanel(this, { x: engineW + 40, y: currentY, width: gpuW, height: 200 });
+            this.gpuPanel.init('GPU STATUS');
+            currentY += 215; // Grid row2 height + gap
+        }
 
-        // Row 4 layout (computed here so panels can reference)
-        const row4Y = 525;
-        const sysW = Math.floor(width * 0.25);
-        const mlW = Math.floor(width * 0.35);
-        const logW = width - sysW - mlW - 70;
-        const logX = 50 + sysW + mlW;
+        // Row 3: Missions, Tasks, Agents
+        if (isMobile) {
+            // Stacked
+            this.missionPanel = new MissionPanel(this,
+                { x: 30, y: currentY, width: width - 60, height: 180 },
+                { x: 30, y: currentY + 190, width: width - 60, height: 80 } // Log usage
+            );
+            this.missionPanel.init('◉ MISSIONS');
+            currentY += 280 + gutter; // Panel + Log + Gaps
 
-        this.missionPanel = new MissionPanel(this,
-            { x: 30, y: row3Y, width: col1W, height: 175 },
-            { x: logX, y: row4Y, width: logW, height: 75 }
-        );
-        this.missionPanel.init('◉ MISSION CATEGORIES');
+            this.taskPanel = new TaskQueuePanel(this, { x: 30, y: currentY, width: width - 60, height: 180 });
+            this.taskPanel.init('TASK QUEUE');
+            currentY += 180 + gutter;
 
-        this.taskPanel = new TaskQueuePanel(this, { x: 40 + col1W, y: row3Y, width: col2W, height: 175 });
-        this.taskPanel.init('TASK QUEUE');
+            this.agentPanel = new AgentRosterPanel(this, { x: 30, y: currentY, width: width - 60, height: 180 });
+            this.agentPanel.init('AGENT ROSTER');
+            currentY += 180 + gutter;
 
-        this.agentPanel = new AgentRosterPanel(this, { x: 50 + col1W + col2W, y: row3Y, width: col3W, height: 175 });
-        this.agentPanel.init('AGENT ROSTER');
+            // Row 4: System (Stacked)
+            this.systemPanel = new SystemPanel(this,
+                { x: 30, y: currentY, width: width - 60, height: 80 },
+                { x: 30, y: currentY + 100, width: width - 60, height: 80 }
+            );
+            this.systemPanel.init('SYSTEM');
 
-        // Row 4
-        this.systemPanel = new SystemPanel(this,
-            { x: 30, y: row4Y, width: sysW, height: 75 },
-            { x: 40 + sysW, y: row4Y, width: mlW, height: 75 }
-        );
-        this.systemPanel.init('SYSTEM');
+            // Mobile Inference Frame (Orchestrator draws)
+            this.add.rectangle((width / 2), currentY + 100 + 40, width - 60, 80, aurora.getSurface(), 0.8)
+                .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+            this.add.text(45, currentY + 108, 'ML INFERENCE', {
+                fontFamily: FONTS.MONO, fontSize: '10px',
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
+            });
 
-        // ML Inference frame (orchestrator draws, SystemPanel fills content)
-        this.add.rectangle(40 + sysW + mlW / 2, row4Y + 75 / 2, mlW, 75, aurora.getSurface(), 0.8)
-            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
-        this.add.text(40 + sysW + 15, row4Y + 8, 'ML INFERENCE', {
-            fontFamily: FONTS.MONO, fontSize: '10px',
-            color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
-        });
+            // Adjust footer position for scroll/length
+            // Note: Phaser scene isn't scrollable by default unless we implement a camera or container scroll. 
+            // For now, on mobile, we might just clip or need a taller world. 
+            // Setting physics world bounds or camera bounds might be needed if it overflows.
+            // But SlateConsolePlugin uses RESIZE.
+            // DashboardScene might need to be scrollable on mobile if content exceeds 1080px height equivalents.
 
-        // Mission log frame (orchestrator draws, MissionPanel fills content)
-        this.add.rectangle(logX + logW / 2, row4Y + 75 / 2, logW, 75, aurora.getSurface(), 0.8)
-            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
-        this.add.text(logX + 15, row4Y + 8, '⏱ RECENT MISSIONS', {
-            fontFamily: FONTS.MONO, fontSize: '10px',
-            color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
-        });
+        } else {
+            // Desktop Grid
+            const col1W = Math.floor(width * 0.28);
+            const col2W = Math.floor(width * 0.35);
+            const col3W = width - col1W - col2W - 70;
+            const row3Y = currentY;
+
+            // Row 4 layout pre-calc
+            const row4Y = row3Y + 190;
+            const sysW = Math.floor(width * 0.25);
+            const mlW = Math.floor(width * 0.35);
+            const logW = width - sysW - mlW - 70;
+            const logX = 50 + sysW + mlW;
+
+            this.missionPanel = new MissionPanel(this,
+                { x: 30, y: row3Y, width: col1W, height: 175 },
+                { x: logX, y: row4Y, width: logW, height: 75 }
+            );
+            this.missionPanel.init('◉ MISSION CATEGORIES');
+
+            this.taskPanel = new TaskQueuePanel(this, { x: 40 + col1W, y: row3Y, width: col2W, height: 175 });
+            this.taskPanel.init('TASK QUEUE');
+
+            this.agentPanel = new AgentRosterPanel(this, { x: 50 + col1W + col2W, y: row3Y, width: col3W, height: 175 });
+            this.agentPanel.init('AGENT ROSTER');
+
+            this.systemPanel = new SystemPanel(this,
+                { x: 30, y: row4Y, width: sysW, height: 75 },
+                { x: 40 + sysW, y: row4Y, width: mlW, height: 75 }
+            );
+            this.systemPanel.init('SYSTEM');
+
+            // ML Inference frame
+            this.add.rectangle(40 + sysW + mlW / 2, row4Y + 75 / 2, mlW, 75, aurora.getSurface(), 0.8)
+                .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+            this.add.text(40 + sysW + 15, row4Y + 8, 'ML INFERENCE', {
+                fontFamily: FONTS.MONO, fontSize: '10px',
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
+            });
+
+            // Mission log frame
+            this.add.rectangle(logX + logW / 2, row4Y + 75 / 2, logW, 75, aurora.getSurface(), 0.8)
+                .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
+            this.add.text(logX + 15, row4Y + 8, '⏱ RECENT MISSIONS', {
+                fontFamily: FONTS.MONO, fontSize: '10px',
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
+            });
+        }
 
         // ─── Footer ─────────────────────────────────────────────
-        this.add.text(width / 2, height - 18, 'S.L.A.T.E. v3.0.0 — Behavioral Loop Engine — 127.0.0.1', {
+        const footerY = Math.max(height - 18, currentY + 40);
+        this.add.text(width / 2, footerY, 'S.L.A.T.E. v3.0.0 — Behavioral Loop Engine — 127.0.0.1', {
             fontFamily: FONTS.MONO, fontSize: '10px', color: aurora.getTextSecondary(), align: 'center',
         }).setOrigin(0.5);
 
-        // ─── Resize (debounced to prevent infinite restart) ─────
-        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-        this.scale.on('resize', () => {
-            if (resizeTimer) clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => {
-                if (this.scene.isActive('DashboardScene')) this.scene.restart();
-            }, 300);
-        });
-        this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
+        // ─── Scrolling Logic ────────────────────────────────────
+        const contentHeight = footerY + 20;
+        if (contentHeight > height) {
+            this.cameras.main.setBounds(0, 0, width, contentHeight);
 
-        // ─── Tech Tree Button (Hub) ──────────────────────────────────────────────
-        if (width > 800) {
-            const ttBtn = this.add.text(width - 40, 40, 'CONNECTED MINDS', {
-                fontFamily: 'Orbitron', fontSize: '10px', color: '#B85A3C', letterSpacing: 2
-            }).setOrigin(1, 0.5).setInteractive({ useHandCursor: true });
-
-            ttBtn.on('pointerdown', () => this.scene.launch('TechTreeScene'));
-
-            // Pulse animation
-            this.tweens.add({
-                targets: ttBtn, alpha: 0.6, duration: 1500, yoyo: true, loop: -1
+            // Mouse Wheel
+            this.input.on('wheel', (pointer: any, gameObjects: any, deltaX: number, deltaY: number) => {
+                this.cameras.main.scrollY += deltaY;
             });
+
+            // Touch / Drag Scrolling
+            let isDragging = false;
+            let startY = 0;
+            let startScrollY = 0;
+
+            this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+                isDragging = true;
+                startY = pointer.y;
+                startScrollY = this.cameras.main.scrollY;
+            });
+
+            this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+                if (isDragging) {
+                    const dragY = pointer.y - startY;
+                    this.cameras.main.scrollY = startScrollY - dragY;
+                }
+            });
+
+            this.input.on('pointerup', () => { isDragging = false; });
+            this.input.on('pointerout', () => { isDragging = false; });
         }
 
         // On GitHub Pages: skip all localhost API calls, go straight to demo

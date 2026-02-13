@@ -82,37 +82,59 @@ export class NavBarScene extends Scene {
         ).setStrokeStyle(1, brand.primary, 0.4).setDepth(101);
 
         // ─── Buttons ──────────────────────────────────────────────
-        const iconSize = Math.round(14 * rs);
-        const labelSize = Math.round(8 * rs);
+        // Mobile optimization: Hide labels if width < 800px
+        const isMobile = width < 800;
+        const iconSize = isMobile ? 20 : Math.round(14 * rs);
+        const labelSize = isMobile ? 0 : Math.round(8 * rs);
+
+        // Adjust bar height for mobile touch
+        if (isMobile) {
+            this.barBg.setDisplaySize(width, 56);
+            this.barBg.setY(height - 28);
+            this.indicator.height = 4; // Slim line for mobile
+            this.indicator.y = height - 2; // Bottom align indicator
+        }
 
         for (let i = 0; i < NAV_ITEMS.length; i++) {
             const item = NAV_ITEMS[i];
             const bx = marginX + i * btnW + btnW / 2;
             const isActive = i === 0;
 
-            const icon = this.add.text(0, Math.round(-6 * rs), item.icon, {
+            // Mobile: Icon centered. Desktop: Icon + Label stack.
+            const iconY = isMobile ? 0 : Math.round(-6 * rs);
+
+            const icon = this.add.text(0, iconY, item.icon, {
                 fontFamily: FONTS.BODY,
                 fontSize: `${iconSize}px`,
                 color: isActive ? hexToCSS(brand.primary) : aurora.getTextSecondary(),
             }).setOrigin(0.5).setDepth(102);
 
-            const label = this.add.text(0, Math.round(10 * rs), item.label.toUpperCase(), {
-                fontFamily: FONTS.MONO,
-                fontSize: `${labelSize}px`,
-                fontStyle: WEIGHT.MEDIUM,
-                color: isActive ? aurora.getTextPrimary() : aurora.getTextSecondary(),
-                letterSpacing: Math.round(1 * rs),
-            }).setOrigin(0.5).setDepth(102);
+            let label: GameObjects.Text | null = null;
+            if (!isMobile) {
+                label = this.add.text(0, Math.round(10 * rs), item.label.toUpperCase(), {
+                    fontFamily: FONTS.MONO,
+                    fontSize: `${labelSize}px`,
+                    fontStyle: WEIGHT.MEDIUM,
+                    color: isActive ? aurora.getTextPrimary() : aurora.getTextSecondary(),
+                    letterSpacing: Math.round(1 * rs),
+                }).setOrigin(0.5).setDepth(102);
+            }
 
-            // Touch target — minimum 44px for mobile accessibility (Apple HIG)
-            const hitW = Math.max(btnW - Math.round(4 * rs), 44);
-            const hitH = Math.max(barH, 44);
+            // Touch target — minimum 48px for mobile accessibility
+            const hitW = Math.max(btnW, 48);
+            const hitH = Math.max(barH, 48);
             const hitArea = this.add.rectangle(0, 0, hitW, hitH, 0xffffff, 0)
                 .setInteractive({ useHandCursor: true })
                 .setDepth(103);
 
-            const container = this.add.container(bx, barY + barH / 2, [icon, label, hitArea]);
+            const children = label ? [icon, label, hitArea] : [icon, hitArea];
+            // Mobile: Center in 56px bar (y = height - 28). Desktop: standard (y = barY + barH/2)
+            const cY = isMobile ? height - 28 : barY + barH / 2;
+
+            const container = this.add.container(bx, cY, children);
             container.setDepth(102);
+            container.setData('icon', icon); // Store ref
+            if (label) container.setData('label', label);
 
             hitArea.on('pointerdown', () => {
                 playSoundCue(SOUND_CUES.CLICK);
@@ -123,13 +145,13 @@ export class NavBarScene extends Scene {
                 if (i !== this.activeIdx) {
                     const accentColor = aurora.getBrandColors('slate').accent;
                     icon.setColor(hexToCSS(accentColor));
-                    label.setColor(hexToCSS(accentColor));
+                    if (label) label.setColor(hexToCSS(accentColor));
                 }
             });
             hitArea.on('pointerout', () => {
                 if (i !== this.activeIdx) {
                     icon.setColor(aurora.getTextSecondary());
-                    label.setColor(aurora.getTextSecondary());
+                    if (label) label.setColor(aurora.getTextSecondary());
                 }
             });
 
@@ -140,13 +162,15 @@ export class NavBarScene extends Scene {
         this.moveIndicator(0, false);
 
         // ─── SLATE AURORA branding in the bar ─────────────────────
-        this.add.text(width - Math.round(10 * rs), barY + barH / 2, 'S.L.A.T.E. AURORA', {
-            fontFamily: FONTS.MONO,
-            fontSize: `${labelSize}px`,
-            fontStyle: WEIGHT.MEDIUM,
-            color: aurora.getTextSecondary(),
-            letterSpacing: Math.round(2 * rs),
-        }).setOrigin(1, 0.5).setDepth(101);
+        if (!isMobile) {
+            this.add.text(width - Math.round(10 * rs), barY + barH / 2, 'S.L.A.T.E. AURORA', {
+                fontFamily: FONTS.MONO,
+                fontSize: `${labelSize}px`,
+                fontStyle: WEIGHT.MEDIUM,
+                color: aurora.getTextSecondary(),
+                letterSpacing: Math.round(2 * rs),
+            }).setOrigin(1, 0.5).setDepth(101);
+        }
 
         // Debounced resize handler
         let resizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -167,14 +191,15 @@ export class NavBarScene extends Scene {
         // Update button styles
         for (let i = 0; i < this.buttons.length; i++) {
             const container = this.buttons[i];
-            const icon = container.list[0] as GameObjects.Text;
-            const label = container.list[1] as GameObjects.Text;
+            const icon = container.getData('icon') as GameObjects.Text;
+            const label = container.getData('label') as GameObjects.Text | undefined;
+
             if (i === idx) {
                 icon.setColor(hexToCSS(brand.primary));
-                label.setColor(aurora.getTextPrimary());
+                if (label) label.setColor(aurora.getTextPrimary());
             } else {
                 icon.setColor(aurora.getTextSecondary());
-                label.setColor(aurora.getTextSecondary());
+                if (label) label.setColor(aurora.getTextSecondary());
             }
         }
 
@@ -199,7 +224,9 @@ export class NavBarScene extends Scene {
     }
 
     private moveIndicator(idx: number, animate: boolean): void {
-        const { width } = this.scale;
+        const { width, height } = this.scale;
+        const isMobile = width < 800;
+
         const marginX = Math.round(20 * this.rs);
         const btnW = (width - marginX * 2) / NAV_ITEMS.length;
         const targetX = marginX + idx * btnW + btnW / 2;
@@ -212,6 +239,11 @@ export class NavBarScene extends Scene {
             });
         } else {
             this.indicator.setX(targetX);
+        }
+
+        // Ensure Y is correct if we resized
+        if (isMobile) {
+            this.indicator.setY(height - 2);
         }
     }
 }

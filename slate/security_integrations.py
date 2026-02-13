@@ -363,8 +363,8 @@ class PresidioPIIScanner:
 
         except ImportError:
             logger.warning(
-                "Presidio not installed. Using SLATE native regex PII scanner. ",
-                "Install: pip install presidio-analyzer presidio-anonymizer spacy && ",
+                "Presidio not installed. Using SLATE native regex PII scanner. "
+                "Install: pip install presidio-analyzer presidio-anonymizer spacy && "
                 "python -m spacy download en_core_web_lg"
             )
             self._available = False
@@ -569,7 +569,7 @@ class LLMGuardScanner:
 
         except ImportError:
             logger.warning(
-                "llm-guard not installed. Using heuristic prompt injection only. ",
+                "llm-guard not installed. Using heuristic prompt injection only. "
                 "Install: pip install llm-guard"
             )
             self._available = False
