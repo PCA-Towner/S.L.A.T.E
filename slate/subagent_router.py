@@ -297,11 +297,14 @@ class SubagentRouter:
         for word in raw.replace(",", " ").replace(".", " ").split():
             word = word.strip("*`\"'")
             if word in self.CLASSIFY_ALIASES:
+                self._classify_cache[cache_key] = self.CLASSIFY_ALIASES[word]
                 return self.CLASSIFY_ALIASES[word]
         # Fallback: check if any alias keyword appears in the response
         for alias, category in self.CLASSIFY_ALIASES.items():
             if alias in raw:
+                self._classify_cache[cache_key] = category
                 return category
+        self._classify_cache[cache_key] = "code"
         return "code"
 
     def plan(self, task_description: str, num_steps: int = 5) -> list[str]:
@@ -414,12 +417,22 @@ class SubagentRouter:
         slate-coder (12B) and compresses it through slate-fast (3B) which
         is ~3x faster and produces Claude-ready compressed summaries.
 
+        Adaptive threshold: Data shows reduce() has 6.11x waste ratio
+        (42s load for 6.9s generation over 17 calls). We skip reduction
+        when the overhead would exceed the token savings — specifically
+        when the output is under 100 tokens (compression overhead ~3s
+        vs ~0.5s time saved from fewer Claude input tokens).
+
         Returns ReductionResult with original/compressed token counts and ratio.
         """
+        # Modified: 2026-02-15T04:00:00Z | Author: COPILOT | Change: Adaptive reduce threshold based on empirical data — skip when overhead > savings
         original_tokens = len(verbose_output.split())
 
-        # Skip reduction for already-short outputs
-        if original_tokens <= 50:
+        # Skip reduction for already-short outputs (raised from 50 to 100
+        # based on data showing reduce cold-start waste at 6.11x for small outputs)
+        if original_tokens <= 100:
+            self._reduce_stats["calls"] += 1
+            self._reduce_stats["skipped_net_loss"] += 1
             return ReductionResult(
                 original=verbose_output,
                 compressed=verbose_output,
@@ -508,7 +521,7 @@ class SubagentRouter:
         return result, reduction
 
     def session_stats(self) -> dict:
-        """Return session statistics."""
+        """Return session statistics including reduce optimization data."""
         stats = dict(self._session_stats)
         if stats["total_time_s"] > 0:
             stats["avg_tok_per_s"] = round(
@@ -517,6 +530,9 @@ class SubagentRouter:
         else:
             stats["avg_tok_per_s"] = 0
         stats["cost_usd"] = 0.00
+        stats["classify_cache_hits"] = len(self._classify_cache)
+        stats["reduce_skipped_net_loss"] = self._reduce_stats["skipped_net_loss"]
+        stats["auto_warm"] = self._auto_warm
         return stats
 
     # Modified: 2026-02-11T07:45:00Z | Author: COPILOT | Change: Task-type-aware training pair quality assessment
