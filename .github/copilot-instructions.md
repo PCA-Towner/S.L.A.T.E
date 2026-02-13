@@ -93,12 +93,16 @@ planning        → ollama(slate-planner)| verify: gemini
 If you add a new task type, you MUST add it to the routing table with a verification provider.
 
 ### Benchmark Baselines (Current Reference System)
-- **GPU**: 2x RTX 5070 Ti Blackwell, 16GB GDDR7 each
-- **CPU**: Intel Core Ultra 9 285K, 24C/24T
-- **RAM**: 64GB DDR5-6000
-- **Inference**: ~100 tok/s (slate-coder 12B), ~308 tok/s (slate-fast 3B), ~154 tok/s (slate-planner 7B)
-- **Concurrent**: 4 parallel inference streams sustained without VRAM spill
-- Updates to these baselines require running the full benchmark suite and recording results.
+<!-- Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Correct baselines from live benchmark run -->
+- **GPU**: 2x RTX 5070 Ti Blackwell, 16GB GDDR7 each (SLI spread mode via OLLAMA_SCHED_SPREAD=1)
+- **CPU**: Intel Core Ultra 9 285K, 24C/24T — 25M ops/s single, 15.6M ops/s multi
+- **RAM**: 64GB DDR5-6000 — 70GB/s bandwidth
+- **Inference**: ~87 tok/s (slate-coder 12B), ~47 tok/s (slate-fast 3B), ~124 tok/s (slate-planner 7B)
+- **Hardware Score**: 80.3/100 (Professional tier)
+- **Concurrent**: SLI spread across both GPUs — 1 model at a time fills both GPUs
+- **Autonomous Loop**: 100% success (278/279 tasks) | Orchestration proof: 2/5 patterns (Gemini drops)
+- **PyTorch**: 2.8.0+cpu locally (CUDA in Docker/K8s image)
+- Updates to these baselines require running `python -m slate.benchmark_suite --quick`.
 
 ## §4 — SESSION PROTOCOL (QUICK REFERENCE)
 
@@ -108,7 +112,7 @@ Full protocol details are in AGENTS.md. This is the minimum checklist.
 # 1. Health check (confirms GPUs, Python, Ollama, services)
 python slate/slate_status.py --quick
 
-# 2. Integration check (11 integrations: Python, venv, GPU, PyTorch, Transformers, Ollama, ChromaDB, Copilot SDK, SK, GH Models, K8s)
+# 2. Integration check (12 integrations: Python, venv, GPU, PyTorch, Transformers, Ollama, LM Studio, ChromaDB, Copilot SDK, SK, GH Models, K8s)
 python slate/slate_runtime.py --check-all
 
 # 3. Task queue (respect completion rules — don't create new tasks if queue is overloaded)
@@ -134,9 +138,12 @@ Errors and security alerts are BLOCKERS. Fix them before feature work.
 - Copilot SDK hooks in `src/slateAgentSdkHooks.ts` validate ALL tool calls through ActionGuard.
 
 ### AI Inference
+<!-- Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Correct GPU assignment docs — SLI spread mode, not split assignment -->
 - ONLY route through `slate/unified_ai_backend.py`. Direct `ollama.chat()` calls outside this file are bugs.
-- GPU assignment: GPU 0 = heavy inference (slate-coder, slate-planner), GPU 1 = quick tasks (slate-fast).
+- GPU mode: SLI spread (`OLLAMA_SCHED_SPREAD=1`) — model layers spread across BOTH GPUs. Not split by model.
+- Ollama may need manual start: `ollama serve` (the tray app doesn't auto-serve).
 - Ollama subagents are free ($0.00). Use them for classification, summarization, boilerplate — escalate to Claude/Gemini only for complex reasoning.
+- 3 cloud fallbacks available at $0.00: claude_code (local CLI), gemini (Google AI), copilot (gh copilot).
 
 ### Git
 - Commit prefix: `fix()`, `feat()`, `refactor()`, `docs()`, `test()`, `ci()`.

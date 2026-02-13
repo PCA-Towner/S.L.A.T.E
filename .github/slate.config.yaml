@@ -1,12 +1,14 @@
 # SLATE Configuration - AI-Optimized Format
-# Version: 2.2 | Updated: 2026-02-08
+# Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Correct header version to 3.0.0
+# Version: 3.0.0 | Updated: 2026-02-12
 # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Add stable release policy, workflow integration map
 # Format: YAML for minimal token overhead, maximum structure
 
 system:
   name: S.L.A.T.E.
   full: Synchronized Living Architecture for Transformation and Evolution
-  version: 2.4.0
+  # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Correct version to 3.0.0-stable per AGENTS.md
+  version: 3.0.0-stable
   progress: 92%
   mode: active_development
   security: local_only # 127.0.0.1 ONLY
@@ -140,15 +142,14 @@ copilot_sdk:
     auto_merge_threshold: 5 # Direct push if ≤5 commits
     pr_labels: [automated, sdk-sync, copilot-sdk]
 
-# Modified: 2026-02-10T06:00:00Z | Author: COPILOT | Change: Add @slate extension v5.1.0 container-first config
-# @slate Extension v5.1.0 — Container-First Architecture
+# Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Update extension version to 5.3.0, tool count to 37, container-first
 extension:
   name: slate-copilot
   publisher: slate
-  version: 5.1.0
+  version: 5.3.0
   execution_mode: container-only # No local Python fallback
   source_files: 15 # plugins/slate-copilot/src/
-  tool_count: 30 # LanguageModelTool implementations in tools.ts
+  tool_count: 37 # LanguageModelTool implementations in tools.ts
 
   backends:
     kubernetes:
@@ -184,12 +185,155 @@ extension:
     ollama: 11434
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio to service ports config
     lmstudio: 1234
+    # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add vLLM port
+    vllm: 8100
     chromadb: 8000
+
+# Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add inference layer management — SLATE manages instruction routing at the inference layer
+# Inference Layer Management
+# Defines how SLATE manages instruction propagation to the inference layer.
+# This allows Claude Opus (via Copilot) to offload routine work to local models
+# while SLATE handles scheduling, routing, and instruction injection.
+inference_layer:
+  enabled: true
+  manager: slate/unified_ai_backend.py
+  dispatch: slate/copilot_dispatch.py
+  scheduler: slate/slate_ai_scheduler.py
+
+  # Instruction injection — SLATE injects system context into local model prompts
+  instruction_injection:
+    enabled: true
+    # Prepend SLATE context to all local inference calls
+    system_prefix: |
+      You are a SLATE subagent operating within the S.L.A.T.E. framework.
+      Follow SLATE protocols: local-only (127.0.0.1), encoding='utf-8',
+      ActionGuard validation, timestamp+author on all edits.
+      Your output will be consumed by the orchestrating agent (Claude Opus 4.6 via Copilot).
+    # Max tokens for instruction context injection
+    max_instruction_tokens: 500
+
+  # Modified: 2026-02-13T03:10:00Z | Author: Claude Opus 4.6 | Change: Fix provider priority to match actual availability
+  # Provider priority — based on ACTUAL measured availability and latency
+  # Current state: Ollama/vLLM/Foundry/LMStudio/GH Models frequently offline
+  # Online: claude_code (332ms), gemini (9442ms), copilot (1235ms)
+  provider_priority:
+    primary: claude_code    # Claude Opus 4.6 via MCP bridge — 332ms, always available in-session
+    secondary: gemini       # Gemini CLI — 9442ms, free but slow
+    tertiary: copilot       # gh copilot CLI — 1235ms, free with subscription
+    local_gpu: ollama       # Ollama — FREE, fastest when running, frequently offline
+    local_vllm: vllm        # vLLM — FREE, GPU-intensive, not always deployed
+    local_foundry: foundry  # Foundry Local — ONNX-optimized, rarely used
+
+  # Task offloading rules — what Claude Opus should delegate vs keep
+  offload_rules:
+    # When local GPU inference (Ollama/vLLM) is ONLINE, offload these:
+    auto_offload_when_local_available:
+      - classify
+      - summarize
+      - plan
+      - boilerplate
+      - test_generation
+      - documentation
+    # When local is OFFLINE, offload to Gemini/Copilot CLI:
+    auto_offload_to_cloud_free:
+      - classify
+      - summarize
+      - documentation
+    # These ALWAYS stay with Claude Opus
+    keep_with_opus:
+      - architecture_design
+      - security_audit
+      - cross_file_refactor
+      - novel_algorithm
+      - multi_agent_coordination
+      - codebase_diagnosis
+      - system_stabilization
+
+  # MCP instruction propagation — SLATE MCP server injects these instructions
+  mcp_instruction_sync:
+    enabled: true
+    source: adaptive_instructions  # Reads from AdaptiveInstructionController
+    refresh_interval_s: 60         # Re-evaluate system state every 60s
+    propagate_to:
+      - mcp_server      # MCP tool handlers get current instruction context
+      - copilot_bridge   # Copilot bridge receives instruction updates
+      - subagent_router  # Dispatch router adjusts based on instruction mode
+
+  # Stability settings — prevent cascading failures
+  stability:
+    max_retries_per_provider: 2
+    provider_cooldown_s: 30      # Backoff after failure
+    fallback_chain: true          # Auto-fallback through provider priority
+    circuit_breaker:
+      failure_threshold: 3       # Trips after 3 consecutive failures
+      reset_timeout_s: 120       # Try again after 2 minutes
+    health_check_interval_s: 30  # Check provider health every 30s
+    # Modified: 2026-02-13T03:10:00Z | Author: Claude Opus 4.6 | Change: MCP subprocess timeout < client timeout
+    mcp_subprocess_timeout_s: 30 # MCP client timeout is 60s; subprocess must finish first
+
+  # Claude Code SDK Runtime Integration
+  # Enables SLATE-USER to embed Claude Code inside the product runtime
+  # so users can vibe-code using Claude within their SLATE installation.
+  claude_code_sdk:
+    enabled: true
+    auth_method: claude_code_cli  # Users auth via existing claude CLI session
+    runtime_mode: mcp_bridge      # Claude operates through SLATE MCP, not raw CLI
+    user_scope:
+      allowed_tools: [Read, Write, Edit, Glob, Grep, Bash, TodoWrite]
+      permission_mode: acceptEdits
+      model_default: claude-sonnet-4-5-20250929
+      model_premium: claude-opus-4-6
+    security:
+      actionguard: true
+      pii_scanner: true
+      sdk_source_guard: true
+      max_concurrent_sessions: 5
+
+# Modified: 2026-02-13T03:10:00Z | Author: Claude Opus 4.6 | Change: Add SLATE-USER product separation
+# SLATE-USER Product Separation
+# Development (this repo) vs stable product (SLATE-USER) boundary.
+slate_user:
+  enabled: true
+  description: "SLATE-USER is the stable user-installable package. This repo is development."
+  product_includes:
+    - slate/slate_status.py
+    - slate/slate_orchestrator.py
+    - slate/unified_ai_backend.py
+    - slate/adaptive_instructions.py
+    - slate/mcp_server.py
+    - slate/action_guard.py
+    - slate/sdk_source_guard.py
+    - slate/pii_scanner.py
+    - slate/slate_runtime.py
+    - slate/slate_hardware_optimizer.py
+    - slate/slate_gpu_manager.py
+    - slate/slate_benchmark.py
+    - slate/slate_workflow_manager.py
+    - slate/copilot_dispatch.py
+    - install_slate.py
+  dev_only:
+    - 'slate/emhl_*.py'
+    - 'slate/emmht_*.py'
+    - 'slate/deep_magic_*.py'
+    - slate/slate_discord_bot.py
+    - 'slate/slate_training_*.py'
+    - 'slate/slate_fork_*.py'
+    - 'tests/'
+    - 'specs/'
+  user_security:
+    protected_files:
+      - slate/action_guard.py
+      - slate/sdk_source_guard.py
+      - slate/pii_scanner.py
+      - .claude/hooks.json
+    session_isolation: true
+    max_sessions_per_user: 3
 
 # Release & Package System
 release:
   version_source: pyproject.toml
-  current: 2.4.0
+  # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Correct release version
+  current: 3.0.0-stable
   artifacts:
     exe:
       name: SLATEPI

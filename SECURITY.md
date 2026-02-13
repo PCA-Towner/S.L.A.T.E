@@ -6,19 +6,21 @@ S.L.A.T.E. (Synchronized Living Architecture for Transformation and Evolution) o
 
 ### Security Principles
 
-1. **No External Network Access**: SLATE never makes outbound network calls to cloud AI providers
+<!-- Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Correct security principles — SLATE does use cloud providers as fallbacks -->
+1. **Local-First Inference**: Primary AI inference uses local models (Ollama/vLLM) at $0.00 cost. Cloud providers (Claude Code, Gemini, GitHub Copilot) are available as fallbacks but metered via token_counter.py
 2. **Trusted Publisher Only**: All Python packages must come from verified publishers (Microsoft, NVIDIA, Anthropic, Meta, Google, HuggingFace)
 3. **ActionGuard Protection**: All agent actions are validated before execution
 4. **IP Binding**: All servers bind to 127.0.0.1 only - never 0.0.0.0
+5. **Token Metering**: All inference (local and cloud) is tracked in `.slate_analytics/token_ledger.jsonl`
 
 ## Supported Versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.4.x   | :white_check_mark: |
-| 2.3.x   | :white_check_mark: |
-| 2.2.x   | :x:                |
-| < 2.2   | :x:                |
+<!-- Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Correct version table to 3.0.0-stable -->
+| Version  | Supported          |
+| -------- | ------------------ |
+| 3.0.x    | :white_check_mark: |
+| 2.4.x    | :white_check_mark: |
+| < 2.4    | :x:                |
 
 ## Reporting a Vulnerability
 

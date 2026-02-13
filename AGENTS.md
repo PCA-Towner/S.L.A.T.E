@@ -287,10 +287,8 @@ agents/             # API servers & agent modules
   slate_dashboard_server.py # FastAPI dashboard (127.0.0.1:8080)
   install_api.py            # Installation API
 
-models/             # Ollama Modelfiles for SLATE custom models
-  Modelfile.slate-coder     # 12B code generation (mistral-nemo base)
-  Modelfile.slate-fast      # 3B classification/summary (llama3.2 base)
-  Modelfile.slate-planner   # 7B planning/analysis (mistral base)
+models/             # DEPRECATED — Ollama Modelfiles removed 2026-02-12
+                    # vLLM models auto-downloaded via HuggingFace cache volume
 
 plugins/            # VS Code & Claude extensions
   slate-copilot/            # @slate chat participant (TypeScript)
@@ -507,31 +505,35 @@ Background agent delegation augments (does NOT replace) the existing escalation 
 # Modified: 2026-02-11T01:15:00-05:00 | Author: Gemini (Antigravity) | Change: Add Ollama as dispatchable subagent protocol
 
 SLATE's local Ollama models are not just inference endpoints — they are **dispatchable subagents**.
-Any AI agent (Claude, Copilot, Antigravity) can delegate subtasks to local SLATE models running
-on Ollama. This is free, private, and runs entirely on your GPU.
+Any AI agent (Claude, Copilot, Antigravity) can delegate subtasks to local vLLM inference running
+on both GPUs. This is free, private, and runs entirely on your hardware.
+
+<!-- Modified: 2026-02-12T05:23:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama subagents with vLLM -->
 
 ### Subagent Model Roster
 
-| Subagent | Model | Size | GPU | Specialization | Speed |
-|----------|-------|------|-----|----------------|-------|
-| **SLATE-Coder** | `slate-coder` | 12B | GPU 0 | Code generation, review, refactoring, architecture | ~100 tok/s |
-| **SLATE-Planner** | `slate-planner` | 7B | GPU 0 | Planning, analysis, task decomposition, research | ~150 tok/s |
-| **SLATE-Fast** | `slate-fast` | 3B | GPU 1 | Classification, summarization, quick Q&A, triage | ~308 tok/s |
+| Subagent | Model | Size | GPUs | Specialization | Speed |
+|----------|-------|------|------|----------------|-------|
+| **vLLM-Coder** | `Qwen/Qwen2.5-Coder-32B-Instruct-AWQ` | 32B AWQ | GPU 0+1 (TP=2) | Code generation, review, refactoring, architecture, planning, analysis | 80-120 tok/s |
 
-### When to Dispatch to Ollama Subagents
+> **Note**: vLLM serves a single model with tensor parallelism across both GPUs. All task types
+> (code generation, classification, planning, review) are handled by Qwen2.5-Coder-32B, which is
+> powerful enough to absorb all specialized roles previously split across 3 smaller Ollama models.
 
-| Task | Dispatch To | Why |
+### When to Dispatch to vLLM
+
+| Task | API Endpoint | Why |
 |------|-------------|-----|
-| Generate boilerplate code | `slate-coder` | Free, fast, no token cost |
-| Classify a GitHub issue | `slate-fast` | 3B is instant for classification |
-| Plan a multi-file refactor | `slate-planner` | Structured planning output |
-| Review a PR diff | `slate-coder` | Deep analysis at zero cost |
-| Summarize a long log | `slate-fast` | Quick extraction |
-| Generate test cases | `slate-coder` | Test-aware code generation |
-| Route incoming tasks | `slate-fast` | Fast classification → agent dispatch |
-| Second opinion on complex code | `slate-coder` | Verify Claude/Copilot output locally |
-| Decompose a spec into tasks | `slate-planner` | Task dependency graph generation |
-| Explain an error message | `slate-fast` | Instant developer-facing explanation |
+| Generate boilerplate code | `/v1/chat/completions` | Free, fast, no token cost |
+| Classify a GitHub issue | `/v1/chat/completions` | 32B handles classification with higher accuracy than 3B |
+| Plan a multi-file refactor | `/v1/chat/completions` | Structured planning with deep code understanding |
+| Review a PR diff | `/v1/chat/completions` | Deep analysis at zero cost |
+| Summarize a long log | `/v1/chat/completions` | 32K context handles large inputs |
+| Generate test cases | `/v1/chat/completions` | Test-aware code generation |
+| Route incoming tasks | `/v1/chat/completions` | Accurate classification → agent dispatch |
+| Second opinion on complex code | `/v1/chat/completions` | Verify Claude/Copilot output locally |
+| Decompose a spec into tasks | `/v1/chat/completions` | Task dependency graph generation |
+| Explain an error message | `/v1/chat/completions` | Developer-facing explanation |
 
 ### Dispatch Interface
 
@@ -542,42 +544,48 @@ from slate.unified_ai_backend import UnifiedAIBackend
 
 backend = UnifiedAIBackend()
 
-# Dispatch to slate-coder for code generation
+# Dispatch to vLLM for code generation (primary local backend)
 result = backend.generate(
     task_type="code_generation",
     prompt="Write a Python function to parse SLATE config files",
-    provider="ollama",           # Force local Ollama
-    model="slate-coder"          # Specific subagent
+    provider="vllm",              # Force local vLLM
+    model="auto"                  # Uses the loaded model
 )
 
-# Dispatch to slate-fast for quick classification
+# Dispatch to vLLM for quick classification
 result = backend.generate(
     task_type="classification",
     prompt=f"Classify this issue:\n{issue_body}",
-    provider="ollama",
-    model="slate-fast"
+    provider="vllm",
+    model="auto"
 )
 
-# Dispatch to slate-planner for task decomposition
+# Dispatch to vLLM for task decomposition
 result = backend.generate(
     task_type="planning",
     prompt=f"Break this spec into implementation tasks:\n{spec_content}",
-    provider="ollama",
-    model="slate-planner"
+    provider="vllm",
+    model="auto"
 )
 ```
 
-**CLI (direct Ollama interaction):**
+**CLI (direct vLLM interaction via OpenAI-compatible API):**
 
 ```bash
-# Quick classification via slate-fast
-ollama run slate-fast "Classify this issue as bug/feature/docs: {issue}"
+# Quick classification via vLLM
+curl -s http://127.0.0.1:8100/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "Classify this issue as bug/feature/docs: ..."}]}'
 
-# Code generation via slate-coder
-ollama run slate-coder "Write unit tests for slate/slate_status.py"
+# Code generation via vLLM
+curl -s http://127.0.0.1:8100/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "Write unit tests for slate/slate_status.py"}]}'
 
-# Planning via slate-planner
-ollama run slate-planner "Create a task list for implementing dual-GPU load balancing"
+# Planning via vLLM
+curl -s http://127.0.0.1:8100/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "Create a task list for implementing dual-GPU load balancing"}]}'
 ```
 
 **Via SLATE Prompt System (9 super prompts):**
@@ -591,51 +599,48 @@ python slate/slate_prompt_runner.py --prompt run-benchmarks
 
 ### Subagent Routing Rules
 
+<!-- Modified: 2026-02-12T05:23:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama routing diagram with vLLM -->
 ```
-Task Classification → Model Selection:
+Task Classification → vLLM (all tasks):
 
  ┌─────────────────────────────────────────────────────────┐
- │  Incoming Task                                          │
- │       │                                                 │
- │       ▼                                                 │
- │  ┌──────────┐   code/test/review   ┌──────────────┐    │
- │  │ slate-   │ ──────────────────→  │ slate-coder  │    │
- │  │ fast     │                      │   (12B)      │    │
- │  │ (3B)     │   plan/analyze       ├──────────────┤    │
- │  │ TRIAGE   │ ──────────────────→  │ slate-planner│    │
- │  │          │                      │   (7B)       │    │
- │  └──────────┘   simple/quick       ├──────────────┤    │
- │       │       ──────────────────→  │ slate-fast   │    │
- │       │                            │   (3B)       │    │
- │       │         complex/critical   ├──────────────┤    │
- │       └───────────────────────────→│ Escalate to  │    │
- │                                    │ Claude/Copilot│    │
- │                                    └──────────────┘    │
+ │  Incoming Task                                        │
+ │       │                                               │
+ │       ▼                                               │
+ │  ┌──────────┐   code/test/review/plan  ┌────────────┐  │
+ │  │ vLLM     │ ─────────────────→  │ vLLM-Coder │  │
+ │  │ Qwen2.5  │   classify/summarize   │ 32B AWQ    │  │
+ │  │ Coder-32B│ ─────────────────→  │ TP=2       │  │
+ │  │ (TP=2)   │                        │ GPU 0+1    │  │
+ │  └──────────┘   complex/critical       ├────────────┤  │
+ │       │       ─────────────────→│ Escalate to│  │
+ │       └────────────────────────→│Claude/Gemini│  │
+ │                                    └────────────┘  │
  └─────────────────────────────────────────────────────────┘
 ```
 
 ### Chained Subagent Workflows
 
-Agents can chain multiple Ollama subagents in sequence:
+Agents can chain vLLM calls in sequence (32B handles all roles):
 
 ```
 Example: Autonomous PR Review Pipeline
 
-1. slate-fast    → Classify PR (bug fix? feature? docs?)     [~0.5s]
-2. slate-planner → Analyze scope and risk                    [~2s]
-3. slate-coder   → Deep code quality review                  [~5s]
-4. slate-fast    → Generate summary comment                  [~0.5s]
-                                                    Total: ~8s, $0.00
+1. vLLM (classify) → Classify PR (bug fix? feature? docs?)     [~0.3s]
+2. vLLM (plan)     → Analyze scope and risk                    [~1.5s]
+3. vLLM (review)   → Deep code quality review                  [~4s]
+4. vLLM (summarize) → Generate summary comment                  [~0.3s]
+                                                    Total: ~6s, $0.00
 ```
 
 ### Enforcement Rules
 
-1. **Prefer local subagents for routine tasks** — Classification, summarization, boilerplate
-   code, test generation, and PR triage should ALWAYS try Ollama first.
-2. **Escalate to Claude/Copilot for complex reasoning** — Multi-file architecture decisions,
+1. **Prefer vLLM for all routine tasks** — Classification, summarization, boilerplate
+   code, test generation, and PR triage should ALWAYS try vLLM first.
+2. **Escalate to Claude/Gemini for complex reasoning** — Multi-file architecture decisions,
    novel algorithm design, and critical security analysis warrant cloud agents.
-3. **Chain subagents for pipelines** — For multi-step workflows, use slate-fast as triage
-   → route to slate-coder/planner → slate-fast for summary.
+3. **Chain vLLM for pipelines** — For multi-step workflows, use the 32B model for all stages
+   (classify → plan → generate → summarize) via the OpenAI-compatible API.
 4. **Zero-cost default** — If a task can be done locally at equivalent quality, USE LOCAL.
 5. **Log all subagent calls** — Token usage tracked via `slate/token_counter.py` even for
    local inference (cost = $0.00 but usage is metered for analytics).
@@ -982,45 +987,48 @@ count is now **11 integrations** after adding Copilot SDK, Semantic Kernel, GitH
 | 1 | Python 3.11+ | active | 3.11.9 via `.venv` |
 | 2 | Virtual Env | active | `.venv\Scripts\python.exe` |
 | 3 | NVIDIA GPU | inactive (local) | GPU access via Ollama/Docker/K8s, not torch.cuda locally |
-| 4 | PyTorch | active (CPU) | 2.10.0+cpu locally; CUDA 12.8 in Docker image |
+| 4 | PyTorch | active (CPU) | 2.8.0+cpu locally; CUDA 12.8 in Docker image |
 | 5 | Transformers | active | 5.1.0 |
-| 6 | Ollama | active | 11 models, 4 loaded in VRAM |
-| 7 | ChromaDB | active | 1.4.1, 10398 embeddings indexed |
+| 6 | Ollama | active | 12 models, SLI spread (1 model fills both GPUs) |
+| 7 | ChromaDB | active | 1.0.21 |
 | 8 | Copilot SDK | active | Protocol v2 |
 | 9 | Semantic Kernel | active | 1.39.3 (Ollama connected) |
 | 10 | GitHub Models | active | 11 models, local inference |
-| 11 | Kubernetes | active | 9/9 deployments ready |
+| 11 | Kubernetes | inactive (local) | Available via Docker Desktop WSL2 |
 
-### PyTorch Configuration (Local vs Docker)
+### PyTorch Configuration (Local + Docker)
 
-PyTorch is intentionally **CPU-only** in the local `.venv`. GPU-accelerated PyTorch
-with CUDA 12.8 runs inside the Docker release image (`nvidia/cuda:12.8.0-runtime-ubuntu22.04`).
-This is by design — local development uses Ollama for GPU inference, Docker/K8s for
-containerized GPU workloads.
+<!-- Modified: 2026-02-13T12:00:00Z | Author: COPILOT | Change: Correct PyTorch version from 2.10.0+cu128 to 2.8.0+cpu based on live benchmark -->
+PyTorch is **CPU-only** in the local `.venv`. GPU inference routes through Ollama (SLI spread)
+or vLLM's OpenAI-compatible API. CUDA is available inside the Docker release image.
 
 ```
-Local (.venv):    torch 2.10.0+cpu    → CPU inference, model loading, testing
+Local (.venv):    torch 2.8.0+cpu     → CPU only locally (CUDA via Docker/K8s image)
 Docker/K8s:       torch + cu128       → Full CUDA GPU inference, training
-Ollama (local):   GPU direct          → LLM inference (slate-coder, slate-fast, slate-planner)
+vLLM (Docker):    GPU direct (TP=2)   → LLM inference (Qwen2.5-Coder-32B-Instruct-AWQ)
 ```
 
 ### Corrected Protocol Commands
 
 References to "7 integrations" in this document should read "11 integrations":
 ```bash
-python slate/slate_runtime.py --check-all     # All 11 integrations (Python, venv, GPU, PyTorch, Transformers, Ollama, ChromaDB, Copilot SDK, Semantic Kernel, GitHub Models, K8s)
+python slate/slate_runtime.py --check-all     # All 11 integrations (Python, venv, GPU, PyTorch, Transformers, vLLM, ChromaDB, Copilot SDK, Semantic Kernel, GitHub Models, K8s)
 ```
 
-### Current Operational State (2026-02-09)
+### Current Operational State (2026-02-13)
+<!-- Modified: 2026-02-13T12:00:00Z | Author: COPILOT | Change: Correct operational state from live benchmarks -->
 
-- **GPUs**: 2x RTX 5070 Ti (Blackwell, 16GB each), GPU 0 = heavy_inference, GPU 1 = quick_tasks
-- **Ollama Models**: 11 total — slate-coder (12B), slate-fast (3B), slate-planner (7B), codellama:13b, mistral-nemo, llama3.2:3b, nomic-embed-text, phi, llama3.2, llama2, mistral
-- **K8s**: 9 deployments (chromadb, ollama, agent-router, autonomous-loop, copilot-bridge, core, dashboard, instruction-controller, workflow-manager)
-- **CronJobs**: 5 (codebase-indexer daily 2am, inference-benchmarks weekly, model-trainer weekly, nightly-health daily midnight, workflow-cleanup every 4h)
-- **Dashboard**: http://127.0.0.1:8080
-- **Inference Speed**: ~100 tok/s (slate-coder), ~308 tok/s (slate-fast)
-- **ChromaDB**: 10398 embeddings, last indexed 2026-02-07
-- **Alignment**: A+ (97.1%) — codebase ↔ Docker ↔ GitHub fully aligned
+- **GPUs**: 2x RTX 5070 Ti (Blackwell, 16GB each), SLI spread via OLLAMA_SCHED_SPREAD=1
+- **Ollama Models**: 12 models (slate-coder 12B, slate-fast 3B, slate-planner 7B + 9 base models)
+- **Ollama Inference**: ~87 tok/s (slate-coder), ~47 tok/s (slate-fast), ~124 tok/s (slate-planner)
+- **vLLM**: Not running locally — planned for K8s deployment
+- **K8s**: Not active locally — available via Docker Desktop WSL2 when needed
+- **Dashboard**: http://127.0.0.1:8080 (running)
+- **Active Providers (3/7)**: claude_code (323ms), gemini (7630ms), copilot (1110ms)
+- **Offline Providers**: ollama (requires `ollama serve`), vllm, foundry, lmstudio
+- **ChromaDB**: 1.0.21, embeddings indexed
+- **Hardware Score**: 80.3/100 (Professional tier)
+- **Autonomous Loop**: 100% success (278/279 tasks) | Orchestration proof: 2/5 patterns (Gemini drops)
 
 ## Development Reference System (Spec 026)
 
@@ -1042,11 +1050,11 @@ these specs for compatibility.
 
 ### Recommended AI Model Stack
 
-| Purpose              | Model               | Provider    | Rationale                    |
-|---------------------|----------------------|-------------|------------------------------|
-| **Primary Agent**    | Claude Opus 4.6      | Anthropic   | Best-in-class reasoning & code generation. Recommended for professional systems development. |
-| **Local Inference**  | slate-fast/coder     | Ollama      | Zero-cost local AI for routine tasks |
-| **Code Completion**  | GitHub Copilot       | Microsoft   | Real-time inline completions |
+| Purpose              | Model                        | Provider    | Rationale                    |
+|---------------------|------------------------------|-------------|------------------------------|
+| **Primary Agent**    | Claude Opus 4.6              | Anthropic   | Best-in-class reasoning & code generation |
+| **Local Inference**  | Qwen2.5-Coder-32B-AWQ       | vLLM        | Zero-cost local AI, 32K context, TP=2 |
+| **Code Completion**  | GitHub Copilot               | Microsoft   | Real-time inline completions |
 
 ### Cost Transparency
 

@@ -194,16 +194,17 @@ Returns machine-readable JSON with timestamp, pass/fail counts, and per-test res
 | **RAM** | 64 GB DDR5-6000 |
 | **OS** | Windows 11 Build 26200 |
 | **Python** | 3.11.9 via `.venv` |
-| **PyTorch** | 2.10.0+cu128 (CUDA 12.8) |
-| **Ollama** | 0.15.6 (11 models) |
+| **PyTorch** | 2.8.0+cpu locally (CUDA in Docker/K8s) |
+| **Ollama** | 12 models, SLI spread (OLLAMA_SCHED_SPREAD=1) |
 
 ### SLATE Custom Models
+<!-- Modified: 2026-02-13T12:00:00Z | Author: COPILOT | Change: Correct model speeds from aspirational to live-measured, fix GPU assignment to SLI spread -->
 
 | Model | Base | Parameters | GPU | Speed |
 |-------|------|------------|-----|-------|
-| `slate-coder` | mistral-nemo | 12B | GPU 0 | ~100 tok/s |
-| `slate-fast` | llama3.2 | 3B | GPU 1 | ~308 tok/s |
-| `slate-planner` | mistral | 7B | GPU 0 | ~154 tok/s |
+| `slate-coder` | mistral-nemo | 12B | Both (SLI) | ~87 tok/s |
+| `slate-fast` | llama3.2 | 3B | Both (SLI) | ~47 tok/s |
+| `slate-planner` | mistral | 7B | Both (SLI) | ~124 tok/s |
 
 ---
 
