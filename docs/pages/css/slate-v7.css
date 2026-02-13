@@ -638,6 +638,25 @@ body {
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
+/* ─── Feature Icons — Stark Copper Image Icons ───────────────────────────── */
+/* Modified: 2026-02-13T07:50:00-05:00 | Author: Gemini (Antigravity) | Change: Image-based Stark icons */
+img.feature-icon {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 8px rgba(184, 90, 60, 0.3));
+    transition: filter 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.glass-card:hover img.feature-icon {
+    filter: drop-shadow(0 0 16px rgba(184, 90, 60, 0.5));
+    transform: scale(1.08);
+}
+
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
