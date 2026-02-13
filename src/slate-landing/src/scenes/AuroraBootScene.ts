@@ -92,6 +92,11 @@ export class AuroraBootScene extends Scene {
         super('AuroraBootScene');
     }
 
+    preload(): void {
+        this.load.image('tokenware_icon', 'assets/tokenware_icon.png');
+        this.load.image('agent_node', 'assets/agent_node.png');
+    }
+
     create(): void {
         const { width: W, height: H } = this.scale;
         this.cameras.main.setBackgroundColor('#000000');

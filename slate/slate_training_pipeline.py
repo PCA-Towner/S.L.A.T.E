@@ -789,4 +789,20 @@ def main():
         if args.json:
             print(json.dumps({
                 "completed": result["success"],
-                "model_name": result.get("
+                "model_name": result.get("model_name"),
+                "error": result.get("error"),
+            }, indent=2))
+        else:
+            if result["success"]:
+                print(f"\n  Training complete: {result['model_name']}")
+            else:
+                print(f"\n  Training failed: {result.get('error')}")
+
+    elif args.status:
+        pipeline.print_status()
+
+    else:
+        parser.print_help()
+
+if __name__ == "__main__":
+    main()

@@ -60,6 +60,34 @@ export class HeroScene extends Scene {
         // Register hero logo for parallax (subtle — background layer)
         this.parallax.register(this.heroLogo.container, 0.015);
 
+        // ─── TOKENWARE BRANDING ICON ─────────────────────────────
+        const tokenIcon = this.add.image(cx, H * 0.16, 'tokenware_icon')
+            .setOrigin(0.5)
+            .setScale(0.8) // Adjust scale as needed
+            .setAlpha(0)
+            .setTint(0xffffff); // Ensure no tint overrides original colors
+
+        this.tweens.add({
+            targets: tokenIcon,
+            alpha: 1,
+            scale: 1.0,
+            duration: 1000,
+            ease: 'Back.easeOut',
+            delay: 200
+        });
+
+        // Add subtle pulse to icon
+        this.tweens.add({
+            targets: tokenIcon,
+            scale: 1.05,
+            duration: 2000,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
+
+        this.parallax.register(tokenIcon, 0.04);
+
         // ── HEADLINE — Aurora brand voice with LIT text ──────────
         const headline = this.add.text(cx, H * 0.30, '', {
             fontFamily: FONTS.DISPLAY,

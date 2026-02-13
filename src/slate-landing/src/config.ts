@@ -216,7 +216,7 @@ export const DASHBOARD_CONFIG = {
 export const COMMERCIAL_CONFIG = {
     // Hero section
     HEADLINE: 'Your AI Agents. Working Together.',
-    SUBHEADLINE: 'Free. Private. On Your Machine.',
+    SUBHEADLINE: 'HARDWARE · SOFTWARE · TOKENWARE',
     VALUE_PROP: 'SLATE orchestrates Claude Code, GitHub Copilot, and Antigravity — on your local hardware, with zero cloud costs.',
 
     // CTA buttons

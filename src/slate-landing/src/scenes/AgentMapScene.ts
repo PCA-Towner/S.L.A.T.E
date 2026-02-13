@@ -57,9 +57,9 @@ export class AgentMapScene extends Scene {
                 .setTint(agent.color)
                 .setAlpha(0.5);
 
-            const sprite = this.add.image(ax, ay, 'node')
+            const sprite = this.add.image(ax, ay, 'agent_node')
                 .setTint(agent.color)
-                .setScale(0.6)
+                .setScale(0.5) // Adjust scale for the sprite
                 .setAlpha(0.9)
                 .setInteractive({ useHandCursor: true });
 

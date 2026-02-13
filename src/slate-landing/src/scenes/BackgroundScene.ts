@@ -43,16 +43,16 @@ export class BackgroundScene extends Scene {
         this.particleGraphics = this.add.graphics();
 
         // Floating particles (aurora spectrum)
-        for (let i = 0; i < LANDING_CONFIG.PARTICLE_COUNT; i++) {
+        for (let i = 0; i < LANDING_CONFIG.PARTICLE_COUNT * 2; i++) { // Double particle count
             this.particles.push({
                 x: Phaser.Math.Between(0, width),
                 y: Phaser.Math.Between(0, height),
                 vx: Phaser.Math.FloatBetween(-0.3, 0.3),
                 vy: Phaser.Math.FloatBetween(-0.2, 0.2),
-                baseAlpha: Phaser.Math.FloatBetween(0.08, 0.3),
+                baseAlpha: Phaser.Math.FloatBetween(0.3, 0.6), // Increased alpha from 0.08-0.3
                 pulseSpeed: Phaser.Math.FloatBetween(0.5, 2.0),
                 pulseOffset: Phaser.Math.FloatBetween(0, Math.PI * 2),
-                size: Phaser.Math.FloatBetween(0.5, 2.0),
+                size: Phaser.Math.FloatBetween(1.0, 3.0), // Increased size
                 huePos: Math.random(),
             });
         }
