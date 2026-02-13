@@ -46,8 +46,9 @@
     --sl-green: #22C55E;
     --sl-red: #EF4444;
 
-    /* Typography */
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Typography — Unified Stark Mono (matches circuit-board logo) */
+    /* Modified: 2026-02-13T08:31:00-05:00 | Author: Gemini (Antigravity) | Change: All fonts to JetBrains Mono */
+    --font-sans: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
     --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
 
     /* Spacing */
