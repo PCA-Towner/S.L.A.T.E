@@ -95,6 +95,7 @@ export class AuroraBootScene extends Scene {
     preload(): void {
         this.load.image('tokenware_icon', 'assets/tokenware_icon.png');
         this.load.image('agent_node', 'assets/agent_node.png');
+        this.load.image('slate_logo', 'assets/slate_logo.png');
     }
 
     create(): void {

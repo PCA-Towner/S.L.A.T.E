@@ -88,7 +88,21 @@ export class HeroScene extends Scene {
 
         this.parallax.register(tokenIcon, 0.04);
 
-        // ── HEADLINE — Aurora brand voice with LIT text ──────────
+        // ── HERO LOGO (Brand Asset) ──────────────────────────────
+        // Replaces text headline with high-fidelity asset
+        const brandLogo = this.add.image(cx, H * 0.25, 'slate_logo')
+            .setOrigin(0.5)
+            .setAlpha(0);
+
+        // Scale logic: aim for 60% of screen width, max 600px
+        const targetW = Math.min(W * 0.6, 600);
+        const scale = targetW / brandLogo.width; // scaling will happen after load, but image has size if preloaded
+        brandLogo.setScale(Math.max(0.4, Math.min(1.0, W / 1200))); // Approximate scale fallback
+
+        this.parallax.register(brandLogo, 0.03);
+
+        /*
+        // ── OLD TEXT HEADLINE (Removed for Proper Branding) ──────
         const headline = this.add.text(cx, H * 0.30, '', {
             fontFamily: FONTS.DISPLAY,
             fontSize: `${Math.max(32, Math.min(36, W * 0.025))}px`,
@@ -102,6 +116,7 @@ export class HeroScene extends Scene {
             },
         }).setOrigin(0.5).setAlpha(0);
         this.parallax.register(headline, 0.03);
+        */
 
         const subheadline = this.add.text(cx, H * 0.35, '', {
             fontFamily: FONTS.BODY,
@@ -217,6 +232,11 @@ export class HeroScene extends Scene {
             fontSize: '9px',
             color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
             letterSpacing: 1,
+            shadow: {
+                offsetX: 0, offsetY: 0, blur: 8,
+                color: hexToCSS(ENGINEERING.DIMENSION_COLOR),
+                fill: true, stroke: false,
+            },
         }).setOrigin(1, 1).setAlpha(0.3);
 
         // ── AMBIENT AURORA PARTICLES ────────────────────────────
@@ -226,10 +246,11 @@ export class HeroScene extends Scene {
 
         // 1. Hero logo already fading in (0-1200ms)
 
-        // 2. Headline (800ms)
+        // 2. Headline (Brand Logo fade in) (800ms)
         this.time.delayedCall(800, () => {
-            headline.setText(COMMERCIAL_CONFIG.HEADLINE || 'AI Agent Orchestration Platform');
-            this.tweens.add({ targets: headline, alpha: 1, duration: 800, ease: 'Sine.easeOut' });
+            // headline.setText(COMMERCIAL_CONFIG.HEADLINE || 'AI Agent Orchestration Platform');
+            // this.tweens.add({ targets: headline, alpha: 1, duration: 800, ease: 'Sine.easeOut' });
+            this.tweens.add({ targets: brandLogo, alpha: 1, duration: 800, ease: 'Sine.easeOut' });
         });
 
         // 3. Subheadline (1200ms)
