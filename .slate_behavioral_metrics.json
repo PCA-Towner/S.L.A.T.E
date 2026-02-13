@@ -199,6 +199,106 @@
       "success": false,
       "error": "Validation 'healthy' not found in output",
       "toolCalls": 0
+    },
+    {
+      "mission": "Runtime Integration Verification",
+      "category": "stability",
+      "startTime": "2026-02-13T02:17:51.120066+00:00",
+      "endTime": "2026-02-13T02:17:57.483512+00:00",
+      "durationMs": 6358.99999999674,
+      "success": false,
+      "error": "Validation 'pass' not found in output",
+      "toolCalls": 0
+    },
+    {
+      "mission": "K8s Cluster Health",
+      "category": "infrastructure",
+      "startTime": "2026-02-13T02:17:58.487960+00:00",
+      "endTime": "2026-02-13T02:17:58.917057+00:00",
+      "durationMs": 421.0000000020955,
+      "success": false,
+      "error": "",
+      "toolCalls": 0
+    },
+    {
+      "mission": "Workflow Stale Task Cleanup",
+      "category": "stability",
+      "startTime": "2026-02-13T02:17:59.931493+00:00",
+      "endTime": "2026-02-13T02:18:00.147925+00:00",
+      "durationMs": 203.00000000133878,
+      "success": false,
+      "error": "Validation 'cleanup' not found in output",
+      "toolCalls": 0
+    },
+    {
+      "mission": "Orchestrator Status",
+      "category": "infrastructure",
+      "startTime": "2026-02-13T02:18:01.159057+00:00",
+      "endTime": "2026-02-13T02:18:03.905097+00:00",
+      "durationMs": 2735.000000000582,
+      "success": true,
+      "error": null,
+      "toolCalls": 0
+    },
+    {
+      "mission": "System Health Check",
+      "category": "stability",
+      "startTime": "2026-02-13T02:18:04.917521+00:00",
+      "endTime": "2026-02-13T02:18:09.775113+00:00",
+      "durationMs": 4844.000000004598,
+      "success": false,
+      "error": "Validation 'healthy' not found in output",
+      "toolCalls": 0
+    },
+    {
+      "mission": "Alignment Score",
+      "category": "alignment",
+      "startTime": "2026-02-13T02:57:01.616363+00:00",
+      "endTime": "2026-02-13T02:57:01.745375+00:00",
+      "durationMs": 125.0,
+      "success": true,
+      "error": null,
+      "toolCalls": 0
+    },
+    {
+      "mission": "System Health Check",
+      "category": "stability",
+      "startTime": "2026-02-13T02:57:02.756228+00:00",
+      "endTime": "2026-02-13T02:57:10.432073+00:00",
+      "durationMs": 7655.999999995402,
+      "success": false,
+      "error": "Validation 'healthy' not found in output",
+      "toolCalls": 0
+    },
+    {
+      "mission": "Analytics Summary",
+      "category": "alignment",
+      "startTime": "2026-02-13T02:57:11.444908+00:00",
+      "endTime": "2026-02-13T02:57:11.578936+00:00",
+      "durationMs": 110.00000000058208,
+      "success": true,
+      "error": null,
+      "toolCalls": 0
+    },
+    {
+      "mission": "System Health Check",
+      "category": "stability",
+      "startTime": "2026-02-13T02:57:12.590568+00:00",
+      "endTime": "2026-02-13T02:57:19.812323+00:00",
+      "durationMs": 7203.000000001339,
+      "success": false,
+      "error": "Validation 'healthy' not found in output",
+      "toolCalls": 0
+    },
+    {
+      "mission": "Runtime Integration Verification",
+      "category": "stability",
+      "startTime": "2026-02-13T02:57:20.826641+00:00",
+      "endTime": "2026-02-13T02:57:32.366449+00:00",
+      "durationMs": 11531.999999999243,
+      "success": false,
+      "error": "Validation 'pass' not found in output",
+      "toolCalls": 0
     }
   ]
 }

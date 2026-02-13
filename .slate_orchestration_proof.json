@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-02-12T08:04:32.291006+00:00",
+  "timestamp": "2026-02-13T03:15:34.596417+00:00",
   "proof": "SLATE orchestrates Gemini API + Ollama as cooperative subagents",
   "patterns": [
     {
       "pattern": "P3",
       "name": "Parallel Split \u2192 Merge",
       "ok": false,
-      "total_ms": 964.9,
+      "total_ms": 911.6,
       "steps": [
         {
           "agent": "Gemini \u2225 Ollama",
           "role": "Parallel workers",
-          "ms": 959.4
+          "ms": 906.9
         },
         {
           "agent": "SLATE",
@@ -20,22 +20,22 @@
         }
       ],
       "gemini_ms": 0.0,
-      "ollama_ms": 959.4,
-      "sequential_would_be": 959.4,
+      "ollama_ms": 906.9,
+      "sequential_would_be": 906.9,
       "parallel_speedup": 1.0,
-      "merged_chars": 814,
-      "merged_preview": "## API Endpoints (by Gemini)\n\n\n\n## Data Models (by Ollama)\n\n```python\nfrom pydantic import BaseModel, Field, validator\nfrom datetime import datetime\n\nclass Task(BaseModel):\n    id: int = Field(..., alias=\"_id\")\n    title: str\n    description: str = Field(None)\n    status: str = Field(\"pending\", alia"
+      "merged_chars": 761,
+      "merged_preview": "## API Endpoints (by Gemini)\n\n\n\n## Data Models (by Ollama)\n\n```python\nfrom pydantic import BaseModel, Field\nfrom datetime import datetime\nfrom typing import List\n\nclass User(BaseModel):\n    id: int = Field(..., alias=\"@id\")\n    username: str\n    email: str\n\nclass Task(BaseModel):\n    id: int = Field"
     },
     {
       "pattern": "P5",
       "name": "Multi-Model Consensus",
       "ok": true,
-      "total_ms": 582.2,
+      "total_ms": 665.1,
       "steps": [
         {
           "agent": "Gemini \u2225 Ollama",
           "role": "Solvers (parallel)",
-          "ms": 582.2
+          "ms": 664.6
         },
         {
           "agent": "SLATE",
@@ -58,9 +58,9 @@
         ]
       },
       "winner": "Ollama (local)",
-      "winner_preview": "```python\ndef flatten(nested_list):\n    \"\"\"\n    Flattens an arbitrarily nested list into a one-dimensional list.\n    \n    Args:\n        nested_list (list): The input list to be flattened.\n    \n    Ret"
+      "winner_preview": "```python\ndef flatten(nested_list):\n    \"\"\"Flattens arbitrarily nested lists into a one-dimensional list.\"\"\"\n    \n    # Initialize an empty list to store flattened elements\n    flat_list = []\n    \n   "
     }
   ],
   "all_passed": false,
-  "total_execution_ms": 1547.1
+  "total_execution_ms": 1576.7
 }
