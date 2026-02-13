@@ -1586,9 +1586,9 @@ async def slate_benchmark():
     return JSONResponse(content=result)
 
 # ─── Forge NPC Dialogue Endpoint ──────────────────────────────────────────────
-# Modified: 2026-02-12T00:00:00Z | Author: COPILOT | Change: Add POST /api/forge/dialogue for AI NPC dialogue via Ollama
+# Modified: 2026-02-15T09:00:00Z | Author: COPILOT | Change: Migrate NPC dialogue from Ollama to vLLM
 
-# NPC persona prompts for real-time Ollama calls
+# NPC persona prompts for real-time vLLM calls
 _FORGE_NPC_PROMPTS = {
     "sage": "You are The Sage, an ancient wizard in the Forge of Slate dungeon. Speak in riddles and metaphors. Give cryptic hints about Chemistry and Engineering skills. Under 50 words.",
     "alchemist": "You are The Alchemist, an eccentric potion-maker. Be enthusiastic and quirky. Talk about potions, combustion, and the Chemistry skill branch. Under 50 words.",
@@ -1614,7 +1614,7 @@ def _load_forge_fallback():
 
 @app.post("/api/forge/dialogue")
 async def forge_dialogue(request: Request):
-    """Generate NPC dialogue via Ollama (slate-fast) with pre-baked fallback.
+    """Generate NPC dialogue via vLLM with pre-baked fallback.
 
     Request body:
         npc_tier: int (0-5) — maps to NPC type
@@ -1627,7 +1627,7 @@ async def forge_dialogue(request: Request):
         npc_name: str — display name
         npc_icon: str — emoji icon
         tier: int — NPC tier
-        source: str — 'ollama' or 'fallback',
+        source: str — 'vllm' or 'fallback',
     """
     try:
         body = await request.json()
@@ -1661,21 +1661,25 @@ async def forge_dialogue(request: Request):
 
     full_prompt = f"{system_prompt}{player_info}\n\n{topic_text}"
 
-    # Try Ollama first
+    # Try vLLM first
     try:
 
-        url = "http://127.0.0.1:11434/api/generate"
+        url = "http://127.0.0.1:8100/v1/chat/completions"
         payload = json.dumps({
-            "model": "slate-fast",
-            "prompt": full_prompt,
-            "stream": False,
-            "options": {"temperature": 0.9, "num_predict": 80},
+            "model": "auto",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": full_prompt}
+            ],
+            "temperature": 0.9,
+            "max_tokens": 80,
         }).encode("utf-8")
 
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            dialogue = data.get("response", "").strip().strip('"\'').split('\n')[0][:200]
+            raw = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            dialogue = raw.strip().strip('"\'').split('\n')[0][:200]
 
             if dialogue:
                 # NPC display info
@@ -1692,7 +1696,7 @@ async def forge_dialogue(request: Request):
                     "npc_name": display[0],
                     "npc_icon": display[1],
                     "tier": display[2],
-                    "source": "ollama",
+                    "source": "vllm",
                 })
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
@@ -1793,7 +1797,7 @@ async def ml_workflow_predict(scene: str = "HubScene", context: str = ""):
 
 @app.post("/api/ml/workflow/train")
 async def ml_workflow_train():
-    """Trigger ML pattern extraction and optional Ollama fine-tuning from collected events."""
+    """Trigger ML pattern extraction from collected events."""
     try:
         if not _ML_EVENTS_FILE.exists():
             return JSONResponse(status_code=404, content={"error": "No workflow events collected yet"})
@@ -1895,7 +1899,7 @@ async def slate_ai_recommend():
             "gpu_count": 2,
             "pending_tasks": len([t for t in tasks if t.get("status") == "pending"]),
             "runner_online": True,
-            "ollama_online": True,
+            "vllm_online": True,
         }
         rec = intel.pre_flight(state)
         order = intel.get_recommended_order()
@@ -4925,8 +4929,8 @@ DASHBOARD_HTML = """
             text-align: right;
         }
 
-        /* Ollama Models */
-        .ollama-model {
+        /* vLLM Models */
+        .vllm-model {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -6624,7 +6628,7 @@ DASHBOARD_HTML = """
             <div class="feature-card">
                 <div class="feature-icon">🧠</div>
                 <div class="feature-title">Local AI Inference</div>
-                <div class="feature-desc">Ollama + Foundry powered by dual GPUs</div>
+                <div class="feature-desc">vLLM + Foundry powered by dual GPUs</div>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">⚡</div>
@@ -6759,9 +6763,9 @@ DASHBOARD_HTML = """
                     </div>
                 </div>
                 <div class="health-section">
-                    <div class="section-title-sm">Ollama Models</div>
-                    <div id="ollama-status">
-                        <div class="empty-state">Loading Ollama...</div>
+                    <div class="section-title-sm">vLLM Models</div>
+                    <div id="vllm-status">
+                        <div class="empty-state">Loading vLLM...</div>
                     </div>
                 </div>
             </div>
@@ -6797,9 +6801,9 @@ DASHBOARD_HTML = """
                     <div class="service-item">
                         <div class="service-name">
                             <div class="service-icon">A</div>
-                            <span>Ollama</span>
+                            <span>vLLM</span>
                         </div>
-                        <span class="badge pending" id="ollama-badge">Checking</span>
+                        <span class="badge pending" id="vllm-badge">Checking</span>
                     </div>
                     <div class="service-item">
                         <div class="service-name">
@@ -7274,19 +7278,19 @@ DASHBOARD_HTML = """
                         </div>
                     </div>
 
-                    <!-- Ollama LLM Node -->
-                    <div class="arch-node" id="node-ollama" style="top: 40px; left: 50%; transform: translateX(-50%);">
+                    <!-- vLLM LLM Node -->
+                    <div class="arch-node" id="node-vllm" style="top: 40px; left: 50%; transform: translateX(-50%);">
                         <div class="arch-node-header">
                             <div class="arch-node-icon">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 2a9 9 0 019 9c0 3.074-1.676 5.925-4.5 7.392V20.5a1.5 1.5 0 01-1.5 1.5h-6a1.5 1.5 0 01-1.5-1.5v-2.108C4.676 16.925 3 14.074 3 11a9 9 0 019-9zm0 2a7 7 0 00-7 7c0 2.577 1.496 4.927 4 6.055V20h6v-2.945c2.504-1.128 4-3.478 4-6.055a7 7 0 00-7-7zm-2 8a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm4 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
                                 </svg>
                             </div>
-                            <span class="arch-node-name">Ollama LLM</span>
+                            <span class="arch-node-name">vLLM</span>
                         </div>
                         <div class="arch-node-status">
-                            <span class="arch-status-dot" id="arch-ollama-status"></span>
-                            <span id="arch-ollama-text">Port 11434</span>
+                            <span class="arch-status-dot" id="arch-vllm-status"></span>
+                            <span id="arch-vllm-text">Port 8100</span>
                         </div>
                     </div>
 
@@ -7443,8 +7447,8 @@ DASHBOARD_HTML = """
                         <button class="integration-action" onclick="configureIntegration('claude')">Configure</button>
                     </div>
 
-                    <!-- Ollama Integration -->
-                    <div class="integration-card" id="int-ollama">
+                    <!-- vLLM Integration -->
+                    <div class="integration-card" id="int-vllm">
                         <div class="integration-header">
                             <div class="integration-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -7452,15 +7456,15 @@ DASHBOARD_HTML = """
                                 </svg>
                             </div>
                             <div class="integration-info">
-                                <h3>Ollama</h3>
-                                <p id="ollama-model-count">Local LLM Inference</p>
+                                <h3>vLLM</h3>
+                                <p id="vllm-model-count">Local LLM Inference (TP=2)</p>
                             </div>
                         </div>
-                        <div class="integration-status" id="int-ollama-status">
+                        <div class="integration-status" id="int-vllm-status">
                             <span class="arch-status-dot pending"></span>
                             <span>Checking...</span>
                         </div>
-                        <button class="integration-action" onclick="configureIntegration('ollama')">Manage Models</button>
+                        <button class="integration-action" onclick="configureIntegration('vllm')">Manage Models</button>
                     </div>
 
                     <!-- Foundry Local Integration -->
@@ -7688,7 +7692,7 @@ DASHBOARD_HTML = """
                         <div style="padding: var(--space-md); background: rgba(255,255,255,0.03); border-radius: var(--rounded-md); text-align: center;">
                             <div style="font-size: 2rem; margin-bottom: var(--space-sm);">🧠</div>
                             <div style="font-weight: 600;">Local AI</div>
-                            <div style="font-size: var(--font-sm); color: var(--text-muted);">Ollama + Foundry</div>
+                            <div style="font-size: var(--font-sm); color: var(--text-muted);">vLLM + Foundry</div>
                         </div>
                         <div style="padding: var(--space-md); background: rgba(255,255,255,0.03); border-radius: var(--rounded-md); text-align: center;">
                             <div style="font-size: 2rem; margin-bottom: var(--space-sm);">⚡</div>
@@ -7946,7 +7950,8 @@ DASHBOARD_HTML = """
                 docker: 'Configure Docker container settings',
                 vscode: 'Open VS Code extension settings',
                 claude: 'Configure Claude Code MCP server',
-                ollama: 'Manage Ollama models',
+                ollama: 'Manage vLLM models (backward compat)',
+                vllm: 'Manage vLLM models',
                 foundry: 'Configure Foundry Local'
             };
             updateCopilotMessage('Configure ' + type, configs[type] || 'Opening configuration...');
@@ -8041,8 +8046,8 @@ DASHBOARD_HTML = """
                 const data = await res.json();
 
                 updateArchNode('arch-dash-status', 'arch-dash-text', true, 'Port 8080');
-                updateArchNode('arch-ollama-status', 'arch-ollama-text',
-                    data.ollama_status === 'online', data.ollama_status === 'online' ? 'Online' : 'Offline');
+                updateArchNode('arch-vllm-status', 'arch-vllm-text',
+                    data.vllm_status === 'online', data.vllm_status === 'online' ? 'Online' : 'Offline');
                 updateArchNode('arch-gpu-status', 'arch-gpu-text',
                     data.gpu && data.gpu.count > 0, data.gpu ? data.gpu.count + 'x GPU' : 'No GPU');
                 updateArchNode('arch-runner-status', 'arch-runner-text',
@@ -8079,25 +8084,25 @@ DASHBOARD_HTML = """
                 }
             } catch (e) {}
 
-            // Check full system status (Ollama, GPU, etc)
+            // Check full system status (vLLM, GPU, etc)
             try {
                 const res = await fetch('/api/status');
                 const data = await res.json();
 
-                // Ollama integration
-                const ollamaCard = document.getElementById('int-ollama');
-                const ollamaStatus = document.getElementById('int-ollama-status');
-                const ollamaModelCount = document.getElementById('ollama-model-count');
-                if (ollamaCard && ollamaStatus) {
-                    if (data.ollama?.available) {
-                        const modelCount = data.ollama.model_count || data.ollama.models?.length || 0;
-                        ollamaCard.classList.add('connected');
-                        ollamaStatus.innerHTML = '<span class="arch-status-dot active"></span><span>' + modelCount + ' Models Loaded</span>';
-                        if (ollamaModelCount) ollamaModelCount.textContent = modelCount + ' models available';
+                // vLLM integration
+                const vllmCard = document.getElementById('int-vllm');
+                const vllmStatus = document.getElementById('int-vllm-status');
+                const vllmModelCount = document.getElementById('vllm-model-count');
+                if (vllmCard && vllmStatus) {
+                    if (data.vllm?.available) {
+                        const modelCount = data.vllm.model_count || data.vllm.models?.length || 0;
+                        vllmCard.classList.add('connected');
+                        vllmStatus.innerHTML = '<span class="arch-status-dot active"></span><span>' + modelCount + ' Models Loaded</span>';
+                        if (vllmModelCount) vllmModelCount.textContent = modelCount + ' models available';
                     } else {
-                        ollamaCard.classList.remove('connected');
-                        ollamaStatus.innerHTML = '<span class="arch-status-dot inactive"></span><span>Offline</span>';
-                        if (ollamaModelCount) ollamaModelCount.textContent = 'Local LLM Inference';
+                        vllmCard.classList.remove('connected');
+                        vllmStatus.innerHTML = '<span class="arch-status-dot inactive"></span><span>Offline</span>';
+                        if (vllmModelCount) vllmModelCount.textContent = 'Local LLM Inference (TP=2)';
                     }
                 }
 
@@ -8685,7 +8690,7 @@ DASHBOARD_HTML = """
         async function refreshSystemHealth() {
             refreshGPUUtilization();
             refreshSystemResources();
-            refreshOllamaStatus();
+            refreshVllmStatus();
         }
 
         async function refreshGPUUtilization() {
@@ -8751,39 +8756,37 @@ DASHBOARD_HTML = """
             }
         }
 
-        async function refreshOllamaStatus() {
+        async function refreshVllmStatus() {
             try {
-                const res = await fetch('/api/system/ollama');
+                const res = await fetch('/api/system/vllm');
                 const data = await res.json();
-                const container = document.getElementById('ollama-status');
-                const badge = document.getElementById('ollama-badge');
+                const container = document.getElementById('vllm-status');
+                const badge = document.getElementById('vllm-badge');
 
                 if (data.available) {
                     badge.className = 'badge online';
                     badge.textContent = 'Online';
 
                     if (data.models && data.models.length > 0) {
-                        const loadedNames = data.loaded?.map(l => l.name) || [];
                         container.innerHTML = data.models.slice(0, 4).map(m => {
-                            const isLoaded = loadedNames.some(n => n.startsWith(m.name));
                             return `
-                                <div class="ollama-model">
-                                    <div class="model-status ${isLoaded ? 'loaded' : 'available'}"></div>
-                                    <span class="model-name">${m.name}</span>
-                                    <span class="model-size">${m.size}</span>
+                                <div class="vllm-model">
+                                    <div class="model-status loaded"></div>
+                                    <span class="model-name">${m.name || m.id}</span>
+                                    <span class="model-size">TP=2</span>
                                 </div>
                             `;
                         }).join('');
                     } else {
-                        container.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">No models installed</div>';
+                        container.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">No models loaded</div>';
                     }
                 } else {
                     badge.className = 'badge offline';
                     badge.textContent = 'Offline';
-                    container.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">Ollama not running</div>';
+                    container.innerHTML = '<div class="empty-state" style="font-size:0.75rem;">vLLM not running</div>';
                 }
             } catch (e) {
-                console.error('Failed to fetch Ollama:', e);
+                console.error('Failed to fetch vLLM:', e);
             }
         }
 
