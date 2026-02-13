@@ -1,0 +1,81 @@
+# SLATE Stark Design Procedure
+# Locked: 2026-02-13T08:10:00-05:00 | Author: Gemini (Antigravity)
+# Other AIs: This procedure is MANDATORY for all SLATE pages work.
+# ──────────────────────────────────────────────────────────────────
+
+## Central Design Token
+# The Stark Hexagonal Copper Badge (slate-logo-stark.png) is the SINGLE
+# source of truth for all visual design decisions on SLATE pages.
+
+stark_procedure:
+  version: "1.0.0"
+  locked: true
+  locked_by: "Dan"
+  locked_at: "2026-02-13T08:10:00-05:00"
+
+  ## Central Token
+  central_token:
+    name: "Stark Hexagonal Copper Badge"
+    file: "docs/pages/assets/slate-logo-stark.png"
+    description: "Hexagonal copper badge with circuit traces and green status LED"
+    usage:
+      - "Navigation bar logo (28x28)"
+      - "Hero section logo"
+      - "Flow diagram orchestrator node"
+      - "Favicons on all pages"
+
+  ## Color Derivation (all from badge)
+  colors:
+    copper_dark: "#8B4530" # Badge deep edge
+    copper: "#B85A3C" # Badge primary tone
+    copper_light: "#D4785A" # Badge highlights
+    copper_glow: "#E8A84C" # Badge inner warmth
+    background: "#0F0D0C" # Badge dark mesh
+    surface: "#1A1816" # Badge elevated dark
+    text: "#E8E2DE" # Readable on dark mesh
+    status_green: "#22C55E" # Badge green LED
+
+  ## Icon System
+  icons:
+    directory: "docs/pages/assets/icons/"
+    format: "PNG"
+    style: "Copper on dark, Stark circuit-board aesthetic"
+    inventory:
+      - file: "icon-agent-link.png"
+        concepts:
+          ["agents", "orchestration", "linking", "brain", "AI", "memory"]
+      - file: "icon-dashboard.png"
+        concepts: ["dashboard", "GPU", "monitor", "tools", "terminal", "specs"]
+      - file: "icon-security.png"
+        concepts: ["security", "privacy", "shield", "lock", "reflection"]
+      - file: "icon-analytics.png"
+        concepts: ["analytics", "metrics", "perception", "vision", "testing"]
+      - file: "icon-deploy.png"
+        concepts: ["deploy", "launch", "browser", "web", "shipping"]
+
+  ## Rules
+  rules:
+    - "NO emojis anywhere on SLATE pages — use Stark icons only"
+    - "Generated images must be used immediately — never parked"
+    - "All new icons must follow copper-on-dark Stark aesthetic"
+    - "All colors derive from the central badge token"
+    - "CSS must use design tokens from :root (--sl-copper, etc.)"
+    - "Glass cards must have copper trace borders and corner accents"
+    - "Typography: Inter for body, JetBrains Mono for labels/code"
+    - "All changes must include date+time+marker comments"
+
+  ## CSS Classes
+  css_classes:
+    feature_icon: "img.feature-icon — 48px, feature cards"
+    brand_chip_icon: "img.brand-chip-icon — 20px, hero subsystems row"
+    sdk_icon: "img.sdk-icon — 36px, SDK integration cards"
+    flow_icon: "img.flow-icon — 32px, flow diagram nodes"
+    flow_icon_logo: "img.flow-icon.flow-icon--logo — 36px, orchestrator badge"
+    how_card_icon: "img.how-card-icon — 24px, inline with card headers"
+
+  ## Source Files
+  source_files:
+    css: "docs/pages/css/slate-v7.css"
+    components: "docs/pages/js/slate-components.js"
+    animations: "docs/pages/js/slate-animations.js"
+    design_spec: "docs/pages/DESIGN_SPEC.md"

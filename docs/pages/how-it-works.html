@@ -42,32 +42,32 @@
 
             <div class="flow-diagram reveal">
                 <div class="flow-node flow-node--code">
-                    <span class="flow-emoji">💻</span>
+                    <img src="assets/icons/icon-dashboard.png" alt="" class="flow-icon">
                     <span class="flow-label">Your Code</span>
                 </div>
                 <div class="flow-arrow"><span>→</span></div>
                 <div class="flow-node flow-node--slate">
-                    <span class="flow-emoji">⚙️</span>
+                    <img src="assets/slate-logo-stark.png" alt="" class="flow-icon flow-icon--logo">
                     <span class="flow-label">SLATE Orchestrator</span>
                 </div>
                 <div class="flow-arrow"><span>→</span></div>
                 <div class="flow-agents">
                     <div class="flow-node flow-node--agent" style="--agent-color: #F59E0B">
-                        <span class="flow-emoji">🧠</span>
+                        <img src="assets/icons/icon-agent-link.png" alt="" class="flow-icon">
                         <span class="flow-label">Claude</span>
                     </div>
                     <div class="flow-node flow-node--agent" style="--agent-color: #B85A3C">
-                        <span class="flow-emoji">🤖</span>
+                        <img src="assets/icons/icon-agent-link.png" alt="" class="flow-icon">
                         <span class="flow-label">Copilot</span>
                     </div>
                     <div class="flow-node flow-node--agent" style="--agent-color: #9333EA">
-                        <span class="flow-emoji">🌌</span>
+                        <img src="assets/icons/icon-deploy.png" alt="" class="flow-icon">
                         <span class="flow-label">Antigravity</span>
                     </div>
                 </div>
                 <div class="flow-arrow"><span>→</span></div>
                 <div class="flow-node flow-node--results">
-                    <span class="flow-emoji">✅</span>
+                    <img src="assets/icons/icon-analytics.png" alt="" class="flow-icon">
                     <span class="flow-label">Results</span>
                 </div>
             </div>
@@ -81,37 +81,38 @@
 
             <div class="how-cards">
                 <div class="glass-card how-card reveal">
-                    <h3>🔗 Context Sharing</h3>
+                    <h3><img src="assets/icons/icon-agent-link.png" alt="" class="how-card-icon"> Context Sharing</h3>
                     <p>SLATE maintains a <strong>shared memory layer</strong> backed by ChromaDB vector embeddings. All
                         agents see the same codebase state, conversation history, and task context — eliminating the
                         "context fragmentation" problem where each agent has a different view of the project.</p>
                 </div>
                 <div class="glass-card how-card reveal">
-                    <h3>🧭 Task Routing</h3>
+                    <h3><img src="assets/icons/icon-deploy.png" alt="" class="how-card-icon"> Task Routing</h3>
                     <p>Each incoming task is <strong>dispatched to the best-fit agent</strong> based on capability
                         scoring, cost estimation, and latency. Claude handles deep reasoning, Copilot excels at code
                         completion, and Antigravity manages browser automation and multi-step workflows.</p>
                 </div>
                 <div class="glass-card how-card reveal">
-                    <h3>🖥️ Local Inference</h3>
+                    <h3><img src="assets/icons/icon-dashboard.png" alt="" class="how-card-icon"> Local Inference</h3>
                     <p><strong>Ollama and Foundry Local</strong> run open-source models directly on your GPU. No API
                         keys needed for local tasks. SLATE balances load across available hardware — including dual-GPU
                         SLI configurations for maximum throughput.</p>
                 </div>
                 <div class="glass-card how-card reveal">
-                    <h3>📊 GPU Dashboard</h3>
+                    <h3><img src="assets/icons/icon-analytics.png" alt="" class="how-card-icon"> GPU Dashboard</h3>
                     <p>Live system metrics show <strong>VRAM usage, temperature, utilization, and model loading</strong>
                         across all GPUs. The dashboard provides real-time visibility into what each agent is doing and
                         which models are loaded.</p>
                 </div>
                 <div class="glass-card how-card reveal">
-                    <h3>🔒 Privacy First</h3>
+                    <h3><img src="assets/icons/icon-security.png" alt="" class="how-card-icon"> Privacy First</h3>
                     <p>Your code <strong>never leaves your machine</strong> for local inference. Cloud APIs (Claude,
                         Copilot) only receive the specific context you authorize. SLATE's permission gate enforces
                         access control on every tool call.</p>
                 </div>
                 <div class="glass-card how-card reveal">
-                    <h3>🧪 ML Workflow Learning</h3>
+                    <h3><img src="assets/icons/icon-analytics.png" alt="" class="how-card-icon"> ML Workflow Learning
+                    </h3>
                     <p>SLATE <strong>learns your development patterns</strong> through behavioral metrics. Over time, it
                         predicts which agents you'll need, pre-loads models, and suggests workflow optimizations based
                         on your history.</p>
@@ -135,28 +136,28 @@
                     </thead>
                     <tbody>
                         <tr style="border-bottom:1px solid var(--sl-border);">
-                            <td style="padding:12px 16px;">🧠 Claude Code</td>
+                            <td style="padding:12px 16px;">Claude Code</td>
                             <td style="padding:12px 16px;color:var(--sl-text-dim);">Deep reasoning, MCP tools, subagents
                             </td>
                             <td style="padding:12px 16px;"><code
                                     style="color:var(--sl-copper-light);">claude-agent-sdk</code></td>
                         </tr>
                         <tr style="border-bottom:1px solid var(--sl-border);">
-                            <td style="padding:12px 16px;">🤖 GitHub Copilot</td>
+                            <td style="padding:12px 16px;">GitHub Copilot</td>
                             <td style="padding:12px 16px;color:var(--sl-text-dim);">Code completion, chat extensions,
                                 workspace context</td>
                             <td style="padding:12px 16px;"><code
                                     style="color:var(--sl-copper-light);">copilot-extensions-sdk</code></td>
                         </tr>
                         <tr style="border-bottom:1px solid var(--sl-border);">
-                            <td style="padding:12px 16px;">🌌 Antigravity</td>
+                            <td style="padding:12px 16px;">Antigravity</td>
                             <td style="padding:12px 16px;color:var(--sl-text-dim);">Browser agent, terminal agent, image
                                 generation</td>
                             <td style="padding:12px 16px;"><code
                                     style="color:var(--sl-copper-light);">antigravity-sdk</code></td>
                         </tr>
                         <tr>
-                            <td style="padding:12px 16px;">🦙 Ollama</td>
+                            <td style="padding:12px 16px;">Ollama</td>
                             <td style="padding:12px 16px;color:var(--sl-text-dim);">Local LLM inference, zero API cost
                             </td>
                             <td style="padding:12px 16px;"><code style="color:var(--sl-copper-light);">ollama-api</code>

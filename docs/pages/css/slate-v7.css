@@ -659,6 +659,62 @@ img.feature-icon {
     transform: scale(1.08);
 }
 
+/* ─── Brand Chip Icons (hero subsystems row) ─────────────────────────────── */
+/* Modified: 2026-02-13T08:10:00-05:00 | Author: Gemini (Antigravity) | Change: Stark icon classes */
+img.brand-chip-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 4px;
+    border-radius: 4px;
+    filter: drop-shadow(0 0 4px rgba(184, 90, 60, 0.25));
+}
+
+/* ─── SDK Card Icons ─────────────────────────────────────────────────────── */
+img.sdk-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    filter: drop-shadow(0 0 6px rgba(184, 90, 60, 0.3));
+    transition: filter 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.sdk-card:hover img.sdk-icon {
+    filter: drop-shadow(0 0 12px rgba(184, 90, 60, 0.5));
+    transform: scale(1.1);
+}
+
+/* ─── Flow Diagram Icons ─────────────────────────────────────────────────── */
+img.flow-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 6px;
+    filter: drop-shadow(0 0 6px rgba(184, 90, 60, 0.35));
+}
+
+img.flow-icon.flow-icon--logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 10px rgba(184, 90, 60, 0.5));
+}
+
+/* ─── How-Card Header Icons (inline with h3) ─────────────────────────────── */
+img.how-card-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 6px;
+    border-radius: 4px;
+    filter: drop-shadow(0 0 4px rgba(184, 90, 60, 0.25));
+}
+
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
