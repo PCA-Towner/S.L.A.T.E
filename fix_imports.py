@@ -161,6 +161,7 @@ def fix_file(filepath: Path, dry_run: bool = True) -> dict:
         # Find the right insertion point - after existing imports
         insert_at = 0
         in_docstring = False
+        in_multi_import = False
         past_docstring = False
         found_first_import = False
 
@@ -181,6 +182,17 @@ def fix_file(filepath: Path, dry_run: bool = True) -> dict:
                 continue
 
             # After docstring, find the last import line
+            # Track multi-line from...import() blocks
+            if stripped.startswith('from ') and stripped.endswith('('):
+                # Multi-line import - skip until closing paren
+                in_multi_import = True
+                found_first_import = True
+                continue
+            if in_multi_import:
+                if ')' in stripped:
+                    in_multi_import = False
+                    insert_at = i + 1
+                continue
             if stripped.startswith('import ') or stripped.startswith('from '):
                 insert_at = i + 1
                 found_first_import = True

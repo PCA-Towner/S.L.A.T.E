@@ -1,8 +1,8 @@
 {
   "watchdog_status": "healthy",
-  "last_check": "2026-02-13T05:13:01.660119+00:00",
+  "last_check": "2026-02-13T05:22:12.143429+00:00",
   "pid": 40704,
-  "timestamp": "2026-02-13T05:13:00.669365+00:00",
+  "timestamp": "2026-02-13T05:22:10.868308+00:00",
   "docker_running": true,
   "containers": {
     "ollama": {

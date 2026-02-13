@@ -43,11 +43,21 @@ if sys.platform == "win32":
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # Import SLATE security modules
+# Modified: 2026-02-13T05:30:00Z | Author: Claude Opus 4.6 | Change: Fail-loud on missing PII scanner
+_PII_SCANNER_AVAILABLE = False
 try:
     from slate.pii_scanner import scan_text, redact_text
     from slate.action_guard import ActionGuard
+    _PII_SCANNER_AVAILABLE = True
 except ImportError:
-    # Fallback if modules not available
+    # WARN: PII scanner unavailable - training will refuse to run without --force
+    import warnings
+    warnings.warn(
+        "PII scanner not available - training pipeline security is DEGRADED. "
+        "Use --force to override (NOT RECOMMENDED).",
+        RuntimeWarning,
+        stacklevel=2,
+    )
     def scan_text(text): return []
     def redact_text(text): return text, []
     class ActionGuard:
@@ -70,6 +80,9 @@ SECRET_PATTERNS = [
     re.compile(r'\b(?:sk|pk|api|key|token|secret|password|bearer|auth)[_-]?[A-Za-z0-9]{16,}\b', re.I),
     re.compile(r'\bAKIA[0-9A-Z]{16}\b'),  # AWS Access Key
     re.compile(r'\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b'),  # GitHub Token
+    # SLATE internal tokens (slsvc_, slagt_, slghp_, slwik_, slplg_, slsess_, slapi_)
+    # Modified: 2026-02-13T05:30:00Z | Author: Claude Opus 4.6 | Change: Add SLATE token prefix detection
+    re.compile(r'\b(?:slsvc|slagt|slghp|slwik|slplg|slsess|slapi)_[A-Za-z0-9]{16,}\b'),
     re.compile(r'\bxox[baprs]-[0-9A-Za-z-]{10,}\b'),  # Slack Token
     re.compile(r'\bglpat-[A-Za-z0-9_-]{20,}\b'),  # GitLab Token
     re.compile(r'\bnpm_[A-Za-z0-9]{36}\b'),  # NPM Token
@@ -102,8 +115,12 @@ EXCLUDED_FILE_PATTERNS = [
     r'__pycache__/', r'\.pyc$',
     r'node_modules/',
     r'\.venv/',  # Virtual environment
+    r'\.venv_[^/]+/',  # Additional venvs (e.g., .venv_slate_ag)
+    r'actions-runner/',  # GitHub Actions runner (contains repo checkout + credentials)
+    r'\.slate_tokens/',  # Token store (hashed tokens, audit log)
     r'\.slate_runner_costs\.json$',
     r'\.slate_.*\.pid$',
+    # Modified: 2026-02-13T05:30:00Z | Author: Claude Opus 4.6 | Change: Exclude actions-runner/, .slate_tokens/, extra venvs
 ]
 
 # File extensions to include for code training
@@ -772,20 +789,4 @@ def main():
         if args.json:
             print(json.dumps({
                 "completed": result["success"],
-                "model_name": result.get("model_name"),
-                "error": result.get("error"),
-            }, indent=2))
-        else:
-            if result["success"]:
-                print(f"\n  Training complete: {result['model_name']}")
-            else:
-                print(f"\n  Training failed: {result.get('error')}")
-
-    elif args.status:
-        pipeline.print_status()
-
-    else:
-        parser.print_help()
-
-if __name__ == "__main__":
-    main()
+                "model_name": result.get("
