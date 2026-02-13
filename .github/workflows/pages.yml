@@ -1,7 +1,5 @@
-# Modified: 2026-02-11T00:00:00Z | Author: Claude Opus 4.6 | Change: Add Phaser 3 build step for Forge game
-# DEPRECATED: 2026-02-12 | Reason: Old docs/pages static site replaced by Phaser 3 slate-landing app
-# Modified: 2026-02-12T03:00:00Z | Author: COPILOT | Change: Deploy Phaser 3 slate-landing as main GitHub Pages site
-# Modified: 2026-02-12T00:29:00-05:00 | Author: Gemini (Antigravity) | Change: Fix deployment — restore slate-landing (forge-of-slate was dead project)
+# Modified: 2026-02-13T07:22:00-05:00 | Author: Gemini (Antigravity) | Change: Rewrite to deploy static docs/pages site (replaces Phaser build)
+# NOTE: All AIs modifying this file must add a dated comment.
 
 name: Deploy Pages
 
@@ -9,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/slate-landing/**"
+      - "docs/pages/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,11 +23,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Build job
+  # Build job — copy static files from docs/pages
   build:
-    name: Build Phaser Landing
+    name: Build Static Site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,27 +35,12 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: src/slate-landing/package-lock.json
-
-      - name: Build Phaser landing (TypeScript + Vite)
-        run: |
-          cd src/slate-landing
-          npm ci
-          npm run build
-          echo "SLATE Landing build complete:"
-          ls -la dist/
-
       - name: Prepare _site
         run: |
           mkdir -p _site
 
-          # Copy SLATE Landing build as root site
-          cp -r src/slate-landing/dist/* _site/
+          # Copy static site from docs/pages
+          cp -r docs/pages/* _site/
 
           # Create .nojekyll to prevent Jekyll processing
           touch _site/.nojekyll
@@ -67,12 +50,11 @@ jobs:
             cp CNAME _site/
           fi
 
-          # Copy robots.txt and sitemap from old pages if they exist
-          cp docs/pages/robots.txt _site/ 2>/dev/null || true
-          cp docs/pages/sitemap.xml _site/ 2>/dev/null || true
-
           echo "Build complete. Contents of _site:"
           ls -la _site/
+          echo ""
+          echo "Subdirectories:"
+          find _site -type d | head -20
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
@@ -95,7 +77,6 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # Modified: 2026-02-15T06:00:00Z | Author: COPILOT | Change: Move notify job to ubuntu-latest — no self-hosted runner needed for status write
   # Notify SLATE system
   notify:
     name: Notify SLATE

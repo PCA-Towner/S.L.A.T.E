@@ -1,51 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified: 2026-02-13T07:22:00-05:00 | Author: Gemini (Antigravity) | Change: Regenerate for static HTML pages (replaces SPA hash routes) -->
+<!-- NOTE: All AIs modifying this file must add a dated comment. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <!-- Home -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/</loc>
-        <lastmod>2026-02-10</lastmod>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
+    <!-- How It Works -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/how-it-works.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
+    <!-- Capabilities / Status -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/status.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
+    <!-- Tech Tree -->
     <url>
-        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/components.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/tech-tree.html</loc>
+        <lastmod>2026-02-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <!-- Learn Hub -->
+    <url>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/index.html</loc>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <!-- Learn: AI Fundamentals -->
     <url>
-        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/tech-tree.html</loc>
-        <lastmod>2026-02-10</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/forge.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/ai-fundamentals.html</loc>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
+    <!-- Learn: Getting Started -->
     <url>
-        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/avatar.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/slate-getting-started.html</loc>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.5</priority>
+        <priority>0.6</priority>
     </url>
+    <!-- Learn: Safe Prompting -->
     <url>
-        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/brand.html</loc>
-        <lastmod>2026-02-10</lastmod>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/safe-prompting.html</loc>
+        <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.4</priority>
+        <priority>0.6</priority>
+    </url>
+    <!-- Learn: Security & Ethics -->
+    <url>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/security-ethics.html</loc>
+        <lastmod>2026-02-13</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
     </url>
 </urlset>
