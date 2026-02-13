@@ -874,9 +874,11 @@ img.how-card-icon {
 }
 
 .hero-logo-img {
-    width: clamp(80px, 15vw, 140px);
+    width: clamp(100px, 18vw, 160px);
     height: auto;
-    filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.3));
+    border-radius: 16px;
+    border: 2px solid rgba(184, 90, 60, 0.2);
+    filter: drop-shadow(0 0 40px rgba(184, 90, 60, 0.35));
     animation: hero-pulse 3s ease-in-out infinite;
 }
 
@@ -974,9 +976,7 @@ img.how-card-icon {
     transform: translateY(-2px);
 }
 
-.brand-icon {
-    font-size: 16px;
-}
+/* brand-icon span rule removed — now using img.brand-chip-icon */
 
 /* ─── Features Grid ──────────────────────────────────────────────────────── */
 .features-grid {
@@ -989,6 +989,10 @@ img.how-card-icon {
 .feature-card {
     text-align: center;
     padding: 36px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 200px;
 }
 
 .feature-card::before {
@@ -1000,12 +1004,12 @@ img.how-card-icon {
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 25px color-mix(in srgb, var(--accent, #B85A3C) 15%, transparent);
 }
 
-/* Feature icon — image sizing (replaces old emoji font-size rule) */
+/* Feature icon — image sizing */
 .feature-icon {
     width: 48px;
     height: 48px;
     display: block;
-    margin-bottom: 14px;
+    margin: 0 auto 14px;
 }
 
 .feature-card h3 {
@@ -1032,6 +1036,9 @@ img.how-card-icon {
 .sdk-card {
     text-align: center;
     padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .sdk-card::before {
@@ -1042,10 +1049,12 @@ img.how-card-icon {
     border-color: var(--accent, var(--sl-border-hover));
 }
 
+/* sdk-icon — now handled by img.sdk-icon rule above */
 .sdk-icon {
-    font-size: 36px;
+    width: 36px;
+    height: 36px;
     display: block;
-    margin-bottom: 10px;
+    margin: 0 auto 10px;
 }
 
 .sdk-card h3 {
@@ -1108,9 +1117,7 @@ img.how-card-icon {
     border-color: color-mix(in srgb, var(--agent-color, #B85A3C) 30%, transparent);
 }
 
-.flow-emoji {
-    font-size: 32px;
-}
+/* flow-emoji rule removed — now using img.flow-icon */
 
 .flow-label {
     font-family: var(--font-mono);
@@ -1179,7 +1186,7 @@ img.how-card-icon {
 }
 
 .stat-number {
-    display: block;
+    display: inline;
     font-size: clamp(2rem, 5vw, 3rem);
     font-weight: 800;
     background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow));
@@ -1188,6 +1195,15 @@ img.how-card-icon {
     background-clip: text;
     margin-bottom: 4px;
     font-family: var(--font-sans);
+}
+
+.stat-suffix {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--sl-copper-light), var(--sl-copper-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .stat-label {
