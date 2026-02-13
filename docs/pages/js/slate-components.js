@@ -43,7 +43,7 @@
     <nav class="nav" id="nav">
         <div class="nav-inner">
             <a href="${prefix}index.html" class="nav-brand">
-                <img src="${prefix}assets/slate-logo-v2.svg" alt="SLATE Logo">
+                <img src="${prefix}assets/slate-logo-stark.png" alt="SLATE Logo" style="border-radius:6px;height:28px;width:28px;object-fit:cover;">
                 <span>S.L.A.T.E.</span>
             </a>
             <button class="nav-toggle" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Menu">☰</button>

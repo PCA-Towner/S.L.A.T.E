@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════════════════
-   S.L.A.T.E. DESIGN SYSTEM v7.1 — Shared Foundation
+   S.L.A.T.E. DESIGN SYSTEM v7.2 — Stark Circuit Board Edition
    Created: 2026-02-11T10:23:00-05:00 | Author: Gemini (Antigravity)
-   Modified: 2026-02-11T18:00:00-05:00 | Author: Claude Opus 4.6 | Change: v3.2.0 tokens — warm dark surfaces, blueprint/agent vars, circuit effects
+   Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark circuit board aesthetic — PCB traces, copper glow, enhanced cards
 
    Single source of truth for brand tokens, layout primitives,
    navigation, footer, glassmorphism cards, buttons, and code blocks.
@@ -94,28 +94,33 @@ body {
     overflow-x: hidden;
 }
 
-/* ─── Animated Background ────────────────────────────────────────────────── */
+/* ─── PCB Circuit Board Background ───────────────────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark PCB aesthetic */
 .bg-grid {
     position: fixed;
     inset: 0;
     z-index: -2;
     pointer-events: none;
     background:
-        linear-gradient(90deg, rgba(184, 90, 60, 0.015) 1px, transparent 1px),
-        linear-gradient(rgba(184, 90, 60, 0.015) 1px, transparent 1px);
-    background-size: 48px 48px;
+        /* Primary grid — PCB trace lines */
+        linear-gradient(90deg, rgba(184, 90, 60, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(184, 90, 60, 0.04) 1px, transparent 1px),
+        /* Larger subdivision grid */
+        linear-gradient(90deg, rgba(184, 90, 60, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(184, 90, 60, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
 }
 
 .bg-glow {
     position: fixed;
-    top: -30%;
+    top: -20%;
     left: 50%;
     transform: translateX(-50%);
-    width: 900px;
-    height: 600px;
+    width: 1100px;
+    height: 700px;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(ellipse, rgba(184, 90, 60, 0.06) 0%, transparent 70%);
+    background: radial-gradient(ellipse, rgba(184, 90, 60, 0.1) 0%, rgba(232, 168, 76, 0.04) 40%, transparent 70%);
     filter: blur(80px);
 }
 
@@ -127,8 +132,19 @@ body {
     pointer-events: none;
     overflow: hidden;
 }
-.bg-circuit svg { width: 100%; height: 100%; opacity: 0.05; }
-.circuit-path { fill: none; stroke: var(--sl-copper); stroke-width: 1; }
+
+.bg-circuit svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.08;
+}
+
+.circuit-path {
+    fill: none;
+    stroke: var(--sl-copper);
+    stroke-width: 1;
+}
+
 .circuit-pulse {
     fill: none;
     stroke: var(--sl-copper-glow);
@@ -136,25 +152,52 @@ body {
     stroke-dasharray: 80 400;
     animation: circuit-flow 8s linear infinite;
 }
-.circuit-node { fill: var(--sl-copper); opacity: 0.3; }
 
-@keyframes circuit-flow {
-    0% { stroke-dashoffset: 480; opacity: 0.6; }
-    50% { opacity: 1; }
-    100% { stroke-dashoffset: 0; opacity: 0.6; }
+.circuit-node {
+    fill: var(--sl-copper);
+    opacity: 0.4;
 }
 
-/* Copper glow accent behind hero */
+@keyframes circuit-flow {
+    0% {
+        stroke-dashoffset: 480;
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0.6;
+    }
+}
+
+/* Copper glow accent — bottom right */
 .bg-glow-accent {
     position: fixed;
-    bottom: -20%;
+    bottom: -15%;
     right: -10%;
-    width: 600px;
-    height: 600px;
+    width: 700px;
+    height: 700px;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(ellipse, rgba(232, 168, 76, 0.04) 0%, transparent 70%);
+    background: radial-gradient(ellipse, rgba(232, 168, 76, 0.08) 0%, transparent 70%);
     filter: blur(100px);
+}
+
+/* Secondary copper glow — top left */
+.bg-glow-accent::after {
+    content: '';
+    position: fixed;
+    top: 20%;
+    left: -15%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(ellipse, rgba(184, 90, 60, 0.06) 0%, transparent 70%);
+    filter: blur(120px);
+    pointer-events: none;
 }
 
 /* ─── Container ──────────────────────────────────────────────────────────── */
@@ -163,7 +206,8 @@ body {
     margin-inline: auto;
 }
 
-/* ─── Navigation ─────────────────────────────────────────────────────────── */
+/* ─── Navigation — Stark HUD Bar ─────────────────────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark nav style */
 .nav {
     position: fixed;
     top: 0;
@@ -171,10 +215,11 @@ body {
     right: 0;
     z-index: 1000;
     padding: 14px 24px;
-    background: rgba(15, 13, 12, 0.88);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
-    border-bottom: 1px solid var(--sl-border);
+    background: rgba(15, 13, 12, 0.92);
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    border-bottom: 1px solid rgba(184, 90, 60, 0.1);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
 .nav-inner {
@@ -254,7 +299,8 @@ body {
     cursor: pointer;
 }
 
-/* ─── Buttons ────────────────────────────────────────────────────────────── */
+/* ─── Buttons — Stark Glow ───────────────────────────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark button glow */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -264,51 +310,81 @@ body {
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.25s var(--ease-out);
+    transition: all 0.3s var(--ease-out);
     cursor: pointer;
     border: none;
     font-family: var(--font-sans);
+    position: relative;
 }
 
 .btn-primary {
     background: linear-gradient(135deg, var(--sl-copper), var(--sl-copper-dark));
     color: #fff;
-    box-shadow: 0 4px 20px rgba(184, 90, 60, 0.25);
+    box-shadow: 0 4px 20px rgba(184, 90, 60, 0.3), 0 0 40px rgba(184, 90, 60, 0.1);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(184, 90, 60, 0.35);
+    box-shadow: 0 8px 30px rgba(184, 90, 60, 0.4), 0 0 60px rgba(184, 90, 60, 0.15);
+    filter: brightness(1.1);
 }
 
 .btn-ghost {
-    background: transparent;
+    background: rgba(184, 90, 60, 0.04);
     color: var(--sl-text);
-    border: 1px solid var(--sl-border);
+    border: 1px solid rgba(184, 90, 60, 0.15);
     backdrop-filter: blur(8px);
 }
 
 .btn-ghost:hover {
     border-color: var(--sl-copper);
     color: var(--sl-copper-light);
+    background: rgba(184, 90, 60, 0.08);
+    box-shadow: 0 0 20px rgba(184, 90, 60, 0.1);
 }
 
-/* ─── Section Headers ────────────────────────────────────────────────────── */
+/* ─── Section Headers — Stark Engineering Style ─────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark bold headers */
 .section-label {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 4px;
     color: var(--sl-copper);
     text-align: center;
     margin-bottom: 12px;
+    font-family: var(--font-mono);
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+/* Horizontal circuit trace lines flanking label */
+.section-label::before,
+.section-label::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(184, 90, 60, 0.3));
+}
+
+.section-label::before {
+    right: calc(50% + 80px);
+}
+
+.section-label::after {
+    left: calc(50% + 80px);
+    transform: scaleX(-1);
 }
 
 .section-title {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 700;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 800;
     text-align: center;
     margin-bottom: 12px;
+    letter-spacing: -0.01em;
 }
 
 .section-sub {
@@ -319,18 +395,20 @@ body {
     margin: 0 auto var(--space-2xl);
 }
 
-/* ─── Glass Cards ────────────────────────────────────────────────────────── */
+/* ─── Glass Cards — Stark Circuit Board Style ───────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Stark PCB card style */
 .glass-card {
     background: var(--sl-surface-glass);
-    border: 1px solid var(--sl-border);
+    border: 1px solid rgba(184, 90, 60, 0.12);
     border-radius: var(--r-lg);
     padding: 28px 24px;
-    backdrop-filter: blur(12px);
-    transition: all 0.3s var(--ease-out);
+    backdrop-filter: blur(16px);
+    transition: all 0.35s var(--ease-out);
     position: relative;
     overflow: hidden;
 }
 
+/* Top copper trace line */
 .glass-card::before {
     content: '';
     position: absolute;
@@ -338,19 +416,42 @@ body {
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--sl-copper), transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
+    background: linear-gradient(90deg, transparent 10%, var(--sl-copper) 30%, var(--sl-copper-glow) 50%, var(--sl-copper) 70%, transparent 90%);
+    opacity: 0.4;
+    transition: opacity 0.35s;
+}
+
+/* Corner circuit node accent — top-right */
+.glass-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 40px;
+    height: 40px;
+    border-top: 2px solid rgba(184, 90, 60, 0.25);
+    border-right: 2px solid rgba(184, 90, 60, 0.25);
+    border-radius: 0 var(--r-lg) 0 0;
+    transition: border-color 0.35s, box-shadow 0.35s;
+    pointer-events: none;
 }
 
 .glass-card:hover {
-    border-color: var(--sl-border-hover);
+    border-color: rgba(184, 90, 60, 0.3);
     transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(184, 90, 60, 0.08);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.4),
+        0 0 40px rgba(184, 90, 60, 0.1),
+        inset 0 0 30px rgba(184, 90, 60, 0.03);
 }
 
 .glass-card:hover::before {
     opacity: 1;
+}
+
+.glass-card:hover::after {
+    border-color: rgba(184, 90, 60, 0.5);
+    box-shadow: 4px -4px 12px rgba(184, 90, 60, 0.15);
 }
 
 /* ─── Code Blocks ────────────────────────────────────────────────────────── */
@@ -398,7 +499,8 @@ body {
     color: var(--sl-copper-light);
 }
 
-/* ─── Hero (shared base) ─────────────────────────────────────────────────── */
+/* ─── Hero — Stark Command Center ────────────────────────────────────────── */
+/* Modified: 2026-02-13T07:39:00-05:00 | Author: Gemini (Antigravity) | Change: Enhanced hero glow */
 .hero {
     padding: 160px 0 80px;
     text-align: center;
@@ -406,9 +508,9 @@ body {
 }
 
 .hero h1 {
-    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-size: clamp(2.4rem, 5.5vw, 3.8rem);
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.1;
     margin-bottom: 20px;
     letter-spacing: -0.02em;
 }
@@ -418,6 +520,7 @@ body {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.2));
 }
 
 .hero-sub {
@@ -512,12 +615,26 @@ body {
     text-decoration: none;
 }
 
-/* ─── CTA Accent Divider ─────────────────────────────────────────────────── */
+/* ─── CTA Accent Divider — Circuit Trace Separator ──────────────────────── */
 .cta-accent {
-    width: 200px;
+    width: 300px;
     height: 1px;
     margin: 32px auto;
-    background: linear-gradient(90deg, transparent, var(--sl-copper), transparent);
+    background: linear-gradient(90deg, transparent, rgba(184, 90, 60, 0.15), var(--sl-copper), rgba(184, 90, 60, 0.15), transparent);
+    position: relative;
+}
+
+.cta-accent::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background: var(--sl-copper);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(184, 90, 60, 0.5);
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
@@ -687,8 +804,15 @@ body {
 }
 
 @keyframes hero-pulse {
-    0%, 100% { filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.3)); }
-    50% { filter: drop-shadow(0 0 50px rgba(184, 90, 60, 0.5)); }
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 30px rgba(184, 90, 60, 0.3));
+    }
+
+    50% {
+        filter: drop-shadow(0 0 50px rgba(184, 90, 60, 0.5));
+    }
 }
 
 .hero-value {
@@ -722,8 +846,15 @@ body {
 }
 
 @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
 }
 
 .hero-subsystems-label {
@@ -918,8 +1049,15 @@ body {
 }
 
 @keyframes arrow-pulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.8; }
+
+    0%,
+    100% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
 }
 
 .flow-agents {
