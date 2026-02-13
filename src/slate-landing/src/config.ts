@@ -222,8 +222,8 @@ export const COMMERCIAL_CONFIG = {
     // CTA buttons
     CTAS: [
         { label: '⭐ Star on GitHub', url: 'https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E', primary: true },
-        { label: '🚀 Get Started', url: 'https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E#quickstart', primary: false },
-        { label: '📖 Learn', scene: 'OnboardingScene', primary: false },
+        { label: '◫ Live Console', scene: 'DashboardScene', primary: false },
+        { label: '📖 Learn', scene: 'LearnScene', primary: false },
     ],
 
     // Features (5 cards — Miller's Law)
@@ -269,3 +269,52 @@ export const SDK_CONFIG = {
         CAPABILITIES: ['Browser Agent', 'Terminal Agent', 'Task Boundary', 'Image Gen'],
     },
 } as const;
+
+// ─── TECH TREE CONFIG ──────────────────────────────────────────────────────
+// Science/Research unlock tree
+export const TECH_TREE = [
+    {
+        id: 'basic_agents', name: 'Basic Agents', icon: '🤖', description: 'Unlock core agent capabilities.',
+        x: 0.5, y: 0.2, category: 'foundation', state: 'unlocked', cost: 0,
+        children: ['memory', 'tools', 'perception']
+    },
+    {
+        id: 'memory', name: 'Memory', icon: '🧠', description: 'Persistent vector database access.',
+        x: 0.3, y: 0.4, category: 'ai', state: 'unlocked', cost: 100,
+        children: ['long_term', 'reflection']
+    },
+    {
+        id: 'tools', name: 'Tool Use', icon: '🛠️', description: 'Ability to execute external commands.',
+        x: 0.5, y: 0.4, category: 'ai', state: 'unlocked', cost: 100,
+        children: ['browser', 'terminal']
+    },
+    {
+        id: 'perception', name: 'Perception', icon: '👁️', description: 'Multimodal input processing.',
+        x: 0.7, y: 0.4, category: 'ai', state: 'locked', cost: 150,
+        children: ['vision']
+    },
+    {
+        id: 'long_term', name: 'Long Term', icon: '📚', description: 'Infinite context window simulation.',
+        x: 0.2, y: 0.6, category: 'advanced', state: 'locked', cost: 300, children: []
+    },
+    {
+        id: 'reflection', name: 'Reflection', icon: '🪞', description: 'Self-correction loops.',
+        x: 0.35, y: 0.6, category: 'advanced', state: 'locked', cost: 300, children: []
+    },
+    {
+        id: 'browser', name: 'Browser', icon: '🌐', description: 'Web interaction and scraping.',
+        x: 0.5, y: 0.6, category: 'tools', state: 'locked', cost: 200, children: []
+    },
+    {
+        id: 'terminal', name: 'Terminal', icon: '💻', description: 'System command execution.',
+        x: 0.6, y: 0.6, category: 'tools', state: 'unlocked', cost: 200, children: ['security']
+    },
+    {
+        id: 'security', name: 'Security', icon: '🔒', description: 'Sandboxed execution environment.',
+        x: 0.6, y: 0.8, category: 'advanced', state: 'locked', cost: 500, children: []
+    },
+    {
+        id: 'vision', name: 'Computer Vision', icon: '📷', description: 'Image analysis and understanding.',
+        x: 0.8, y: 0.6, category: 'perception', state: 'locked', cost: 400, children: []
+    },
+] as const;

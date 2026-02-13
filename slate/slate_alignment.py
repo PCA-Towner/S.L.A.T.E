@@ -28,7 +28,6 @@ Usage:
 import logging
 import argparse
 import hashlib
-import json
 import re
 import subprocess
 import sys
@@ -130,7 +129,6 @@ MORPH_LEVELS = {
     },
 }
 
-
 # ── Utility Functions ────────────────────────────────────────────────────────
 
 def file_hash(filepath: Path) -> str:
@@ -142,7 +140,6 @@ def file_hash(filepath: Path) -> str:
         return hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
     except Exception:
         return "ERROR"
-
 
 def _is_dependency_version(line: str, surrounding_lines: list[str] | None = None) -> bool:
     """Check if a version reference on this line is for a third-party dependency.
@@ -158,7 +155,6 @@ def _is_dependency_version(line: str, surrounding_lines: list[str] | None = None
         if keyword.lower() in combined:
             return True
     return False
-
 
 def scan_version_references(filepath: Path) -> list[dict[str, Any]]:
     """Scan a file for version references and classify them."""
@@ -190,7 +186,6 @@ def scan_version_references(filepath: Path) -> list[dict[str, Any]]:
         logging.debug("Suppressed exception", exc_info=True)
     return results
 
-
 def get_morph_config() -> dict[str, Any]:
     """Load or create default morph configuration."""
     if MORPH_CONFIG.exists():
@@ -210,7 +205,6 @@ def get_morph_config() -> dict[str, Any]:
     MORPH_CONFIG.write_text(json.dumps(default, indent=2), encoding="utf-8")
     return default
 
-
 def set_morph_level(level: str) -> dict[str, Any]:
     """Set the morph-distance tolerance level."""
     if level not in MORPH_LEVELS:
@@ -226,7 +220,6 @@ def set_morph_level(level: str) -> dict[str, Any]:
     MORPH_CONFIG.parent.mkdir(parents=True, exist_ok=True)
     MORPH_CONFIG.write_text(json.dumps(config, indent=2), encoding="utf-8")
     return config
-
 
 # ── Alignment Scanning ──────────────────────────────────────────────────────
 
@@ -285,7 +278,7 @@ def scan_alignment() -> dict[str, Any]:
     partial_refs = len(report["version_references"]["partial"])
     stale_refs = len(report["version_references"]["stale"])
     legacy_refs = len(report["version_references"]["legacy"])
-    future_refs = len(report["version_references"]["future"])
+    len(report["version_references"]["future"])
 
     total_refs = current_refs + partial_refs + stale_refs + legacy_refs
     # future refs are OK (roadmap items), don't penalize
@@ -320,7 +313,6 @@ def scan_alignment() -> dict[str, Any]:
 
     return report
 
-
 def _score_grade(score: float) -> str:
     """Convert alignment score to letter grade."""
     if score >= 0.95:
@@ -337,7 +329,6 @@ def _score_grade(score: float) -> str:
         return "D"
     else:
         return "F"
-
 
 def check_docker_alignment() -> dict[str, Any]:
     """Check alignment between local source and Docker container."""
@@ -407,8 +398,8 @@ def check_docker_alignment() -> dict[str, Any]:
             # Get file hash from running container (use resolved container_id)
             py_cmd = (
                 f"import hashlib; "
-                f"f=open('/slate/{rel_path}','r'); "
-                "c=f.read().replace(chr(13)+chr(10),chr(10)); "
+                f"f=open('/slate/{rel_path}','r'); ",
+                "c=f.read().replace(chr(13)+chr(10),chr(10)); ",
                 "print(hashlib.sha256(c.encode()).hexdigest()[:16])"
             )
             hr = subprocess.run(
@@ -439,7 +430,6 @@ def check_docker_alignment() -> dict[str, Any]:
 
     return result
 
-
 def _compute_source_only_score() -> float:
     """Compute alignment score from source files alone (no Docker comparison)."""
     total = 0
@@ -457,7 +447,6 @@ def _compute_source_only_score() -> float:
         except Exception:
             logging.debug("Suppressed exception", exc_info=True)
     return aligned / total if total > 0 else 0.0
-
 
 # ── Git Alignment ────────────────────────────────────────────────────────────
 
@@ -503,7 +492,6 @@ def check_git_alignment() -> dict[str, Any]:
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
     return result
-
 
 # ── CLI Output ───────────────────────────────────────────────────────────────
 
@@ -575,7 +563,6 @@ def print_scan_report(report: dict[str, Any]) -> None:
     print(f"  Sync on pull: {'Yes' if morph.get('sync_on_pull') else 'No'}")
     print()
 
-
 def print_quick_score() -> None:
     """Quick alignment score without full scan."""
     # If we have a recent report, use it
@@ -595,7 +582,6 @@ def print_quick_score() -> None:
     print(f"\n  SLATE Alignment: {scores.get('composite_alignment', 0):.1%} "
           f"(Grade: {scores.get('grade', '?')})")
 
-
 def print_morph_config() -> None:
     """Display current morph configuration."""
     config = get_morph_config()
@@ -608,7 +594,6 @@ def print_morph_config() -> None:
     print(f"  Version:       {config.get('version', 'unknown')}")
     print(f"  Last Modified: {config.get('modified', 'unknown')}")
     print(f"\n  Available levels: {', '.join(MORPH_LEVELS.keys())}")
-
 
 # ── API Functions (for dashboard integration) ────────────────────────────────
 
@@ -626,7 +611,6 @@ def get_alignment_data() -> dict[str, Any]:
     report = scan_alignment()
     report["git"] = check_git_alignment()
     return report
-
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
@@ -686,7 +670,6 @@ def main():
         print(json.dumps(report, indent=2))
     else:
         print_scan_report(report)
-
 
 if __name__ == "__main__":
     main()

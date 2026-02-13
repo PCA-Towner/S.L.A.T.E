@@ -20,7 +20,6 @@ Usage:
 
 import json
 import logging
-import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,7 +34,6 @@ if not log.handlers:
     log.addHandler(handler)
     log.setLevel(logging.INFO)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Git Helpers
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -48,18 +46,15 @@ def _run_git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
         check=check, encoding="utf-8",
     )
 
-
 def get_current_branch() -> str:
     """Get current git branch."""
     result = _run_git("rev-parse", "--abbrev-ref", "HEAD")
     return result.stdout.strip()
 
-
 def get_latest_tag() -> Optional[str]:
     """Get the latest git tag."""
     result = _run_git("describe", "--tags", "--abbrev=0", check=False)
     return result.stdout.strip() if result.returncode == 0 else None
-
 
 def get_commit_log(since_tag: Optional[str] = None) -> list[dict]:
     """Get commit log since last tag."""
@@ -84,7 +79,6 @@ def get_commit_log(since_tag: Optional[str] = None) -> list[dict]:
         })
     return commits
 
-
 def branch_exists(name: str) -> bool:
     """Check if a branch exists locally or remotely."""
     result = _run_git("branch", "--list", name, check=False)
@@ -92,7 +86,6 @@ def branch_exists(name: str) -> bool:
         return True
     result = _run_git("branch", "-r", "--list", f"origin/{name}", check=False)
     return bool(result.stdout.strip())
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Changelog Generator
@@ -118,7 +111,6 @@ CATEGORY_MAP = {
     "style": "Style",
     "revert": "Reverts",
 }
-
 
 def generate_changelog(commits: list[dict], version: str = "Unreleased") -> str:
     """Generate changelog from conventional commits."""
@@ -177,7 +169,6 @@ def generate_changelog(commits: list[dict], version: str = "Unreleased") -> str:
         lines.append("")
 
     return "\n".join(lines)
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Release Pipeline
@@ -350,7 +341,6 @@ class ReleaseManager:
         results["success"] = all(ok for _, ok in results["steps"])
         return results
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -423,7 +413,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

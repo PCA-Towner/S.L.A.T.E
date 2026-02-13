@@ -61,7 +61,7 @@ class AlphaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "model": "slate-coder",
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

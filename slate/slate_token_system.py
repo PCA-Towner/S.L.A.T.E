@@ -35,9 +35,7 @@ Usage:
 
 import argparse
 import hashlib
-import json
 import secrets
-import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -54,7 +52,6 @@ TOKEN_CONFIG_FILE = TOKEN_STORE_DIR / "token_config.json"
 TOKEN_AUDIT_FILE = TOKEN_STORE_DIR / "token_audit.json"
 TOKEN_ROTATION_FILE = TOKEN_STORE_DIR / "rotation_schedule.json"
 
-
 class TokenType(str, Enum):
     """Types of tokens managed by SLATE."""
     SERVICE = "service"       # Internal service auth
@@ -65,7 +62,6 @@ class TokenType(str, Enum):
     SESSION = "session"       # Ephemeral session tokens
     API = "api"               # External API tokens
 
-
 class TokenScope(str, Enum):
     """Token permission scopes."""
     READ = "read"
@@ -73,7 +69,6 @@ class TokenScope(str, Enum):
     ADMIN = "admin"
     EXECUTE = "execute"
     FULL = "full"
-
 
 # Default TTL per token type (in hours)
 DEFAULT_TTL: Dict[str, int] = {
@@ -109,7 +104,6 @@ SERVICES = [
     "autonomous-loop", "copilot-bridge", "workflow",
     "metrics", "mcp-server", "foundry-local", "github-runner"
 ]
-
 
 @dataclass
 class Token:
@@ -148,7 +142,6 @@ class Token:
         remaining = expires - datetime.now(timezone.utc)
         return remaining if remaining.total_seconds() > 0 else timedelta(0)
 
-
 @dataclass
 class AuditEntry:
     """Token usage audit log entry."""
@@ -158,7 +151,6 @@ class AuditEntry:
     source: str          # Who/what triggered this
     success: bool
     details: str = ""
-
 
 class SlateTokenSystem:
     """Complete token management system for SLATE."""
@@ -353,7 +345,7 @@ class SlateTokenSystem:
     def rotate_expiring(self, threshold_hours: int = 24) -> List[Dict[str, str]]:
         """Rotate tokens expiring within threshold."""
         rotated = []
-        now = datetime.now(timezone.utc)
+        datetime.now(timezone.utc)
 
         for tid, token in list(self.tokens.items()):
             if token.revoked or token.is_expired():
@@ -546,7 +538,6 @@ class SlateTokenSystem:
 
         return results
 
-
 def print_status(ts: SlateTokenSystem):
     """Print formatted status."""
     status = ts.get_status()
@@ -574,7 +565,6 @@ def print_status(ts: SlateTokenSystem):
 
     if s["total_tokens"] == 0:
         print("\n  [!] No tokens found. Run --bootstrap to initialize.")
-
 
 def main():
     parser = argparse.ArgumentParser(description="SLATE Token System")
@@ -665,7 +655,6 @@ def main():
 
     else:
         print_status(ts)
-
 
 if __name__ == "__main__":
     main()

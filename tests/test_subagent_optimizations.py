@@ -16,7 +16,6 @@ These tests validate the three optimization breakthroughs:
 
 import os
 import sys
-import pytest
 from unittest.mock import patch, MagicMock
 
 # Add workspace root to path

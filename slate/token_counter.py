@@ -121,7 +121,6 @@ class InferenceEvent:
             context=d.get("ctx", ""),
         )
 
-
 @dataclass
 class ThroughputReport:
     """Throughput metrics over a time window."""
@@ -139,7 +138,6 @@ class ThroughputReport:
     start_time: str = ""
     end_time: str = ""
 
-
 @dataclass
 class LifetimeStats:
     """All-time cumulative statistics."""
@@ -156,7 +154,6 @@ class LifetimeStats:
     favorite_model: str = ""
     most_active_agent: str = ""
     avg_tokens_per_second: float = 0.0
-
 
 # ──────────────────────────────────────────────────────────
 # Token Counter
@@ -255,7 +252,7 @@ class TokenCounter:
         """
         Calculate throughput metrics over a time window.
 
-        Supported windows: "5m", "15m", "1h", "6h", "24h"
+        Supported windows: "5m", "15m", "1h", "6h", "24h",
         """
         window_minutes = {
             "5m": 5, "15m": 15, "1h": 60, "6h": 360, "24h": 1440,
@@ -528,7 +525,6 @@ class TokenCounter:
         kwh = 0.25 * hours
         return kwh * 0.10
 
-
 # ──────────────────────────────────────────────────────────
 # CLI
 # ──────────────────────────────────────────────────────────
@@ -540,7 +536,6 @@ def _format_number(n: int) -> str:
     elif n >= 1_000:
         return f"{n / 1_000:.1f}K"
     return str(n)
-
 
 def main():
     """CLI: slate tokens [--today|--week|--lifetime|--live]"""
@@ -647,7 +642,6 @@ def main():
             print(f"  Current tok/s:     {session['current_tps']}")
             print(f"  Energy cost:       ${session['energy_cost_usd']:.4f}")
             print()
-
 
 if __name__ == "__main__":
     main()

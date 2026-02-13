@@ -1,36 +1,36 @@
 {
   "watchdog_status": "healthy",
-  "last_check": "2026-02-13T03:17:00.657067+00:00",
+  "last_check": "2026-02-13T04:09:55.930751+00:00",
   "pid": 40704,
-  "timestamp": "2026-02-13T03:16:59.688788+00:00",
+  "timestamp": "2026-02-13T04:09:54.838577+00:00",
   "docker_running": true,
   "containers": {
     "ollama": {
-      "status": "Up 52 minutes (healthy)",
+      "status": "Up 2 hours (healthy)",
       "state": "running",
       "healthy": true,
       "running": true
     },
     "slate-discord-bot-dev": {
-      "status": "Up 52 minutes (healthy)",
+      "status": "Up 2 hours (healthy)",
       "state": "running",
       "healthy": true,
       "running": true
     },
     "chromadb-dev": {
-      "status": "Up 52 minutes (healthy)",
+      "status": "Up 2 hours (healthy)",
       "state": "running",
       "healthy": true,
       "running": true
     },
     "slate-dev": {
-      "status": "Up 52 minutes (healthy)",
+      "status": "Up 2 hours (healthy)",
       "state": "running",
       "healthy": true,
       "running": true
     },
     "aurora-grafana-dev": {
-      "status": "Up 52 minutes",
+      "status": "Up 2 hours",
       "state": "running",
       "healthy": false,
       "running": true

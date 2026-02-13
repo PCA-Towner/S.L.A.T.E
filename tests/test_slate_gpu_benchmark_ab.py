@@ -1,13 +1,9 @@
 # test_slate_gpu_benchmark_ab.py
 
 import pytest
-from unittest.mock import patch, MagicMock
-import json
-import urllib.request
+from unittest.mock import patch
 import os
 import subprocess
-import time
-import logging
 from slate.slate_gpu_benchmark_ab import ollama_request, start_ollama, get_gpu_status
 
 @pytest.fixture(autouse=True)

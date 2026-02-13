@@ -16,20 +16,17 @@ making the interface feel like a product showcase for their work.
 
 import asyncio
 import json
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-import logging
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 logger = logging.getLogger(__name__)
-
 
 class OnboardingPhase(Enum):
     """Major phases of the onboarding process."""
@@ -42,7 +39,6 @@ class OnboardingPhase(Enum):
     WORKFLOWS = "workflows"
     PERSONALIZATION = "personalization"
     COMPLETE = "complete"
-
 
 @dataclass
 class ProjectInfo:
@@ -57,7 +53,6 @@ class ProjectInfo:
     version: str = "0.1.0"
     license: str = "MIT"
 
-
 @dataclass
 class DirectoryStructure:
     """Project directory configuration."""
@@ -70,7 +65,6 @@ class DirectoryStructure:
     has_git: bool = False
     has_docker: bool = False
 
-
 @dataclass
 class OnboardingState:
     """Current state of the onboarding process."""
@@ -82,7 +76,6 @@ class OnboardingState:
     user_preferences: Dict[str, Any] = field(default_factory=dict)
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
-
 
 # Onboarding step definitions
 ONBOARDING_STEPS = {
@@ -326,7 +319,6 @@ ONBOARDING_STEPS = {
     ]
 }
 
-
 class ProjectOnboardingEngine:
     """
     Engine for comprehensive project onboarding.
@@ -473,7 +465,7 @@ class ProjectOnboardingEngine:
                           check=True, capture_output=True, timeout=60)
             self.state.directories.has_venv = True
             return {"success": True, "message": "Virtual environment created"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -691,10 +683,8 @@ class ProjectOnboardingEngine:
         except Exception as e:
             return {"success": False, "message": f"Permission error: {e}"}
 
-
 # Global engine instance
 _engine: Optional[ProjectOnboardingEngine] = None
-
 
 def get_onboarding_engine() -> ProjectOnboardingEngine:
     """Get or create the global onboarding engine."""
@@ -703,9 +693,7 @@ def get_onboarding_engine() -> ProjectOnboardingEngine:
         _engine = ProjectOnboardingEngine()
     return _engine
 
-
 if __name__ == "__main__":
-    import asyncio
 
     async def demo():
         engine = ProjectOnboardingEngine()

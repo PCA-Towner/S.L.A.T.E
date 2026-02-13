@@ -1,6 +1,5 @@
 # test_slate_community.py
 
-import pytest
 from slate.slate_community import CommunityMember, TierCheck
 
 def test_community_member_init():

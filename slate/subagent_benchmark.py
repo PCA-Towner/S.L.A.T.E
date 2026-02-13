@@ -31,9 +31,11 @@ def benchmark_subagent(model_name: str, prompt: str, max_tokens: int = 150, temp
         resp = urllib.request.urlopen(req, timeout=120)
         result = json.loads(resp.read().decode("utf-8"))
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         return {
             "model": model_name,
-            "error": str(e),
+            "error": "Internal server error",
             "elapsed_s": time.perf_counter() - start,
             "tokens": 0,
             "tok_per_s": 0,

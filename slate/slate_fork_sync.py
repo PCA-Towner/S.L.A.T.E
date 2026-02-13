@@ -357,7 +357,7 @@ def run_gh_command(args: List[str], timeout: int = 30) -> Dict[str, Any]:
             "stdout": result.stdout,
             "stderr": result.stderr
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"success": False, "error": "Internal server error"}
 
@@ -458,7 +458,7 @@ def update_submodule(fork: ForkInfo) -> Dict[str, Any]:
             "status": "updated" if result.returncode == 0 else "error",
             "output": result.stdout or result.stderr
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"name": fork.name, "status": "error", "error": "Internal server error"}
 

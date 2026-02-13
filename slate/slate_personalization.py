@@ -13,8 +13,6 @@ This creates a unique identity for each user's SLATE installation.
 """
 
 import json
-import re
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -24,7 +22,6 @@ from typing import Any, Dict, List, Optional, Tuple
 WORKSPACE_ROOT = Path(__file__).parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: color_palettes [python]
@@ -186,7 +183,6 @@ UI_THEMES = {
     },
 }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: name_suggestions [python]
 # Author: COPILOT | Created: 2026-02-07T12:00:00Z
@@ -217,7 +213,6 @@ FORK_NAME_SUGGESTIONS = {
     ],
 }
 
-
 def get_name_suggestions(category: Optional[str] = None, count: int = 5) -> List[str]:
     """Get random name suggestions for a fork."""
     import random
@@ -231,7 +226,6 @@ def get_name_suggestions(category: Optional[str] = None, count: int = 5) -> List
             names.extend(cat_names)
 
     return random.sample(names, min(count, len(names)))
-
 
 def validate_fork_name(name: str) -> Tuple[bool, str]:
     """
@@ -259,7 +253,6 @@ def validate_fork_name(name: str) -> Tuple[bool, str]:
         return False, "Name must start with a letter and contain only letters, numbers, hyphens, and underscores"
 
     return True, ""
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: PersonalizationConfig [python]
@@ -343,7 +336,6 @@ class PersonalizationConfig:
             base["highlight"] = self.custom_highlight
 
         return base
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: LogoGenerator [python]
@@ -639,7 +631,6 @@ class LogoGenerator:
             print(f"Error saving logo: {e}")
             return False
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: ThemeGenerator [python]
 # Author: COPILOT | Created: 2026-02-07T12:00:00Z
@@ -763,7 +754,6 @@ class ThemeGenerator:
         except Exception as e:
             print(f"Error saving theme: {e}")
             return False
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: PersonalizationManager [python]
@@ -903,7 +893,6 @@ class PersonalizationManager:
 
             if not name:
                 # Use a suggestion
-                import random
                 name = random.choice(suggestions)
                 print(f"Using suggestion: {name}")
 
@@ -1152,7 +1141,6 @@ class PersonalizationManager:
         """Check if personalization is already configured."""
         return self.config is not None and self.config_path.exists()
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CELL: cli [python]
 # Author: COPILOT | Created: 2026-02-07T12:00:00Z
@@ -1284,7 +1272,6 @@ Examples:
     # Default: show help
     parser.print_help()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -18,15 +18,12 @@ All button callbacks go through the security gate and respect rate limits.
 Interactions are logged to the ML pipeline for analysis and model improvement.
 """
 
-import hashlib
 import json
 import logging
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
-
-import discord
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.interactive")
@@ -42,9 +39,7 @@ SLATE_BLUEPRINT = 0x0D1B2A   # Blueprint background
 SLATE_SURFACE = 0x2A2624     # Surface container
 SLATE_FOOTER = "slate.ai — It's always better with a blank SLATE"
 
-
 # ── ML Feedback Logger ──────────────────────────────────────────────────
-
 
 class MLFeedbackLogger:
     """
@@ -146,10 +141,8 @@ class MLFeedbackLogger:
             "log_file": str(self.LOG_FILE),
         }
 
-
 # Singleton ML logger
 _ml_logger: Optional[MLFeedbackLogger] = None
-
 
 def get_ml_logger() -> MLFeedbackLogger:
     """Get the singleton ML feedback logger."""
@@ -158,9 +151,7 @@ def get_ml_logger() -> MLFeedbackLogger:
         _ml_logger = MLFeedbackLogger()
     return _ml_logger
 
-
 # ── Support Response View ───────────────────────────────────────────────
-
 
 class SupportResponseView(discord.ui.View):
     """
@@ -214,7 +205,7 @@ class SupportResponseView(discord.ui.View):
                         prompt = safe.filtered_content
                     else:
                         prompt = (
-                            "Could not generate prompt — it contained sensitive info. "
+                            "Could not generate prompt — it contained sensitive info. ",
                             "Try rephrasing your question."
                         )
 
@@ -238,7 +229,7 @@ class SupportResponseView(discord.ui.View):
                 await interaction.followup.send(embed=embed, view=follow_up_view)
             else:
                 await interaction.followup.send(
-                    "⚠️ Couldn't generate a prompt right now — the AI backend "
+                    "⚠️ Couldn't generate a prompt right now — the AI backend ",
                     "may be busy. Try again in a moment or use `/slate-support`.",
                     ephemeral=True,
                 )
@@ -260,7 +251,7 @@ class SupportResponseView(discord.ui.View):
     ):
         """Mark the question as resolved."""
         await interaction.response.send_message(
-            "✅ Glad that helped! Feel free to ask more questions anytime.\n"
+            "✅ Glad that helped! Feel free to ask more questions anytime.\n",
             "*It's always better with a blank SLATE!*",
             ephemeral=True,
         )
@@ -338,7 +329,6 @@ class SupportResponseView(discord.ui.View):
             logging.debug("Suppressed exception", exc_info=True)
 # ── View Spec Button ────────────────────────────────────────────────────
 
-
 class ViewSpecButton(discord.ui.Button):
     """
     Show the relevant specification for the user's question.
@@ -397,9 +387,7 @@ class ViewSpecButton(discord.ui.Button):
 
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-
 # ── Spec-Kit Follow-Up View ────────────────────────────────────────────
-
 
 class SpecKitFollowUpView(discord.ui.View):
     """
@@ -456,7 +444,7 @@ class SpecKitFollowUpView(discord.ui.View):
                 await interaction.followup.send(embed=embed)
             else:
                 await interaction.followup.send(
-                    "⚠️ Couldn't generate a mini-spec right now. "
+                    "⚠️ Couldn't generate a mini-spec right now. ",
                     "Try `/slate-support` for detailed help.",
                     ephemeral=True,
                 )
@@ -546,17 +534,17 @@ class SpecKitFollowUpView(discord.ui.View):
 
         # Fallback: basic spec template
         return (
-            f"## Problem\n{self.question}\n\n"
-            "## Approach\n"
-            "1. Diagnose the root cause\n"
-            "2. Identify affected files\n"
-            "3. Implement the fix\n"
-            "4. Verify the solution\n\n"
-            "## Key Files\n"
-            "*(Use `/slate-support` with your specific question for detailed file paths)*\n\n"
-            "## Verification\n"
-            "- Run `python slate/slate_status.py --quick` to check system health\n"
-            "- Run the affected service and verify the fix\n"
+            f"## Problem\n{self.question}\n\n",
+            "## Approach\n",
+            "1. Diagnose the root cause\n",
+            "2. Identify affected files\n",
+            "3. Implement the fix\n",
+            "4. Verify the solution\n\n",
+            "## Key Files\n",
+            "*(Use `/slate-support` with your specific question for detailed file paths)*\n\n",
+            "## Verification\n",
+            "- Run `python slate/slate_status.py --quick` to check system health\n",
+            "- Run the affected service and verify the fix\n",
             "- Run tests: `python -m pytest tests/ -v`"
         )
 
@@ -575,13 +563,13 @@ class SpecKitFollowUpView(discord.ui.View):
 
         # Fallback: basic task list
         return (
-            f"**Task Breakdown for:** {self.question}\n\n"
-            "- [ ] Identify the root cause of the issue\n"
-            "- [ ] Check service status (`python slate/slate_status.py --quick`)\n"
-            "- [ ] Review relevant log files\n"
-            "- [ ] Apply the fix\n"
-            "- [ ] Verify the fix works\n"
-            "- [ ] Run tests to confirm no regressions\n\n"
+            f"**Task Breakdown for:** {self.question}\n\n",
+            "- [ ] Identify the root cause of the issue\n",
+            "- [ ] Check service status (`python slate/slate_status.py --quick`)\n",
+            "- [ ] Review relevant log files\n",
+            "- [ ] Apply the fix\n",
+            "- [ ] Verify the fix works\n",
+            "- [ ] Run tests to confirm no regressions\n\n",
             "*Use `/slate-support` for more specific guidance.*"
         )
 
@@ -597,7 +585,6 @@ class SpecKitFollowUpView(discord.ui.View):
             logging.debug("Suppressed exception", exc_info=True)
 # ── Tutorial System ─────────────────────────────────────────────────────
 
-
 # Tutorial topics mapped from wiki pages — covers all subjects
 TUTORIAL_CATALOG = {
     "getting_started": {
@@ -609,41 +596,41 @@ TUTORIAL_CATALOG = {
             {
                 "title": "What is SLATE?",
                 "content": (
-                    "**S.L.A.T.E.** = Synchronized Living Architecture for Transformation and Evolution\n\n"
-                    "Created by **Daniel Perry**, SLATE is a local AI-powered development platform:\n"
-                    "• Dual RTX 5070 Ti GPUs for local inference\n"
-                    "• 6 AI providers (Ollama, Claude Code, Foundry, Gemini, Copilot, LM Studio)\n"
-                    "• Kubernetes-ready containerized deployment\n"
-                    "• 27+ specifications driving development\n"
+                    "**S.L.A.T.E.** = Synchronized Living Architecture for Transformation and Evolution\n\n",
+                    "Created by **Daniel Perry**, SLATE is a local AI-powered development platform:\n",
+                    "• Dual RTX 5070 Ti GPUs for local inference\n",
+                    "• 6 AI providers (Ollama, Claude Code, Foundry, Gemini, Copilot, LM Studio)\n",
+                    "• Kubernetes-ready containerized deployment\n",
+                    "• 27+ specifications driving development\n",
                     "• Zero cloud costs — everything runs locally"
                 ),
             },
             {
                 "title": "Installation Steps",
                 "content": (
-                    "**Step 1:** Clone the repository\n"
-                    "```\ngit clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git\n```\n\n"
-                    "**Step 2:** Create Python environment\n"
-                    "```\npython -m venv .venv && .venv\\Scripts\\activate\n```\n\n"
-                    "**Step 3:** Install dependencies\n"
-                    "```\npip install -r requirements.txt\n```\n\n"
-                    "**Step 4:** Bootstrap token system\n"
-                    "```\npython slate/slate_token_system.py --bootstrap\n```\n\n"
-                    "**Step 5:** Start SLATE\n"
+                    "**Step 1:** Clone the repository\n",
+                    "```\ngit clone https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git\n```\n\n",
+                    "**Step 2:** Create Python environment\n",
+                    "```\npython -m venv .venv && .venv\\Scripts\\activate\n```\n\n",
+                    "**Step 3:** Install dependencies\n",
+                    "```\npip install -r requirements.txt\n```\n\n",
+                    "**Step 4:** Bootstrap token system\n",
+                    "```\npython slate/slate_token_system.py --bootstrap\n```\n\n",
+                    "**Step 5:** Start SLATE\n",
                     "```\npython slate/slate_orchestrator.py start\n```"
                 ),
             },
             {
                 "title": "Your First Commands",
                 "content": (
-                    "**Check system health:**\n"
-                    "```\npython slate/slate_status.py --quick\n```\n\n"
-                    "**Open the dashboard:**\n"
-                    "Navigate to `http://localhost:8080` — you'll see the Watchmaker 3D interface\n\n"
-                    "**Discord bot commands:**\n"
-                    "• `/slate-status` — Live system health\n"
-                    "• `/slate-support` — AI-powered Q&A\n"
-                    "• `/slate-tree` — Tech tree progress\n"
+                    "**Check system health:**\n",
+                    "```\npython slate/slate_status.py --quick\n```\n\n",
+                    "**Open the dashboard:**\n",
+                    "Navigate to `http://localhost:8080` — you'll see the Watchmaker 3D interface\n\n",
+                    "**Discord bot commands:**\n",
+                    "• `/slate-status` — Live system health\n",
+                    "• `/slate-support` — AI-powered Q&A\n",
+                    "• `/slate-tree` — Tech tree progress\n",
                     "• `/slate-help` — Full command list"
                 ),
             },
@@ -658,42 +645,42 @@ TUTORIAL_CATALOG = {
             {
                 "title": "System Overview",
                 "content": (
-                    "SLATE runs as interconnected local services:\n\n"
-                    "```\n"
-                    "Dashboard (8080) ←→ Ollama (11434) ←→ GPU × 2\n"
-                    "     ↕                    ↕\n"
-                    "Agent Router ←→ ChromaDB (8000)\n"
-                    "     ↕\n"
-                    "GitHub Runner ←→ Workflow Engine\n"
-                    "```\n\n"
-                    "**Key principle:** Everything runs locally. No cloud. No costs.\n"
+                    "SLATE runs as interconnected local services:\n\n",
+                    "```\n",
+                    "Dashboard (8080) ←→ Ollama (11434) ←→ GPU × 2\n",
+                    "     ↕                    ↕\n",
+                    "Agent Router ←→ ChromaDB (8000)\n",
+                    "     ↕\n",
+                    "GitHub Runner ←→ Workflow Engine\n",
+                    "```\n\n",
+                    "**Key principle:** Everything runs locally. No cloud. No costs.\n",
                     "All servers bind to `127.0.0.1` — never exposed externally."
                 ),
             },
             {
                 "title": "AI Pipeline",
                 "content": (
-                    "The **Unified AI Backend** routes tasks to the best provider:\n\n"
-                    "| Task | Primary | Fallback |\n"
-                    "|------|---------|----------|\n"
-                    "| Code Generation | Ollama | Claude Code |\n"
-                    "| Code Review | Gemini | Claude Code |\n"
-                    "| Bug Fix | Claude Code | Ollama |\n"
-                    "| Documentation | Ollama | Gemini |\n"
-                    "| Analysis | Gemini | Claude Code |\n\n"
+                    "The **Unified AI Backend** routes tasks to the best provider:\n\n",
+                    "| Task | Primary | Fallback |\n",
+                    "|------|---------|----------|\n",
+                    "| Code Generation | Ollama | Claude Code |\n",
+                    "| Code Review | Gemini | Claude Code |\n",
+                    "| Bug Fix | Claude Code | Ollama |\n",
+                    "| Documentation | Ollama | Gemini |\n",
+                    "| Analysis | Gemini | Claude Code |\n\n",
                     "All 6 providers are **FREE** — zero inference costs."
                 ),
             },
             {
                 "title": "Security Layers",
                 "content": (
-                    "SLATE has **7 security layers** protecting all operations:\n\n"
-                    "1. **ActionGuard** — Blocks dangerous commands (`rm -rf`, `eval()`)\n"
-                    "2. **SDK Source Guard** — Only trusted publishers (Microsoft, NVIDIA, etc.)\n"
-                    "3. **PII Scanner** — Blocks credential exposure\n"
-                    "4. **Discord Security Gate** — 7-layer output filtering\n"
-                    "5. **Input Validation** — Max 500 chars, no URLs, no code blocks\n"
-                    "6. **Rate Limiting** — Tier-based (3-100 questions/day)\n"
+                    "SLATE has **7 security layers** protecting all operations:\n\n",
+                    "1. **ActionGuard** — Blocks dangerous commands (`rm -rf`, `eval()`)\n",
+                    "2. **SDK Source Guard** — Only trusted publishers (Microsoft, NVIDIA, etc.)\n",
+                    "3. **PII Scanner** — Blocks credential exposure\n",
+                    "4. **Discord Security Gate** — 7-layer output filtering\n",
+                    "5. **Input Validation** — Max 500 chars, no URLs, no code blocks\n",
+                    "6. **Rate Limiting** — Tier-based (3-100 questions/day)\n",
                     "7. **Audit Trail** — All interactions logged"
                 ),
             },
@@ -708,25 +695,25 @@ TUTORIAL_CATALOG = {
             {
                 "title": "Local AI Providers",
                 "content": (
-                    "SLATE has **6 FREE local AI providers**:\n\n"
-                    "🧠 **Ollama** — Primary inference (mistral-nemo, llama3.2, phi)\n"
-                    "🤖 **Claude Code** — Complex reasoning via local MCP bridge\n"
-                    "⚡ **Foundry Local** — ONNX-optimized (Phi-3.5, Mistral-7B)\n"
-                    "💎 **Gemini CLI** — Google's model via local CLI\n"
-                    "🔧 **GitHub Copilot** — Via `gh copilot` CLI\n"
-                    "📦 **LM Studio** — Any model via OpenAI-compatible API\n\n"
+                    "SLATE has **6 FREE local AI providers**:\n\n",
+                    "🧠 **Ollama** — Primary inference (mistral-nemo, llama3.2, phi)\n",
+                    "🤖 **Claude Code** — Complex reasoning via local MCP bridge\n",
+                    "⚡ **Foundry Local** — ONNX-optimized (Phi-3.5, Mistral-7B)\n",
+                    "💎 **Gemini CLI** — Google's model via local CLI\n",
+                    "🔧 **GitHub Copilot** — Via `gh copilot` CLI\n",
+                    "📦 **LM Studio** — Any model via OpenAI-compatible API\n\n",
                     "Check status: `python slate/unified_ai_backend.py --status`"
                 ),
             },
             {
                 "title": "GPU Configuration",
                 "content": (
-                    "SLATE runs on **dual RTX 5070 Ti** (Blackwell architecture):\n\n"
-                    "• 16GB VRAM each (32GB total)\n"
-                    "• CUDA 12.x with compute capability 10.0\n"
-                    "• GPU-aware task scheduling across both cards\n"
-                    "• Automatic model VRAM tracking\n\n"
-                    "The AI scheduler places tasks on the least-loaded GPU.\n"
+                    "SLATE runs on **dual RTX 5070 Ti** (Blackwell architecture):\n\n",
+                    "• 16GB VRAM each (32GB total)\n",
+                    "• CUDA 12.x with compute capability 10.0\n",
+                    "• GPU-aware task scheduling across both cards\n",
+                    "• Automatic model VRAM tracking\n\n",
+                    "The AI scheduler places tasks on the least-loaded GPU.\n",
                     "Hot models stay loaded in VRAM for instant inference."
                 ),
             },
@@ -741,33 +728,33 @@ TUTORIAL_CATALOG = {
             {
                 "title": "K8s Architecture",
                 "content": (
-                    "SLATE deploys as a **containerized local cloud**:\n\n"
-                    "```\n"
-                    "Ingress (slate.local)\n"
-                    "  ├── Dashboard (HPA 2-6 replicas)\n"
-                    "  ├── Agent Router (2 pods)\n"
-                    "  ├── Autonomous Loop (1 pod + GPU)\n"
-                    "  ├── Ollama (GPU-bound)\n"
-                    "  ├── ChromaDB (persistent volume)\n"
-                    "  └── GitHub Runner (GPU-bound)\n"
-                    "```\n\n"
-                    "**Quick deploy:** `kubectl apply -k k8s/`\n"
+                    "SLATE deploys as a **containerized local cloud**:\n\n",
+                    "```\n",
+                    "Ingress (slate.local)\n",
+                    "  ├── Dashboard (HPA 2-6 replicas)\n",
+                    "  ├── Agent Router (2 pods)\n",
+                    "  ├── Autonomous Loop (1 pod + GPU)\n",
+                    "  ├── Ollama (GPU-bound)\n",
+                    "  ├── ChromaDB (persistent volume)\n",
+                    "  └── GitHub Runner (GPU-bound)\n",
+                    "```\n\n",
+                    "**Quick deploy:** `kubectl apply -k k8s/`\n",
                     "**Helm:** `helm install slate ./helm -n slate`"
                 ),
             },
             {
                 "title": "Services & Networking",
                 "content": (
-                    "| Service | Port | Purpose |\n"
-                    "|---------|------|---------|\n"
-                    "| Dashboard | 8080 | Full UI + WebSocket |\n"
-                    "| Ollama | 11434 | LLM inference |\n"
-                    "| ChromaDB | 8000 | Vector store |\n"
-                    "| Agent Router | 8081 | Task routing |\n"
-                    "| Metrics | 9090 | Prometheus scrape |\n\n"
-                    "**NetworkPolicies** restrict traffic:\n"
-                    "• Internal services only talk to each other\n"
-                    "• Discord bot has egress to Discord API\n"
+                    "| Service | Port | Purpose |\n",
+                    "|---------|------|---------|\n",
+                    "| Dashboard | 8080 | Full UI + WebSocket |\n",
+                    "| Ollama | 11434 | LLM inference |\n",
+                    "| ChromaDB | 8000 | Vector store |\n",
+                    "| Agent Router | 8081 | Task routing |\n",
+                    "| Metrics | 9090 | Prometheus scrape |\n\n",
+                    "**NetworkPolicies** restrict traffic:\n",
+                    "• Internal services only talk to each other\n",
+                    "• Discord bot has egress to Discord API\n",
                     "• No external access to inference endpoints"
                 ),
             },
@@ -782,28 +769,28 @@ TUTORIAL_CATALOG = {
             {
                 "title": "Fork & Contribute",
                 "content": (
-                    "**Step 1:** Fork the repository on GitHub\n"
-                    "**Step 2:** Clone your fork locally\n"
-                    "**Step 3:** Run `python slate/slate_fork_manager.py --init`\n"
-                    "**Step 4:** Create a feature branch\n"
-                    "**Step 5:** Submit a PR\n\n"
-                    "**Required checks before merge:**\n"
-                    "• Security Gate (no workflow modifications)\n"
-                    "• SDK Source Guard (trusted publishers only)\n"
-                    "• ActionGuard Audit (no security bypasses)\n"
+                    "**Step 1:** Fork the repository on GitHub\n",
+                    "**Step 2:** Clone your fork locally\n",
+                    "**Step 3:** Run `python slate/slate_fork_manager.py --init`\n",
+                    "**Step 4:** Create a feature branch\n",
+                    "**Step 5:** Submit a PR\n\n",
+                    "**Required checks before merge:**\n",
+                    "• Security Gate (no workflow modifications)\n",
+                    "• SDK Source Guard (trusted publishers only)\n",
+                    "• ActionGuard Audit (no security bypasses)\n",
                     "• Malicious Code Scan"
                 ),
             },
             {
                 "title": "Specification Lifecycle",
                 "content": (
-                    "All non-trivial features go through the **spec lifecycle**:\n\n"
-                    "`draft → specified → planned → tasked → implementing → complete`\n\n"
-                    "Each spec lives in `specs/NNN-feature-name/spec.md` and includes:\n"
-                    "• Feature specification\n"
-                    "• Implementation plan\n"
-                    "• Task breakdown\n"
-                    "• Verification checklist\n\n"
+                    "All non-trivial features go through the **spec lifecycle**:\n\n",
+                    "`draft → specified → planned → tasked → implementing → complete`\n\n",
+                    "Each spec lives in `specs/NNN-feature-name/spec.md` and includes:\n",
+                    "• Feature specification\n",
+                    "• Implementation plan\n",
+                    "• Task breakdown\n",
+                    "• Verification checklist\n\n",
                     "Use `/slate-specs` to see all 27+ specifications."
                 ),
             },
@@ -818,13 +805,13 @@ TUTORIAL_CATALOG = {
             {
                 "title": "Watchmaker Philosophy",
                 "content": (
-                    "SLATE follows the **Watchmaker Design Philosophy**:\n\n"
-                    "⚙️ **Precision** — Every pixel on a 4px grid, no arbitrary elements\n"
-                    "🔧 **Mechanism** — Users see the system working (gears, flow lines)\n"
-                    "📐 **Depth** — Information in discoverable layers\n"
-                    "🎯 **Function** — Every element serves a purpose\n"
-                    "✨ **Craft** — Beauty from functional perfection\n\n"
-                    "Primary color: `#B85A3C` (warm rust)\n"
+                    "SLATE follows the **Watchmaker Design Philosophy**:\n\n",
+                    "⚙️ **Precision** — Every pixel on a 4px grid, no arbitrary elements\n",
+                    "🔧 **Mechanism** — Users see the system working (gears, flow lines)\n",
+                    "📐 **Depth** — Information in discoverable layers\n",
+                    "🎯 **Function** — Every element serves a purpose\n",
+                    "✨ **Craft** — Beauty from functional perfection\n\n",
+                    "Primary color: `#B85A3C` (warm rust)\n",
                     "Blueprint bg: `#0D1B2A`"
                 ),
             },
@@ -839,15 +826,15 @@ TUTORIAL_CATALOG = {
             {
                 "title": "Essential Commands",
                 "content": (
-                    "**System Management:**\n"
-                    "```\npython slate/slate_orchestrator.py start   # Start all services\n"
-                    "python slate/slate_orchestrator.py stop    # Stop all\n"
-                    "python slate/slate_status.py --quick       # Quick health check\n```\n\n"
-                    "**AI Backend:**\n"
-                    "```\npython slate/unified_ai_backend.py --status  # Provider status\n"
-                    "python slate/unified_ai_backend.py --task \"your task\"  # Execute\n```\n\n"
-                    "**Workflow:**\n"
-                    "```\npython slate/slate_workflow_manager.py --status  # Task health\n"
+                    "**System Management:**\n",
+                    "```\npython slate/slate_orchestrator.py start   # Start all services\n",
+                    "python slate/slate_orchestrator.py stop    # Stop all\n",
+                    "python slate/slate_status.py --quick       # Quick health check\n```\n\n",
+                    "**AI Backend:**\n",
+                    "```\npython slate/unified_ai_backend.py --status  # Provider status\n",
+                    "python slate/unified_ai_backend.py --task \"your task\"  # Execute\n```\n\n",
+                    "**Workflow:**\n",
+                    "```\npython slate/slate_workflow_manager.py --status  # Task health\n",
                     "python slate/slate_runner_manager.py --status      # Runner status\n```"
                 ),
             },
@@ -862,32 +849,31 @@ TUTORIAL_CATALOG = {
             {
                 "title": "Bot Commands & Features",
                 "content": (
-                    "**18 slash commands** available:\n"
-                    "• `/slate-status` — Live system health\n"
-                    "• `/slate-support` — AI-powered Q&A with buttons\n"
-                    "• `/slate-feedback` — Submit ideas (modal form)\n"
-                    "• `/slate-tree` — Tech tree progress bars\n"
-                    "• `/slate-health` — Detailed health report\n"
-                    "• `/slate-workflow` — Run agentic workflows\n"
-                    "• `/slate-learn` — Interactive tutorials\n\n"
+                    "**18 slash commands** available:\n",
+                    "• `/slate-status` — Live system health\n",
+                    "• `/slate-support` — AI-powered Q&A with buttons\n",
+                    "• `/slate-feedback` — Submit ideas (modal form)\n",
+                    "• `/slate-tree` — Tech tree progress bars\n",
+                    "• `/slate-health` — Detailed health report\n",
+                    "• `/slate-workflow` — Run agentic workflows\n",
+                    "• `/slate-learn` — Interactive tutorials\n\n",
                     "**Also responds to:** `@slate.bot`, `slate bot`, `slate.bot`"
                 ),
             },
             {
                 "title": "Community Tiers",
                 "content": (
-                    "**Tier-based access** linked to GitHub engagement:\n\n"
-                    "👋 **Guest** (Tier 0) — 15 questions/day\n"
-                    "🌐 **Community** (Tier 1) — GitHub linked, 30/day\n"
-                    "🔱 **Contributor** (Tier 2) — Forked SLATE, 60/day\n"
-                    "⚡ **Builder** (Tier 3) — Fork + commits, 100/day\n\n"
+                    "**Tier-based access** linked to GitHub engagement:\n\n",
+                    "👋 **Guest** (Tier 0) — 15 questions/day\n",
+                    "🌐 **Community** (Tier 1) — GitHub linked, 30/day\n",
+                    "🔱 **Contributor** (Tier 2) — Forked SLATE, 60/day\n",
+                    "⚡ **Builder** (Tier 3) — Fork + commits, 100/day\n\n",
                     "Use `/slate-register <github_username>` to upgrade!"
                 ),
             },
         ],
     },
 }
-
 
 class TutorialSelectView(discord.ui.View):
     """
@@ -982,7 +968,6 @@ class TutorialSelectView(discord.ui.View):
         )
         return embed
 
-
 class TutorialLessonView(discord.ui.View):
     """
     Paginated tutorial lesson viewer with Previous/Next navigation.
@@ -1063,7 +1048,7 @@ class TutorialLessonView(discord.ui.View):
         embed = discord.Embed(
             title="📚 SLATE Interactive Tutorials",
             description=(
-                "Choose a topic below to start learning about SLATE.\n"
+                "Choose a topic below to start learning about SLATE.\n",
                 "Each tutorial has multiple lessons with progress tracking."
             ),
             color=SLATE_COLOR,
@@ -1091,8 +1076,8 @@ class TutorialLessonView(discord.ui.View):
         lesson = self.topic["lessons"][self.current_idx]
         quiz_prompt = (
             f"Based on this SLATE tutorial lesson about '{lesson['title']}':\n"
-            f"{lesson['content'][:500]}\n\n"
-            "Generate ONE quiz question with 3 multiple-choice answers (A, B, C). "
+            f"{lesson['content'][:500]}\n\n",
+            "Generate ONE quiz question with 3 multiple-choice answers (A, B, C). ",
             "Mark the correct answer. Keep it concise."
         )
 
@@ -1131,9 +1116,7 @@ class TutorialLessonView(discord.ui.View):
                 ephemeral=True,
             )
 
-
 # ── Feedback Modal ──────────────────────────────────────────────────────
-
 
 class FeedbackModal(discord.ui.Modal, title="📬 SLATE Feedback"):
     """
@@ -1238,9 +1221,7 @@ class FeedbackModal(discord.ui.Modal, title="📬 SLATE Feedback"):
         embed.set_footer(text="slate.bot • Feedback logged for development team")
         await interaction.response.send_message(embed=embed)
 
-
 # ── Explore View (Browse Specs/Wiki/Tech Tree) ─────────────────────────
-
 
 class ExploreSelectView(discord.ui.View):
     """
@@ -1332,9 +1313,7 @@ class ExploreSelectView(discord.ui.View):
 
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-
 # ── Animated Progress Embed Builder ─────────────────────────────────────
-
 
 class AnimatedEmbed:
     """

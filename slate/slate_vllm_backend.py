@@ -449,7 +449,6 @@ class VLLMBackend:
             return {"success": False, "error": "vLLM server not running"}
 
         try:
-            import urllib.request
             payload = json.dumps({
                 "model": model or self.config.model,
                 "prompt": prompt,
@@ -484,7 +483,7 @@ class VLLMBackend:
 
         except Exception as e:
             logger.error("vLLM generation failed: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": "Internal server error"}
 
     def chat(self, messages: List[Dict[str, str]], max_tokens: int = 512,
              temperature: float = 0.7, model: Optional[str] = None) -> Dict[str, Any]:
@@ -504,7 +503,6 @@ class VLLMBackend:
             return {"success": False, "error": "vLLM server not running"}
 
         try:
-            import urllib.request
             payload = json.dumps({
                 "model": model or self.config.model,
                 "messages": messages,
@@ -540,7 +538,7 @@ class VLLMBackend:
 
         except Exception as e:
             logger.error("vLLM chat failed: %s", e)
-            return {"success": False, "error": str(e)}
+            return {"success": False, "error": "Internal server error"}
 
     # ─── Benchmarking ───────────────────────────────────────────────
 

@@ -250,7 +250,7 @@ def measure_code_composition() -> dict[str, Any]:
     categories = {}
     
     # Core SDK Python
-    sdk = count_lines_in_files('*.py', recursive=False)
+    count_lines_in_files('*.py', recursive=False)
     sdk_path = WORKSPACE / 'slate'
     sdk_lines = 0
     sdk_files = 0
@@ -268,7 +268,7 @@ def measure_code_composition() -> dict[str, Any]:
     }
     
     # Tests
-    test_data = count_lines_in_files('*.py', recursive=False)
+    count_lines_in_files('*.py', recursive=False)
     test_path = WORKSPACE / 'tests'
     test_lines = 0
     test_files = 0
@@ -399,7 +399,7 @@ def run_test_check() -> dict[str, Any]:
         }
     except subprocess.TimeoutExpired:
         return {"error": "Test suite timed out (>180s)", "passed": 0, "failed": 0, "total": 0, "pass_rate_pct": 0}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error", "passed": 0, "failed": 0, "total": 0, "pass_rate_pct": 0}
 
@@ -431,7 +431,7 @@ def get_git_timeline() -> dict[str, Any]:
             "active_days": unique_days,
             "commits_per_day": round(total_commits / max(unique_days, 1), 1),
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error"}
 
@@ -490,7 +490,6 @@ def calculate_corrected_multiplier(
     
     # Traditional team comparison
     trad_loc_per_dev_per_day = 75  # Conservative middle estimate
-    ai_loc_per_dev_per_day = 350   # AI-assisted senior dev
     
     # How many traditional dev-days would this take?
     trad_dev_days = total_effective / trad_loc_per_dev_per_day

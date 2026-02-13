@@ -79,7 +79,6 @@ class RealMultiRunnerManager:
 
     def _api_post(self, endpoint: str, data: dict | None = None) -> dict:
         """Make authenticated POST to GitHub API."""
-        import urllib.request
         token = self._get_token()
         body = json.dumps(data or {}).encode("utf-8")
         req = urllib.request.Request(
@@ -186,7 +185,7 @@ class RealMultiRunnerManager:
         try:
             result = subprocess.run(
                 ["powershell", "-Command",
-                 "Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | "
+                 "Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | ",
                  "Select-Object Id, @{n='Dir';e={$_.Path}} | "
                  "ForEach-Object { \"$($_.Id)|$($_.Dir)\" }"],
                 capture_output=True, text=True, timeout=10,
@@ -237,14 +236,16 @@ class RealMultiRunnerManager:
         try:
             procs = subprocess.run(
                 ["powershell", "-Command",
-                 "Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | "
+                 "Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | ",
                  "ForEach-Object { Stop-Process -Id $_.Id -Force; \"Stopped $($_.ProcessName) PID $($_.Id)\" }"],
                 capture_output=True, text=True, timeout=15,
             )
             for line in procs.stdout.strip().splitlines():
                 results[line] = "stopped"
         except Exception as e:
-            results["error"] = str(e)
+            logger.exception("Error: %s", e)
+
+            results["error"] = "Internal server error"
         return results
 
     def get_registration_token(self) -> str:

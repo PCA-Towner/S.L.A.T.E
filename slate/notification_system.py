@@ -25,7 +25,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-
 class NotificationType(Enum):
     """Types of notifications with associated sounds."""
     SUCCESS = "success"          # Task completed
@@ -35,7 +34,6 @@ class NotificationType(Enum):
     INPUT_REQUIRED = "input"     # User action required
     TASK_STARTED = "started"     # Task began
     TASK_PROGRESS = "progress"   # Task update
-
 
 @dataclass
 class Notification:
@@ -66,7 +64,6 @@ class Notification:
             "duration_ms": self.duration_ms,
             "data": self.data
         }
-
 
 class NotificationManager:
     """
@@ -177,7 +174,6 @@ class NotificationManager:
         self.notifications = []
         self.unread_count = 0
 
-
 # Sound data - Base64 encoded short audio clips
 # These are placeholder frequencies - in production would use actual audio files
 NOTIFICATION_SOUNDS = {
@@ -187,7 +183,6 @@ NOTIFICATION_SOUNDS = {
     "info": "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAABgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBg",
     "input": "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAABwoKChgoKDgYGCgoKCg4ODg4SEhISEhYWFhYaGhoaHh4eHiIiIiImJiYmKioqKi4uLi4yMjIyNjY2Njo6OjpCQkJCRkZGRkpKSkpOTk5OUlJSUlZWVlZaWlpaXl5eXmJiYmJmZmZmampqam5ubm5ycnJydnZ2dnp6enp+fn5+goKCgoaGhoaKioqKjo6Oj"
 }
-
 
 def get_sound_for_type(notification_type: NotificationType) -> str:
     """Get the sound data URI for a notification type."""
@@ -203,10 +198,8 @@ def get_sound_for_type(notification_type: NotificationType) -> str:
     sound_key = type_to_sound.get(notification_type, "info")
     return NOTIFICATION_SOUNDS.get(sound_key, "")
 
-
 # Global notification manager instance
 _manager: Optional[NotificationManager] = None
-
 
 def get_notification_manager() -> NotificationManager:
     """Get or create the global notification manager."""
@@ -214,7 +207,6 @@ def get_notification_manager() -> NotificationManager:
     if _manager is None:
         _manager = NotificationManager()
     return _manager
-
 
 # CSS for notification system
 NOTIFICATION_CSS = '''
@@ -265,7 +257,6 @@ NOTIFICATION_CSS = '''
 }
 
 @keyframes slideOut {
-    from {
         transform: translateX(0);
         opacity: 1;
     }
@@ -545,7 +536,6 @@ function handleNotificationMessage(msg) {
     }
 }
 '''
-
 
 if __name__ == "__main__":
     # Demo

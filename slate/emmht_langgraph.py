@@ -389,15 +389,17 @@ class EMMHTGraph:
             }
 
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             elapsed = time.perf_counter() - start
             return {
                 "current_stage": 1,
                 "alloc_steps": state.get("alloc_steps", 0) + 1,
-                "error": f"Researcher failed: {e}",
+                "error": "Internal server error",
                 "messages": [{"role": "researcher", "content": f"ERROR: {e}"}],
                 "stage_results": [{"node_name": "researcher", "success": False,
                                    "elapsed_s": round(elapsed, 3),
-                                   "error": str(e)}],
+                                   "error": "Internal server error"}],
             }
 
     def _node_verifier(self, state: EMMHTState) -> dict:
@@ -445,7 +447,7 @@ class EMMHTGraph:
             return {
                 "current_stage": 2,
                 "alloc_steps": state.get("alloc_steps", 0) + 1,
-                "error": f"Verifier failed: {e}",
+                "error": "Internal server error",
                 "messages": [{"role": "verifier", "content": f"ERROR: {e}"}],
                 "stage_results": [{"node_name": "verifier", "success": False,
                                    "elapsed_s": round(elapsed, 3)}],
@@ -539,7 +541,7 @@ class EMMHTGraph:
             return {
                 "current_stage": 4,
                 "alloc_steps": state.get("alloc_steps", 0) + 1,
-                "error": f"Implementer failed: {e}",
+                "error": "Internal server error",
                 "messages": [{"role": "implementer", "content": f"ERROR: {e}"}],
                 "stage_results": [{"node_name": "implementer", "success": False,
                                    "elapsed_s": round(elapsed, 3)}],
@@ -823,29 +825,29 @@ class EMMHTGraph:
     def get_graph_viz(self) -> str:
         """Get ASCII visualization of the graph."""
         return (
-            "EMMHT LangGraph Pipeline:\n"
-            "  ┌──────────────┐\n"
-            "  │  researcher  │ (slate-planner)\n"
-            "  └──────┬───────┘\n"
-            "         │ conf < 0.95\n"
-            "  ┌──────▼───────┐     conf ≥ 0.95\n"
-            "  │   verifier   │ ──────────────────┐\n"
-            "  └──────┬───────┘                   │\n"
-            "         │ conf < 0.80               │\n"
-            "  ┌──────▼───────┐     conf ≥ 0.80   │\n"
-            "  │   reviewer   │ ──────┐           │\n"
-            "  └──────┬───────┘       │           │\n"
-            "         │               │           │\n"
-            "  ┌──────▼───────────────▼───────────▼┐\n"
-            "  │         implementer               │\n"
-            "  └──────────────┬────────────────────┘\n"
-            "          ┌──────▼───────┐\n"
-            "          │   meta_orch  │\n"
-            "          └──────┬───────┘\n"
-            "          ┌──────▼───────┐\n"
-            "          │  rl_feedback │\n"
-            "          └──────┬───────┘\n"
-            "                 │\n"
+            "EMMHT LangGraph Pipeline:\n",
+            "  ┌──────────────┐\n",
+            "  │  researcher  │ (slate-planner)\n",
+            "  └──────┬───────┘\n",
+            "         │ conf < 0.95\n",
+            "  ┌──────▼───────┐     conf ≥ 0.95\n",
+            "  │   verifier   │ ──────────────────┐\n",
+            "  └──────┬───────┘                   │\n",
+            "         │ conf < 0.80               │\n",
+            "  ┌──────▼───────┐     conf ≥ 0.80   │\n",
+            "  │   reviewer   │ ──────┐           │\n",
+            "  └──────┬───────┘       │           │\n",
+            "         │               │           │\n",
+            "  ┌──────▼───────────────▼───────────▼┐\n",
+            "  │         implementer               │\n",
+            "  └──────────────┬────────────────────┘\n",
+            "          ┌──────▼───────┐\n",
+            "          │   meta_orch  │\n",
+            "          └──────┬───────┘\n",
+            "          ┌──────▼───────┐\n",
+            "          │  rl_feedback │\n",
+            "          └──────┬───────┘\n",
+            "                 │\n",
             "               [END]\n"
         )
 
@@ -906,7 +908,6 @@ def main():
 
 def _run_benchmarks():
     """Quick EMMHT benchmarks (no Ollama required for structural tests)."""
-    from slate.slate_copilot_handoff import EMHLHandoff
 
     print("=== EMMHT LangGraph Benchmarks ===\n")
 

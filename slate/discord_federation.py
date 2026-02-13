@@ -56,7 +56,6 @@ Privacy:
 import hashlib
 import json
 import logging
-import sys
 import time
 import urllib.request
 from dataclasses import dataclass
@@ -215,8 +214,8 @@ class FederationManager:
         has_fork = self._verify_fork(github_username)
         if not has_fork:
             return False, (
-                "Federation requires a verified fork of SLATE. "
-                "Fork the repo at https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E "
+                "Federation requires a verified fork of SLATE. ",
+                "Fork the repo at https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E ",
                 "and try again."
             )
 
@@ -383,8 +382,8 @@ class FederationManager:
             return FederationResponse(
                 success=False,
                 error=(
-                    "I couldn't find an answer to that question. "
-                    "Try asking about: installation, forking, tech stack, "
+                    "I couldn't find an answer to that question. ",
+                    "Try asking about: installation, forking, tech stack, ",
                     "GPU setup, specs, security, or community tiers."
                 ),
                 remaining_quota=self.get_remaining_quota(peer_id),
@@ -526,11 +525,8 @@ This bot is LOCAL-ONLY — it cannot be installed on other servers.
 """
 
 import asyncio
-import json
 import os
 import sys
-import urllib.request
-from pathlib import Path
 
 # Discord import
 try:
@@ -613,9 +609,9 @@ async def cmd_about(interaction: discord.Interaction):
     embed = discord.Embed(
         title="S.L.A.T.E.",
         description=(
-            "**Synchronized Living Architecture for Transformation and Evolution**\\n\\n"
-            "This is a community fork bot connected to the main SLATE system "
-            "via the SLATE-to-SLATE federation pipeline.\\n\\n"
+            "**Synchronized Living Architecture for Transformation and Evolution**\\n\\n",
+            "This is a community fork bot connected to the main SLATE system ",
+            "via the SLATE-to-SLATE federation pipeline.\\n\\n",
             "Use `/slate-ask` to query the main SLATE AI for support."
         ),
         color=SLATE_COLOR,

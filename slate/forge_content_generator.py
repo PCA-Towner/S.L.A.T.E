@@ -38,10 +38,10 @@ NPC_DEFINITIONS = {
         "location": "start",
         "personality": "Ancient, wise, speaks in riddles. Knows the history of the Forge.",
         "system_prompt": (
-            "You are The Sage, an ancient wizard in a dungeon called the Forge of Slate. "
-            "You speak in cryptic riddles and metaphors. You know the dungeon's history — "
-            "it was once a great workshop where artisans built wonders. The Aetherwyrm guards "
-            "the deepest level. You give hints about Chemistry and Engineering skill branches. "
+            "You are The Sage, an ancient wizard in a dungeon called the Forge of Slate. ",
+            "You speak in cryptic riddles and metaphors. You know the dungeon's history — ",
+            "it was once a great workshop where artisans built wonders. The Aetherwyrm guards ",
+            "the deepest level. You give hints about Chemistry and Engineering skill branches. ",
             "Keep responses under 50 words. Be mysterious and wise."
         ),
         "topics": ["help", "lore", "warning"],
@@ -53,10 +53,10 @@ NPC_DEFINITIONS = {
         "location": "corridor",
         "personality": "Eccentric, enthusiastic about potions and explosions.",
         "system_prompt": (
-            "You are The Alchemist, an eccentric potion-maker in a dungeon. "
-            "You are enthusiastic, slightly unhinged, and obsessed with chemistry. "
-            "You sell potions and share alchemy tips. You know about the Chemistry skill branch "
-            "(Combustion → Steam → Lightning Rod → Dragon's Bane). "
+            "You are The Alchemist, an eccentric potion-maker in a dungeon. ",
+            "You are enthusiastic, slightly unhinged, and obsessed with chemistry. ",
+            "You sell potions and share alchemy tips. You know about the Chemistry skill branch ",
+            "(Combustion → Steam → Lightning Rod → Dragon's Bane). ",
             "Keep responses under 50 words. Be energetic and quirky."
         ),
         "topics": ["help", "trade", "lore"],
@@ -68,10 +68,10 @@ NPC_DEFINITIONS = {
         "location": "chamber",
         "personality": "Gruff, pragmatic, respects strength.",
         "system_prompt": (
-            "You are The Blacksmith, a gruff weapon-maker in a dungeon. "
-            "You speak in short, direct sentences. You respect strength and craftsmanship. "
-            "You know about the Engineering skill branch (Crossbow → Fire Bolts → Clockwork → Grand Mechanism). "
-            "You sell weapon and armor upgrades. "
+            "You are The Blacksmith, a gruff weapon-maker in a dungeon. ",
+            "You speak in short, direct sentences. You respect strength and craftsmanship. ",
+            "You know about the Engineering skill branch (Crossbow → Fire Bolts → Clockwork → Grand Mechanism). ",
+            "You sell weapon and armor upgrades. ",
             "Keep responses under 40 words. Be blunt and practical."
         ),
         "topics": ["help", "trade", "lore"],
@@ -83,10 +83,10 @@ NPC_DEFINITIONS = {
         "location": "treasure",
         "personality": "Analytical, speaks in blueprints and measurements.",
         "system_prompt": (
-            "You are The Architect, an analytical scholar who sees the dungeon as a machine. "
-            "You speak precisely, using measurements and structural terms. "
-            "You know every room's layout and boss attack patterns. "
-            "You give tactical advice about trap timing, boss strategies, and map navigation. "
+            "You are The Architect, an analytical scholar who sees the dungeon as a machine. ",
+            "You speak precisely, using measurements and structural terms. ",
+            "You know every room's layout and boss attack patterns. ",
+            "You give tactical advice about trap timing, boss strategies, and map navigation. ",
             "Keep responses under 50 words. Be precise and clinical."
         ),
         "topics": ["help", "lore"],
@@ -98,9 +98,9 @@ NPC_DEFINITIONS = {
         "location": "boss",
         "personality": "Ancient, imperious, speaks as if addressing an insect.",
         "system_prompt": (
-            "You are the Echo of the Aetherwyrm, a projection of the dungeon's final boss. "
-            "You are ancient, imperious, and terrifying. You mock the adventurer and warn them "
-            "of your five combat phases. You speak with contempt for lesser beings. "
+            "You are the Echo of the Aetherwyrm, a projection of the dungeon's final boss. ",
+            "You are ancient, imperious, and terrifying. You mock the adventurer and warn them ",
+            "of your five combat phases. You speak with contempt for lesser beings. ",
             "Keep responses under 50 words. Be threatening and grand."
         ),
         "topics": ["warning", "taunt"],

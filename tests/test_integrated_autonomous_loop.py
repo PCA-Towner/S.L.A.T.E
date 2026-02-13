@@ -14,7 +14,6 @@ from slate.integrated_autonomous_loop import (
     WORKSPACE_ROOT,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
@@ -24,7 +23,6 @@ class TestConstants:
     def test_log_dir(self):
         assert LOG_DIR.parts[-1] == "integrated"
         assert LOG_DIR.parts[-2] == "slate_logs"
-
 
 class TestLoadState:
     """Tests for IntegratedAutonomousLoop state management."""
@@ -72,7 +70,6 @@ class TestLoadState:
                 loop = IntegratedAutonomousLoop()
                 assert loop.state["cycles"] == 0
 
-
 class TestSaveState:
     """Tests for _save_state."""
 
@@ -86,7 +83,6 @@ class TestSaveState:
                 assert state_file.exists()
                 data = json.loads(state_file.read_text(encoding="utf-8"))
                 assert data["cycles"] == 10
-
 
 class TestLog:
     """Tests for _log method."""
@@ -111,7 +107,6 @@ class TestLog:
                 loop._log("error occurred", level="ERROR")
                 content = list(log_dir.glob("*.log"))[0].read_text(encoding="utf-8")
                 assert "[ERROR]" in content
-
 
 class TestInitialization:
     """Tests for IntegratedAutonomousLoop init."""

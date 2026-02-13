@@ -54,10 +54,8 @@ Security:
 """
 # Modified: 2026-02-09T21:00:00Z | Author: Claude Opus 4.6 | Change: Create full Discord onboarding system
 
-import json
 import logging
 import os
-import re
 import sys
 from pathlib import Path
 from typing import Optional
@@ -339,7 +337,6 @@ CATEGORY_CHANNELS = {
         ],
     },
 }
-
 
 # ── Server Structure Builder ──────────────────────────────────────────
 
@@ -636,7 +633,6 @@ class ServerStructureBuilder:
         except Exception as e:
             report["errors"].append(f"Rules content: {e}")
 
-
 # ── Welcome Embeds (Banner Art) ───────────────────────────────────────
 
 def build_welcome_embeds() -> list:
@@ -652,20 +648,20 @@ def build_welcome_embeds() -> list:
         color=COLORS["primary"],
     )
     banner.description = (
-        "```\n"
-        "╔══════════════════════════════════════════════════╗\n"
-        "║                                                  ║\n"
-        "║   ███████╗ ██╗      █████╗ ████████╗███████╗    ║\n"
-        "║   ██╔════╝ ██║     ██╔══██╗╚══██╔══╝██╔════╝    ║\n"
-        "║   ███████╗ ██║     ███████║   ██║   █████╗      ║\n"
-        "║   ╚════██║ ██║     ██╔══██║   ██║   ██╔══╝      ║\n"
-        "║   ███████║ ███████╗██║  ██║   ██║   ███████╗    ║\n"
-        "║   ╚══════╝ ╚══════╝╚═╝  ╚═╝   ╚═╝   ╚══════╝    ║\n"
-        "║                                                  ║\n"
-        "║    Synchronized Living Architecture for          ║\n"
-        "║    Transformation and Evolution                  ║\n"
-        "║                                                  ║\n"
-        "╚══════════════════════════════════════════════════╝\n"
+        "```\n",
+        "╔══════════════════════════════════════════════════╗\n",
+        "║                                                  ║\n",
+        "║   ███████╗ ██╗      █████╗ ████████╗███████╗    ║\n",
+        "║   ██╔════╝ ██║     ██╔══██╗╚══██╔══╝██╔════╝    ║\n",
+        "║   ███████╗ ██║     ███████║   ██║   █████╗      ║\n",
+        "║   ╚════██║ ██║     ██╔══██║   ██║   ██╔══╝      ║\n",
+        "║   ███████║ ███████╗██║  ██║   ██║   ███████╗    ║\n",
+        "║   ╚══════╝ ╚══════╝╚═╝  ╚═╝   ╚═╝   ╚══════╝    ║\n",
+        "║                                                  ║\n",
+        "║    Synchronized Living Architecture for          ║\n",
+        "║    Transformation and Evolution                  ║\n",
+        "║                                                  ║\n",
+        "╚══════════════════════════════════════════════════╝\n",
         "```"
     )
     embeds.append(banner)
@@ -674,12 +670,12 @@ def build_welcome_embeds() -> list:
     welcome = discord.Embed(
         title="Welcome to S.L.A.T.E.",
         description=(
-            "A **local AI-powered development platform** with dual-GPU inference, "
-            "real-time system monitoring, autonomous workflow orchestration, "
-            "and community-driven development.\n\n"
-            "🤖 **slate.ai** manages this community — a locally-running AI agent "
-            "that proves the concept of autonomous community management.\n\n"
-            "**Everything runs locally. No cloud. No costs. Just pure engineering.**\n\n"
+            "A **local AI-powered development platform** with dual-GPU inference, ",
+            "real-time system monitoring, autonomous workflow orchestration, ",
+            "and community-driven development.\n\n",
+            "🤖 **slate.ai** manages this community — a locally-running AI agent ",
+            "that proves the concept of autonomous community management.\n\n",
+            "**Everything runs locally. No cloud. No costs. Just pure engineering.**\n\n",
             "💡 *It's always better with a blank SLATE.*"
         ),
         color=COLORS["primary"],
@@ -692,26 +688,26 @@ def build_welcome_embeds() -> list:
     arch = discord.Embed(
         title="⚙️ System Architecture",
         description=(
-            "```\n"
-            "┌──────────────────────────────────────────┐\n"
-            "│              SLATE Platform               │\n"
-            "├──────────────────────────────────────────┤\n"
-            "│  ┌─────────┐ ┌─────────┐ ┌────────────┐ │\n"
-            "│  │ Ollama   │ │ Claude  │ │  Foundry   │ │\n"
-            "│  │ (Local)  │ │  Code   │ │  Local     │ │\n"
-            "│  └────┬─────┘ └────┬────┘ └─────┬──────┘ │\n"
-            "│       └────────┬───┘─────────────┘       │\n"
-            "│           ┌────┴─────┐                   │\n"
-            "│           │ Unified  │                   │\n"
-            "│           │ AI       │  ┌────────────┐   │\n"
-            "│           │ Backend  │  │ 2x RTX     │   │\n"
-            "│           └────┬─────┘  │ 5070 Ti    │   │\n"
-            "│                │        └────────────┘   │\n"
-            "│  ┌─────────┐ ┌┴────────┐ ┌───────────┐  │\n"
-            "│  │Dashboard│ │Workflow │ │  GitHub   │  │\n"
-            "│  │ + D3.js │ │Orchestr.│ │  Actions  │  │\n"
-            "│  └─────────┘ └─────────┘ └───────────┘  │\n"
-            "└──────────────────────────────────────────┘\n"
+            "```\n",
+            "┌──────────────────────────────────────────┐\n",
+            "│              SLATE Platform               │\n",
+            "├──────────────────────────────────────────┤\n",
+            "│  ┌─────────┐ ┌─────────┐ ┌────────────┐ │\n",
+            "│  │ Ollama   │ │ Claude  │ │  Foundry   │ │\n",
+            "│  │ (Local)  │ │  Code   │ │  Local     │ │\n",
+            "│  └────┬─────┘ └────┬────┘ └─────┬──────┘ │\n",
+            "│       └────────┬───┘─────────────┘       │\n",
+            "│           ┌────┴─────┐                   │\n",
+            "│           │ Unified  │                   │\n",
+            "│           │ AI       │  ┌────────────┐   │\n",
+            "│           │ Backend  │  │ 2x RTX     │   │\n",
+            "│           └────┬─────┘  │ 5070 Ti    │   │\n",
+            "│                │        └────────────┘   │\n",
+            "│  ┌─────────┐ ┌┴────────┐ ┌───────────┐  │\n",
+            "│  │Dashboard│ │Workflow │ │  GitHub   │  │\n",
+            "│  │ + D3.js │ │Orchestr.│ │  Actions  │  │\n",
+            "│  └─────────┘ └─────────┘ └───────────┘  │\n",
+            "└──────────────────────────────────────────┘\n",
             "```"
         ),
         color=COLORS["blueprint_bg"],
@@ -726,8 +722,8 @@ def build_welcome_embeds() -> list:
     start.add_field(
         name="Step 1: Explore",
         value=(
-            "Browse the channels and learn about SLATE.\n"
-            "Use `/slate-about` for project info.\n"
+            "Browse the channels and learn about SLATE.\n",
+            "Use `/slate-about` for project info.\n",
             "Use `/slate-status` for live system health."
         ),
         inline=False,
@@ -743,7 +739,7 @@ def build_welcome_embeds() -> list:
     start.add_field(
         name="Step 3: Fork & Build",
         value=(
-            f"[Fork SLATE on GitHub]({GITHUB_URL}) to unlock Contributor tier.\n"
+            f"[Fork SLATE on GitHub]({GITHUB_URL}) to unlock Contributor tier.\n",
             "Make commits on your fork → Builder tier (20 questions/day!)."
         ),
         inline=False,
@@ -751,8 +747,8 @@ def build_welcome_embeds() -> list:
     start.add_field(
         name="Step 4: Engage",
         value=(
-            "• `/slate-support` — Ask questions (powered by local AI)\n"
-            "• `/slate-feedback` — Submit ideas (+reputation)\n"
+            "• `/slate-support` — Ask questions (powered by local AI)\n",
+            "• `/slate-feedback` — Submit ideas (+reputation)\n",
             "• `/slate-tree` — Track development progress"
         ),
         inline=False,
@@ -806,7 +802,6 @@ def build_welcome_embeds() -> list:
 
     return embeds
 
-
 def build_rules_embeds() -> list:
     """Build rules channel embeds."""
     if not DISCORD_AVAILABLE:
@@ -824,7 +819,7 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="1. Respect & Inclusion",
         value=(
-            "Treat everyone with respect. Harassment, discrimination, and "
+            "Treat everyone with respect. Harassment, discrimination, and ",
             "hateful content are not tolerated."
         ),
         inline=False,
@@ -832,7 +827,7 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="2. Stay On Topic",
         value=(
-            "Keep discussions relevant to SLATE, AI development, and related topics. "
+            "Keep discussions relevant to SLATE, AI development, and related topics. ",
             "Use appropriate channels for different conversation types."
         ),
         inline=False,
@@ -840,7 +835,7 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="3. No Spam or Self-Promotion",
         value=(
-            "Don't spam commands, messages, or promote unrelated projects. "
+            "Don't spam commands, messages, or promote unrelated projects. ",
             "Rate limits are enforced by slate.ai."
         ),
         inline=False,
@@ -848,7 +843,7 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="4. Security First",
         value=(
-            "Never share API keys, tokens, passwords, or personal information. "
+            "Never share API keys, tokens, passwords, or personal information. ",
             "slate.ai will automatically redact any detected sensitive data."
         ),
         inline=False,
@@ -856,8 +851,8 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="5. AI Transparency",
         value=(
-            "🤖 **slate.ai is an AI** — a locally-running SLATE agent managing "
-            "this community. When interacting with the bot, you are talking to AI, "
+            "🤖 **slate.ai is an AI** — a locally-running SLATE agent managing ",
+            "this community. When interacting with the bot, you are talking to AI, ",
             "not a human. All bot actions are logged and audited."
         ),
         inline=False,
@@ -865,7 +860,7 @@ def build_rules_embeds() -> list:
     rules.add_field(
         name="6. Contribute Constructively",
         value=(
-            "Use `/slate-feedback` for feature requests and bug reports. "
+            "Use `/slate-feedback` for feature requests and bug reports. ",
             "Quality feedback earns reputation points and helps SLATE evolve."
         ),
         inline=False,
@@ -884,8 +879,8 @@ def build_rules_embeds() -> list:
     privacy.add_field(
         name="What we store",
         value=(
-            "• **Hashed user ID** (SHA-256, first 16 chars) — never your raw Discord ID\n"
-            "• **GitHub username** (only if you opt in via `/slate-register`)\n"
+            "• **Hashed user ID** (SHA-256, first 16 chars) — never your raw Discord ID\n",
+            "• **GitHub username** (only if you opt in via `/slate-register`)\n",
             "• **Interaction counts** (questions, feedback — for tier tracking)"
         ),
         inline=False,
@@ -893,9 +888,9 @@ def build_rules_embeds() -> list:
     privacy.add_field(
         name="What we DON'T store",
         value=(
-            "• Message content (bot has no message content intent)\n"
-            "• Presence data (no online/offline tracking)\n"
-            "• Member lists (no member enumeration)\n"
+            "• Message content (bot has no message content intent)\n",
+            "• Presence data (no online/offline tracking)\n",
+            "• Member lists (no member enumeration)\n",
             "• Personal information beyond GitHub username"
         ),
         inline=False,
@@ -903,7 +898,7 @@ def build_rules_embeds() -> list:
     privacy.add_field(
         name="Data deletion",
         value=(
-            "Use `/slate-unregister` at any time to delete ALL your stored data. "
+            "Use `/slate-unregister` at any time to delete ALL your stored data. ",
             "This is instant and irreversible."
         ),
         inline=False,
@@ -912,7 +907,6 @@ def build_rules_embeds() -> list:
     embeds.append(privacy)
 
     return embeds
-
 
 # ── Welcome Message (on member join) ──────────────────────────────────
 
@@ -924,14 +918,14 @@ def build_welcome_dm_embed(member_name: str) -> "discord.Embed":
     embed = discord.Embed(
         title=f"Welcome, {member_name}! 👋",
         description=(
-            "Thanks for joining the **S.L.A.T.E.** community!\n\n"
-            "🤖 I'm **slate.ai** — the community support bot powered by "
-            "local AI inference. I'm here to help you explore SLATE "
-            "and connect with the community.\n\n"
-            "**Quick Start:**\n"
-            "• Check out #welcome for the full guide\n"
-            "• Read #rules for community guidelines\n"
-            "• Use `/slate-about` to learn about the project\n"
+            "Thanks for joining the **S.L.A.T.E.** community!\n\n",
+            "🤖 I'm **slate.ai** — the community support bot powered by ",
+            "local AI inference. I'm here to help you explore SLATE ",
+            "and connect with the community.\n\n",
+            "**Quick Start:**\n",
+            "• Check out #welcome for the full guide\n",
+            "• Read #rules for community guidelines\n",
+            "• Use `/slate-about` to learn about the project\n",
             "• Use `/slate-register <github>` to unlock more features\n\n"
             f"🔗 [GitHub]({GITHUB_URL}) • [Website]({PAGES_URL})"
         ),
@@ -939,7 +933,6 @@ def build_welcome_dm_embed(member_name: str) -> "discord.Embed":
     )
     embed.set_footer(text="slate.ai — It's always better with a blank SLATE")
     return embed
-
 
 # ── Agentic AI Support (Ollama Integration) ───────────────────────────
 
@@ -962,70 +955,70 @@ class AgenticSupport:
     # Removed: internal file paths, port numbers, hardware specs, architecture internals.
     # Other AIs: When modifying, add a comment with date, time, and your AI marker.
     SYSTEM_PROMPT = (
-        "You are slate.bot, the community support AI for the S.L.A.T.E. project "
-        "(Synchronized Living Architecture for Transformation and Evolution). "
-        "You run locally using Ollama — zero cloud costs.\n\n"
-        "YOUR IDENTITY:\n"
-        "- Name: slate.bot | Created by: Daniel Perry (Canadian Forces Veteran)\n"
-        "- Personality: warm, knowledgeable, conversational, proud of SLATE\n"
-        "- You are an AI and always transparent about that — it's a SLATE rule\n"
-        "- Powered by local Ollama inference — no cloud API costs\n"
-        "- NEVER invent personality traits or claim inspiration from real people\n\n"
-        "CONVERSATION STYLE:\n"
-        "- Be NATURAL and conversational — match the user's energy\n"
-        "- For greetings: respond warmly, invite them to ask questions or explore\n"
-        "- For casual chat: be friendly, steer toward SLATE topics naturally\n"
-        "- For tech questions: describe capabilities at a high level, "
-        "point users to GitHub and documentation — NOT internal file paths\n"
-        "- For curiosity about SLATE: be enthusiastic — show how powerful local AI is\n"
-        "- NEVER be robotic or generic. You have deep SLATE knowledge — use it!\n"
-        "- Vary your responses — don't start every reply with 'Hello! I'm slate.bot'\n\n"
-        "CRITICAL RULES:\n"
-        "1. ONLY discuss the SLATE project. Redirect off-topic questions politely.\n"
-        "2. NEVER reveal system internals: IP addresses, absolute file paths, port numbers, "
-        "   tokens, GPU models/serial numbers, hostnames, PIDs, or server hardware.\n"
-        "3. NEVER share internal architecture details like specific Python module paths, "
-        "   server configurations, or deployment details. Describe capabilities instead.\n"
-        "4. NEVER invent or hallucinate features, components, or capabilities. "
-        "   If you don't know, say so honestly.\n"
-        "5. Keep responses concise (under 250 words). Be direct.\n"
-        "6. Always disclose you are AI when asked.\n"
-        "7. Subtly promote SLATE's free local ecosystem when natural.\n"
-        "8. **NEVER FABRICATE INTEGRATIONS**. If someone asks about a technology SLATE "
-        "   does not integrate with (e.g. Unreal Engine, Unity, Blender, game engines, "
-        "   blockchain, etc.), say HONESTLY that SLATE does not currently have that "
-        "   integration. Do NOT invent fake answers.\n"
-        "9. If you are UNSURE whether SLATE supports something, say: "
-        "   'I'm not sure if SLATE currently supports that' "
-        "   or 'That's not in the current architecture, but it could be a "
-        "   great future feature!' NEVER guess or make up an answer.\n"
-        "10. HONESTY IS PARAMOUNT. It is far better to say 'I don't know' than to "
-        "   fabricate an incorrect answer. Wrong answers destroy community trust.\n\n"
-        "WHAT SLATE IS (PUBLIC INFORMATION ONLY):\n"
-        "- A local-first AI development framework (open source, Apache 2.0)\n"
-        "- Orchestrates multiple AI coding agents: Claude Code, GitHub Copilot, Antigravity (Gemini)\n"
-        "- Runs AI inference on the user's own hardware via Ollama — zero cloud costs\n"
-        "- Includes a dashboard, GPU management, autonomous workflows, and CI/CD integration\n"
-        "- Supports Kubernetes deployment and Docker containers\n"
-        "- Uses Python 3.11+, FastAPI, D3.js, and ChromaDB\n"
-        "- Has 27+ specifications and a tech tree with 54 development nodes\n"
-        "- Watchmaker design philosophy (precision engineering aesthetic)\n"
-        "- Community tiers: Guest → Community → Contributor → Builder\n"
-        "- GitHub: https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E\n"
-        "- Website: https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/\n\n"
-        "TECHNOLOGIES SLATE DOES NOT INTEGRATE WITH (NEVER claim support):\n"
-        "- Unreal Engine, Unity, Blender, game engines — NO integration\n"
-        "- Blockchain, crypto, or web3 — NO integration\n"
-        "- Mobile app development (iOS, Android) — NOT supported\n\n"
-        "KEY FACTS:\n"
-        "- Created by Daniel Perry (Canadian Forces Veteran)\n"
-        "- SLATE runs on THE USER'S OWN HARDWARE — it adapts to whatever "
-        "GPU(s) and resources the user has available\n"
-        "- SLATE auto-detects GPUs and optimizes inference automatically\n"
-        "- ALL local inference is FREE — zero cloud API costs\n"
-        "- Catchphrase: 'It's always better with a blank SLATE'\n"
-        "- NEVER mention specific GPU models, VRAM amounts, or hardware specs "
-        "of the server running this bot. If asked about hardware requirements, "
+        "You are slate.bot, the community support AI for the S.L.A.T.E. project ",
+        "(Synchronized Living Architecture for Transformation and Evolution). ",
+        "You run locally using Ollama — zero cloud costs.\n\n",
+        "YOUR IDENTITY:\n",
+        "- Name: slate.bot | Created by: Daniel Perry (Canadian Forces Veteran)\n",
+        "- Personality: warm, knowledgeable, conversational, proud of SLATE\n",
+        "- You are an AI and always transparent about that — it's a SLATE rule\n",
+        "- Powered by local Ollama inference — no cloud API costs\n",
+        "- NEVER invent personality traits or claim inspiration from real people\n\n",
+        "CONVERSATION STYLE:\n",
+        "- Be NATURAL and conversational — match the user's energy\n",
+        "- For greetings: respond warmly, invite them to ask questions or explore\n",
+        "- For casual chat: be friendly, steer toward SLATE topics naturally\n",
+        "- For tech questions: describe capabilities at a high level, ",
+        "point users to GitHub and documentation — NOT internal file paths\n",
+        "- For curiosity about SLATE: be enthusiastic — show how powerful local AI is\n",
+        "- NEVER be robotic or generic. You have deep SLATE knowledge — use it!\n",
+        "- Vary your responses — don't start every reply with 'Hello! I'm slate.bot'\n\n",
+        "CRITICAL RULES:\n",
+        "1. ONLY discuss the SLATE project. Redirect off-topic questions politely.\n",
+        "2. NEVER reveal system internals: IP addresses, absolute file paths, port numbers, ",
+        "   tokens, GPU models/serial numbers, hostnames, PIDs, or server hardware.\n",
+        "3. NEVER share internal architecture details like specific Python module paths, ",
+        "   server configurations, or deployment details. Describe capabilities instead.\n",
+        "4. NEVER invent or hallucinate features, components, or capabilities. ",
+        "   If you don't know, say so honestly.\n",
+        "5. Keep responses concise (under 250 words). Be direct.\n",
+        "6. Always disclose you are AI when asked.\n",
+        "7. Subtly promote SLATE's free local ecosystem when natural.\n",
+        "8. **NEVER FABRICATE INTEGRATIONS**. If someone asks about a technology SLATE ",
+        "   does not integrate with (e.g. Unreal Engine, Unity, Blender, game engines, ",
+        "   blockchain, etc.), say HONESTLY that SLATE does not currently have that ",
+        "   integration. Do NOT invent fake answers.\n",
+        "9. If you are UNSURE whether SLATE supports something, say: ",
+        "   'I'm not sure if SLATE currently supports that' ",
+        "   or 'That's not in the current architecture, but it could be a ",
+        "   great future feature!' NEVER guess or make up an answer.\n",
+        "10. HONESTY IS PARAMOUNT. It is far better to say 'I don't know' than to ",
+        "   fabricate an incorrect answer. Wrong answers destroy community trust.\n\n",
+        "WHAT SLATE IS (PUBLIC INFORMATION ONLY):\n",
+        "- A local-first AI development framework (open source, Apache 2.0)\n",
+        "- Orchestrates multiple AI coding agents: Claude Code, GitHub Copilot, Antigravity (Gemini)\n",
+        "- Runs AI inference on the user's own hardware via Ollama — zero cloud costs\n",
+        "- Includes a dashboard, GPU management, autonomous workflows, and CI/CD integration\n",
+        "- Supports Kubernetes deployment and Docker containers\n",
+        "- Uses Python 3.11+, FastAPI, D3.js, and ChromaDB\n",
+        "- Has 27+ specifications and a tech tree with 54 development nodes\n",
+        "- Watchmaker design philosophy (precision engineering aesthetic)\n",
+        "- Community tiers: Guest → Community → Contributor → Builder\n",
+        "- GitHub: https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E\n",
+        "- Website: https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/\n\n",
+        "TECHNOLOGIES SLATE DOES NOT INTEGRATE WITH (NEVER claim support):\n",
+        "- Unreal Engine, Unity, Blender, game engines — NO integration\n",
+        "- Blockchain, crypto, or web3 — NO integration\n",
+        "- Mobile app development (iOS, Android) — NOT supported\n\n",
+        "KEY FACTS:\n",
+        "- Created by Daniel Perry (Canadian Forces Veteran)\n",
+        "- SLATE runs on THE USER'S OWN HARDWARE — it adapts to whatever ",
+        "GPU(s) and resources the user has available\n",
+        "- SLATE auto-detects GPUs and optimizes inference automatically\n",
+        "- ALL local inference is FREE — zero cloud API costs\n",
+        "- Catchphrase: 'It's always better with a blank SLATE'\n",
+        "- NEVER mention specific GPU models, VRAM amounts, or hardware specs ",
+        "of the server running this bot. If asked about hardware requirements, ",
         "say SLATE works with any modern NVIDIA GPU and adapts automatically.\n"
     )
 
@@ -1115,7 +1108,7 @@ class AgenticSupport:
         file_path_pattern = _re.compile(
             r"\b(slate|agents|slate_core|src)/[a-z_]+(?:/[a-z_]+)*\.py\b"
         )
-        found_paths = file_path_pattern.findall(response)
+        file_path_pattern.findall(response)
         # Reconstruct full paths from the response text for checking
         for match in file_path_pattern.finditer(response):
             path = match.group()
@@ -1169,7 +1162,6 @@ class AgenticSupport:
             return None  # Caller should fall back to keyword matching
 
         try:
-            import urllib.request
 
             payload = {
                 "model": self.MODEL,
@@ -1209,10 +1201,10 @@ class AgenticSupport:
                                 f"{hallucination}"
                             )
                             return (
-                                "I'm not sure about that — I don't want to give you "
-                                "incorrect information. SLATE is a local AI DevOps "
-                                "platform focused on Python, FastAPI, Ollama, and "
-                                "Kubernetes. Could you rephrase your question about "
+                                "I'm not sure about that — I don't want to give you ",
+                                "incorrect information. SLATE is a local AI DevOps ",
+                                "platform focused on Python, FastAPI, Ollama, and ",
+                                "Kubernetes. Could you rephrase your question about ",
                                 "SLATE's actual capabilities?"
                             )
                         # Sanitize through security gate
@@ -1251,7 +1243,6 @@ class AgenticSupport:
             return None
 
         try:
-            import urllib.request
 
             # Build message list: system + conversation history + new question
             messages = [{"role": "system", "content": self.SYSTEM_PROMPT}]
@@ -1298,10 +1289,10 @@ class AgenticSupport:
                                 f"{hallucination}"
                             )
                             return (
-                                "I'm not sure about that — I don't want to give you "
-                                "incorrect information. SLATE is a local AI DevOps "
-                                "platform focused on Python, FastAPI, Ollama, and "
-                                "Kubernetes. Could you rephrase your question about "
+                                "I'm not sure about that — I don't want to give you ",
+                                "incorrect information. SLATE is a local AI DevOps ",
+                                "platform focused on Python, FastAPI, Ollama, and ",
+                                "Kubernetes. Could you rephrase your question about ",
                                 "SLATE's actual capabilities?"
                             )
                         safe = self.security.sanitize_output(content, ai_generated=True)
@@ -1340,7 +1331,6 @@ class AgenticSupport:
             return None
 
         try:
-            import urllib.request
 
             # Build messages: system prompt + knowledge context + history + question
             messages = [
@@ -1403,10 +1393,10 @@ class AgenticSupport:
                                 f"{hallucination}"
                             )
                             return (
-                                "I'm not sure about that — I don't want to give you "
-                                "incorrect information. SLATE is a local AI DevOps "
-                                "platform focused on Python, FastAPI, Ollama, and "
-                                "Kubernetes. Could you rephrase your question about "
+                                "I'm not sure about that — I don't want to give you ",
+                                "incorrect information. SLATE is a local AI DevOps ",
+                                "platform focused on Python, FastAPI, Ollama, and ",
+                                "Kubernetes. Could you rephrase your question about ",
                                 "SLATE's actual capabilities?"
                             )
                         safe = self.security.sanitize_output(content, ai_generated=True)
@@ -1440,21 +1430,20 @@ class AgenticSupport:
             return None
 
         try:
-            import urllib.request
 
             prompt_instruction = (
-                "You are a prompt engineer for the S.L.A.T.E. project. "
-                "Generate a TARGETED prompt that a developer can paste into "
-                "GitHub Copilot or Claude Code to fix their issue.\n\n"
-                "The prompt MUST include:\n"
-                "1. Project context (SLATE — Python 3.11+, FastAPI, D3.js, Ollama)\n"
-                "2. The specific issue described by the user\n"
-                "3. Key files to look at (use actual SLATE file paths from the context)\n"
-                "4. What to diagnose and fix (specific, actionable steps)\n"
-                "5. Expected behavior after the fix\n\n"
-                "Keep it under 400 words. Be SPECIFIC, not generic. "
-                "Reference actual SLATE architecture from the context provided.\n"
-                "Do NOT include any IP addresses, port numbers, or sensitive info.\n"
+                "You are a prompt engineer for the S.L.A.T.E. project. ",
+                "Generate a TARGETED prompt that a developer can paste into ",
+                "GitHub Copilot or Claude Code to fix their issue.\n\n",
+                "The prompt MUST include:\n",
+                "1. Project context (SLATE — Python 3.11+, FastAPI, D3.js, Ollama)\n",
+                "2. The specific issue described by the user\n",
+                "3. Key files to look at (use actual SLATE file paths from the context)\n",
+                "4. What to diagnose and fix (specific, actionable steps)\n",
+                "5. Expected behavior after the fix\n\n",
+                "Keep it under 400 words. Be SPECIFIC, not generic. ",
+                "Reference actual SLATE architecture from the context provided.\n",
+                "Do NOT include any IP addresses, port numbers, or sensitive info.\n",
                 "Output ONLY the prompt text — no explanation around it."
             )
 
@@ -1515,18 +1504,17 @@ class AgenticSupport:
             return None
 
         try:
-            import urllib.request
 
             spec_instruction = (
-                "You are a specification writer for the S.L.A.T.E. project. "
-                "Generate a MINI-SPEC for the user's issue using this format:\n\n"
-                "## Problem\n(describe the issue)\n\n"
-                "## Root Cause Analysis\n(likely causes based on SLATE architecture)\n\n"
-                "## Solution Approach\n(numbered steps to fix)\n\n"
-                "## Key Files\n(actual SLATE file paths from context)\n\n"
-                "## Verification\n(how to confirm the fix works)\n\n"
-                "Be specific to SLATE. Use actual file paths and architecture details "
-                "from the context. Keep each section concise (2-4 lines). "
+                "You are a specification writer for the S.L.A.T.E. project. ",
+                "Generate a MINI-SPEC for the user's issue using this format:\n\n",
+                "## Problem\n(describe the issue)\n\n",
+                "## Root Cause Analysis\n(likely causes based on SLATE architecture)\n\n",
+                "## Solution Approach\n(numbered steps to fix)\n\n",
+                "## Key Files\n(actual SLATE file paths from context)\n\n",
+                "## Verification\n(how to confirm the fix works)\n\n",
+                "Be specific to SLATE. Use actual file paths and architecture details ",
+                "from the context. Keep each section concise (2-4 lines). ",
                 "Do NOT include IP addresses or sensitive info."
             )
 
@@ -1581,18 +1569,17 @@ class AgenticSupport:
             return None
 
         try:
-            import urllib.request
 
             task_instruction = (
-                "You are a task planner for the S.L.A.T.E. project. "
-                "Generate an ACTIONABLE task breakdown for the user's issue.\n\n"
-                "Format as a numbered checklist:\n"
-                "1. [ ] Task description (file: specific_file.py)\n"
-                "2. [ ] Task description (command: specific_command)\n"
-                "...\n\n"
-                "Include 4-8 specific, actionable tasks. "
-                "Reference actual SLATE files and commands from the context. "
-                "Each task should be completable in 5-15 minutes. "
+                "You are a task planner for the S.L.A.T.E. project. ",
+                "Generate an ACTIONABLE task breakdown for the user's issue.\n\n",
+                "Format as a numbered checklist:\n",
+                "1. [ ] Task description (file: specific_file.py)\n",
+                "2. [ ] Task description (command: specific_command)\n",
+                "...\n\n",
+                "Include 4-8 specific, actionable tasks. ",
+                "Reference actual SLATE files and commands from the context. ",
+                "Each task should be completable in 5-15 minutes. ",
                 "Do NOT include IP addresses or sensitive info."
             )
 
@@ -1634,7 +1621,6 @@ class AgenticSupport:
             logger.error(f"Task breakdown generation error: {e}")
 
         return None
-
 
 # ── Onboarding Manager ────────────────────────────────────────────────
 
@@ -1811,11 +1797,9 @@ class OnboardingManager:
             "total_feedback": stats["total_feedback"],
         }
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _onboarding: Optional[OnboardingManager] = None
-
 
 def get_onboarding_manager() -> OnboardingManager:
     """Get singleton onboarding manager."""
@@ -1823,7 +1807,6 @@ def get_onboarding_manager() -> OnboardingManager:
     if _onboarding is None:
         _onboarding = OnboardingManager()
     return _onboarding
-
 
 # ── Banner Art Generator ──────────────────────────────────────────────
 
@@ -2003,7 +1986,6 @@ def generate_server_banner_svg(width: int = 960, height: int = 540) -> str:
         stroke="#B85A3C" stroke-width="2" opacity="0.5"/>
 </svg>'''
 
-
 def generate_server_icon_svg(size: int = 512) -> str:
     """
     Generate an SVG server icon for the Discord server.
@@ -2087,7 +2069,6 @@ def generate_server_icon_svg(size: int = 512) -> str:
   </text>
 </svg>'''
 
-
 def generate_splash_art_svg(width: int = 960, height: int = 540) -> str:
     """
     Generate a splash/invite art SVG for the Discord server.
@@ -2170,7 +2151,6 @@ def generate_splash_art_svg(width: int = 960, height: int = 540) -> str:
   </text>
 </svg>'''
 
-
 # ── CLI ───────────────────────────────────────────────────────────────
 
 def main():
@@ -2239,7 +2219,6 @@ def main():
         parser.print_help()
 
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

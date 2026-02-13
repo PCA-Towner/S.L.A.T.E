@@ -27,9 +27,7 @@ Security:
 
 import asyncio
 import json
-import math
 import subprocess
-import sys
 import logging
 from pathlib import Path
 from typing import Any
@@ -52,7 +50,6 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message
 _token_system = None
 _token_system_initialized = False
 
-
 def _get_token_system():
     """Lazy-initialize token system on first use (not at module import)."""
     global _token_system, _token_system_initialized
@@ -60,13 +57,12 @@ def _get_token_system():
         return _token_system
     _token_system_initialized = True
     try:
-        from slate.slate_token_system import SlateTokenSystem, TokenScope  # noqa: F811
+        from slate.slate_token_system import SlateTokenSystem  # noqa: F811
         _token_system = SlateTokenSystem()
         _mcp_log.info(f"Token system initialized: {len(_token_system.tokens)} tokens loaded")
     except Exception as e:
         _mcp_log.warning(f"Token system unavailable (degraded mode): {e}")
     return _token_system
-
 
 def _validate_mcp_token(arguments: dict[str, Any], tool_name: str) -> dict[str, Any]:
     """Validate an MCP request token if provided.
@@ -114,7 +110,6 @@ except ImportError:
     # Fallback for when mcp package not installed
     raise ImportError("MCP package not installed. Install with: pip install mcp")
 
-
 # Initialize MCP server
 server = Server("slate-mcp")
 
@@ -137,7 +132,6 @@ if not PYTHON.exists():
 # 3. Default fallback
 if not PYTHON.exists():
     PYTHON = WORKSPACE_ROOT / ".venv" / "bin" / "python"
-
 
 # Modified: 2026-02-12T22:30:00Z | Author: Claude Opus 4.6 | Change: Reduce subprocess timeout to 30s to prevent MCP client 60s timeout cascade
 def run_slate_command(module: str, *args: str, timeout: int = 30) -> dict[str, Any]:
@@ -177,7 +171,6 @@ def run_slate_command(module: str, *args: str, timeout: int = 30) -> dict[str, A
             "returncode": -1
         }
 
-
 def _read_json_tail(relative_path: str, limit: int = 10) -> dict[str, Any]:
     """Read the last N entries from a JSON array file."""
     fpath = WORKSPACE_ROOT / relative_path
@@ -199,13 +192,12 @@ def _read_json_tail(relative_path: str, limit: int = 10) -> dict[str, Any]:
             "stdout": json.dumps(tail, indent=2, default=str),
             "stderr": "", "returncode": 0,
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {
             "success": False, "stdout": "",
             "stderr": "Internal server error", "returncode": 1,
         }
-
 
 # Modified: 2026-02-08T18:00:00Z | Author: Claude Opus 4.5 | Change: Add dynamic tool loading from instruction loader
 def _get_dynamic_tools() -> list[Tool]:
@@ -233,7 +225,6 @@ def _get_dynamic_tools() -> list[Tool]:
 
     # Return None to fall back to hardcoded tools
     return []
-
 
 @server.list_tools()
 async def list_tools() -> list[Tool]:
@@ -831,7 +822,6 @@ async def list_tools() -> list[Tool]:
         ),
     ]
 
-
 @server.call_tool()
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Execute a SLATE tool.
@@ -1061,7 +1051,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 "stderr": "",
                 "returncode": 0,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
@@ -1097,7 +1087,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                         }, indent=2),
                         "stderr": "", "returncode": 0,
                     }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
@@ -1158,7 +1148,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 if not project:
                     result = {"success": False, "stdout": "", "stderr": "Project name required", "returncode": 1}
                 else:
-                    template = arguments.get("template", "default")
+                    arguments.get("template", "default")
                     cmd = ["npm", "create", "@phaserjs/game@latest", project]
                     create_result = subprocess.run(
                         cmd, cwd=str(WORKSPACE_ROOT / "src"),
@@ -1256,7 +1246,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 result = {"success": False, "stdout": "", "stderr": f"Unknown action: {action}", "returncode": 1}
         except subprocess.TimeoutExpired:
             result = {"success": False, "stdout": "", "stderr": "Command timed out", "returncode": -1}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
@@ -1318,7 +1308,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_test_time":
         try:
-            from slate.slate_copilot_handoff import EMHLHandoff
             handoff = EMHLHandoff()
             conf = arguments.get("confidence")
             domain = arguments.get("domain", "")
@@ -1485,7 +1474,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_memory_retrieve":
         try:
-            from slate.emhl_chroma_mcp import EMHLChromaMemory
             mem = EMHLChromaMemory()
             query = arguments.get("query", "")
             domain = arguments.get("domain")
@@ -1508,7 +1496,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_memory_update_conf":
         try:
-            from slate.emhl_chroma_mcp import EMHLChromaMemory
             mem = EMHLChromaMemory()
             doc_ids = arguments.get("doc_ids", [])
             new_conf = arguments.get("new_conf", 0.5)
@@ -1524,8 +1511,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_memory_rot_check":
         try:
-            from slate.emhl_chroma_mcp import EMHLChromaMemory
-            from dataclasses import asdict
             mem = EMHLChromaMemory()
             domain = arguments.get("domain", "")
             rot = mem.analyze_rot(domain)
@@ -1540,8 +1525,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_handoff_serialize":
         try:
-            from slate.emhl_chroma_mcp import EMHLChromaMemory
-            from dataclasses import asdict
             mem = EMHLChromaMemory()
             packet = mem.serialize_handoff_context(
                 handoff_id=arguments.get("handoff_id", ""),
@@ -1564,8 +1547,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_handoff_resume":
         try:
-            from slate.emhl_chroma_mcp import EMHLChromaMemory
-            from dataclasses import asdict
             mem = EMHLChromaMemory()
             handoff_id = arguments.get("handoff_id", "")
             packet = mem.deserialize_handoff_context(handoff_id)
@@ -1590,7 +1571,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     elif name == "emhl_rl_feedback_update":
         try:
             from slate.emhl_rl_chroma_feedback import EMHLRLChromaFeedback
-            from dataclasses import asdict
             fb = EMHLRLChromaFeedback()
             update_result = fb.update(
                 domain=arguments.get("domain", ""),
@@ -1611,7 +1591,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_rl_feedback_status":
         try:
-            from slate.emhl_rl_chroma_feedback import EMHLRLChromaFeedback
             fb = EMHLRLChromaFeedback()
             domain = arguments.get("domain", "")
             status_data = fb.get_status(domain=domain)
@@ -1626,8 +1605,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_rl_convergence":
         try:
-            from slate.emhl_rl_chroma_feedback import EMHLRLChromaFeedback
-            from dataclasses import asdict
             fb = EMHLRLChromaFeedback()
             domain = arguments.get("domain", "")
             report = fb.get_convergence_report(domain)
@@ -1642,7 +1619,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     elif name == "emhl_rl_warm_start":
         try:
-            from slate.emhl_rl_chroma_feedback import EMHLRLChromaFeedback
             fb = EMHLRLChromaFeedback()
             domain = arguments.get("domain", "")
             warm = fb.warm_start_from_chroma(domain)
@@ -1678,7 +1654,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 if not prompt:
                     result = {"success": False, "stdout": "", "stderr": "No prompt provided", "returncode": 1}
                 else:
-                    from slate.slate_gemini import get_gemini_client
                     client = get_gemini_client()
                     resp = client.chat(prompt, task_type="general")
                     result = {
@@ -1693,7 +1668,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                         "returncode": 0 if resp.ok else 1,
                     }
             elif action == "sync-push":
-                from slate.slate_firestore_sync import get_firestore_sync
                 fs = get_firestore_sync()
                 tasks_result = fs.push_tasks()
                 analytics_result = fs.push_analytics()
@@ -1703,7 +1677,6 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                     "stderr": "", "returncode": 0,
                 }
             elif action == "sync-pull":
-                from slate.slate_firestore_sync import get_firestore_sync
                 fs = get_firestore_sync()
                 tasks = fs.pull_tasks()
                 result = {
@@ -1734,7 +1707,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 }
             else:
                 result = {"success": False, "stdout": "", "stderr": f"Unknown action: {action}", "returncode": 1}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             result = {"success": False, "stdout": "", "stderr": "Internal server error", "returncode": 1}
 
@@ -1753,14 +1726,12 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
     return [TextContent(type="text", text=output)]
 
-
 # Modified: 2026-02-08T06:30:00Z | Author: COPILOT | Change: Fix Server.run() for MCP SDK 1.26.0 (requires initialization_options)
 async def main():
     """Run the MCP server."""
     async with stdio_server() as (read_stream, write_stream):
         init_options = server.create_initialization_options()
         await server.run(read_stream, write_stream, init_options)
-
 
 if __name__ == "__main__":
     asyncio.run(main())

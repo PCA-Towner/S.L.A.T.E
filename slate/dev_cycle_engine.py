@@ -27,7 +27,6 @@ Usage:
 import asyncio
 import json
 import logging
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -43,7 +42,6 @@ from slate_core.file_lock import FileLock
 
 logger = logging.getLogger("slate.dev_cycle_engine")
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENUMS & CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -56,7 +54,6 @@ class DevCycleStage(Enum):
     DEPLOY = "deploy"
     FEEDBACK = "feedback"
 
-
 class ActivityStatus(Enum):
     """Activity status within a stage."""
     PENDING = "pending"
@@ -64,7 +61,6 @@ class ActivityStatus(Enum):
     COMPLETE = "complete"
     BLOCKED = "blocked"
     SKIPPED = "skipped"
-
 
 # Stage metadata for UI
 STAGE_METADATA = {
@@ -108,7 +104,6 @@ VALID_TRANSITIONS = {
     DevCycleStage.DEPLOY: [DevCycleStage.FEEDBACK, DevCycleStage.TEST],
     DevCycleStage.FEEDBACK: [DevCycleStage.PLAN, DevCycleStage.DEPLOY],
 }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DATA CLASSES
@@ -171,7 +166,6 @@ class StageActivity:
             tags=data.get("tags", []),
         )
 
-
 @dataclass
 class StageTransition:
     """Record of a stage transition."""
@@ -192,7 +186,6 @@ class StageTransition:
             "duration_seconds": self.duration_seconds,
         }
 
-
 @dataclass
 class IntegrationStatus:
     """Status of an integration within a stage."""
@@ -200,7 +193,6 @@ class IntegrationStatus:
     available: bool
     last_check: str
     details: Dict[str, Any] = field(default_factory=dict)
-
 
 @dataclass
 class DevCycleState:
@@ -228,7 +220,6 @@ class DevCycleState:
             "stage_entered_at": self.stage_entered_at,
             "updated_at": self.updated_at,
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DEV CYCLE ENGINE
@@ -760,13 +751,11 @@ class DevCycleEngine:
             "preserve_history": preserve_history,
         })
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # SINGLETON ACCESS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _engine_instance: Optional[DevCycleEngine] = None
-
 
 def get_engine(
     workspace: Optional[Path] = None,
@@ -778,16 +767,13 @@ def get_engine(
         _engine_instance = DevCycleEngine(workspace, broadcast_callback)
     return _engine_instance
 
-
 def reset_engine() -> None:
     """Reset the engine instance."""
     global _engine_instance
     _engine_instance = None
 
-
 # Alias for backwards compatibility
 reset_dev_cycle_engine = reset_engine
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -915,7 +901,6 @@ async def main():
             print(f"  {marker} {stage.value}: {completed}/{len(activities)} complete")
 
         print("\n" + "=" * 50)
-
 
 if __name__ == "__main__":
     asyncio.run(main())

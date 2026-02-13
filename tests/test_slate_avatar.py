@@ -11,7 +11,6 @@ from slate.slate_avatar import (
     build_avatar_state,
 )
 
-
 def test_avatar_nodes_defined():
     """Verify avatar nodes are defined with correct structure."""
     assert len(AVATAR_NODES) == 17
@@ -20,7 +19,6 @@ def test_avatar_nodes_defined():
         assert "label" in node
         assert "ring" in node
         assert node["ring"] in (0, 1, 2, 3)  # core=0, inner=1, middle=2, outer=3
-
 
 def test_avatar_connections_defined():
     """Verify avatar connections reference valid node IDs."""
@@ -31,7 +29,6 @@ def test_avatar_connections_defined():
         assert "to" in conn
         assert conn["from"] in node_ids, f"Unknown source: {conn['from']}"
         assert conn["to"] in node_ids, f"Unknown target: {conn['to']}"
-
 
 def test_calculate_avatar_level():
     """Test avatar level calculation from tech tree stats."""
@@ -48,7 +45,6 @@ def test_calculate_avatar_level():
     assert 1 <= level_high <= 5
     assert level_high >= level_low
     assert level_all == 5
-
 
 def test_build_avatar_state():
     """Test building avatar state without health checks."""

@@ -32,15 +32,12 @@ Usage:
     python slate/slate_setup_validator.py --category gpu    # Check specific category
 """
 
-import logging
 import argparse
-import json
 import platform
 import re
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +46,6 @@ from typing import Any
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
 logger = logging.getLogger(__name__)
 
-
 def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
     """Run a subprocess command safely."""
     try:
@@ -57,10 +53,9 @@ def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
             cmd, capture_output=True, text=True, timeout=timeout,
             cwd=str(WORKSPACE_ROOT), encoding="utf-8", errors="replace",
         )
-    except (subprocess.TimeoutExpired, FileNotFoundError, Exception) as e:
+    except (subprocess.TimeoutExpired, FileNotFoundError, Exception):
         logger.exception("Unhandled error")
         return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
-
 
 class CheckResult:
     """Result of a single validation check."""
@@ -100,7 +95,6 @@ class CheckResult:
         if self.fix_hint:
             d["fix"] = self.fix_hint
         return d
-
 
 class SlateSetupValidator:
     """Validates SLATE installation prerequisites and configuration."""
@@ -582,7 +576,6 @@ class SlateSetupValidator:
         print("═" * 64)
         print()
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  CLI ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -622,7 +615,6 @@ Examples:
         validator.print_report(report)
 
     return 0 if report["ready"] else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -346,7 +346,6 @@ Return ONLY the Python test file content, no markdown.
     def _fix_test_with_ai(self, test_content: str, error_output: str) -> Optional[str]:
         """Use AI to fix a failing test."""
         try:
-            import httpx
 
             prompt = f"""Fix this failing Python test file. The test output shows errors.
 

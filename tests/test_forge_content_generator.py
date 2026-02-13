@@ -1,6 +1,5 @@
 # test_forge_content_generator.py
 
-import pytest
 from slate.forge_content_generator import NPC_DEFINITIONS
 
 def test_npc_definitions_exist():

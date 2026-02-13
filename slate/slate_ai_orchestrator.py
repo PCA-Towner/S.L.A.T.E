@@ -22,11 +22,8 @@ Usage:
     python slate/slate_ai_orchestrator.py --train
 """
 
-import logging
 import argparse
 import json
-import subprocess
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -48,7 +45,6 @@ STATE_FILE = WORKSPACE_ROOT / ".slate_ai_orchestrator.json"
 TRAINING_DIR = WORKSPACE_ROOT / ".slate_training"
 DOCS_DIR = WORKSPACE_ROOT / "docs"
 
-
 @dataclass
 class AITask:
     """Represents an AI task to execute."""
@@ -58,7 +54,6 @@ class AITask:
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     status: str = "pending"
     result: Optional[str] = None
-
 
 class OllamaClient:
     """Client for Ollama API.
@@ -107,7 +102,6 @@ class OllamaClient:
         except Exception:
             logging.debug("Suppressed exception", exc_info=True)
         return False
-
 
 class CodebaseAnalyzer:
     """Analyzes codebase using local AI."""
@@ -159,7 +153,7 @@ File: {file_path.name}
                 "modified": datetime.fromtimestamp(stats.st_mtime).isoformat(),
                 "analysis": analysis,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"file": str(file_path), "error": "Internal server error"}
 
@@ -199,7 +193,6 @@ Provide a brief architectural overview and key observations."""
         )
 
         return results
-
 
 class DocumentationAgent:
     """AI-powered documentation maintenance."""
@@ -244,7 +237,7 @@ File: {doc_path.name}
                 "analysis": analysis,
                 "needs_update": "update" in analysis.lower() or "outdated" in analysis.lower(),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"file": str(doc_path), "error": "Internal server error"}
 
@@ -308,7 +301,6 @@ Output in Markdown."""
             system="You are creating documentation for an open-source AI orchestration project.",
             timeout=180
         )
-
 
 class GitHubIntegrationMonitor:
     """Monitors all GitHub integrations."""
@@ -399,7 +391,9 @@ File: {wf.name}
                     "analysis": analysis
                 })
             except Exception as e:
-                results["analyses"].append({"file": wf.name, "error": str(e)})
+                logger.exception("Error: %s", e)
+
+                results["analyses"].append({"file": wf.name, "error": "Internal server error"})
 
         return results
 
@@ -427,7 +421,6 @@ Provide:
             system="You are a DevOps analyst. Provide actionable insights.",
             timeout=90
         )
-
 
 class TrainingScheduler:
     """Manages local AI model training."""
@@ -526,7 +519,6 @@ PARAMETER num_ctx 4096
         except Exception as e:
             print(f"  [!] Error: {e}")
             return False
-
 
 class AIOrchestrator:
     """Central AI orchestrator for SLATE."""
@@ -672,7 +664,6 @@ class AIOrchestrator:
         print(f"  Tasks Completed: {self.state.get('tasks_completed', 0)}")
         print()
         print("=" * 70)
-
 
 def main():
     parser = argparse.ArgumentParser(description="SLATE AI Orchestrator")
@@ -856,7 +847,6 @@ def main():
 
     else:
         orchestrator.print_status()
-
 
 if __name__ == "__main__":
     main()

@@ -314,12 +314,10 @@ def scan_stack_trace_exposure(filepath: Path) -> List[SecurityFinding]:
     # Look for patterns like: return JSONResponse(... str(e) ...) or raise HTTPException(... str(e) ...)
     # or detail=str(e) or error=str(e) in except blocks
     in_except = False
-    except_line = 0
     for i, line in enumerate(lines, 1):
         stripped = line.strip()
         if stripped.startswith("except") and ":" in stripped:
             in_except = True
-            except_line = i
         elif in_except and stripped and not stripped.startswith("#"):
             # Check if we're still in the except block (by indentation)
             if not line.startswith(" ") and not line.startswith("\t") and stripped:
@@ -650,7 +648,7 @@ def fix_unused_imports(filepath: Path, dry_run: bool = False) -> int:
     """Remove unused imports from a Python file. Returns count of removed imports."""
     try:
         source = filepath.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(filepath))
+        ast.parse(source, filename=str(filepath))
     except (SyntaxError, UnicodeDecodeError):
         return 0
 
@@ -744,7 +742,7 @@ def sync_github_alerts() -> Dict:
                 break
             all_alerts.extend(alerts)
             page += 1
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error", "alerts": len(all_alerts)}
 
@@ -889,7 +887,7 @@ def fix_bare_except(filepath: Path) -> int:
     fixed = 0
     new_lines = []
     for line in lines:
-        stripped = line.strip()
+        line.strip()
         # Match bare 'except:' at any indentation — but not 'except SomeException:' or 'except (A, B):'
         if re.match(r'^(\s*)except\s*:\s*(#.*)?$', line):
             m = re.match(r'^(\s*)', line)
@@ -929,13 +927,13 @@ def fix_empty_except_logging(filepath: Path) -> int:
 
     while i < len(lines):
         line = lines[i]
-        stripped = line.strip()
+        line.strip()
 
         # Match 'except Exception:' or 'except Exception as <var>:'
         except_match = re.match(r'^(\s*)except\s+Exception(\s+as\s+\w+)?\s*:\s*(#.*)?$', line)
         if except_match:
             indent = except_match.group(1)
-            as_clause = except_match.group(2) or ""
+            except_match.group(2) or ""
             comment = except_match.group(3) or ""
             body_indent = indent + "    "
 

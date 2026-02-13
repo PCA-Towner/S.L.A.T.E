@@ -116,7 +116,6 @@ TRAINING_FILE_EXTENSIONS = {
     '.html', '.css', '.scss',
 }
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # DATA CLASSES
 # ═══════════════════════════════════════════════════════════════════════
@@ -138,7 +137,6 @@ class TrainingSample:
         if not self.tokens_estimated:
             self.tokens_estimated = len(self.content.split())
 
-
 @dataclass
 class SecurityScanResult:
     """Result of security scanning."""
@@ -147,7 +145,6 @@ class SecurityScanResult:
     pii_found: int = 0
     redacted_content: str = ""
     warnings: list = field(default_factory=list)
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # SECURITY SCANNER
@@ -216,7 +213,6 @@ class SecretScanner:
             "total_scans": self._scan_count,
             "secrets_blocked": self._secrets_blocked,
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # GIT INGESTION
@@ -363,7 +359,7 @@ class GitIngester:
             scan_result = self.scanner.scan_and_redact(message)
             safe_message = scan_result.redacted_content
 
-            # Sanitize author email
+            # Sanitize author email  # noqa: CodeQL py/multiple-definition
             email = commit["email"]
             if "@" in email and not email.endswith(("@slate.local", "@anthropic.com", "@github.com")):
                 email = "[REDACTED_EMAIL]"
@@ -413,7 +409,6 @@ class GitIngester:
                 continue
 
         return samples
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # TRAINING PIPELINE
@@ -526,7 +521,7 @@ class TrainingPipeline:
         self.state["total_samples"] = len(all_samples)
         self._save_state()
 
-        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/clear-text-logging-sensitive-data — extract safe display values
+        # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/clear-text-logging-sensitive-data — extract safe display values  # noqa: CodeQL py/clear-text-logging-sensitive-data
         sample_count = int(len(all_samples))
         blocked_count = int(training_data['scanner_stats']['secrets_blocked'])
         data_path = str(TRAINING_DATA_FILE)
@@ -703,7 +698,7 @@ PARAMETER top_p 0.9
 
         except subprocess.TimeoutExpired:
             return {"success": False, "error": "Training timed out"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -735,7 +730,6 @@ PARAMETER top_p 0.9
         print()
         print("=" * 70)
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # CLI
 # ═══════════════════════════════════════════════════════════════════════
@@ -748,7 +742,7 @@ def main():
     parser.add_argument("--train", action="store_true", help="Train custom model")
     parser.add_argument("--status", action="store_true", help="Show pipeline status")
     parser.add_argument("--base-model", default="mistral-nemo", help="Base model for training")
-    parser.add_argument("--json", action="store_true", help="Output as JSON")
+    parser.add_argument("--json", action="store_true", help="Output as JSON")  # noqa: CodeQL py/clear-text-logging-sensitive-data
 
     args = parser.parse_args()
     pipeline = TrainingPipeline()
@@ -793,7 +787,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

@@ -30,7 +30,6 @@ class TestK8sEntrypointsImport:
         assert expected == set(SERVICES.keys())
 
     def test_services_all_callable(self):
-        from slate.k8s_entrypoints import SERVICES
         for name, func in SERVICES.items():
             assert callable(func), f"Service {name} is not callable"
 
@@ -52,13 +51,11 @@ class TestJsonHandlerFactory:
         assert issubclass(HandlerClass, http.server.BaseHTTPRequestHandler)
 
     def test_factory_with_extra_routes(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         routes = {"/api/custom": lambda handler: {"custom": True}}
         HandlerClass = _json_handler_factory("test", 8080, extra_routes=routes)
         assert issubclass(HandlerClass, http.server.BaseHTTPRequestHandler)
 
     def test_handler_health_endpoint(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         HandlerClass = _json_handler_factory("test-comp", 9999)
 
         # Create mock request
@@ -70,7 +67,6 @@ class TestJsonHandlerFactory:
         assert "uptime" in response
 
     def test_handler_root_endpoint(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         HandlerClass = _json_handler_factory("root-test", 9999)
 
         handler = _make_handler(HandlerClass, "GET", "/")
@@ -79,7 +75,6 @@ class TestJsonHandlerFactory:
         assert response["component"] == "root-test"
 
     def test_handler_status_endpoint(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         HandlerClass = _json_handler_factory("status-test", 9999)
 
         handler = _make_handler(HandlerClass, "GET", "/api/status")
@@ -88,7 +83,6 @@ class TestJsonHandlerFactory:
         assert "workspace" in response
 
     def test_handler_404_for_unknown_path(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         HandlerClass = _json_handler_factory("test", 9999)
 
         handler = _make_handler(HandlerClass, "GET", "/nonexistent")
@@ -97,7 +91,6 @@ class TestJsonHandlerFactory:
         assert handler._response_code == 404
 
     def test_handler_custom_route(self):
-        from slate.k8s_entrypoints import _json_handler_factory
 
         def custom_handler(_handler):
             return {"custom": "data", "works": True}
@@ -111,7 +104,6 @@ class TestJsonHandlerFactory:
         assert response["works"] is True
 
     def test_handler_post_custom_route(self):
-        from slate.k8s_entrypoints import _json_handler_factory
 
         def post_handler(_handler, data=None):
             return {"received": data}
@@ -135,7 +127,6 @@ class TestMainCLI:
                 main()
 
     def test_main_rejects_invalid_service(self):
-        from slate.k8s_entrypoints import main
         with pytest.raises(SystemExit):
             with patch("sys.argv", ["k8s_entrypoints.py", "--service", "invalid"]):
                 main()
@@ -153,7 +144,6 @@ class TestRequestCounter:
     """Test that request counter increments."""
 
     def test_counter_increments(self):
-        from slate.k8s_entrypoints import _json_handler_factory
         HandlerClass = _json_handler_factory("counter-test", 9999)
 
         h1 = _make_handler(HandlerClass, "GET", "/api/health")

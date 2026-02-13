@@ -11,7 +11,6 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
 class TestSlateCopilotSdkImport:
     """Test module imports correctly."""
 
@@ -29,13 +28,11 @@ class TestSlateCopilotSdkImport:
         from slate.slate_copilot_sdk import fmt
         assert callable(fmt)
 
-
 class TestRunSlateCommand:
     """Test run_slate_command function."""
 
     @patch("subprocess.run")
     def test_run_success(self, mock_run):
-        from slate.slate_copilot_sdk import run_slate_command
         mock_run.return_value = MagicMock(
             returncode=0,
             stdout="output text",
@@ -47,7 +44,6 @@ class TestRunSlateCommand:
 
     @patch("subprocess.run")
     def test_run_failure(self, mock_run):
-        from slate.slate_copilot_sdk import run_slate_command
         mock_run.return_value = MagicMock(
             returncode=1,
             stdout="",
@@ -58,30 +54,25 @@ class TestRunSlateCommand:
 
     @patch("subprocess.run", side_effect=Exception("timeout"))
     def test_run_exception(self, mock_run):
-        from slate.slate_copilot_sdk import run_slate_command
         result = run_slate_command("crash_module")
         assert result["success"] is False
         assert "stderr" in result
         assert "timeout" in result["stderr"]
 
-
 class TestFmt:
     """Test the fmt() formatting helper."""
 
     def test_fmt_success_result(self):
-        from slate.slate_copilot_sdk import fmt
         result = {"success": True, "stdout": "All good", "stderr": "", "returncode": 0}
         formatted = fmt(result)
         assert isinstance(formatted, str)
         assert "All good" in formatted
 
     def test_fmt_failure_result(self):
-        from slate.slate_copilot_sdk import fmt
         result = {"success": False, "stdout": "", "stderr": "Failed", "returncode": 1}
         formatted = fmt(result)
         assert isinstance(formatted, str)
         assert "Failed" in formatted
-
 
 class TestCreateSlateTools:
     """Test create_slate_tools function."""
@@ -93,12 +84,10 @@ class TestCreateSlateTools:
         assert len(tools) > 0
 
     def test_tools_have_required_fields(self):
-        from slate.slate_copilot_sdk import create_slate_tools
         tools = create_slate_tools()
         for t in tools:
             # Tools are Tool objects from copilot SDK, or empty list if SDK not available
             assert hasattr(t, 'name') or hasattr(t, '_tool_name') or isinstance(t, dict)
-
 
 class TestGuardFunctions:
     """Test ActionGuard integration functions."""
@@ -110,7 +99,6 @@ class TestGuardFunctions:
         assert result is not None  # Should return reason string
 
     def test_guard_check_blocked_safe(self):
-        from slate.slate_copilot_sdk import _guard_check_blocked
         result = _guard_check_blocked("python slate/slate_status.py")
         assert result is None  # Safe command, no block
 
@@ -118,7 +106,6 @@ class TestGuardFunctions:
         from slate.slate_copilot_sdk import _guard_check_pii
         # Function should exist and be callable
         assert callable(_guard_check_pii)
-
 
 class TestHookFunctions:
     """Test session hook functions."""
@@ -158,7 +145,6 @@ class TestHookFunctions:
         result = hook_error_occurred(hook_input, {})
         assert result is None or isinstance(result, dict)
 
-
 class TestCreateSessionHooks:
     """Test create_session_hooks function."""
 
@@ -168,11 +154,9 @@ class TestCreateSessionHooks:
         assert isinstance(hooks, dict)
 
     def test_hooks_have_event_types(self):
-        from slate.slate_copilot_sdk import create_session_hooks
         hooks = create_session_hooks()
         # Should have at least pre_tool_use and post_tool_use
         assert len(hooks) > 0
-
 
 class TestConfigFunctions:
     """Test configuration generation functions."""
@@ -199,7 +183,6 @@ class TestConfigFunctions:
         config = create_session_config()
         assert isinstance(config, dict)
 
-
 class TestSlateCopilotPlugin:
     """Test SlateCopilotPlugin class."""
 
@@ -208,16 +191,13 @@ class TestSlateCopilotPlugin:
         assert callable(SlateCopilotPlugin)
 
     def test_instantiate(self):
-        from slate.slate_copilot_sdk import SlateCopilotPlugin
         plugin = SlateCopilotPlugin()
         assert plugin is not None
 
     def test_has_key_methods(self):
-        from slate.slate_copilot_sdk import SlateCopilotPlugin
         plugin = SlateCopilotPlugin()
         # Check common plugin methods exist
         assert hasattr(plugin, '__init__')
-
 
 class TestFindCopilotCli:
     """Test find_copilot_cli function."""

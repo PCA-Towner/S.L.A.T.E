@@ -5,8 +5,6 @@ from slate.copilot_dispatch import (
     cmd_classify,
     cmd_plan,
     cmd_review,
-    _print_header,
-    _print_footer,
 )
 
 @pytest.fixture

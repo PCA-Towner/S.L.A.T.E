@@ -25,7 +25,6 @@ Hardware: 2x RTX 5070 Ti (16GB each, 504 GB/s bandwidth each)
 """
 
 import logging
-import json
 import subprocess
 import time
 import urllib.request
@@ -55,7 +54,7 @@ def ollama_request(path, data=None, timeout=300):
     try:
         resp = urllib.request.urlopen(req, timeout=timeout)
         return json.loads(resp.read().decode("utf-8"))
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error"}
 
@@ -493,7 +492,7 @@ def main():
     for test_data in all_results["tests"].get("model_comparison", []):
         if "error" not in test_data and "model_info" in test_data:
             model_info = test_data["model_info"]
-            name_key = f"{model_info['params'].replace(' ', '')}_Q4"
+            f"{model_info['params'].replace(' ', '')}_Q4"
             # Try to match with theoretical
             for tk, tv in theory.items():
                 if model_info["params"].replace("B", "").replace(" ", "") in tk.replace("_Q4", "").replace("B", "").replace(".", ""):

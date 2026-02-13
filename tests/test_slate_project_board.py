@@ -13,7 +13,6 @@ from slate.slate_project_board import (
     run_gh,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
@@ -42,7 +41,6 @@ class TestConstants:
     def test_project_count(self):
         # kanban, bugs, iterative, roadmap, planning, future, launch, introspection
         assert len(PROJECTS) == 8
-
 
 class TestRunGh:
     """Tests for run_gh helper."""

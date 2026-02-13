@@ -12,11 +12,8 @@ import json
 import math
 import os
 import sys
-import tempfile
-from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 
 # Ensure workspace is on path
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -386,12 +383,10 @@ class TestCLI:
             assert main() == 0
 
     def test_main_all_returns_zero(self):
-        from slate.emmht_simulation import main
         with patch("sys.argv", ["emmht_simulation.py", "--all"]):
             assert main() == 0
 
     def test_main_no_args_runs_all(self):
-        from slate.emmht_simulation import main
         with patch("sys.argv", ["emmht_simulation.py"]):
             assert main() == 0
 

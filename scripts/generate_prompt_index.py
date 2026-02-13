@@ -49,5 +49,5 @@ out_path = os.path.join(prompts_dir, 'index.json')
 with open(out_path, 'w', encoding='utf-8') as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)
 
-print(json.dumps(manifest, indent=2))
-print(f'\nWrote {out_path}')
+# print(json.dumps(manifest, indent=2))
+# print(f'\nWrote {out_path}')

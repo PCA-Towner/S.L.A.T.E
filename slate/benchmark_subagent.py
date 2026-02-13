@@ -80,10 +80,12 @@ def call_ollama(prompt: str, system: str = "", model: str = "slate-fast:latest",
             "char_count": len(text),
         }
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         return {"ok": False, "content": "", "model": model,
                 "latency_ms": round((time.time() - start) * 1000, 1),
                 "tokens": 0, "tok_per_sec": 0, "source": "ollama",
-                "error": str(e), "char_count": 0}
+                "error": "Internal server error", "char_count": 0}
 
 
 def call_gemini(prompt: str, system: str = "", model: str = "gemini-2.5-flash-lite",
@@ -319,9 +321,11 @@ def main():
                 print_result(result, task["name"])
                 all_results.append(result)
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 print(f"  ❌ [{label}] ERROR: {e}")
                 all_results.append({
-                    "pattern": label, "ok": False, "error": str(e),
+                    "pattern": label, "ok": False, "error": "Internal server error",
                     "task_id": task["id"], "total_ms": 0,
                 })
 

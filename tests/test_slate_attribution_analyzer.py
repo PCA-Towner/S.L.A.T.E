@@ -10,8 +10,8 @@ def test_detect_external_patterns(tmp_path):
     """scan_file detects stackoverflow references."""
     test_file = tmp_path / "example.py"
     test_file.write_text(
-        "# This function was copied from https://stackoverflow.com/questions/12345\n"
-        "def example_function():\n"
+        "# This function was copied from https://stackoverflow.com/questions/12345\n",
+        "def example_function():\n",
         "    pass\n"
     )
     analyzer = AttributionAnalyzer()
@@ -27,9 +27,9 @@ def test_detect_ai_attribution_patterns(tmp_path):
     """scan_file tracks AI attribution markers."""
     test_file = tmp_path / "ai_file.py"
     test_file.write_text(
-        "# Modified: 2026-02-10 | Author: Claude\n"
-        "# Author: Gemini (Antigravity)\n"
-        "def ai_generated_function():\n"
+        "# Modified: 2026-02-10 | Author: Claude\n",
+        "# Author: Gemini (Antigravity)\n",
+        "def ai_generated_function():\n",
         "    pass\n"
     )
     analyzer = AttributionAnalyzer()
@@ -43,8 +43,8 @@ def test_generate_report(tmp_path):
     """generate_report returns a string report."""
     test_file = tmp_path / "example.py"
     test_file.write_text(
-        "# Copied from https://stackoverflow.com/questions/12345\n"
-        "def example_function():\n"
+        "# Copied from https://stackoverflow.com/questions/12345\n",
+        "def example_function():\n",
         "    pass\n"
     )
     analyzer = AttributionAnalyzer()

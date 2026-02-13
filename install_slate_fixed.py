@@ -36,7 +36,6 @@ import datetime
 import io
 import json
 import os
-import subprocess
 import sys
 import time
 import urllib.request
@@ -56,7 +55,6 @@ BACKUP_DIR = WORKSPACE_ROOT / ".slate_install"
 GROK_VERSION = "4-heavy"
 TARGET_RUNTIME_MS = 12000
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  LIVE TESTS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -75,10 +73,11 @@ def test_endpoint(name: str, url: str, timeout: int = 5) -> dict:
         except Exception:
             result["body"] = None
     except Exception as e:
-        result["latency_ms"] = int((time.time() - start) * 1000)
-        result["error"] = str(e)
-    return result
+        logger.exception("Error: %s", e)
 
+        result["latency_ms"] = int((time.time() - start) * 1000)
+        result["error"] = "Internal server error"
+    return result
 
 def run_live_tests() -> dict:
     """Run all live tests: Dashboard, MCP Bridge, Java WS, vLLM, Ollama (optional)."""
@@ -136,13 +135,11 @@ def run_live_tests() -> dict:
         "dashboard_live": any(r["pass"] for r in results if "Dashboard" in r["name"]),
     }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  METRICS LOGGING
 # ═══════════════════════════════════════════════════════════════════════════════
 
 from typing import Optional
-
 
 def log_metrics(analysis_id: str, duration_ms: int, test_results: Optional[dict] = None,
                 patches_applied: int = 0, errors: Optional[list] = None) -> dict:
@@ -174,7 +171,6 @@ def log_metrics(analysis_id: str, duration_ms: int, test_results: Optional[dict]
 
     return entry
 
-
 def _generate_suggestions(duration_ms: int, test_results: Optional[dict] = None) -> list:
     """Auto-generate improvement suggestions based on run data."""
     suggestions = []
@@ -190,7 +186,6 @@ def _generate_suggestions(duration_ms: int, test_results: Optional[dict] = None)
         if test_results.get("pass_count", 0) < test_results.get("total", 0):
             suggestions.append(f"Only {test_results['pass_count']}/{test_results['total']} endpoints passing")
     return suggestions
-
 
 def show_metrics():
     """Display all logged Grok-Heavy metrics."""
@@ -241,7 +236,6 @@ def show_metrics():
         print(f"\n    Active suggestions:")
         for s in latest_suggestions:
             print(f"      → {s}")
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  PATCH APPLICATION
@@ -332,7 +326,6 @@ Prioritize: installer auto-fix, live bridge tests, performance metrics
 
     return patches_applied, errors
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  MAIN
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -358,7 +351,6 @@ Examples:
     parser.add_argument("--no-install", action="store_true",
                         help="Skip the actual install_slate.py run")
     return parser.parse_args()
-
 
 def main():
     args = parse_args()
@@ -449,7 +441,6 @@ def main():
 
     print("═" * 70)
     return 0 if not errors else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

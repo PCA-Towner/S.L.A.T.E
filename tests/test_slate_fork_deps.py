@@ -11,7 +11,6 @@ from unittest.mock import MagicMock, patch
 from slate.slate_fork_deps import (
     FORKED_DEPS,
     WORKSPACE_ROOT,
-    ForkDependencyManager,
     SlateForkManager,  # backward-compat alias
 )
 
@@ -261,7 +260,6 @@ class TestMain:
             returncode=0,
             stdout='{"updatedAt": "2026-02-08T00:00:00Z"}'
         )
-        from slate.slate_fork_deps import main
         main()
         captured = capsys.readouterr()
         data = json.loads(captured.out)

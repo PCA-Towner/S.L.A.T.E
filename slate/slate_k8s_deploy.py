@@ -647,7 +647,6 @@ def main():
     elif args.deploy_kustomize is not None:
         if args.deploy_kustomize != '__default__':
             # Overlay path provided — set K8S_DIR overlay context
-            import os
             os.environ['SLATE_K8S_OVERLAY'] = args.deploy_kustomize
         cmd_deploy_kustomize()
     elif args.deploy_helm:

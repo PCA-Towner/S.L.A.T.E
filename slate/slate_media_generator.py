@@ -13,12 +13,11 @@ Usage:
     python slate/slate_media_generator.py --type micro
 """
 
-import os
 import json
 import logging
 import math
 from pathlib import Path
-from typing import List, Tuple, Dict, Any
+from typing import Dict, Any
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -180,7 +179,7 @@ class SlateMediaGenerator:
             # Draw Grid (Blueprint effect) - fades in at end
             grid_alpha = int(255 * max(0, (progress - 0.7) / 0.3))
             if grid_alpha > 0:
-                grid_color = PALETTE["blueprintLine"]
+                PALETTE["blueprintLine"]
                 # Convert hex to RGB and add alpha? PIL handles strings mostly, but for alpha we need tuple
                 # Simplified: dashed lines
                 step = 40

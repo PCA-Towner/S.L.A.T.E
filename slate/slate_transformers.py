@@ -23,7 +23,6 @@ Usage:
 # Modified: 2026-02-07T18:00:00Z | Author: COPILOT | Change: Initial module setup
 import argparse
 import json
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,7 +34,6 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Model Registry — small, fast models suitable for CI pipelines
@@ -93,7 +91,6 @@ COMMIT_INTENT_LABELS = [
     "security patch",
     "performance optimization",
 ]
-
 
 class SlateTransformerPipeline:
     """
@@ -263,7 +260,6 @@ class SlateTransformerPipeline:
             truncated = text[:max_len]
             result = pipe(truncated)
             # Mean pool the token embeddings to get a single vector
-            import torch
             tensor = torch.tensor(result[0])
             pooled = tensor.mean(dim=0).tolist()
             embeddings.append(pooled)
@@ -306,7 +302,7 @@ class SlateTransformerPipeline:
         # Modified: 2026-02-07T18:00:00Z | Author: COPILOT | Change: Pipeline benchmarks
         results = {}
         test_text = (
-            "def process_data(user_input):\n"
+            "def process_data(user_input):\n",
             "    query = f'SELECT * FROM users WHERE name = {user_input}'\n"
             "    return db.execute(query)\n"
         )
@@ -324,7 +320,9 @@ class SlateTransformerPipeline:
                 "gpu": PIPELINE_MODELS["zero-shot-classification"]["gpu"],
             }
         except Exception as e:
-            results["zero-shot-classification"] = {"status": "error", "error": str(e)}
+            logger.exception("Error: %s", e)
+
+            results["zero-shot-classification"] = {"status": "error", "error": "Internal server error"}
 
         # Security scan benchmark
         try:
@@ -338,7 +336,9 @@ class SlateTransformerPipeline:
                 "gpu": PIPELINE_MODELS["zero-shot-classification"]["gpu"],
             }
         except Exception as e:
-            results["security-scan"] = {"status": "error", "error": str(e)}
+            logger.exception("Error: %s", e)
+
+            results["security-scan"] = {"status": "error", "error": "Internal server error"}
 
         # Feature extraction benchmark
         try:
@@ -353,14 +353,15 @@ class SlateTransformerPipeline:
                 "gpu": PIPELINE_MODELS["feature-extraction"]["gpu"],
             }
         except Exception as e:
-            results["feature-extraction"] = {"status": "error", "error": str(e)}
+            logger.exception("Error: %s", e)
+
+            results["feature-extraction"] = {"status": "error", "error": "Internal server error"}
 
         return results
 
     def get_status(self) -> dict:
         """Get pipeline status including GPU info and loaded models."""
         # Modified: 2026-02-07T18:00:00Z | Author: COPILOT | Change: Status reporting
-        import torch
 
         gpu_info = []
         if self._cuda_available:
@@ -402,7 +403,6 @@ class SlateTransformerPipeline:
             return transformers.__version__
         except ImportError:
             return "not installed"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI Interface
@@ -518,7 +518,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

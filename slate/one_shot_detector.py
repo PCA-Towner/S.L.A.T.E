@@ -19,7 +19,6 @@ Integration Points:
   - @slate participant tools     → slate_executeWork one-shot mode
 """
 
-import json
 import re
 from pathlib import Path
 from dataclasses import dataclass, field
@@ -27,13 +26,11 @@ from enum import Enum
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 
-
 class ShotType(Enum):
     """Task execution complexity classification."""
     ONE_SHOT = "one_shot"       # Single pass — no iteration needed
     FEW_SHOT = "few_shot"       # 1-2 verification checkpoints
     MULTI_STEP = "multi_step"   # Full loop — multi-stage pipeline
-
 
 @dataclass
 class OneShotResult:
@@ -47,7 +44,6 @@ class OneShotResult:
     skip_verify: bool           # Whether VERIFY phase can be skipped
     recommended_timeout: int    # Seconds — shorter for one-shot
     tags: list = field(default_factory=list)
-
 
 # ─── Pattern Definitions ─────────────────────────────────────────────────────
 
@@ -122,7 +118,6 @@ ONE_SHOT_SOURCES = {
     "status_check", "health_check", "manual_status",
     "scheduled_prompt", "kanban_status",
 }
-
 
 class OneShotDetector:
     """Detects whether a task can be completed in one shot.
@@ -363,7 +358,6 @@ class OneShotDetector:
             "can_parallelize": result.can_parallelize,
         }
 
-
 # ─── CLI Interface ────────────────────────────────────────────────────────────
 
 def _print_status():
@@ -408,7 +402,6 @@ def _print_status():
     print()
     print("=" * 60)
 
-
 def _print_json():
     """Output detector config as JSON."""
     data = {
@@ -417,7 +410,6 @@ def _print_json():
         "agent_mappings": {k: v.value for k, v in AGENT_SHOT_MAP.items()},
     }
     print(json.dumps(data, indent=2))
-
 
 def _classify_task(title: str):
     """Classify a specific task from CLI."""
@@ -431,7 +423,6 @@ def _classify_task(title: str):
     print(f"Skip DIAGNOSE: {result.skip_diagnose}")
     print(f"Skip VERIFY: {result.skip_verify}")
     print(f"Timeout: {result.recommended_timeout}s")
-
 
 def main():
     import sys
@@ -453,7 +444,6 @@ def main():
         print("                 Example: --classify 'check runner status'")
     else:
         _print_status()
-
 
 if __name__ == "__main__":
     main()

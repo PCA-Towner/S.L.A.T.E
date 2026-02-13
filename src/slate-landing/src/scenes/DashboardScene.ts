@@ -108,14 +108,16 @@ export class DashboardScene extends Scene {
 
         // ─── Header bar ─────────────────────────────────────────
         const headerY = 30;
-        this.add.text(30, headerY, 'S.L.A.T.E.', {
+        this.add.text(30, headerY, 'SLATE TERMINAL', {
             fontFamily: FONTS.DISPLAY, fontSize: '24px', fontStyle: WEIGHT.BOLD,
             color: aurora.getTextPrimary(),
         });
-        this.add.text(170, headerY + 6, 'COMMAND CENTER', {
-            fontFamily: FONTS.MONO, fontSize: '12px',
-            color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 4,
-        });
+
+        // Sub-status line showcasing the triad
+        this.add.text(30, headerY + 32, 'HARDWARE: ONLINE  |  SOFTWARE: ONLINE  |  TOKENWARE: ACTIVE', {
+            fontFamily: FONTS.MONO, fontSize: '10px',
+            color: aurora.getBrandColors('slate').accent, letterSpacing: 1,
+        }).setAlpha(0.8);
 
         const greenColor = hslToHex(sampleAurora(0.33));
         this.statusDot = this.add.circle(width - 120, headerY + 8, 5, greenColor);
@@ -203,6 +205,20 @@ export class DashboardScene extends Scene {
             }, 300);
         });
         this.events.once('shutdown', () => { if (resizeTimer) clearTimeout(resizeTimer); });
+
+        // ─── Tech Tree Button (Hub) ──────────────────────────────────────────────
+        if (width > 800) {
+            const ttBtn = this.add.text(width - 40, 40, 'CONNECTED MINDS', {
+                fontFamily: 'Orbitron', fontSize: '10px', color: '#B85A3C', letterSpacing: 2
+            }).setOrigin(1, 0.5).setInteractive({ useHandCursor: true });
+
+            ttBtn.on('pointerdown', () => this.scene.launch('TechTreeScene'));
+
+            // Pulse animation
+            this.tweens.add({
+                targets: ttBtn, alpha: 0.6, duration: 1500, yoyo: true, loop: -1
+            });
+        }
 
         // On GitHub Pages: skip all localhost API calls, go straight to demo
         if (isLocalDev()) {

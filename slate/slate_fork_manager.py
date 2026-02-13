@@ -392,8 +392,8 @@ class SlateForkManager:
 
         except KeyboardInterrupt:
             result["error"] = "Personalization cancelled by user"
-        except Exception as e:
-            result["error"] = str(e)
+        except Exception:
+            result["error"] = "Internal server error"
             logger.exception("Personalization failed")
 
         return result

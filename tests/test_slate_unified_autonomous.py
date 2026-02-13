@@ -4,7 +4,6 @@ Tests for slate/slate_unified_autonomous.py — agent routing patterns,
 task classification, state management, stale detection.
 """
 
-import pytest
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
 
@@ -13,9 +12,7 @@ from slate.slate_unified_autonomous import (
     UnifiedAutonomousLoop,
 )
 
-
 # ── Agent Routing Patterns ──────────────────────────────────────────────
-
 
 class TestAgentPatterns:
     """Tests for agent routing pattern configuration."""
@@ -43,9 +40,7 @@ class TestAgentPatterns:
         assert "investigate" in AGENT_PATTERNS["COPILOT_CHAT"]
         assert "troubleshoot" in AGENT_PATTERNS["COPILOT_CHAT"]
 
-
 # ── UnifiedAutonomousLoop ───────────────────────────────────────────────
-
 
 class TestUnifiedAutonomousLoop:
     """Tests for UnifiedAutonomousLoop class."""
@@ -96,9 +91,7 @@ class TestUnifiedAutonomousLoop:
             assert result["agent"] == "ALPHA"
             assert result["method"] == "default"
 
-
 # ── Stale Detection ────────────────────────────────────────────────────
-
 
 class TestStaleDetection:
     """Tests for stale task detection."""

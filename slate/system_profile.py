@@ -20,7 +20,6 @@ import json
 import os
 import platform
 import subprocess
-import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -28,7 +27,6 @@ from pathlib import Path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 PROFILE_DIR = WORKSPACE_ROOT / ".slate_config"
 PROFILE_PATH = PROFILE_DIR / "system_profile.json"
-
 
 @dataclass
 class GPUProfile:
@@ -41,7 +39,6 @@ class GPUProfile:
     memory_free_mb: int = 0
     driver_version: str = ""
     cuda_version: str = ""
-
 
 @dataclass
 class SystemProfile:
@@ -95,7 +92,6 @@ class SystemProfile:
     # Capabilities
     capabilities: list = field(default_factory=list)
 
-
 # GPU architecture mapping
 GPU_ARCHITECTURES = {
     "12.0": "Blackwell", "8.9": "Ada Lovelace", "8.6": "Ampere",
@@ -107,14 +103,12 @@ CUDA_VERSIONS = {
     "Ampere": "cu121", "Turing": "cu118",
 }
 
-
 def _parse_mem_mb(mem_str: str) -> int:
     """Parse nvidia-smi memory string like '16376 MiB' to MB int."""
     try:
         return int(mem_str.strip().replace("MiB", "").replace("MB", "").strip())
     except (ValueError, AttributeError):
         return 0
-
 
 def detect_cpu() -> dict:
     """Detect CPU info."""
@@ -145,11 +139,9 @@ def detect_cpu() -> dict:
         pass
     return info
 
-
 def detect_memory() -> dict:
     """Detect system memory."""
     try:
-        import psutil
         mem = psutil.virtual_memory()
         return {
             "total_gb": round(mem.total / (1024 ** 3), 1),
@@ -157,7 +149,6 @@ def detect_memory() -> dict:
         }
     except ImportError:
         return {"total_gb": 0.0, "available_gb": 0.0}
-
 
 def detect_storage() -> dict:
     """Detect disk space for workspace drive."""
@@ -170,7 +161,6 @@ def detect_storage() -> dict:
         }
     except Exception:
         return {"total_gb": 0.0, "free_gb": 0.0}
-
 
 def detect_gpus() -> list[GPUProfile]:
     """Detect NVIDIA GPUs via nvidia-smi."""
@@ -202,7 +192,6 @@ def detect_gpus() -> list[GPUProfile]:
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
     return gpus
-
 
 def compute_recommendations(profile: SystemProfile) -> None:
     """Compute adaptive recommendations based on detected hardware."""
@@ -281,7 +270,6 @@ def compute_recommendations(profile: SystemProfile) -> None:
     caps.append("ollama")
     profile.capabilities = caps
 
-
 def generate_profile() -> SystemProfile:
     """Generate a complete system profile from hardware detection."""
     profile = SystemProfile()
@@ -319,7 +307,6 @@ def generate_profile() -> SystemProfile:
     
     return profile
 
-
 def save_profile(profile: SystemProfile) -> Path:
     """Save profile to .slate_config/system_profile.json."""
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
@@ -327,7 +314,6 @@ def save_profile(profile: SystemProfile) -> Path:
     with open(PROFILE_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, default=str)
     return PROFILE_PATH
-
 
 def load_profile() -> SystemProfile | None:
     """Load existing profile from disk. Returns None if not found."""
@@ -344,7 +330,6 @@ def load_profile() -> SystemProfile | None:
     except Exception:
         return None
 
-
 def load_or_generate() -> SystemProfile:
     """Load existing profile or generate a new one."""
     profile = load_profile()
@@ -353,7 +338,6 @@ def load_or_generate() -> SystemProfile:
     profile = generate_profile()
     save_profile(profile)
     return profile
-
 
 def validate_profile(profile: SystemProfile) -> list[str]:
     """Validate a system profile for completeness."""
@@ -371,7 +355,6 @@ def validate_profile(profile: SystemProfile) -> list[str]:
     if profile.recommended_runners < 2:
         issues.append("Recommended runners below minimum (2)")
     return issues
-
 
 def print_profile(profile: SystemProfile) -> None:
     """Print human-readable profile summary."""
@@ -414,7 +397,6 @@ def print_profile(profile: SystemProfile) -> None:
     
     print("\n" + "=" * 60 + "\n")
 
-
 def main():
     parser = argparse.ArgumentParser(description="SLATE System Profile")
     parser.add_argument("--load", action="store_true", help="Load existing or generate")
@@ -449,7 +431,6 @@ def main():
         print_profile(profile)
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

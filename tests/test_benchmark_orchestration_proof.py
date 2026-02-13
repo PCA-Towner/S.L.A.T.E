@@ -6,7 +6,6 @@
 import json
 from unittest.mock import patch, MagicMock
 
-import pytest
 
 from slate.benchmark_orchestration_proof import call_ollama, log_step, RESULTS
 
@@ -74,7 +73,6 @@ class TestCallGemini:
 
     @patch("slate.slate_gemini.get_gemini_client")
     def test_success(self, mock_get_client):
-        from slate.benchmark_orchestration_proof import call_gemini
         mock_resp = MagicMock()
         mock_resp.ok = True
         mock_resp.content = "1. Use dict\n2. Add capacity"
@@ -141,7 +139,6 @@ class TestPattern1:
 
     @patch("slate.benchmark_orchestration_proof.call_gemini")
     def test_pattern_1_gemini_fails(self, mock_gemini):
-        from slate.benchmark_orchestration_proof import pattern_1
         mock_gemini.return_value = {
             "ok": False, "content": "", "latency_ms": 0,
             "model": "gemini", "error": "rate limit",

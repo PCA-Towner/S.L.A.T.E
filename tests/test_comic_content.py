@@ -82,7 +82,6 @@ class TestNoNames:
 
     def test_index_html_no_forbidden_names(self):
         """Scan index.html for forbidden names."""
-        import re
         content = INDEX_PATH.read_text(encoding="utf-8")
         for name in FORBIDDEN_NAMES:
             assert not re.search(r'\b' + re.escape(name) + r'\b', content, re.IGNORECASE), (
@@ -91,7 +90,6 @@ class TestNoNames:
 
     def test_gamedev_html_no_forbidden_names(self):
         """Scan game-dev.html for forbidden names."""
-        import re
         content = GAMEDEV_PATH.read_text(encoding="utf-8")
         for name in FORBIDDEN_NAMES:
             assert not re.search(r'\b' + re.escape(name) + r'\b', content, re.IGNORECASE), (

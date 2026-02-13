@@ -270,7 +270,7 @@ class ArxivClient:
             logger.error(f"Failed to summarize paper {paper.id}: {e}")
             return {
                 "success": False,
-                "error": str(e)
+                "error": "Internal server error"
             }
 
 # Singleton instance

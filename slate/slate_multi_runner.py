@@ -130,7 +130,6 @@ class MultiRunnerCoordinator:
         """Create minimal runner configuration, adaptive to detected hardware."""
         gpu_ids: list[int | None] = [None]
         try:
-            from slate.slate_hardware_optimizer import load_system_profile
             profile = load_system_profile(self.workspace, max_age_hours=0)
             if profile:
                 gpus = profile.get("gpus", [])

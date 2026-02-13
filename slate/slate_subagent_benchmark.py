@@ -40,11 +40,11 @@ BENCHMARK_TASKS = [
         "category": "triage",
         "model": "slate-fast",
         "prompt": (
-            "Classify the following GitHub issue into exactly one category "
-            "(bug, feature, docs, performance, security, ci). "
-            "Return ONLY the category label, nothing else.\n\n"
-            "Issue: 'The dashboard takes 15 seconds to load on first visit. "
-            "After refresh it loads in 2 seconds. GPU memory shows 14GB used "
+            "Classify the following GitHub issue into exactly one category ",
+            "(bug, feature, docs, performance, security, ci). ",
+            "Return ONLY the category label, nothing else.\n\n",
+            "Issue: 'The dashboard takes 15 seconds to load on first visit. ",
+            "After refresh it loads in 2 seconds. GPU memory shows 14GB used ",
             "out of 16GB. Happens only when slate-coder model is loaded.'"
         ),
         "expected_contains": ["performance"],
@@ -56,15 +56,15 @@ BENCHMARK_TASKS = [
         "category": "summarize",
         "model": "slate-fast",
         "prompt": (
-            "Summarize this build log in 2 sentences. Focus on what failed and why.\n\n"
-            "```\n"
-            "Step 1/12 : FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04\n"
-            " ---> Using cache\n"
-            "Step 5/12 : RUN pip install -r requirements.txt\n"
-            " ---> Running in abc123\n"
+            "Summarize this build log in 2 sentences. Focus on what failed and why.\n\n",
+            "```\n",
+            "Step 1/12 : FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04\n",
+            " ---> Using cache\n",
+            "Step 5/12 : RUN pip install -r requirements.txt\n",
+            " ---> Running in abc123\n",
             "ERROR: Could not find a version that satisfies the requirement torch==2.10.0+cu128\n"
             "ERROR: No matching distribution found for torch==2.10.0+cu128\n"
-            "The command '/bin/sh -c pip install -r requirements.txt' returned a non-zero code: 1\n"
+            "The command '/bin/sh -c pip install -r requirements.txt' returned a non-zero code: 1\n",
             "```"
         ),
         "expected_contains": ["torch", "pip", "fail"],
@@ -76,12 +76,12 @@ BENCHMARK_TASKS = [
         "category": "planning",
         "model": "slate-planner",
         "prompt": (
-            "Decompose this feature request into 5 implementation tasks. "
-            "For each task provide: task name, estimated effort (S/M/L), "
-            "and dependencies (which tasks must complete first).\n\n"
-            "Feature: Add a real-time GPU temperature monitoring widget to the "
-            "SLATE dashboard that shows temperature history as a sparkline chart, "
-            "alerts when temperature exceeds 80°C, and auto-throttles inference "
+            "Decompose this feature request into 5 implementation tasks. ",
+            "For each task provide: task name, estimated effort (S/M/L), ",
+            "and dependencies (which tasks must complete first).\n\n",
+            "Feature: Add a real-time GPU temperature monitoring widget to the ",
+            "SLATE dashboard that shows temperature history as a sparkline chart, ",
+            "alerts when temperature exceeds 80°C, and auto-throttles inference ",
             "when temperature exceeds 85°C."
         ),
         "expected_contains": ["temperature", "monitor", "alert"],
@@ -93,13 +93,13 @@ BENCHMARK_TASKS = [
         "category": "code",
         "model": "slate-coder",
         "prompt": (
-            "Write a Python function called `check_ollama_health` that:\n"
-            "1. Connects to Ollama at http://127.0.0.1:11434/api/tags\n"
-            "2. Returns a dict with keys: 'status' (str), 'models' (list of model names), "
-            "'model_count' (int), 'latency_ms' (float)\n"
-            "3. Handles ConnectionError and Timeout gracefully\n"
-            "4. Uses urllib.request (not requests library)\n"
-            "5. Include type hints and a Google-style docstring\n\n"
+            "Write a Python function called `check_ollama_health` that:\n",
+            "1. Connects to Ollama at http://127.0.0.1:11434/api/tags\n",
+            "2. Returns a dict with keys: 'status' (str), 'models' (list of model names), ",
+            "'model_count' (int), 'latency_ms' (float)\n",
+            "3. Handles ConnectionError and Timeout gracefully\n",
+            "4. Uses urllib.request (not requests library)\n",
+            "5. Include type hints and a Google-style docstring\n\n",
             "Return ONLY the function code, no explanation."
         ),
         "expected_contains": ["def check_ollama_health", "urllib", "127.0.0.1"],
@@ -111,19 +111,19 @@ BENCHMARK_TASKS = [
         "category": "review",
         "model": "slate-coder",
         "prompt": (
-            "Review this Python function for bugs, security issues, and improvements. "
-            "Score it 1-10 and list specific issues.\n\n"
-            "```python\n"
-            "def get_gpu_temp():\n"
-            "    import subprocess\n"
+            "Review this Python function for bugs, security issues, and improvements. ",
+            "Score it 1-10 and list specific issues.\n\n",
+            "```python\n",
+            "def get_gpu_temp():\n",
+            "    import subprocess\n",
             "    result = subprocess.run(\n"
             "        'nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader',\n"
             "        shell=True, capture_output=True, text=True\n"
-            "    )\n"
+            "    )\n",
             "    temps = []\n"
-            "    for line in result.stdout.strip().split('\\n'):\n"
-            "        temps.append(int(line))\n"
-            "    return temps\n"
+            "    for line in result.stdout.strip().split('\\n'):\n",
+            "        temps.append(int(line))\n",
+            "    return temps\n",
             "```"
         ),
         "expected_contains": ["shell=True", "error"],
@@ -135,22 +135,22 @@ BENCHMARK_TASKS = [
         "category": "testing",
         "model": "slate-coder",
         "prompt": (
-            "Write 3 pytest test functions for the following function. "
-            "Include a happy path test, an error handling test, and an edge case test. "
-            "Use unittest.mock to mock external calls.\n\n"
-            "```python\n"
-            "def load_config(path: str) -> dict:\n"
-            "    \"\"\"Load SLATE configuration from a JSON file.\"\"\"\n"
-            "    import json\n"
-            "    from pathlib import Path\n"
+            "Write 3 pytest test functions for the following function. ",
+            "Include a happy path test, an error handling test, and an edge case test. ",
+            "Use unittest.mock to mock external calls.\n\n",
+            "```python\n",
+            "def load_config(path: str) -> dict:\n",
+            "    \"\"\"Load SLATE configuration from a JSON file.\"\"\"\n",
+            "    import json\n",
+            "    from pathlib import Path\n",
             "    config_path = Path(path)\n"
-            "    if not config_path.exists():\n"
-            "        raise FileNotFoundError(f'Config not found: {path}')\n"
+            "    if not config_path.exists():\n",
+            "        raise FileNotFoundError(f'Config not found: {path}')\n",
             "    with open(config_path, 'r', encoding='utf-8') as f:\n"
             "        data = json.load(f)\n"
-            "    if 'version' not in data:\n"
-            "        raise ValueError('Config missing required field: version')\n"
-            "    return data\n"
+            "    if 'version' not in data:\n",
+            "        raise ValueError('Config missing required field: version')\n",
+            "    return data\n",
             "```"
         ),
         "expected_contains": ["def test_", "pytest", "mock"],
@@ -193,8 +193,10 @@ def ollama_generate(model: str, prompt: str, max_tokens: int = 512) -> dict:
         with urllib.request.urlopen(req, timeout=120) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError) as e:
+        logger.exception("Error: %s", e)
+
         return {
-            "error": str(e),
+            "error": "Internal server error",
             "response": "",
             "wall_time_s": time.perf_counter() - start,
             "prompt_tokens": 0,
@@ -337,8 +339,8 @@ def run_chained_pipeline() -> dict:
     print("  [T7-chain] Chained Pipeline (3 stages)...")
 
     chain_input = (
-        "The SLATE dashboard's GPU widget shows stale data. Temperature readings "
-        "are 5 minutes behind real-time nvidia-smi output. Users report the sparkline "
+        "The SLATE dashboard's GPU widget shows stale data. Temperature readings ",
+        "are 5 minutes behind real-time nvidia-smi output. Users report the sparkline ",
         "chart freezes when switching between GPU 0 and GPU 1."
     )
 

@@ -82,7 +82,6 @@ def test_gpu_guard_preflight_vram_abort(mock_run):
 @patch("subprocess.run")
 def test_gpu_guard_check_now(mock_run):
     """check_now should return (safe, snapshots) without raising."""
-    from slate.benchmark_safety import GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([60, 55], [70, 65])
@@ -95,7 +94,6 @@ def test_gpu_guard_check_now(mock_run):
 @patch("subprocess.run")
 def test_gpu_guard_check_now_unsafe(mock_run):
     """check_now should return safe=False when temp exceeds threshold."""
-    from slate.benchmark_safety import GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([82, 55], [70, 65])
@@ -128,7 +126,6 @@ def test_safe_runner_timeout(mock_run):
 @patch("subprocess.run")
 def test_safe_runner_oom_recovery(mock_run):
     """OOM errors should be caught and recorded, not propagated."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
@@ -146,7 +143,6 @@ def test_safe_runner_oom_recovery(mock_run):
 @patch("subprocess.run")
 def test_safe_runner_success(mock_run):
     """Successful tasks should be tracked and return results."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
@@ -166,7 +162,6 @@ def test_safe_runner_success(mock_run):
 @patch("subprocess.run")
 def test_stability_score_starts_at_100(mock_run):
     """Fresh runner should have stability score of 100."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
@@ -178,7 +173,6 @@ def test_stability_score_starts_at_100(mock_run):
 @patch("subprocess.run")
 def test_stability_score_deducted_on_timeout(mock_run):
     """Timeout should deduct 15 points from stability score."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
@@ -195,7 +189,6 @@ def test_stability_score_deducted_on_timeout(mock_run):
 @patch("subprocess.run")
 def test_stability_score_deducted_on_oom(mock_run):
     """OOM should deduct 25 points from stability score."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
@@ -209,7 +202,6 @@ def test_stability_score_deducted_on_oom(mock_run):
 @patch("subprocess.run")
 def test_stability_score_never_negative(mock_run):
     """Stability score should never go below 0."""
-    from slate.benchmark_safety import SafeBenchmarkRunner, GPUGuard
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])

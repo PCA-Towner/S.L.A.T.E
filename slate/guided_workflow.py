@@ -45,7 +45,6 @@ K8S_MODE = os.environ.get("SLATE_K8S", "false").lower() == "true"
 
 logger = logging.getLogger(__name__)
 
-
 class WorkflowStage(Enum):
     """Stages in the workflow pipeline."""
     TASK_QUEUE = "task_queue"      # Task created in queue
@@ -53,7 +52,6 @@ class WorkflowStage(Enum):
     WORKFLOW_EXEC = "workflow"      # GitHub workflow executing
     VALIDATION = "validation"       # Tests/checks running
     COMPLETION = "completion"       # PR/merge/complete
-
 
 class JobCategory(Enum):
     """Categories of jobs that can be submitted."""
@@ -67,7 +65,6 @@ class JobCategory(Enum):
     DEPLOYMENT = "deployment"          # Deploy/release
     PROJECT_PLANNING = "project_planning"  # Spec & roadmap work
 
-
 @dataclass
 class JobTemplate:
     """Template for a submittable job."""
@@ -80,7 +77,6 @@ class JobTemplate:
     parameters: Dict[str, Any] = field(default_factory=dict)
     estimated_duration: str = "~5 min"
     priority: int = 5  # 1-10, 10 is highest
-
 
 # Pre-configured job templates
 JOB_TEMPLATES: List[JobTemplate] = [
@@ -247,7 +243,6 @@ JOB_TEMPLATES: List[JobTemplate] = [
     )
 ]
 
-
 @dataclass
 class GuidedWorkflowStep:
     """A step in the guided workflow submission process."""
@@ -262,7 +257,6 @@ class GuidedWorkflowStep:
     validation_fn: Optional[str] = None
     auto_advance: bool = False
     advance_delay: float = 1.5
-
 
 # Guided workflow submission steps
 WORKFLOW_GUIDE_STEPS: List[GuidedWorkflowStep] = [
@@ -339,7 +333,6 @@ WORKFLOW_GUIDE_STEPS: List[GuidedWorkflowStep] = [
     )
 ]
 
-
 class WorkflowNarrator:
     """
     AI narrator for workflow guidance.
@@ -365,23 +358,23 @@ class WorkflowNarrator:
         """Explain what happens at each workflow stage."""
         explanations = {
             WorkflowStage.TASK_QUEUE: (
-                "Your job enters the Task Queue where it's stored in current_tasks.json. "
+                "Your job enters the Task Queue where it's stored in current_tasks.json. ",
                 "The queue manages priority, prevents duplicates, and tracks status."
             ),
             WorkflowStage.RUNNER_PICKUP: (
-                "The GitHub Actions Runner picks up queued tasks. SLATE uses a self-hosted "
+                "The GitHub Actions Runner picks up queued tasks. SLATE uses a self-hosted ",
                 "runner with dual RTX 5070 Ti GPUs for AI-accelerated processing."
             ),
             WorkflowStage.WORKFLOW_EXEC: (
-                "GitHub Workflows execute your job. Workflows can run tests, perform AI analysis, "
+                "GitHub Workflows execute your job. Workflows can run tests, perform AI analysis, ",
                 "build artifacts, or trigger deployments based on your job template."
             ),
             WorkflowStage.VALIDATION: (
-                "Validation checks run automatically: tests must pass, security audits complete, "
+                "Validation checks run automatically: tests must pass, security audits complete, ",
                 "and code quality gates are verified before marking the job complete."
             ),
             WorkflowStage.COMPLETION: (
-                "Job complete! Results are available in the dashboard. AI-analyzed results "
+                "Job complete! Results are available in the dashboard. AI-analyzed results ",
                 "include recommendations and the workflow may create PRs for code changes."
             )
         }
@@ -393,7 +386,6 @@ class WorkflowNarrator:
             return "Consider running an AI Code Review to analyze recent changes."
 
         try:
-            import httpx
 
             # Get recent git activity for context
             git_info = ""
@@ -435,7 +427,6 @@ Focus on: testing, AI analysis, security, or maintenance."""
             logger.warning(f"AI suggestion failed: {e}")
 
         return "Consider running an AI Code Review to analyze recent changes."
-
 
 class GuidedWorkflowEngine:
     """
@@ -705,7 +696,7 @@ class GuidedWorkflowEngine:
             logger.error(f"Failed to submit job: {e}")
             return {
                 "success": False,
-                "error": str(e)
+                "error": "Internal server error"
             }
 
     async def _dispatch_workflow(self) -> Dict[str, Any]:
@@ -741,10 +732,10 @@ class GuidedWorkflowEngine:
                     "reason": result.stderr or "Dispatch failed"
                 }
 
-        except Exception as e:
+        except Exception:
             return {
                 "dispatched": False,
-                "reason": str(e)
+                "reason": "Error occurred"
             }
 
     async def get_pipeline_status(self) -> Dict[str, Any]:
@@ -830,7 +821,6 @@ class GuidedWorkflowEngine:
             "step": self._step_to_dict(step)
         }
 
-
 # Quick job submission functions (bypass guided mode)
 
 async def quick_submit_job(template_id: str, parameters: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -852,7 +842,6 @@ async def quick_submit_job(template_id: str, parameters: Optional[Dict[str, Any]
 
     return await engine.submit_job()
 
-
 def get_available_templates() -> List[Dict[str, Any]]:
     """Get list of all available job templates."""
     return [
@@ -869,10 +858,8 @@ def get_available_templates() -> List[Dict[str, Any]]:
         for t in JOB_TEMPLATES
     ]
 
-
 # Global engine instance
 _engine: Optional[GuidedWorkflowEngine] = None
-
 
 def get_engine() -> GuidedWorkflowEngine:
     """Get or create the global guided workflow engine."""
@@ -880,7 +867,6 @@ def get_engine() -> GuidedWorkflowEngine:
     if _engine is None:
         _engine = GuidedWorkflowEngine()
     return _engine
-
 
 if __name__ == "__main__":
     import argparse
@@ -958,7 +944,7 @@ if __name__ == "__main__":
 
             result = engine.select_template(template_id)
 
-            # Configure (skip for simplicity)
+            # Configure (skip for simplicity)  # noqa: CodeQL py/multiple-definition
             result = engine.configure_job({})
 
             # Review

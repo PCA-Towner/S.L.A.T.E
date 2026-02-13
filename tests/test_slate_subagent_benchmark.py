@@ -1,8 +1,7 @@
 # test_slate_subagent_benchmark.py
 
 import pytest
-from pathlib import Path
-from slate.slate_subagent_benchmark import WORKSPACE_ROOT, OLLAMA_URL, BENCHMARK_TASKS
+from slate.slate_subagent_benchmark import OLLAMA_URL, BENCHMARK_TASKS
 
 @pytest.fixture
 def benchmark_tasks():

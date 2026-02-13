@@ -4,7 +4,6 @@
 from pathlib import Path
 from slate.slate_spec_kit import SpecParser, SpecSection, ParsedSpec
 
-
 SAMPLE_SPEC_CONTENT = """# Sample Specification
 
 **Status**: draft
@@ -24,7 +23,6 @@ These are the design principles.
 Here are the implementation details.
 """
 
-
 def test_parse_metadata():
     """Test parsing metadata from spec header."""
     parser = SpecParser()
@@ -32,7 +30,6 @@ def test_parse_metadata():
     assert metadata["status"] == "draft"
     assert metadata["created"] == "2026-01-01"
     assert metadata["author"] == "John Doe"
-
 
 def test_parse_sections():
     """Test parsing sections from spec content."""
@@ -43,7 +40,6 @@ def test_parse_sections():
     assert sections[0].title == "Introduction"
     assert sections[1].title == "Design Principles"
     assert sections[2].title == "Implementation Details"
-
 
 def test_get_all_sections_flat():
     """Test getting all sections flattened."""

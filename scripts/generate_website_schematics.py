@@ -15,10 +15,9 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 from slate.schematic_sdk.engine import SchematicEngine
 from slate.schematic_sdk.components import (
     SchematicConfig, ServiceNode, DatabaseNode, GPUNode, AINode,
-    APINode, QueueNode, ExternalNode, FlowConnector, DashedConnector,
+    QueueNode, ExternalNode, FlowConnector, DashedConnector,
     ComponentStatus, Annotation
 )
-
 
 def generate_complete_architecture() -> str:
     """Generate the complete SLATE system architecture schematic."""
@@ -133,7 +132,6 @@ def generate_complete_architecture() -> str:
 
     return engine.render_svg()
 
-
 def generate_code_module_map() -> str:
     """Generate a map of the slate/ code modules."""
     config = SchematicConfig(
@@ -236,7 +234,6 @@ def generate_code_module_map() -> str:
 
     return engine.render_svg()
 
-
 def generate_ai_pipeline() -> str:
     """Generate the AI inference pipeline schematic."""
     config = SchematicConfig(
@@ -297,7 +294,6 @@ def generate_ai_pipeline() -> str:
     engine.add_connector(FlowConnector(id="a7", from_node="foundry", to_node="gpu"))
 
     return engine.render_svg()
-
 
 def generate_github_integration() -> str:
     """Generate the GitHub integration schematic."""
@@ -370,7 +366,6 @@ def generate_github_integration() -> str:
     engine.add_connector(DashedConnector(id="g10", from_node="output", to_node="projects"))
 
     return engine.render_svg()
-
 
 def generate_multi_runner_system() -> str:
     """Generate the multi-runner system schematic."""
@@ -446,7 +441,6 @@ def generate_multi_runner_system() -> str:
 
     return engine.render_svg()
 
-
 def main():
     """Generate all schematics and save to docs/assets/."""
     output_dir = WORKSPACE_ROOT / "docs" / "assets" / "schematics"
@@ -482,7 +476,6 @@ def main():
     print(f"\nGenerated {len(schematics)} schematics to:")
     print(f"  - {output_dir}")
     print(f"  - {pages_assets}")
-
 
 if __name__ == "__main__":
     main()

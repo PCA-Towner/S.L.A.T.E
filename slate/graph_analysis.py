@@ -176,8 +176,8 @@ def detect_cliques(em, adj):
     print(f"\n  Found {len(cliques)} cliques (size >= 3)")
     for i, clique in enumerate(cliques[:10]):
         members = sorted(clique)
-        names = [em[eid]["name"] for eid in members if eid in em]
-        types = [em[eid]["type"] for eid in members if eid in em]
+        [em[eid]["name"] for eid in members if eid in em]
+        [em[eid]["type"] for eid in members if eid in em]
         print(f"\n  Clique {i+1} (size {len(clique)}):")
         for eid in members:
             if eid in em:

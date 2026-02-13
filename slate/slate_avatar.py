@@ -142,7 +142,7 @@ def calculate_avatar_level(tech_tree: dict) -> int:
     phase2_pct = phase2_complete / phase2_total
 
     phase3_nodes = [n for n in nodes if n.get("phase") == 3]
-    phase3_complete = sum(1 for n in phase3_nodes if n.get("status") == "complete")
+    sum(1 for n in phase3_nodes if n.get("status") == "complete")
 
     all_complete = all(n.get("status") == "complete" for n in nodes)
 

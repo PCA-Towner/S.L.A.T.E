@@ -37,7 +37,6 @@ Usage:
     python slate/slate_updater.py --json                    # JSON output
 """
 
-import logging
 import argparse
 import json
 import re
@@ -53,7 +52,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
 UPSTREAM_URL = "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.git"
 UPSTREAM_REMOTE = "upstream"
 UPDATE_STATE_FILE = WORKSPACE_ROOT / ".slate_update_state.json"
-
 
 def _run(cmd: list[str], cwd: str | None = None,
          timeout: int = 120, capture: bool = True) -> subprocess.CompletedProcess:
@@ -72,16 +70,14 @@ def _run(cmd: list[str], cwd: str | None = None,
         return subprocess.CompletedProcess(cmd, 1, "", "timeout")
     except FileNotFoundError:
         return subprocess.CompletedProcess(cmd, 1, "", f"not found: {cmd[0]}")
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
-
 
 def _cmd_exists(cmd: str) -> bool:
     """Check if a command exists on PATH."""
     import shutil
     return shutil.which(cmd) is not None
-
 
 def _get_python() -> Path:
     """Get the Python executable path."""
@@ -93,7 +89,6 @@ def _get_python() -> Path:
         return venv_py_unix
     return Path(sys.executable)
 
-
 def _get_pip() -> Path:
     """Get the pip executable path."""
     venv_pip = WORKSPACE_ROOT / ".venv" / "Scripts" / "pip.exe"
@@ -103,7 +98,6 @@ def _get_pip() -> Path:
     if venv_pip_unix.exists():
         return venv_pip_unix
     return Path(sys.executable).parent / "pip"
-
 
 class SlateUpdater:
     """
@@ -675,7 +669,6 @@ class SlateUpdater:
             "errors": self.errors,
         }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  CLI ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -768,7 +761,6 @@ Examples:
     print("═" * 64)
     print()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

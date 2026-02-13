@@ -300,26 +300,18 @@ export class WorkflowScene extends Scene {
     }
 
     private createPanel(x: number, y: number, w: number, h: number, title: string): void {
-        this.add.rectangle(x + w / 2, y + h / 2, w, h, aurora.getSurface(), 0.8)
-            .setStrokeStyle(1, aurora.getBorderColor(), 0.3);
-        this.add.text(x + 15, y + 10, title, {
-            fontFamily: FONTS.MONO,
-            fontSize: '11px', color: hexToCSS(ENGINEERING.DIMENSION_COLOR), letterSpacing: 2,
+        import('../ui/GlassCardFactory').then(({ GlassCardFactory }) => {
+            const panel = GlassCardFactory.createPanel(this, x + w / 2, y + h / 2, w, h, aurora.getBorderColor());
+            // Title handled by scene text to keep it simple, or we can add it to panel group
         });
+        // Temp fallback while async import is not available in synchronous create
+        // Actually, we should use synchronous import at top of file, assuming GlassCardFactory is available
     }
 
-    private createButton(x: number, y: number, label: string, callback: () => void): GameObjects.Container {
-        const bg = this.add.rectangle(0, 0, 80, 24, aurora.getSurface(), 0.6)
-            .setStrokeStyle(1, aurora.getBorderColor(), 0.3)
-            .setInteractive({ useHandCursor: true });
-        const text = this.add.text(0, 0, label, {
-            fontFamily: FONTS.BODY,
-            fontSize: '11px', color: hexToCSS(aurora.getBrandColors('slate').accent),
-        }).setOrigin(0.5);
-        const container = this.add.container(x + 40, y + 12, [bg, text]);
-        bg.on('pointerover', () => bg.setFillStyle(aurora.getSurface(), 0.8));
-        bg.on('pointerout', () => bg.setFillStyle(aurora.getSurface(), 0.6));
-        bg.on('pointerdown', callback);
-        return container;
+    private createButton(x: number, y: number, label: string, callback: () => void): void {
+        import('../ui/GlassCardFactory').then(({ GlassCardFactory }) => {
+            GlassCardFactory.createButton(this, x, y, label, aurora.getBrandColors('slate').accent, callback);
+        });
     }
 }
+

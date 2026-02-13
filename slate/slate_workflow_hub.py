@@ -274,7 +274,9 @@ class OllamaClient:
                 print(f"  Retrying with fallback model {fallback}...")
                 return self._do_generate(fallback, prompt, max_tokens, temperature, timeout=300)
             except Exception as e2:
-                return {"error": f"Primary: {e}, Fallback: {e2}", "response": "", "model": model}
+                logger.exception("Error: %s", e2)
+
+                return {"error": "Internal server error", "response": "", "model": model}
         
         # Try any available model
         for m in self.models:
@@ -818,10 +820,9 @@ class PlanningAutomation:
                 logging.debug("Suppressed exception", exc_info=True)
         # Read tech tree if available
         tech_tree_file = WORKSPACE / "tech_tree.json"
-        tech_tree = {}
         if tech_tree_file.exists():
             try:
-                tech_tree = json.loads(tech_tree_file.read_text(encoding="utf-8"))
+                json.loads(tech_tree_file.read_text(encoding="utf-8"))
             except Exception:
                 logging.debug("Suppressed exception", exc_info=True)
         # Scan for TODOs in codebase
@@ -1025,8 +1026,10 @@ class WorkflowHub:
                 )
                 self.results["wiki_sync"] = True
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 self.results["wiki_sync"] = False
-                self.results["error"] = str(e)
+                self.results["error"] = "Internal server error"
         
         elif mode == "changelog":
             self.results["changelog"] = bool(self.planning.generate_changelog())

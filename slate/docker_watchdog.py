@@ -19,7 +19,6 @@ import json
 import logging
 import os
 import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -372,7 +371,7 @@ def watchdog_loop(interval: int = HEARTBEAT_INTERVAL):
 
         except Exception as e:
             logger.exception("Watchdog error: %s", e)
-            _write_heartbeat("error", {"error": str(e)})
+            _write_heartbeat("error", {"error": "Internal server error"})
 
         time.sleep(interval)
 

@@ -126,7 +126,6 @@ def benchmark_gpu_inference() -> BenchmarkResult:
     Modified: 2026-02-12T05:23:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama CLI with vLLM API
     AI contributors: Add date/time + marker when modifying this function.
     """
-    import json
     import urllib.request
 
     vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
@@ -567,7 +566,6 @@ def benchmark_network_latency() -> BenchmarkResult:
         name="Network Latency"
     )
     try:
-        import urllib.request
 
         endpoints = [
             ("GitHub API", "https://api.github.com"),
@@ -820,7 +818,6 @@ def generate_profile_card(results: List[BenchmarkResult]) -> ProfileCard:
 def _get_ram_gb() -> float:
     """Get total system RAM in GB."""
     try:
-        import platform
         if platform.system() == "Windows":
             # Use PowerShell (wmic is deprecated)
             r = subprocess.run(
@@ -968,7 +965,7 @@ def recommend_thermal_policy(results: List[BenchmarkResult]) -> ThermalConfig:
     thermal = next((r for r in results if r.category == BenchmarkCategory.GPU_THERMAL.value), None)
 
     if thermal and thermal.available:
-        peak = thermal.details.get("peak_temp_c", 75)
+        thermal.details.get("peak_temp_c", 75)
         headroom = thermal.details.get("thermal_headroom_c", 15)
 
         if headroom >= 25:

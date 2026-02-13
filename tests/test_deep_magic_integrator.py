@@ -14,11 +14,8 @@ Covers:
   - CLI entry point
 """
 
-import sys
 import textwrap
 from pathlib import Path
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -33,18 +30,15 @@ from slate.deep_magic_integrator import (
     DeepMagicIntegrator,
 )
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # FIXTURES
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 @pytest.fixture
 def dmi():
     """Fresh DMI instance with default config."""
     config = DMIConfig(dry_run=True)
     return DeepMagicIntegrator(config)
-
 
 @pytest.fixture
 def dmi_strict():
@@ -56,11 +50,9 @@ def dmi_strict():
     )
     return DeepMagicIntegrator(config)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLASSIFICATION: EMPIRICAL MAGIC
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestEmpiricalClassification:
     """Test classification of Empirical Magic (empirical/unexplained) code."""
@@ -136,11 +128,9 @@ class TestEmpiricalClassification:
         result = dmi.classify_magic_type(code)
         assert result.type == "empirical_magic"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLASSIFICATION: DEEP MAGIC
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestDeepMagicClassification:
     """Test classification of Deep Magic (theoretical/mathematical) code."""
@@ -224,11 +214,9 @@ class TestDeepMagicClassification:
         result = dmi.classify_magic_type(code)
         assert result.type == "deep_magic"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLASSIFICATION: HEAVY WIZARDRY
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestHeavyWizardryClassification:
     """Test classification of Heavy Wizardry (platform/hardware-specific) code."""
@@ -280,7 +268,6 @@ class TestHeavyWizardryClassification:
     def test_windows_seh(self, dmi):
         """Windows SEH/VEH — Heavy Wizardry."""
         code = textwrap.dedent("""\
-            import ctypes
             from ctypes import wintypes
 
             def setup_exception_handler():
@@ -293,11 +280,9 @@ class TestHeavyWizardryClassification:
         result = dmi.classify_magic_type(code)
         assert result.type == "heavy_wizardry"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLASSIFICATION: MUNDANE
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestMundaneClassification:
     """Test that ordinary code is correctly classified as mundane."""
@@ -322,7 +307,7 @@ class TestMundaneClassification:
                     self.email = email
 
                 def greet(self):
-                    return f"Hello, {self.name}!"
+                    return f"Hello, {self.name}!",
         """)
         result = dmi.classify_magic_type(code)
         assert result.type == "mundane"
@@ -342,11 +327,9 @@ class TestMundaneClassification:
         # FastAPI import can trigger import pattern heuristics
         assert result.type in ("mundane", "deep_magic")
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # RISK ASSESSMENT
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestRiskAssessment:
     """Test risk scoring across magic tiers."""
@@ -369,7 +352,6 @@ class TestRiskAssessment:
     def test_deep_magic_modification_high_risk(self, dmi):
         """Modifying Deep Magic should be high risk."""
         code = textwrap.dedent("""\
-            import cmath
             # Deep magic: FFT butterfly
             def fft(x):
                 N = len(x)
@@ -409,11 +391,9 @@ class TestRiskAssessment:
         risk = dmi.assess_risk(code, is_modification=True)
         assert len(risk.mitigations) > 0
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # ARCHITECTURE VALIDATION
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestArchitectureValidation:
     """Test architecture constraint enforcement."""
@@ -421,7 +401,6 @@ class TestArchitectureValidation:
     def test_deep_magic_preserved(self, dmi):
         """Replacing Deep Magic with mundane should violate."""
         original = textwrap.dedent("""\
-            import cmath
             # Deep magic: FFT butterfly
             def fft(x):
                 N = len(x)
@@ -447,11 +426,9 @@ class TestArchitectureValidation:
         result = dmi.validate_architecture("utils.py", replacement, original)
         assert result["valid"] is True
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # MERGE STRATEGY
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestMergeStrategy:
     """Test tier-specific merge strategies."""
@@ -459,7 +436,6 @@ class TestMergeStrategy:
     def test_deep_magic_preserve_strategy(self, dmi):
         """Deep Magic should use 'preserve' strategy."""
         original = textwrap.dedent("""\
-            import cmath
             # Deep magic: FFT
             def fft(x):
                 N = len(x)
@@ -485,7 +461,6 @@ class TestMergeStrategy:
     def test_heavy_wizardry_guard_strategy(self, dmi):
         """Heavy Wizardry should use 'guard' strategy."""
         original = textwrap.dedent("""\
-            import ctypes
             # Heavy wizardry: platform specific
             ctypes.windll.kernel32
         """)
@@ -501,11 +476,9 @@ class TestMergeStrategy:
         assert strategy.action == "standard"
         assert strategy.magic_type == "mundane"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # TEST SYNTHESIS
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestTestSynthesis:
     """Test magic-aware test generation."""
@@ -513,7 +486,6 @@ class TestTestSynthesis:
     def test_deep_magic_verification_strategy(self, dmi):
         """Deep Magic should recommend verification-based tests."""
         code = textwrap.dedent("""\
-            import cmath
             # Deep magic: FFT
             def fft(x):
                 T = [cmath.exp(-2j * cmath.pi * k / len(x)) for k in range(len(x))]
@@ -543,11 +515,9 @@ class TestTestSynthesis:
         result = dmi.synthesize_tests("x = 1 + 2")
         assert result["strategy"] == "standard"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # FULL INTEGRATION PIPELINE
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestIntegrationPipeline:
     """Test the full integrate() pipeline."""
@@ -567,7 +537,6 @@ class TestIntegrationPipeline:
     def test_deep_magic_violation_blocks(self, dmi):
         """Replacing Deep Magic with mundane should block."""
         original = textwrap.dedent("""\
-            import cmath
             # Deep magic: FFT butterfly
             def fft(x):
                 N = len(x)
@@ -596,11 +565,9 @@ class TestIntegrationPipeline:
         if result.trace_file:
             assert Path(result.trace_file).suffix == ".json"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # MCP TOOL INTERFACE
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestMCPInterface:
     """Test the MCP/JSON tool interface."""
@@ -650,11 +617,9 @@ class TestMCPInterface:
         })
         assert "strategy" in result
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CONFIG & PATTERNS
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestConfigAndPatterns:
     """Test configuration and pattern modules."""
@@ -700,11 +665,9 @@ class TestConfigAndPatterns:
         for key, pattern in COMMENT_PATTERNS.items():
             assert hasattr(pattern, "search")
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # EDGE CASES
 # ═══════════════════════════════════════════════════════════════════════════════
-
 
 class TestEdgeCases:
     """Edge cases and boundary conditions."""
@@ -757,7 +720,6 @@ class TestEdgeCases:
         risk = dmi.assess_risk("x = 1", is_modification=False)
         assert risk.overall_score <= 15
         assert risk.blocked is False
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])

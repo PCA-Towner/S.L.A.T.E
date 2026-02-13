@@ -236,7 +236,6 @@ def cmd_validate(args) -> int:
 
     try:
         if input_path.suffix in (".yaml", ".yml"):
-            import yaml
             data = yaml.safe_load(content)
         else:
             data = json.loads(content)

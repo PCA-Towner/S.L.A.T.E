@@ -88,7 +88,6 @@ def _check_ollama_available() -> bool:
 
 def _get_available_models() -> list[str]:
     """Get list of models available in Ollama."""
-    import urllib.request
     try:
         req = urllib.request.Request(f"{OLLAMA_ENDPOINT}/api/tags")
         resp = urllib.request.urlopen(req, timeout=5)
@@ -234,7 +233,6 @@ def _register_slate_plugins(kernel: Any) -> None:
         )
         def get_runtime_integrations(self) -> str:
             """Run slate_runtime.py --json and return results."""
-            import subprocess
             python = str(WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe")
             script = str(WORKSPACE_ROOT / "slate" / "slate_runtime.py")
             try:
@@ -253,7 +251,6 @@ def _register_slate_plugins(kernel: Any) -> None:
         )
         def get_workflow_status(self) -> str:
             """Run slate_workflow_manager.py --status."""
-            import subprocess
             python = str(WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe")
             script = str(WORKSPACE_ROOT / "slate" / "slate_workflow_manager.py")
             try:
@@ -272,7 +269,6 @@ def _register_slate_plugins(kernel: Any) -> None:
         )
         def get_gpu_status(self) -> str:
             """Run slate_gpu_manager.py --status."""
-            import subprocess
             python = str(WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe")
             script = str(WORKSPACE_ROOT / "slate" / "slate_gpu_manager.py")
             try:
@@ -296,8 +292,6 @@ def _register_slate_plugins(kernel: Any) -> None:
         def search_codebase(self, query: str, n_results: int = 5) -> str:
             """Search ChromaDB for relevant code."""
             try:
-                import chromadb
-                from chromadb.config import Settings as ChromaSettings
 
                 chroma_path = WORKSPACE_ROOT / "slate_memory" / "chromadb"
                 client = chromadb.PersistentClient(
@@ -399,8 +393,8 @@ async def invoke_sk(
         chat_history.add_system_message(system_prompt)
     else:
         chat_history.add_system_message(
-            "You are SLATE, a local-first AI assistant for the S.L.A.T.E. framework. "
-            "You have access to system status, GPU management, workflow tracking, and "
+            "You are SLATE, a local-first AI assistant for the S.L.A.T.E. framework. ",
+            "You have access to system status, GPU management, workflow tracking, and ",
             "code search plugins. Answer concisely and accurately. All operations are LOCAL ONLY."
         )
     chat_history.add_user_message(prompt)
@@ -426,7 +420,6 @@ async def invoke_sk(
             logger.warning(f"Function calling failed, falling back to direct: {e}")
 
     # Direct chat completion (no function calling)
-    from semantic_kernel.connectors.ai.open_ai import OpenAIChatPromptExecutionSettings
     settings = OpenAIChatPromptExecutionSettings(
         service_id=service_id,
         max_tokens=2048,
@@ -466,8 +459,6 @@ def get_sk_status() -> dict[str, Any]:
     # Modified: 2026-02-08T21:30:00Z | Author: COPILOT | Change: Catch BaseException to handle pyo3 Rust panics from ChromaDB PersistentClient
     chromadb_status = {"available": False, "collections": 0, "documents": 0}
     try:
-        import chromadb
-        from chromadb.config import Settings as ChromaSettings
         
         # Try HTTP client first (works in K8s and when chromadb server is running)
         chromadb_host = os.environ.get("CHROMADB_HOST", "")

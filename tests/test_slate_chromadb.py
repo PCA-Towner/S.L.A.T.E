@@ -6,7 +6,6 @@ collection management, text chunking, indexing, search, and status.
 """
 
 import logging
-import json
 from unittest.mock import patch
 
 import pytest
@@ -16,7 +15,6 @@ from slate.slate_chromadb import (
     WORKSPACE_ROOT,
     SlateChromaDB,
 )
-
 
 def _chromadb_client_healthy():
     """Check if local ChromaDB PersistentClient can be created without Rust panics."""
@@ -28,16 +26,13 @@ def _chromadb_client_healthy():
     except BaseException:
         return False
 
-
 _CHROMADB_OK = _chromadb_client_healthy()
 skip_chromadb_broken = pytest.mark.skipif(
     not _CHROMADB_OK,
     reason="ChromaDB local database unavailable or corrupted (Rust binding issue)"
 )
 
-
 # ── COLLECTIONS config ──────────────────────────────────────────────────
-
 
 class TestCollections:
     """Tests for collection configuration constants."""
@@ -57,9 +52,7 @@ class TestCollections:
         for name, config in COLLECTIONS.items():
             assert config["chunk_size"] > 0, f"{name} chunk_size must be positive"
 
-
 # ── SlateChromaDB init ─────────────────────────────────────────────────
-
 
 class TestSlateChromaDBInit:
     """Tests for SlateChromaDB initialization."""
@@ -76,9 +69,7 @@ class TestSlateChromaDBInit:
         db = SlateChromaDB()
         assert isinstance(db.state, dict)
 
-
 # ── _chunk_text ─────────────────────────────────────────────────────────
-
 
 class TestChunkText:
     """Tests for SlateChromaDB._chunk_text()."""
@@ -121,9 +112,7 @@ class TestChunkText:
             # Allow some overflow due to line-based splitting
             assert len(chunk) < 200
 
-
 # ── _file_hash ──────────────────────────────────────────────────────────
-
 
 class TestFileHash:
     """Tests for SlateChromaDB._file_hash()."""
@@ -152,9 +141,7 @@ class TestFileHash:
         db = SlateChromaDB()
         assert db._file_hash(f1) != db._file_hash(f2)
 
-
 # ── State management ───────────────────────────────────────────────────
-
 
 class TestStateManagement:
     """Tests for state save/load."""
@@ -177,9 +164,7 @@ class TestStateManagement:
         else:
             assert expected_keys.issubset(state.keys())
 
-
 # ── Collection management ──────────────────────────────────────────────
-
 
 @skip_chromadb_broken
 class TestCollectionManagement:
@@ -215,7 +200,6 @@ class TestCollectionManagement:
             logging.debug("Suppressed exception", exc_info=True)
 # ── get_status ──────────────────────────────────────────────────────────
 
-
 @skip_chromadb_broken
 class TestGetStatus:
     """Tests for SlateChromaDB.get_status()."""
@@ -239,9 +223,7 @@ class TestGetStatus:
             assert "total_documents" in status
             assert "embedding_model" in status
 
-
 # ── print_status ────────────────────────────────────────────────────────
-
 
 @skip_chromadb_broken
 class TestPrintStatus:
@@ -260,9 +242,7 @@ class TestPrintStatus:
         # Should have either "Active" or "ERROR"
         assert "Active" in captured.out or "ERROR" in captured.out
 
-
 # ── index_collection ───────────────────────────────────────────────────
-
 
 @skip_chromadb_broken
 class TestIndexCollection:
@@ -283,9 +263,7 @@ class TestIndexCollection:
         assert "files_indexed" in result
         assert "chunks_added" in result
 
-
 # ── CLI main ────────────────────────────────────────────────────────────
-
 
 @skip_chromadb_broken
 class TestMain:
@@ -300,7 +278,6 @@ class TestMain:
 
     @patch("sys.argv", ["slate_chromadb.py", "--json"])
     def test_json_flag(self, capsys):
-        from slate.slate_chromadb import main
         main()
         captured = capsys.readouterr()
         data = json.loads(captured.out)

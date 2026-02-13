@@ -174,7 +174,7 @@ def phase1_ollama_health() -> PhaseResult:
             {"model_count": len(models), "running_count": len(running_models),
              "models": models}
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("OllamaClient Health", False, dt, "Internal server error")
@@ -184,7 +184,6 @@ def phase2_single_gpu_inference() -> PhaseResult:
     """Phase 2: Measure inference latency on primary GPU."""
     t0 = time.perf_counter()
     try:
-        from slate_core.ollama_client import OllamaClient
         client = OllamaClient()
 
         # Fast model — short prompt
@@ -253,7 +252,7 @@ def phase2_single_gpu_inference() -> PhaseResult:
                 "gpu_snapshot": vram_after,
             }
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("Single-GPU Inference", False, dt, "Internal server error")
@@ -263,11 +262,10 @@ def phase3_dual_gpu_spread() -> PhaseResult:
     """Phase 3: Test both GPUs active simultaneously."""
     t0 = time.perf_counter()
     try:
-        from slate_core.ollama_client import OllamaClient
         import concurrent.futures
 
         client = OllamaClient()
-        vram_before = snapshot_gpu_vram()
+        snapshot_gpu_vram()
 
         # Fire two requests in parallel to load both GPUs
         def gen_fast():
@@ -333,7 +331,7 @@ def phase3_dual_gpu_spread() -> PhaseResult:
                 "vram_after": vram_after,
             }
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("Dual-GPU Spread", False, dt, "Internal server error")
@@ -343,7 +341,6 @@ def phase4_embedding_chromadb() -> PhaseResult:
     """Phase 4: Embed real SLATE files and do semantic search."""
     t0 = time.perf_counter()
     try:
-        from slate_core.ollama_client import OllamaClient
         client = OllamaClient()
 
         # Pick 10 real SLATE source files
@@ -390,7 +387,7 @@ def phase4_embedding_chromadb() -> PhaseResult:
                 "files": [e["file"] for e in embeddings],
             }
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("Embedding + ChromaDB", False, dt, "Internal server error")
@@ -431,7 +428,7 @@ def phase5_prompt_compression() -> PhaseResult:
                 "strategy": result.strategy if hasattr(result, "strategy") else "auto",
             }
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("Prompt Compression", False, dt, "Internal server error")
@@ -484,7 +481,7 @@ def phase6_deep_magic() -> PhaseResult:
                 "results": classifications,
             }
         )
-    except Exception as e:
+    except Exception:
         dt = (time.perf_counter() - t0) * 1000
         logger.exception("Unhandled error")
         return PhaseResult("Deep Magic Classification", False, dt, "Internal server error")
@@ -529,7 +526,6 @@ def run_benchmark(only_phase: Optional[int] = None, json_output: bool = False) -
 
     # Pre-benchmark Ollama check for model count
     try:
-        from slate_core.ollama_client import OllamaClient
         client = OllamaClient()
         all_models = client.list_models()
         running = client.running_models()

@@ -31,7 +31,6 @@ Bot Mode (future):
 """
 # Modified: 2026-02-09T22:00:00Z | Author: Claude Opus 4.6 | Change: Create Discord integration module
 
-import logging
 import json
 import os
 import time
@@ -59,7 +58,6 @@ EMBED_COLORS = {
 # Rate limiting
 _last_send: dict[str, float] = {}
 RATE_LIMIT_SECONDS = 5  # Min seconds between messages per channel
-
 
 # ── Data Classes ───────────────────────────────────────────────────────
 
@@ -100,7 +98,6 @@ class DiscordEmbed:
         """Add a field to the embed."""
         self.fields.append({"name": name, "value": value, "inline": inline})
 
-
 @dataclass
 class DiscordConfig:
     """Discord webhook configuration."""
@@ -123,7 +120,6 @@ class DiscordConfig:
             "notification_channels": self.notification_channels,
         }
 
-
 @dataclass
 class SendResult:
     """Result of a webhook send operation."""
@@ -132,7 +128,6 @@ class SendResult:
     status_code: int = 0
     error: str = ""
     rate_limited: bool = False
-
 
 # ── Discord Client ─────────────────────────────────────────────────────
 
@@ -242,7 +237,7 @@ class SlateDiscord:
         except urllib.error.HTTPError as e:
             logger.exception("Unhandled error")
             return SendResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return SendResult(success=False, channel=channel, error="Internal server error")
 
@@ -355,11 +350,9 @@ class SlateDiscord:
         print("============================================================")
         print()
 
-
 # ── Module-Level Helpers ───────────────────────────────────────────────
 
 _discord: Optional[SlateDiscord] = None
-
 
 def get_discord() -> SlateDiscord:
     """Get or create the Discord singleton."""
@@ -367,7 +360,6 @@ def get_discord() -> SlateDiscord:
     if _discord is None:
         _discord = SlateDiscord()
     return _discord
-
 
 # ── CLI ────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,7 @@
 // Modified: 2026-02-11T20:20:00-05:00 | Author: Gemini (Antigravity) | Change: Create FeaturesScene — animated feature showcase
 // Modified: 2026-02-11T23:25:00-05:00 | Author: Gemini (Antigravity) | Change: Aurora rebrand — fonts, colors, engineering labels
 // Modified: 2026-02-12T03:35:00-05:00 | Author: Gemini (Antigravity) | Change: Add parallax movement, lock theme consistency
+// Modified: 2026-02-13T05:00:00Z | Author: Gemini (Antigravity) | Change: Add data flow particles to Orchestrator diagram
 // NOTE: All AIs modifying this file must add a dated comment.
 // ─── FeaturesScene ─────────────────────────────────────────────────────────
 // Spec 032 Section 2: "WHAT IT DOES" — 5 feature glass cards with animation
@@ -16,6 +17,8 @@ import { ParallaxManager } from '../systems/ParallaxManager';
 export class FeaturesScene extends Scene {
     private elapsed = 0;
     private parallax!: ParallaxManager;
+    private flowParticles: Array<{ x: number; y: number; targetX: number; targetY: number; progress: number; speed: number; color: number }> = [];
+    private particleGraphics: Phaser.GameObjects.Graphics | null = null;
 
     constructor() {
         super('FeaturesScene');
@@ -28,6 +31,7 @@ export class FeaturesScene extends Scene {
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
         AuroraSliderBridge.wire(this, 'restart');
         this.parallax = new ParallaxManager(this);
+        this.flowParticles = [];
 
         // ── Section header ─────────────────────────────────────
         const headerLine = this.add.graphics();
@@ -103,10 +107,48 @@ export class FeaturesScene extends Scene {
         this.tweens.add({ targets: heading, alpha: 1, duration: MOTION.DURATION.REVEAL, delay: 400 });
         this.tweens.add({ targets: orchLabel, alpha: 0.5, duration: MOTION.DURATION.SLOW, delay: 1200 });
         this.tweens.add({ targets: tagline, alpha: 0.7, duration: MOTION.DURATION.SLOW, delay: 1600 });
+
+        // ─── Data Flow Particles ───────────────────────────────
+        this.particleGraphics = this.add.graphics();
+        // Initialize particles moving along the lineY
+        // Left side range: from (cx - sdkCardWidth - 12) to (cx + sdkCardWidth + 12)
+        const minX = cx - sdkCardWidth - 12;
+        const maxX = cx + sdkCardWidth + 12;
+
+        for (let i = 0; i < 8; i++) {
+            this.flowParticles.push({
+                x: minX,
+                y: lineY,
+                targetX: maxX,
+                targetY: lineY,
+                progress: i / 8,
+                speed: 0.2 + Math.random() * 0.1,
+                color: aurora.getBrandColors('slate').primary
+            });
+        }
     }
 
     update(_time: number, delta: number): void {
         this.elapsed += delta / 1000;
         this.parallax.update();
+
+        // Animate flow particles
+        if (this.particleGraphics) {
+            this.particleGraphics.clear();
+            const minX = this.flowParticles.length > 0 ? this.flowParticles[0].x : 0; // simplified, we know start/end based on create
+            // Actually let's just use the progress logic
+
+            for (const p of this.flowParticles) {
+                p.progress += p.speed * (delta / 1000);
+                if (p.progress > 1) p.progress = 0;
+
+                // Ping-pong or linear? Linear left-to-right
+                const currentX = p.x + (p.targetX - p.x) * p.progress;
+                const alpha = Math.sin(p.progress * Math.PI) * 0.8;
+
+                this.particleGraphics.fillStyle(p.color, alpha);
+                this.particleGraphics.fillCircle(currentX, p.y, 3);
+            }
+        }
     }
 }

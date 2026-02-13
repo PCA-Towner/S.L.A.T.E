@@ -20,7 +20,6 @@ Usage:
         result = client.generate("Hello", model="slate-fast")
 """
 
-import logging
 import json
 import urllib.request
 from typing import Optional
@@ -124,7 +123,7 @@ class OllamaClient:
             payload["system"] = system
         try:
             return self._request("/api/generate", data=payload, timeout=timeout)
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"response": "", "error": "Internal server error"}
 
@@ -153,7 +152,7 @@ class OllamaClient:
                 },
                 timeout=timeout,
             )
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"message": {"content": ""}, "error": "Internal server error"}
 

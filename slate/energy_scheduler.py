@@ -64,13 +64,11 @@ class RateTier(Enum):
     OFF_PEAK = "off_peak"
     PEAK = "peak"
 
-
 class OperationWeight(Enum):
     """Operation weight classification."""
     HEAVY = "heavy"
     NORMAL = "normal"
     LIGHT = "light"
-
 
 @dataclass
 class ScheduleDecision:
@@ -85,7 +83,6 @@ class ScheduleDecision:
     cost_estimate_usd: float = 0.0        # Estimated cost for this operation
     savings_if_deferred: float = 0.0      # USD saved by deferring
 
-
 @dataclass
 class MonthlyCostEstimate:
     """Monthly cost projection."""
@@ -99,7 +96,6 @@ class MonthlyCostEstimate:
     days_in_period: int = 0
     days_elapsed: int = 0
 
-
 @dataclass
 class QueuedOperation:
     """An operation queued for a future rate window."""
@@ -111,14 +107,12 @@ class QueuedOperation:
     context: str = ""
     callback: str = ""                    # Module.function to call
 
-
 @dataclass
 class RateSchedule:
     """A provider's rate schedule."""
     provider_name: str
     plan_name: str
     rates: Dict[str, Dict[str, Any]]     # tier -> {hours: [...], cost_per_kwh: float}
-
 
 # ──────────────────────────────────────────────────────────
 # Operation Classification
@@ -140,7 +134,6 @@ LIGHT_KEYWORDS = [
     "sync", "status", "check", "notification", "doc", "log",
     "git", "health", "ping", "webhook",
 ]
-
 
 def classify_operation(operation: str) -> OperationWeight:
     """
@@ -164,7 +157,6 @@ def classify_operation(operation: str) -> OperationWeight:
             return OperationWeight.NORMAL
 
     return OperationWeight.NORMAL
-
 
 # ──────────────────────────────────────────────────────────
 # Energy Provider Database
@@ -344,7 +336,6 @@ class EnergyProviderDatabase:
              "plans": list(data.get("plans", {}).keys())}
             for name, data in cls.PROVIDERS.items()
         ]
-
 
 # ──────────────────────────────────────────────────────────
 # Energy Scheduler
@@ -638,7 +629,6 @@ class EnergyScheduler:
             "savings_this_month": estimate.savings_usd,
         }
 
-
 # ──────────────────────────────────────────────────────────
 # CLI
 # ──────────────────────────────────────────────────────────
@@ -752,7 +742,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

@@ -9,9 +9,7 @@ Can be run from any location - automatically detects plugin root.
 
 import json
 import os
-import sys
 from pathlib import Path
-
 
 def find_plugin_root() -> Path:
     """Find the plugin root directory."""
@@ -21,7 +19,6 @@ def find_plugin_root() -> Path:
 
     # Detect from this file's location
     return Path(__file__).resolve().parent.parent
-
 
 def check_python() -> dict:
     """Check Python environment."""
@@ -48,7 +45,6 @@ def check_python() -> dict:
             result["details"].append("Running from virtual environment")
 
     return result
-
 
 def check_plugin_structure() -> dict:
     """Check plugin directory structure."""
@@ -86,7 +82,6 @@ def check_plugin_structure() -> dict:
 
     return result
 
-
 def check_commands() -> dict:
     """Check slash commands."""
     root = find_plugin_root()
@@ -117,7 +112,6 @@ def check_commands() -> dict:
 
     return result
 
-
 def check_skills() -> dict:
     """Check skills."""
     root = find_plugin_root()
@@ -144,7 +138,6 @@ def check_skills() -> dict:
         result["details"].append(f"  ... and {len(skills) - 5} more")
 
     return result
-
 
 def check_mcp_config() -> dict:
     """Check MCP configuration."""
@@ -185,7 +178,6 @@ def check_mcp_config() -> dict:
 
     return result
 
-
 def check_hooks() -> dict:
     """Check hooks configuration."""
     root = find_plugin_root()
@@ -219,7 +211,6 @@ def check_hooks() -> dict:
 
     return result
 
-
 def check_mcp_server() -> dict:
     """Check if MCP server can start."""
     root = find_plugin_root()
@@ -248,7 +239,6 @@ def check_mcp_server() -> dict:
         result["details"].append(f"Warning: {e}")
 
     return result
-
 
 def run_diagnostics():
     """Run all diagnostic checks."""
@@ -306,7 +296,6 @@ def run_diagnostics():
         return 1
 
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(run_diagnostics())

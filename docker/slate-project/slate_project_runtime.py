@@ -9,13 +9,11 @@ Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: Initial imple
 """
 
 import asyncio
-import os
 import signal
 from datetime import datetime
 from pathlib import Path
 
 import httpx
-
 
 class SlateProjectRuntime:
     """Runtime for SLATE-PROJECT containers."""
@@ -68,7 +66,7 @@ class SlateProjectRuntime:
                     else:
                         await self.handle_disconnect()
 
-            except Exception as e:
+            except Exception:
                 await self.handle_disconnect()
 
             await asyncio.sleep(5)
@@ -136,18 +134,15 @@ class SlateProjectRuntime:
             "timestamp": datetime.now().isoformat()
         }
 
-
 def health_check():
     """Health check for container."""
     # Simple check that runtime can be imported
     print("healthy")
     return True
 
-
 async def main():
     runtime = SlateProjectRuntime()
     await runtime.start()
-
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -181,7 +181,9 @@ class SlateModelTrainer:
                     capture_output=True, text=True,
                 )
             except Exception as e:
-                return {"success": False, "error": f"Failed to pull base: {e}"}
+                logger.exception("Error: %s", e)
+
+                return {"success": False, "error": "Internal server error"}
 
         self._log(f"Building {model_name} from {config['modelfile']}...")
         start = time.time()
@@ -301,10 +303,12 @@ class SlateModelTrainer:
                 return {"success": False, "error": error_msg[:200]}
 
         except (urllib.error.URLError, urllib.error.HTTPError) as e:
-            return {"success": False, "error": f"Ollama API error: {e}"}
+            logger.exception("Error: %s", e)
+
+            return {"success": False, "error": "Internal server error"}
         except TimeoutError:
             return {"success": False, "error": "Build timed out (600s)"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -398,7 +402,7 @@ class SlateModelTrainer:
                        f"keywords {keywords_found}/{total_keywords}")
             return test_result
 
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "model": model_name}
 
@@ -460,7 +464,9 @@ class SlateModelTrainer:
                         "elapsed_s": round(elapsed, 1),
                     }
                 except Exception as e:
-                    model_results[prompt_name] = {"error": str(e)[:80]}
+                    logger.exception("Error: %s", e)
+
+                    model_results[prompt_name] = {"error": "Internal server error"[:80]}
 
             results[model_name] = model_results
 

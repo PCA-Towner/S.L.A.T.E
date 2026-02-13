@@ -90,7 +90,7 @@ class GPUScheduler:
             result = subprocess.run(
                 [
                     "nvidia-smi",
-                    "--query-gpu=index,name,memory.total,memory.used,memory.free,"
+                    "--query-gpu=index,name,memory.total,memory.used,memory.free,",
                     "utilization.gpu,temperature.gpu,compute_cap",
                     "--format=csv,noheader,nounits"
                 ],

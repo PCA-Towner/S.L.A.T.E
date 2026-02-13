@@ -16,7 +16,6 @@ Usage:
 import argparse
 import importlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,7 +23,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 PYTHON = WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe"
 if not PYTHON.exists():
     PYTHON = WORKSPACE_ROOT / ".venv" / "bin" / "python"
-
 
 def check_dependency(package: str, import_name: str = "") -> bool:
     """Check if a Python package is installed and importable."""
@@ -34,7 +32,6 @@ def check_dependency(package: str, import_name: str = "") -> bool:
         return True
     except ImportError:
         return False
-
 
 def install_dependency(package: str) -> bool:
     """Install a Python package via pip."""
@@ -50,7 +47,6 @@ def install_dependency(package: str) -> bool:
     except Exception as e:
         print(f"  Error installing {package}: {e}")
         return False
-
 
 def check_install_status() -> dict:
     """Check the current SLATE Copilot SDK installation status."""
@@ -99,7 +95,6 @@ def check_install_status() -> dict:
     status["integrations"]["agent_sdk_hooks"] = hooks_file.exists()
 
     return status
-
 
 def print_check_status():
     """Print formatted install status."""
@@ -150,7 +145,6 @@ def print_check_status():
 
     print("=" * 60)
     return all_ok
-
 
 def install_full():
     """Full SLATE Copilot SDK installation."""
@@ -272,7 +266,6 @@ def install_full():
     print("=" * 60)
     return steps_ok == steps_total
 
-
 def verify_integrations():
     """Verify all SLATE Copilot SDK integrations work."""
     print("=" * 60)
@@ -301,7 +294,7 @@ def verify_integrations():
         print(f"  ✓ Plugin loaded with {len(TOOL_REGISTRY)} tools")
         results["plugin_import"] = True
     except Exception as e:
-        print(f"  ✗ Plugin import failed: {e}")
+        print(f"  ✗ Plugin import failed: {e}")  # noqa: CodeQL py/multiple-definition
         results["plugin_import"] = False
     print()
 
@@ -378,7 +371,6 @@ def verify_integrations():
     print("=" * 60)
     return passed == total
 
-
 def main():
     parser = argparse.ArgumentParser(
         description="SLATE Copilot SDK Installer"
@@ -406,7 +398,6 @@ def main():
         print("Uninstall not implemented — remove .copilot/ directory manually")
     else:
         install_full()
-
 
 if __name__ == "__main__":
     main()

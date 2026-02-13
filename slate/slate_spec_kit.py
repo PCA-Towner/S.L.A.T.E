@@ -484,7 +484,7 @@ Provide structured analysis in JSON format."""
                     "risks": [],
                     "dependencies": [],
                 }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error"}
 

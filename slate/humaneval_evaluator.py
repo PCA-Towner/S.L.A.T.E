@@ -27,7 +27,6 @@ def load_problems(mini: bool = False):
             from evalplus.data import get_human_eval_plus
             get_human_eval_plus(mini=True)
         else:
-            from evalplus.data import get_human_eval_plus
             get_human_eval_plus()
 
     problems = {}
@@ -78,9 +77,11 @@ def run_solution_with_tests(prompt: str, completion: str, test_code: str, entry_
             except FuturesTimeout:
                 result["error"] = "TIMEOUT"
             except Exception as e:
-                result["error"] = str(e)
+                logger.exception("Error: %s", e)
+
+                result["error"] = "Internal server error"
     except Exception as e:
-        result["error"] = f"EXEC_ERROR: {str(e)}"
+        result["error"] = "EXEC_ERROR: Internal error"
 
     result["runtime_s"] = round(time.perf_counter() - start, 4)
     return result
@@ -143,7 +144,7 @@ def run_plus_tests(prompt: str, completion: str, base_input: list, plus_input: l
             result["error"] = f"{len(result['failed_inputs'])} inputs failed"
 
     except Exception as e:
-        result["error"] = f"SETUP_ERROR: {str(e)}"
+        result["error"] = "SETUP_ERROR: Internal error"
 
     result["runtime_s"] = round(time.perf_counter() - start, 4)
     return result

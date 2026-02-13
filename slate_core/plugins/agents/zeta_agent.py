@@ -127,10 +127,12 @@ class ZetaAgent(AgentBase):
                         "error": result.stderr[:200],
                     })
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 results["benchmarks"].append({
                     "model": model,
                     "success": False,
-                    "error": str(e),
+                    "error": "Internal server error",
                 })
 
         # Save results
@@ -168,7 +170,7 @@ class ZetaAgent(AgentBase):
                     "data": data,
                 }
             return {"success": False, "error": result.stderr[:300]}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -207,7 +209,7 @@ class ZetaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "data": results,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -254,7 +256,7 @@ class ZetaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "data": results,
             }
-        except Exception as e:
+        except Exception:
             test_file.unlink(missing_ok=True)
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
@@ -273,7 +275,7 @@ class ZetaAgent(AgentBase):
                 "result": result.stdout[-2000:],
                 "agent": self.AGENT_ID,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

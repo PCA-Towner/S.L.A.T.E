@@ -17,7 +17,6 @@ Source of truth for colors: .slate_identity/design-tokens.json
 from dataclasses import dataclass
 from typing import Dict, Optional
 
-
 # Agentic subsystem SVG icons
 SUBSYSTEM_ICONS = {
     "autoresponder": "M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-3 12H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1zm0-3H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1zm0-3H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1z",
@@ -38,7 +37,6 @@ INTENT_COLORS = {
     "unknown": "#4D4845",            # Muted
 }
 
-
 @dataclass
 class AgenticBehaviorConfig:
     """Configuration for the agentic behavior widget."""
@@ -47,7 +45,6 @@ class AgenticBehaviorConfig:
     show_conversation_tracker: bool = True
     show_intent_distribution: bool = True
     poll_interval_ms: int = 30000
-
 
 class AgenticBehaviorWidget:
     """
@@ -593,9 +590,7 @@ if (document.readyState === "loading") {{
         html.append('</div>')
         return '\n'.join(html)
 
-
 # ── Factory Function ────────────────────────────────────────────────────────
-
 
 def generate_agentic_widget(
     autoresponder: Optional[Dict] = None,
@@ -608,9 +603,7 @@ def generate_agentic_widget(
     generator = AgenticBehaviorWidget(config)
     return generator.generate_html_component(autoresponder, showcase, conversation, intents)
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 if __name__ == "__main__":
     import argparse

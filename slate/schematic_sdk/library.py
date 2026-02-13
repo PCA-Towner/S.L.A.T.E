@@ -24,7 +24,6 @@ from .components import (
     Connection,
 )
 
-
 # ── Pre-built Node Definitions ───────────────────────────────────────────────
 
 def slate_dashboard(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNode:
@@ -37,7 +36,6 @@ def slate_dashboard(status: ComponentStatus = ComponentStatus.ACTIVE) -> Service
         layer=0,
     )
 
-
 def slate_ollama(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
     """Ollama AI inference backend."""
     return AINode(
@@ -47,7 +45,6 @@ def slate_ollama(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
         status=status,
         layer=2,
     )
-
 
 def slate_foundry(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
     """Foundry Local AI backend."""
@@ -59,7 +56,6 @@ def slate_foundry(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
         layer=2,
     )
 
-
 def slate_chromadb(status: ComponentStatus = ComponentStatus.ACTIVE) -> DatabaseNode:
     """ChromaDB vector store."""
     return DatabaseNode(
@@ -69,7 +65,6 @@ def slate_chromadb(status: ComponentStatus = ComponentStatus.ACTIVE) -> Database
         status=status,
         layer=2,
     )
-
 
 def slate_dual_gpu(status: ComponentStatus = ComponentStatus.ACTIVE) -> GPUNode:
     """Dual RTX 5070 Ti GPU cluster."""
@@ -81,7 +76,6 @@ def slate_dual_gpu(status: ComponentStatus = ComponentStatus.ACTIVE) -> GPUNode:
         layer=3,
     )
 
-
 def slate_gpu(index: int = 0, status: ComponentStatus = ComponentStatus.ACTIVE) -> GPUNode:
     """Single GPU node."""
     return GPUNode(
@@ -91,7 +85,6 @@ def slate_gpu(index: int = 0, status: ComponentStatus = ComponentStatus.ACTIVE) 
         status=status,
         layer=3,
     )
-
 
 def slate_runner(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNode:
     """GitHub Actions self-hosted runner."""
@@ -103,7 +96,6 @@ def slate_runner(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNod
         layer=1,
     )
 
-
 def slate_vscode(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNode:
     """VS Code @slate chat participant."""
     return ServiceNode(
@@ -113,7 +105,6 @@ def slate_vscode(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNod
         status=status,
         layer=0,
     )
-
 
 def slate_claude(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
     """Claude Code MCP integration."""
@@ -125,7 +116,6 @@ def slate_claude(status: ComponentStatus = ComponentStatus.ACTIVE) -> AINode:
         layer=0,
     )
 
-
 def slate_task_router(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNode:
     """SLATE task routing service."""
     return ServiceNode(
@@ -135,7 +125,6 @@ def slate_task_router(status: ComponentStatus = ComponentStatus.ACTIVE) -> Servi
         status=status,
         layer=1,
     )
-
 
 def slate_workflow_manager(status: ComponentStatus = ComponentStatus.ACTIVE) -> ServiceNode:
     """SLATE workflow management service."""
@@ -147,7 +136,6 @@ def slate_workflow_manager(status: ComponentStatus = ComponentStatus.ACTIVE) -> 
         layer=1,
     )
 
-
 def github_api(status: ComponentStatus = ComponentStatus.ACTIVE) -> ExternalNode:
     """GitHub API external service."""
     return ExternalNode(
@@ -158,7 +146,6 @@ def github_api(status: ComponentStatus = ComponentStatus.ACTIVE) -> ExternalNode
         layer=0,
     )
 
-
 def slate_model(name: str, size: str, gpu_index: int = 0) -> AINode:
     """Custom SLATE model node."""
     return AINode(
@@ -168,7 +155,6 @@ def slate_model(name: str, size: str, gpu_index: int = 0) -> AINode:
         status=ComponentStatus.ACTIVE,
         layer=2,
     )
-
 
 # ── Diagram Templates ────────────────────────────────────────────────────────
 
@@ -214,7 +200,6 @@ def get_slate_system_template() -> Tuple[List[Component], List[Connection]]:
 
     return components, connections
 
-
 def get_ai_inference_template() -> Tuple[List[Component], List[Connection]]:
     """
     AI inference pipeline template with model routing.
@@ -253,7 +238,6 @@ def get_ai_inference_template() -> Tuple[List[Component], List[Connection]]:
 
     return components, connections
 
-
 def get_cicd_pipeline_template() -> Tuple[List[Component], List[Connection]]:
     """
     CI/CD pipeline template.
@@ -290,7 +274,6 @@ def get_cicd_pipeline_template() -> Tuple[List[Component], List[Connection]]:
     ]
 
     return components, connections
-
 
 # ── Template Registry ─────────────────────────────────────────────────────────
 
@@ -329,14 +312,12 @@ TEMPLATES: Dict[str, dict] = {
     },
 }
 
-
 def list_templates() -> List[Dict[str, str]]:
     """List available diagram templates."""
     return [
         {"id": k, "name": v["name"], "description": v["description"]}
         for k, v in TEMPLATES.items()
     ]
-
 
 def build_from_template(template_id: str) -> str:
     """

@@ -17,7 +17,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"vendor_integration not importable: {e}", allow_module_level=True)
 
-
 class TestCheckOpenaiAgents:
     """Test check_openai_agents function."""
 
@@ -35,7 +34,6 @@ class TestCheckOpenaiAgents:
         result = check_openai_agents()
         assert isinstance(result["available"], bool)
 
-
 class TestCheckAutogen:
     """Test check_autogen function."""
 
@@ -49,7 +47,6 @@ class TestCheckAutogen:
         result = check_autogen()
         assert "available" in result
 
-
 class TestCheckSemanticKernel:
     """Test check_semantic_kernel function."""
 
@@ -62,7 +59,6 @@ class TestCheckSemanticKernel:
     def test_has_available_key(self):
         result = check_semantic_kernel()
         assert "available" in result
-
 
 class TestVendorIntegrationMain:
     """Test main module-level functions."""

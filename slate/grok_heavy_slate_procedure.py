@@ -36,7 +36,6 @@ import json
 import logging
 import os
 import re
-import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -163,7 +162,6 @@ Report vulnerabilities with severity, description, and fix.
 # Audit report storage
 AUDIT_LOG_DIR = WORKSPACE_ROOT / "slate_logs" / "security_audits"
 
-
 # ── Data Classes ────────────────────────────────────────────────────────
 
 @dataclass
@@ -187,7 +185,6 @@ class Finding:
             "source": self.source,
             "timestamp": self.timestamp,
         }
-
 
 @dataclass
 class AuditReport:
@@ -228,7 +225,6 @@ class AuditReport:
             json.dump(self.to_dict(), f, indent=2)
 
         return path
-
 
 # ── Grok Heavy Procedure ───────────────────────────────────────────────
 
@@ -315,7 +311,6 @@ class GrokHeavySlateProcedure:
             logger.info(f"Redacted {len(pii_matches)} PII matches from prompt")
 
         try:
-            import urllib.request
             payload = json.dumps({
                 "model": model,
                 "prompt": prompt,
@@ -669,7 +664,7 @@ class GrokHeavySlateProcedure:
         print("=" * 60)
 
         # 1. Check Ollama availability
-        ollama_ok = self._check_ollama()
+        self._check_ollama()
         model = self._select_model("code_audit")
         if model:
             report.model_used = model
@@ -776,7 +771,6 @@ class GrokHeavySlateProcedure:
             } if latest else None,
         }
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────
 
 def main():
@@ -878,7 +872,6 @@ def main():
 
     parser.print_help()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

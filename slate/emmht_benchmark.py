@@ -22,7 +22,6 @@ Usage:
 """
 
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -36,7 +35,7 @@ def _bench_langgraph_construction() -> dict:
     from slate.emmht_langgraph import EMMHTGraph
 
     start = time.perf_counter()
-    graph = EMMHTGraph()
+    EMMHTGraph()
     elapsed_ms = (time.perf_counter() - start) * 1000
 
     passed = elapsed_ms < 500
@@ -77,7 +76,6 @@ def _bench_rl_update_latency() -> dict:
 
 def _bench_alloc_eff_formula() -> dict:
     """B3: alloc_eff = 1 - exp(-λ * alloc_steps) mathematical correctness."""
-    from slate.emmht_rl_feedback import RLFeedbackEngine
 
     # Test key points on the curve
     cases = [
@@ -112,7 +110,6 @@ def _bench_alloc_eff_formula() -> dict:
 
 def _bench_confidence_delta() -> dict:
     """B4: conf_update = η * (accuracy - θ) mathematical correctness."""
-    from slate.emmht_rl_feedback import RLFeedbackEngine
 
     cases = [
         (1.0, 0.03),    # Perfect accuracy: 0.1*(1.0-0.7) = 0.03
@@ -146,7 +143,6 @@ def _bench_confidence_delta() -> dict:
 
 def _bench_convergence_detection() -> dict:
     """B5: Convergence detection (window=10, threshold=0.005)."""
-    from slate.emmht_rl_feedback import RLFeedbackEngine
 
     engine = RLFeedbackEngine()
 
@@ -171,7 +167,6 @@ def _bench_convergence_detection() -> dict:
 
 def _bench_rl_vs_ema() -> dict:
     """B6: RL vs EMA comparison (HYP-003: RL ≥40% faster convergence)."""
-    from slate.emmht_rl_feedback import RLFeedbackEngine
 
     engine = RLFeedbackEngine()
     comparison = engine.compare_rl_vs_ema("bench-rl-ema", n_steps=100)
@@ -248,38 +243,44 @@ def _bench_mcp_tool_imports() -> dict:
     # Check EMHLHandoff import
     try:
         from slate.slate_copilot_handoff import EMHLHandoff
-        h = EMHLHandoff()
+        EMHLHandoff()
         tools_ok.append({"tool": "emhl_confidence", "importable": True})
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         tools_ok.append({"tool": "emhl_confidence", "importable": False,
-                         "error": str(e)})
+                         "error": "Internal server error"})
 
     # Check EMMHTGraph import
     try:
-        from slate.emmht_langgraph import EMMHTGraph
-        g = EMMHTGraph()
+        EMMHTGraph()
         tools_ok.append({"tool": "emmht_pipeline", "importable": True})
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         tools_ok.append({"tool": "emmht_pipeline", "importable": False,
-                         "error": str(e)})
+                         "error": "Internal server error"})
 
     # Check RLFeedbackEngine import
     try:
-        from slate.emmht_rl_feedback import RLFeedbackEngine
         e = RLFeedbackEngine()
         tools_ok.append({"tool": "emmht_rl_feedback", "importable": True})
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         tools_ok.append({"tool": "emmht_rl_feedback", "importable": False,
-                         "error": str(e)})
+                         "error": "Internal server error"})
 
     # Check EMHLOrchestrator import
     try:
         from slate.emhl_orchestrator import EMHLOrchestrator
-        o = EMHLOrchestrator()
+        EMHLOrchestrator()
         tools_ok.append({"tool": "emhl_orchestrator", "importable": True})
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         tools_ok.append({"tool": "emhl_orchestrator", "importable": False,
-                         "error": str(e)})
+                         "error": "Internal server error"})
 
     all_ok = all(t["importable"] for t in tools_ok)
 
@@ -376,11 +377,13 @@ def run_benchmarks(verbose: bool = False, as_json: bool = False) -> bool:
         try:
             result = bench_fn()
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             result = {
                 "id": bench_fn.__name__,
                 "name": bench_fn.__doc__ or bench_fn.__name__,
                 "passed": False,
-                "error": str(e),
+                "error": "Internal server error",
             }
         results.append(result)
 

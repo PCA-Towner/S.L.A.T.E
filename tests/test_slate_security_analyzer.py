@@ -1,7 +1,6 @@
 # test_slate_security_analyzer.py
 
-import pytest
-from slate.slate_security_analyzer import SecurityIssue, SecurityReport, SecurityAnalyzer, SECRET_PATTERNS
+from slate.slate_security_analyzer import SecurityIssue, SecurityReport, SecurityAnalyzer
 
 def test_create_security_issue():
     issue = SecurityIssue("test_file.py", 10, "secret_pattern_match", "medium", "Secret found in code", "print(secret)", "CWE-522")

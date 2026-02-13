@@ -191,7 +191,7 @@ class RunnerAPI:
             return json.loads(body) if body.strip() else {}
         except urllib.error.HTTPError as e:
             return {"error": e.code, "message": e.read().decode()[:200]}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error"}
 

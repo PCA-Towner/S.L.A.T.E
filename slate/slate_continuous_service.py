@@ -37,7 +37,7 @@ import signal
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Modified: 2026-02-12T05:50:00Z | Author: COPILOT | Change: Workspace setup
@@ -159,7 +159,6 @@ class SlateContinuousService:
 
     def _warmup_models(self):
         """Ensure SLATE models are loaded to GPUs."""
-        import urllib.request
         models_to_warm = ["slate-fast", "slate-coder", "slate-planner"]
         for model in models_to_warm:
             try:
@@ -395,7 +394,7 @@ class SlateContinuousService:
                 logger.error(f"Cycle error: {e}")
                 self.state["errors"].append({
                     "time": datetime.now(timezone.utc).isoformat(),
-                    "error": str(e)[:200]
+                    "error": "Internal server error"[:200]
                 })
                 # Keep only last 50 errors
                 self.state["errors"] = self.state["errors"][-50:]

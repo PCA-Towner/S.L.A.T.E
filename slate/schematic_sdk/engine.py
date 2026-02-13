@@ -24,7 +24,6 @@ from .layout import get_layout_engine
 from .theme import ThemeManager
 from .svg_renderer import SVGRenderer
 
-
 class SchematicEngine:
     """
     Main schematic generation engine.
@@ -204,7 +203,6 @@ class SchematicEngine:
             return type_map[comp_type](**data)
         return None
 
-
 def generate_system_diagram(
     title: str = "System Architecture",
     services: Optional[List[str]] = None,
@@ -257,7 +255,6 @@ def generate_system_diagram(
         ))
 
     return engine.render_svg()
-
 
 def generate_from_tech_tree(tech_tree_path: str = ".slate_tech_tree/tech_tree.json") -> str:
     """
@@ -314,7 +311,6 @@ def generate_from_tech_tree(tech_tree_path: str = ".slate_tech_tree/tech_tree.js
         ))
 
     return engine.render_svg()
-
 
 def generate_from_system_state() -> str:
     """

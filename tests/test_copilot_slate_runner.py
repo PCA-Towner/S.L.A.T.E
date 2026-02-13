@@ -16,7 +16,6 @@ from slate.copilot_slate_runner import (
     PID_FILE,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
@@ -35,7 +34,6 @@ class TestConstants:
 
     def test_pid_file(self):
         assert PID_FILE.name == ".slate_copilot_runner.pid"
-
 
 class TestLoadState:
     """Tests for CopilotSlateRunner._load_state default values."""
@@ -78,7 +76,6 @@ class TestLoadState:
                 runner = CopilotSlateRunner()
                 assert runner.state["status"] == "stopped"
 
-
 class TestSaveState:
     """Tests for CopilotSlateRunner._save_state."""
 
@@ -92,7 +89,6 @@ class TestSaveState:
                 assert state_file.exists()
                 data = json.loads(state_file.read_text(encoding="utf-8"))
                 assert data["status"] == "running"
-
 
 class TestLazyLoading:
     """Tests for lazy-loaded components."""

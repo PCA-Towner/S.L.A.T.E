@@ -12,7 +12,6 @@ try:
 except (ImportError, TypeError, AttributeError):
     MODULE_AVAILABLE = False
 
-
 @pytest.mark.skipif(not MODULE_AVAILABLE, reason="copilot_sdk_session not importable (vendor SDK missing)")
 class TestSLATESessionManager:
     """Test SLATESessionManager class."""
@@ -20,7 +19,6 @@ class TestSLATESessionManager:
     def test_placeholder(self):
         """Placeholder test when SDK is available."""
         assert True
-
 
 class TestSessionConstants:
     """Test session-related constants and configs."""

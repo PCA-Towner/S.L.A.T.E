@@ -38,10 +38,9 @@ import os
 import random
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
 
 # ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -447,13 +446,13 @@ class EMMHTSimulator:
 
         # Theory statement
         theory = (
-            "EMMHT (Empirical Magic Memory Handoff Theory): "
-            "In agentic systems, memory handoff efficiency follows hybrid scaling:\n"
-            "E_MEM = β · M^γ · exp(-δ(1-conf)·hist) · (1 - exp(-λ·T))\n"
-            "where parameters emerge from empirical feedback "
-            "(Chroma conf + JSONL history + ToT/verifier alloc).\n"
-            "Handoffs become self-optimizing RL-loops: post-handoff benchmark → "
-            "update YAML/.agent.md conf thresholds → super-linear context stability "
+            "EMMHT (Empirical Magic Memory Handoff Theory): ",
+            "In agentic systems, memory handoff efficiency follows hybrid scaling:\n",
+            "E_MEM = β · M^γ · exp(-δ(1-conf)·hist) · (1 - exp(-λ·T))\n",
+            "where parameters emerge from empirical feedback ",
+            "(Chroma conf + JSONL history + ToT/verifier alloc).\n",
+            "Handoffs become self-optimizing RL-loops: post-handoff benchmark → ",
+            "update YAML/.agent.md conf thresholds → super-linear context stability ",
             "(no rot >1M effective tokens)."
         )
 

@@ -50,7 +50,7 @@ class CopilotAgent(AgentBase):
 
         prompt = (
             f"Complex orchestration task: {title}\n"
-            f"Details: {description}\n\n"
+            f"Details: {description}\n\n",
             "Break this into atomic steps and provide implementation for each."
         )
 
@@ -66,7 +66,7 @@ class CopilotAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "model": "slate-coder",
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

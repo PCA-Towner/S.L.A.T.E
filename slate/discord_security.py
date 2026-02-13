@@ -28,7 +28,6 @@ Constitution Compliance:
 import hashlib
 import json
 import logging
-import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -139,7 +138,6 @@ class SecurityResult:
     blocked_patterns: list[str] = field(default_factory=list)
     pii_found: list[str] = field(default_factory=list)
 
-
 @dataclass
 class AuditEntry:
     """Discord interaction audit log entry."""
@@ -151,7 +149,6 @@ class AuditEntry:
     output_filtered: bool
     blocked_patterns: list[str]
     rate_limited: bool
-
 
 # ── Security Gate ─────────────────────────────────────────────────────
 
@@ -361,7 +358,7 @@ class DiscordSecurityGate:
             return SecurityResult(
                 allowed=False,
                 reason=(
-                    f"⏳ Anti-flood cooldown: **{remaining}s** remaining.\n"
+                    f"⏳ Anti-flood cooldown: **{remaining}s** remaining.\n",
                     "Slow down and try again shortly."
                 ),
             )
@@ -423,7 +420,7 @@ class DiscordSecurityGate:
             return SecurityResult(
                 allowed=False,
                 reason=(
-                    "📢 This channel is very active right now. "
+                    "📢 This channel is very active right now. ",
                     "Please wait a moment before trying again."
                 ),
             )
@@ -516,11 +513,9 @@ class DiscordSecurityGate:
         """Hash a Discord user ID for privacy-safe storage."""
         return hashlib.sha256(str(discord_id).encode()).hexdigest()[:16]
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _security_gate: Optional[DiscordSecurityGate] = None
-
 
 def get_security_gate() -> DiscordSecurityGate:
     """Get the singleton Discord security gate."""
@@ -528,7 +523,6 @@ def get_security_gate() -> DiscordSecurityGate:
     if _security_gate is None:
         _security_gate = DiscordSecurityGate()
     return _security_gate
-
 
 # ── CLI ───────────────────────────────────────────────────────────────
 
@@ -644,7 +638,6 @@ def main():
 
     print(f"\n=== Results: {passed} passed, {failed} failed ===")
     return 0 if failed == 0 else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

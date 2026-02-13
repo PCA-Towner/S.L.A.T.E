@@ -10,7 +10,6 @@ Covers:
   - Dashboard template Phase 2 widgets (compact, card, modal, status overlay)
 """
 
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -19,7 +18,6 @@ import pytest
 # Ensure workspace root on path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
-
 
 # ── Schematic API Module Tests ────────────────────────────────────────────────
 
@@ -44,32 +42,25 @@ class TestSchematicAPIImports:
         assert callable(get_widget_css)
         assert callable(get_widget_js)
 
-
 class TestSchematicTemplates:
     """Test template registry."""
 
     def test_system_template_exists(self):
-        from slate.schematic_api import TEMPLATES
         assert "system" in TEMPLATES
 
     def test_inference_template_exists(self):
-        from slate.schematic_api import TEMPLATES
         assert "inference" in TEMPLATES
 
     def test_cicd_template_exists(self):
-        from slate.schematic_api import TEMPLATES
         assert "cicd" in TEMPLATES
 
     def test_template_has_name(self):
-        from slate.schematic_api import TEMPLATES
         for tid, tmpl in TEMPLATES.items():
             assert "name" in tmpl, f"Template {tid} missing 'name'"
 
     def test_template_has_config(self):
-        from slate.schematic_api import TEMPLATES
         for tid, tmpl in TEMPLATES.items():
             assert "config" in tmpl, f"Template {tid} missing 'config'"
-
 
 class TestWidgetCSS:
     """Test widget CSS generation."""
@@ -80,35 +71,28 @@ class TestWidgetCSS:
         assert len(css) > 0
 
     def test_css_has_widget_class(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert ".schematic-widget" in css
 
     def test_css_has_header_class(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert ".schematic-header" in css
 
     def test_css_has_content_class(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert ".schematic-content" in css
 
     def test_css_has_status_class(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert ".schematic-status" in css
 
     def test_css_has_compact_class(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert ".schematic-compact" in css
 
     def test_css_has_pulse_animation(self):
-        from slate.schematic_api import get_widget_css
         css = get_widget_css()
         assert "@keyframes pulse" in css
-
 
 class TestWidgetJS:
     """Test widget JavaScript generation."""
@@ -119,30 +103,24 @@ class TestWidgetJS:
         assert len(js) > 0
 
     def test_js_has_schematic_widget_class(self):
-        from slate.schematic_api import get_widget_js
         js = get_widget_js()
         assert "class SchematicWidget" in js
 
     def test_js_has_websocket_connection(self):
-        from slate.schematic_api import get_widget_js
         js = get_widget_js()
         assert "WebSocket" in js
 
     def test_js_has_auto_reconnect(self):
-        from slate.schematic_api import get_widget_js
         js = get_widget_js()
         assert "connectWebSocket" in js
 
     def test_js_has_update_schematic(self):
-        from slate.schematic_api import get_widget_js
         js = get_widget_js()
         assert "updateSchematic" in js
 
     def test_js_connects_to_correct_endpoint(self):
-        from slate.schematic_api import get_widget_js
         js = get_widget_js()
         assert "/api/schematic/ws/live" in js
-
 
 class TestSVGGeneration:
     """Test SVG generation functions."""
@@ -161,17 +139,14 @@ class TestSVGGeneration:
         assert len(svg) > 0
 
     def test_build_from_template_inference(self):
-        from slate.schematic_api import build_from_template
         svg = build_from_template("inference")
         assert isinstance(svg, str)
         assert len(svg) > 0
 
     def test_build_from_template_cicd(self):
-        from slate.schematic_api import build_from_template
         svg = build_from_template("cicd")
         assert isinstance(svg, str)
         assert len(svg) > 0
-
 
 class TestWebSocketManager:
     """Test SchematicWebSocketManager."""
@@ -183,7 +158,6 @@ class TestWebSocketManager:
 
     @pytest.mark.asyncio
     async def test_manager_disconnect_nonexistent(self):
-        from slate.schematic_api import SchematicWebSocketManager
         mgr = SchematicWebSocketManager()
         mock_ws = MagicMock()
         # Should not raise
@@ -192,11 +166,9 @@ class TestWebSocketManager:
 
     @pytest.mark.asyncio
     async def test_manager_broadcast_empty(self):
-        from slate.schematic_api import SchematicWebSocketManager
         mgr = SchematicWebSocketManager()
         # Should not raise with no connections
         await mgr.broadcast({"type": "test"})
-
 
 # ── Dashboard Template Phase 2 Tests ─────────────────────────────────────────
 
@@ -334,48 +306,39 @@ class TestDashboardTemplatePhase2:
         assert "updateSchematicStatusOverlay" in self.template
         assert "15000" in self.template
 
-
 class TestGetFullTemplate:
     """Test the full template builder."""
 
     def test_full_template_builds(self):
-        from slate_web.dashboard_template import get_full_template
         html = get_full_template()
         assert isinstance(html, str)
         assert len(html) > 100000  # Should be quite large
 
     def test_full_template_has_schematic_elements(self):
-        from slate_web.dashboard_template import get_full_template
         html = get_full_template()
         assert "schematic-hero" in html
         assert "schematic-modal" in html
         assert "sidebar-schematic" in html
 
     def test_full_template_is_valid_html(self):
-        from slate_web.dashboard_template import get_full_template
         html = get_full_template()
         assert html.strip().startswith("<!DOCTYPE html>")
         assert "</html>" in html
-
 
 class TestSchematicAPIRouter:
     """Test that the schematic API router has expected routes."""
 
     def test_router_has_routes(self):
-        from slate.schematic_api import router
         routes = [r.path for r in router.routes]
         assert "/templates" in routes or any("/templates" in r for r in routes)
 
     def test_router_has_widget_endpoint(self):
-        from slate.schematic_api import router
         routes = [r.path for r in router.routes]
         assert any("widget" in r for r in routes)
 
     def test_router_has_websocket(self):
-        from slate.schematic_api import router
         routes = [r.path for r in router.routes]
         assert any("ws" in r for r in routes)
-
 
 # ── Phase 3: Watchmaker 3D Dashboard Tests ────────────────────────────────────
 # Modified: 2026-02-08T06:00:00Z | Author: COPILOT | Change: Add watchmaker Phase 3 dashboard view tests
@@ -415,13 +378,11 @@ class TestWatchmaker3DPerspective:
     def test_preserve_3d_transform(self, template):
         assert "preserve-3d" in template
 
-
 class TestWatchmakerCard:
     """Test watchmaker card component CSS and HTML."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_watchmaker_card_class(self, template):
@@ -445,13 +406,11 @@ class TestWatchmakerCard:
     def test_watchmaker_card_active(self, template):
         assert 'watchmaker-card active' in template
 
-
 class TestStatusJewel:
     """Test status jewel indicator CSS."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_jewel_class(self, template):
@@ -475,13 +434,11 @@ class TestStatusJewel:
     def test_jewel_html_elements(self, template):
         assert 'class="status-jewel' in template
 
-
 class TestCommandCenterView:
     """Test Command Center (home) watchmaker view."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_section_exists(self, template):
@@ -510,13 +467,11 @@ class TestCommandCenterView:
     def test_connector_pulse_animation(self, template):
         assert "connector-pulse" in template
 
-
 class TestConstellationView:
     """Test Service Constellation watchmaker view."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_section_exists(self, template):
@@ -544,13 +499,11 @@ class TestConstellationView:
         assert ":11434" in template
         assert ":8000" in template
 
-
 class TestGPUWorkbenchView:
     """Test GPU Workbench watchmaker view."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_section_exists(self, template):
@@ -596,13 +549,11 @@ class TestGPUWorkbenchView:
     def test_blackwell_arch(self, template):
         assert "Blackwell" in template
 
-
 class TestTaskOrchestrationView:
     """Test Task Orchestration pipeline watchmaker view."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_section_exists(self, template):
@@ -625,13 +576,11 @@ class TestTaskOrchestrationView:
     def test_workflow_runs_container(self, template):
         assert 'id="task-orch-runs"' in template
 
-
 class TestWatchmakerNavigation:
     """Test sidebar nav items for watchmaker views."""
 
     @pytest.fixture
     def full_template(self):
-        from slate_web.dashboard_template import get_full_template
         return get_full_template()
 
     def test_watchmaker_nav_section(self, full_template):
@@ -655,13 +604,11 @@ class TestWatchmakerNavigation:
         assert "'gpu-workbench'" in full_template
         assert "'task-orch'" in full_template
 
-
 class TestWatchmakerJSFunctions:
     """Test JavaScript functions for watchmaker views."""
 
     @pytest.fixture
     def full_template(self):
-        from slate_web.dashboard_template import get_full_template
         return get_full_template()
 
     def test_update_health_ring_fn(self, full_template):
@@ -691,7 +638,6 @@ class TestWatchmakerJSFunctions:
         assert "setInterval(updateConstellationJewels" in full_template
         assert "setInterval(refreshTaskOrchestration" in full_template
 
-
 class TestWatchmakerDesignSystem:
     """Test WatchmakerPatternGenerator in design_system.py."""
 
@@ -700,34 +646,29 @@ class TestWatchmakerDesignSystem:
         assert WatchmakerPatternGenerator is not None
 
     def test_gear_svg(self):
-        from slate_web.design_system import WatchmakerPatternGenerator
         svg = WatchmakerPatternGenerator.gear_svg(100, 8)
         assert "<svg" in svg
         assert "polygon" in svg
         assert "circle" in svg
 
     def test_gear_mechanism_bg(self):
-        from slate_web.design_system import WatchmakerPatternGenerator
         svg = WatchmakerPatternGenerator.gear_mechanism_bg(800, 600, 3)
         assert "<svg" in svg
         assert "animateTransform" in svg
 
     def test_flow_line_pattern(self):
-        from slate_web.design_system import WatchmakerPatternGenerator
         svg = WatchmakerPatternGenerator.flow_line_pattern(600, 50, 3)
         assert "<svg" in svg
         assert "animate" in svg
         assert "circle" in svg
 
     def test_status_jewel_svg(self):
-        from slate_web.design_system import WatchmakerPatternGenerator
         for status in ["active", "pending", "error", "inactive"]:
             svg = WatchmakerPatternGenerator.status_jewel_svg(16, status)
             assert "<svg" in svg
             assert "radialGradient" in svg
 
     def test_gear_svg_size(self):
-        from slate_web.design_system import WatchmakerPatternGenerator
         svg = WatchmakerPatternGenerator.gear_svg(200, 12)
         assert 'viewBox="0 0 200 200"' in svg
 
@@ -741,20 +682,17 @@ class TestWatchmakerDesignSystem:
             assert os.path.exists(assets['pattern_gears'])
 
     def test_build_design_assets_includes_jewels(self):
-        from slate_web.design_system import build_design_assets
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             assets = build_design_assets(td)
             for status in ['active', 'pending', 'error', 'inactive']:
                 assert f'jewel_{status}' in assets
 
-
 class TestWatchmakerResponsive:
     """Test responsive CSS for watchmaker views."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_gpu_workbench_responsive(self, template):
@@ -769,7 +707,6 @@ class TestWatchmakerResponsive:
     def test_gear_bg_responsive(self, template):
         assert ".gear-bg" in template
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Phase 4: Animation System Tests
 # Modified: 2026-02-08T08:00:00Z | Author: COPILOT | Change: Add Phase 4 animation system tests
@@ -780,7 +717,6 @@ class TestGearRotationController:
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     @pytest.fixture
@@ -827,18 +763,15 @@ class TestGearRotationController:
         assert ".pause()" in js or "pause()" in js
         assert ".resume()" in js or "resume()" in js
 
-
 class TestFlowLinePulseAnimation:
     """Test enhanced flow line animations."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     @pytest.fixture
     def js(self):
-        from slate_web.dashboard_template import build_template_js
         return build_template_js()
 
     def test_flow_speed_variants(self, template):
@@ -868,18 +801,15 @@ class TestFlowLinePulseAnimation:
     def test_flow_controller_sync_services(self, js):
         assert "syncWithServices" in js
 
-
 class TestJewelPulseAnimation:
     """Test jewel pulse animation variants."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     @pytest.fixture
     def js(self):
-        from slate_web.dashboard_template import build_template_js
         return build_template_js()
 
     def test_jewel_pulse_urgent_keyframe(self, template):
@@ -906,18 +836,15 @@ class TestJewelPulseAnimation:
     def test_jewel_set_pulse_variant(self, js):
         assert "setPulseVariant" in js
 
-
 class TestCardHoverDepthAnimation:
     """Test card hover depth tracking system."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     @pytest.fixture
     def js(self):
-        from slate_web.dashboard_template import build_template_js
         return build_template_js()
 
     def test_card_css_variables(self, template):
@@ -952,18 +879,15 @@ class TestCardHoverDepthAnimation:
     def test_card_depth_reduced_motion_check(self, js):
         assert "prefers-reduced-motion" in js
 
-
 class TestBackgroundGearParallax:
     """Test background gear parallax layers."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     @pytest.fixture
     def js(self):
-        from slate_web.dashboard_template import build_template_js
         return build_template_js()
 
     def test_gear_parallax_layer_class(self, template):
@@ -1008,13 +932,11 @@ class TestBackgroundGearParallax:
         # Each layer should have a different speed factor
         assert "speed:" in js or "speed :" in js
 
-
 class TestAnimationSystemInit:
     """Test the animation system initialization and integration."""
 
     @pytest.fixture
     def js(self):
-        from slate_web.dashboard_template import build_template_js
         return build_template_js()
 
     def test_init_animation_system_function(self, js):
@@ -1043,13 +965,11 @@ class TestAnimationSystemInit:
         # initAnimationSystem should be called in the init section
         assert "initAnimationSystem();" in js
 
-
 class TestReducedMotionAccessibility:
     """Test prefers-reduced-motion compliance."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_reduced_motion_media_query(self, template):
@@ -1073,19 +993,16 @@ class TestReducedMotionAccessibility:
         # Should set animation: none !important
         assert "animation: none !important" in template
 
-
 # ════════════════════════════════════════════════════════════════════════════
 # Phase 5: Information Architecture Tests
 # Modified: 2026-02-09T06:00:00Z | Author: COPILOT | Change: Add Phase 5 tests
 # ════════════════════════════════════════════════════════════════════════════
-
 
 class TestBreadcrumbTrailCSS:
     """Phase 5: Breadcrumb trail CSS styling."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_breadcrumb_trail_class(self, template):
@@ -1118,13 +1035,11 @@ class TestBreadcrumbTrailCSS:
     def test_depth_core_class(self, template):
         assert "depth-core" in template
 
-
 class TestTierIndicatorCSS:
     """Phase 5: Tier indicator dots and labels."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_tier_indicator_class(self, template):
@@ -1139,13 +1054,11 @@ class TestTierIndicatorCSS:
     def test_tier_dot_filled_state(self, template):
         assert ".tier-dot.filled" in template
 
-
 class TestSchematicSectionHeaderCSS:
     """Phase 5: Section header with accent line."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_section_header_class(self, template):
@@ -1167,13 +1080,11 @@ class TestSchematicSectionHeaderCSS:
     def test_section_subtitle_class(self, template):
         assert "schematic-section-subtitle" in template
 
-
 class TestDrilldownInteractionCSS:
     """Phase 5: Drill-down trigger and detail panels."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_drilldown_trigger_class(self, template):
@@ -1192,13 +1103,11 @@ class TestDrilldownInteractionCSS:
     def test_drilldown_max_height_transition(self, template):
         assert "max-height" in template
 
-
 class TestZoomFocusCSS:
     """Phase 5: Zoom/focus interaction CSS."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_focus_container_class(self, template):
@@ -1219,13 +1128,11 @@ class TestZoomFocusCSS:
     def test_focused_scale(self, template):
         assert "scale(1.05)" in template
 
-
 class TestSchematicGridCSS:
     """Phase 5: Schematic grid layout system."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_schematic_grid_class(self, template):
@@ -1240,13 +1147,11 @@ class TestSchematicGridCSS:
     def test_cols_4_class(self, template):
         assert ".cols-4" in template
 
-
 class TestBreadcrumbTrailHTML:
     """Phase 5: Breadcrumb trail HTML elements."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_breadcrumb_trail_element(self, template):
@@ -1268,13 +1173,11 @@ class TestBreadcrumbTrailHTML:
         assert 'id="bc-sep-1"' in template
         assert 'id="bc-sep-2"' in template
 
-
 class TestInfoArchitectureJS:
     """Phase 5: JavaScript functions for information architecture."""
 
     @pytest.fixture
     def full_template(self):
-        from slate_web.dashboard_template import get_full_template
         return get_full_template()
 
     def test_depth_tiers_object(self, full_template):
@@ -1326,13 +1229,11 @@ class TestInfoArchitectureJS:
     def test_init_info_architecture_called(self, full_template):
         assert "initInfoArchitecture();" in full_template
 
-
 class TestInfoArchitectureResponsive:
     """Phase 5: Responsive rules for information architecture."""
 
     @pytest.fixture
     def template(self):
-        from slate_web.dashboard_template import build_template
         return build_template()
 
     def test_900px_breakpoint(self, template):
@@ -1344,7 +1245,6 @@ class TestInfoArchitectureResponsive:
     def test_grid_responsive(self, template):
         # Grid columns should collapse on smaller screens
         assert "schematic-grid" in template
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])

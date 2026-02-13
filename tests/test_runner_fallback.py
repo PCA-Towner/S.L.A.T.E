@@ -13,7 +13,6 @@ from slate.runner_fallback import (
     save_config,
 )
 
-
 class TestDefaultConfig:
     """Tests for default configuration."""
 
@@ -31,7 +30,6 @@ class TestDefaultConfig:
         ct = DEFAULT_CONFIG["cost_tracking"]
         assert ct["enabled"] is True
         assert ct["monthly_budget_usd"] == 0
-
 
 class TestConfigPersistence:
     """Tests for load/save config."""

@@ -17,7 +17,6 @@ The dashboard API (port 8080) handles most operations — this bridge is optiona
 and exposes the MCP tool layer (slate_status, slate_workflow, etc.) as REST.
 """
 
-import logging
 import argparse
 import asyncio
 import os
@@ -109,7 +108,6 @@ TOOLS = {
     },
 }
 
-
 def run_tool(tool_name: str) -> dict:
     """Execute a SLATE tool and return output."""
     if tool_name not in TOOLS:
@@ -141,10 +139,9 @@ def run_tool(tool_name: str) -> dict:
         }
     except subprocess.TimeoutExpired:
         return {'error': 'Timeout (60s)', 'tool': tool_name}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {'error': "Internal server error", 'tool': tool_name}
-
 
 def create_app():
     """Create FastAPI application — LOCAL ONLY (127.0.0.1)."""
@@ -201,7 +198,6 @@ def create_app():
 
     return app
 
-
 def main():
     parser = argparse.ArgumentParser(description='SLATE MCP HTTP Bridge — LOCAL ONLY')
     parser.add_argument('--port', type=int, default=8081, help='Port (default: 8081)')
@@ -234,7 +230,6 @@ def main():
 
     # SECURITY: 127.0.0.1 ONLY — never 0.0.0.0
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="info")
-
 
 if __name__ == '__main__':
     main()

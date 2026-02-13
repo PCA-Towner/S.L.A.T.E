@@ -14,7 +14,6 @@ from .components import (
 )
 from .theme import ThemeManager
 
-
 class SVGRenderer:
     """Renders schematic components to SVG."""
 
@@ -157,14 +156,11 @@ class SVGRenderer:
 
     def _render_component(self, comp: Component, x: float, y: float) -> str:
         """Render a single component."""
-        c = self.theme.colors
-        t = self.theme.typography
-        e = self.theme.effects
 
         width = comp.size[0] if comp.size else 140
         height = comp.size[1] if comp.size else 60
-        half_w = width / 2
-        half_h = height / 2
+        width / 2
+        height / 2
 
         fill = self.tm.get_component_fill(comp.type.value)
         border = self.tm.get_component_border(comp.type.value, comp.status.value)
@@ -372,7 +368,7 @@ class SVGRenderer:
 
         # Create curved path for better aesthetics
         mid_x = (x1 + x2) / 2
-        ctrl_offset = abs(y2 - y1) * 0.3
+        abs(y2 - y1) * 0.3
 
         path = f"M {x1} {y1} C {mid_x} {y1}, {mid_x} {y2}, {x2} {y2}"
 

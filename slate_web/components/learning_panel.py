@@ -140,7 +140,7 @@ class LearningPanelGenerator:
     def _generate_progress_bar(self, progress: Dict) -> str:
         """Generate XP progress bar."""
         total_xp = progress.get("total_xp", 0)
-        level = progress.get("level", 1)
+        progress.get("level", 1)
         completed = progress.get("completed_steps", 0)
         total = progress.get("total_steps", 10)
 

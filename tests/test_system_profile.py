@@ -1,6 +1,5 @@
 # test_system_profile.py
 
-import pytest
 from slate.system_profile import SystemProfile, GPUProfile, _parse_mem_mb
 
 def test_gpu_profile_init():

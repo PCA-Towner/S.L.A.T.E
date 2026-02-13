@@ -778,7 +778,7 @@ class GeminiCliProvider:
             latency = (time.time() - start) * 1000
 
             if result.returncode == 0:
-                version = result.stdout.strip().split("\n")[0] if result.stdout.strip() else "unknown"
+                result.stdout.strip().split("\n")[0] if result.stdout.strip() else "unknown"
                 return ProviderStatus(
                     name=self.name,
                     available=True,
@@ -903,7 +903,7 @@ class CopilotCliProvider:
             latency = (time.time() - start) * 1000
 
             if result.returncode == 0:
-                version = result.stdout.strip().split("\n")[0] if result.stdout.strip() else "unknown"
+                result.stdout.strip().split("\n")[0] if result.stdout.strip() else "unknown"
                 return ProviderStatus(
                     name=self.name,
                     available=True,
@@ -1229,11 +1229,48 @@ class UnifiedAIBackend:
         if task_type is None:
             task_type = self.classify_task(task)
 
+        # ── NPU Pre-Route Gate ───────────────────────────────────────────
+        # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: NPU pre-routing for lightweight tasks
+        # For lightweight tasks (classify, route, health, embed, sentiment),
+        # try the NPU first — it's free, fast, and always-on.
+        if not provider_override and self._is_npu_eligible(task, task_type):
+            npu_result = self._try_npu(task, task_type)
+            if npu_result and npu_result.success:
+                self._record_traffic(
+                    provider_name="npu",
+                    model="intel-npu",
+                    result=npu_result,
+                    task_type=task_type,
+                )
+                return npu_result
+        # ── End NPU Pre-Route Gate ───────────────────────────────────────
+
         # Get provider list
         if provider_override:
             provider_list = [provider_override]
         else:
             provider_list = self.route_task(task_type)
+
+        # ── Cost Guard Gate ──────────────────────────────────────────────
+        # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Cost guard rewriting of provider list
+        # Rewrite the provider list to enforce cost/subscription limits.
+        # Free providers go first; paid providers are excluded unless approved.
+        cost_guard = self._get_cost_guard()
+        if cost_guard and not provider_override:
+            provider_list = cost_guard.rewrite_routing(
+                provider_list,
+                task_description=task[:200],
+            )
+            if not provider_list:
+                return InferenceResult(
+                    success=False,
+                    provider="none",
+                    model="none",
+                    response="",
+                    error="Cost guard: All providers blocked or at limit. "
+                          "Use cost_guard.py --approve <provider> to authorize paid access.",
+                )
+        # ── End Cost Guard Gate ──────────────────────────────────────────
 
         # Get available providers
         statuses = self.get_all_status()
@@ -1347,6 +1384,84 @@ class UnifiedAIBackend:
         )
 
     # Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add _record_traffic for per-call metering + daily analytics
+    # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add NPU routing + cost guard helpers
+
+    # ── NPU Routing Helpers ──────────────────────────────────────────────
+
+    # Task types eligible for NPU offload (lightweight, heuristic-friendly)
+    _NPU_ELIGIBLE_TASKS = {"classification", "verification"}
+
+    # Keywords that indicate NPU-friendly lightweight work
+    _NPU_KEYWORDS = frozenset([
+        "classify", "categorize", "route", "triage", "sort", "label",
+        "sentiment", "embed", "health", "status", "ping", "check",
+    ])
+
+    def _is_npu_eligible(self, task: str, task_type: str) -> bool:
+        """Check if a task is eligible for NPU inference."""
+        if task_type in self._NPU_ELIGIBLE_TASKS:
+            return True
+        task_lower = task.lower()[:200]
+        return any(kw in task_lower for kw in self._NPU_KEYWORDS)
+
+    def _try_npu(self, task: str, task_type: str) -> Optional[InferenceResult]:
+        """Try to handle a task on the NPU. Returns None if NPU unavailable."""
+        try:
+            from slate.npu_runtime import NPUInferenceEngine, NPUDetector
+            detector = NPUDetector()
+            npu_status = detector.detect()
+            if not npu_status.available:
+                return None
+
+            engine = NPUInferenceEngine(detector)
+            start = time.time()
+
+            if task_type == "classification" or "classify" in task.lower():
+                result_text = str(engine.classify(task))
+            elif "sentiment" in task.lower():
+                result_text = str(engine.sentiment(task))
+            elif "health" in task.lower() or "status" in task.lower():
+                health = engine.health_inference()
+                result_text = json.dumps(health.to_dict()) if hasattr(health, 'to_dict') else str(health)
+            else:
+                result_text = str(engine.classify(task))
+
+            duration = (time.time() - start) * 1000
+
+            return InferenceResult(
+                success=True,
+                provider="npu",
+                model="intel-npu",
+                response=str(result_text),
+                tokens=len(str(result_text).split()),
+                duration_ms=duration,
+                cost="FREE",
+            )
+        except ImportError:
+            logger.debug("NPU runtime not available")
+            return None
+        except Exception as e:
+            logger.debug(f"NPU inference failed: {e}")
+            return None
+
+    # ── Cost Guard Helper ────────────────────────────────────────────────
+
+    _cost_guard = None  # Lazy-loaded singleton
+
+    def _get_cost_guard(self):
+        """Lazy-load the CostGuard (avoids import-time overhead)."""
+        if self._cost_guard is None:
+            try:
+                from slate.cost_guard import CostGuard
+                self._cost_guard = CostGuard()
+                logger.info("CostGuard loaded — subscription enforcement active")
+            except Exception as e:
+                logger.debug(f"CostGuard unavailable: {e}")
+                self._cost_guard = False  # Sentinel: tried and failed
+        return self._cost_guard if self._cost_guard is not False else None
+
+    # ── End New Helpers ──────────────────────────────────────────────────
+
     def _record_traffic(self, provider_name: str, model: str,
                         result: 'InferenceResult', task_type: str = "unknown"):
         """Record inference traffic to TokenCounter (JSONL) and slate_analytics (daily JSON).

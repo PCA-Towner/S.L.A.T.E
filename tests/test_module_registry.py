@@ -6,17 +6,14 @@ Tests for slate.module_registry
 AAA (Arrange-Act-Assert) pattern throughout.
 """
 
-import sys
 import threading
 from pathlib import Path
-
 
 # Ensure workspace is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 from slate.module_registry import ModuleRegistry, get_registry
-
 
 class TestModuleRegistry:
     """Tests for the ModuleRegistry class."""
@@ -275,7 +272,6 @@ class TestModuleRegistry:
         # Assert
         assert len(results) == 1
         assert results[0].success is True
-
 
 class TestGetRegistry:
     """Tests for the singleton get_registry function."""

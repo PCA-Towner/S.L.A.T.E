@@ -33,7 +33,6 @@ Security:
 
 import argparse
 import json
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,7 +49,6 @@ SDK_PROTOCOL_VERSION_FILE = SDK_SUBMODULE_PATH / "sdk-protocol-version.json"
 SUPPORTED_PROTOCOL_VERSIONS = [2]  # Protocol versions we support
 MIN_PYTHON_SDK_VERSION = "0.1.0"
 MIN_NODEJS_SDK_VERSION = "0.1.0"
-
 
 class CopilotSDKBridge:
     """
@@ -466,7 +464,9 @@ class CopilotSDKBridge:
                 result["synced"] = result["behind_count"] == 0
 
         except (subprocess.SubprocessError, ValueError, OSError) as e:
-            result["error"] = str(e)
+            logger.exception("Error: %s", e)
+
+            result["error"] = "Internal server error"
 
         return result
 
@@ -620,7 +620,6 @@ class CopilotSDKBridge:
         print()
         print("=" * 60)
 
-
 def main():
     """CLI entry point for the Copilot SDK bridge."""
     parser = argparse.ArgumentParser(
@@ -734,7 +733,6 @@ def main():
         print(json.dumps(bridge.status(), indent=2))
     else:
         bridge.print_status()
-
 
 if __name__ == "__main__":
     main()

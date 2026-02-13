@@ -21,8 +21,6 @@ Follows Watchmaker design philosophy:
 - Glassmorphism cards
 """
 
-import json
-
 def generate_tech_tree_styles() -> str:
     """Generate CSS styles for tech tree visualization."""
     return """

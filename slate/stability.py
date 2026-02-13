@@ -53,9 +53,7 @@ Usage:
 import collections
 import functools
 import hashlib
-import json
 import logging
-import subprocess
 import threading
 import time
 from dataclasses import dataclass, field
@@ -76,7 +74,6 @@ if not log.handlers:
     log.setLevel(logging.INFO)
 
 T = TypeVar("T")
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Retry with Exponential Backoff
@@ -135,7 +132,6 @@ def retry_with_backoff(
 
     raise last_exception  # type: ignore[misc]
 
-
 def retry(
     max_attempts: int = 3,
     base_delay: float = 1.0,
@@ -158,7 +154,6 @@ def retry(
         return wrapper
     return decorator
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Circuit Breaker
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -167,7 +162,6 @@ class CircuitState(Enum):
     CLOSED = "closed"        # Normal operation
     OPEN = "open"            # Failing — reject calls
     HALF_OPEN = "half_open"  # Testing recovery
-
 
 @dataclass
 class CircuitBreaker:
@@ -255,10 +249,8 @@ class CircuitBreaker:
             "recovery_timeout": self.recovery_timeout,
         }
 
-
 class CircuitBreakerOpen(Exception):
     """Raised when a circuit breaker is open (service unavailable)."""
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Health Monitor
@@ -272,7 +264,6 @@ class ResourceThresholds:
     disk_percent: float = 90.0      # Disk usage %
     gpu_memory_percent: float = 90.0  # GPU memory usage %
     gpu_temp_celsius: float = 85.0  # GPU temperature
-
 
 class HealthMonitor:
     """Monitor system resources and service health.
@@ -313,7 +304,6 @@ class HealthMonitor:
     def check_memory(self) -> dict:
         """Check memory usage."""
         try:
-            import psutil
             mem = psutil.virtual_memory()
             ok = mem.percent < self.thresholds.memory_percent
             return {
@@ -330,7 +320,6 @@ class HealthMonitor:
     def check_disk(self) -> dict:
         """Check disk usage."""
         try:
-            import psutil
             disk = psutil.disk_usage(str(WORKSPACE))
             ok = disk.percent < self.thresholds.disk_percent
             return {
@@ -389,7 +378,7 @@ class HealthMonitor:
                 "gpu_count": len(gpus),
                 "warning": "; ".join(w for g in gpus for w in g["warnings"]) or None,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "gpus": [], "warning": "Internal server error"}
 
@@ -406,7 +395,7 @@ class HealthMonitor:
                     "models": len(models),
                     "running": True,
                 }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "running": False, "warning": "Internal server error"}
 
@@ -486,7 +475,6 @@ class HealthMonitor:
         print()
         print("=" * 60)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Resource Guard
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -532,10 +520,8 @@ class ResourceGuard:
                 f"System resources critically low. Warnings: {self.last_check.get('warnings', [])}"
             )
 
-
 class ResourcesExhausted(Exception):
     """Raised when system resources are too low for operation."""
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Service Watchdog
@@ -657,7 +643,6 @@ class ServiceWatchdog:
                 for name, svc in self._services.items()
             },
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SORT-AI Drift Mitigation
@@ -793,7 +778,6 @@ class DriftMitigator:
                 "drift_issues": self.check_drift(),
             }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Adaptive Orchestrator (RL-based Agent Priority)
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -810,7 +794,7 @@ class AdaptiveOrchestrator:
         orch = AdaptiveOrchestrator()
         orch.record_outcome("ALPHA", success=True, latency=1.2)
         orch.record_outcome("BETA", success=False, latency=10.0)
-        best = orch.select_agent(["ALPHA", "BETA", "GAMMA"])  # Likely "ALPHA"
+        best = orch.select_agent(["ALPHA", "BETA", "GAMMA"])  # Likely "ALPHA",
     """
 
     def __init__(self, exploration_weight: float = 1.41):
@@ -899,7 +883,6 @@ class AdaptiveOrchestrator:
             "agents": len(self._stats),
             "rankings": self.get_rankings(),
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Availability Tracker
@@ -1010,7 +993,6 @@ class AvailabilityTracker:
             "window_minutes": self._window_seconds // 60,
         }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Planning Context Deduplicator
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1115,7 +1097,6 @@ class PlanningContextDeduplicator:
                 "stale_window_minutes": self._stale_seconds // 60,
             }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1185,7 +1166,6 @@ def main():
         print(f"  Downtime:     {status['downtime_minutes']:.1f} min in last {status['window_minutes']} min")
     else:
         monitor.print_status()
-
 
 if __name__ == "__main__":
     main()

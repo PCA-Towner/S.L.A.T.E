@@ -22,7 +22,6 @@ Usage:
 
 import logging
 import argparse
-import json
 import subprocess
 from datetime import datetime, timezone, date
 from pathlib import Path
@@ -168,7 +167,6 @@ COST_RATES = {
     },
 }
 
-
 # ── Analytics Data ───────────────────────────────────────────────────────────
 
 def _default_daily() -> dict[str, Any]:
@@ -223,7 +221,6 @@ def _default_daily() -> dict[str, Any]:
         },
     }
 
-
 def load_daily() -> dict[str, Any]:
     """Load today's analytics record."""
     ANALYTICS_DIR.mkdir(parents=True, exist_ok=True)
@@ -234,12 +231,10 @@ def load_daily() -> dict[str, Any]:
             logging.debug("Suppressed exception", exc_info=True)
     return _default_daily()
 
-
 def save_daily(data: dict[str, Any]) -> None:
     """Save today's analytics record."""
     ANALYTICS_DIR.mkdir(parents=True, exist_ok=True)
     DAILY_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
-
 
 # Modified: 2026-02-11T06:00:00Z | Author: COPILOT | Change: Add SAT traffic analytics — page_view, consent, analyze, copy events
 def record_sat_event(
@@ -306,7 +301,6 @@ def record_sat_event(
 
     save_daily(data)
     return data
-
 
 def get_sat_summary() -> dict[str, Any]:
     """Get SAT traffic summary across all days."""
@@ -375,7 +369,6 @@ def get_sat_summary() -> dict[str, Any]:
         summary["avg_slate_score"] = round(sum(all_slate_scores) / len(all_slate_scores), 1)
 
     return summary
-
 
 def record_tokens(
     provider: str,
@@ -453,7 +446,6 @@ def record_tokens(
     save_daily(data)
     return data
 
-
 def _estimate_cost(
     provider: str, model: str,
     input_tokens: int, output_tokens: int,
@@ -477,7 +469,6 @@ def _estimate_cost(
         cost += (cache_write / 1_000_000) * model_rates.get("cache_write_per_mtok", 0)
 
     return round(cost, 6)
-
 
 # ── Summary & Reporting ──────────────────────────────────────────────────────
 
@@ -563,7 +554,6 @@ def get_summary() -> dict[str, Any]:
 
     return summary
 
-
 def get_system_specs() -> dict[str, Any]:
     """Get development system specifications with live GPU status."""
     specs = dict(DEVELOPMENT_SYSTEM)
@@ -591,7 +581,6 @@ def get_system_specs() -> dict[str, Any]:
         logging.debug("Suppressed exception", exc_info=True)
     return specs
 
-
 def get_analytics_data() -> dict[str, Any]:
     """Get full analytics data for dashboard/API consumption."""
     return {
@@ -602,7 +591,6 @@ def get_analytics_data() -> dict[str, Any]:
         "sat_traffic": get_sat_summary(),
         "compression": get_compression_stats(),
     }
-
 
 # Modified: 2026-02-11T07:12:00-05:00 | Author: Gemini (Antigravity) | Change: Compression analytics tracking
 # Other AIs: include your own timestamp when modifying this file.
@@ -648,7 +636,6 @@ def record_compression(
 
     save_daily(data)
 
-
 def get_compression_stats() -> dict[str, Any]:
     """Get compression stats from today's analytics."""
     data = load_daily()
@@ -657,7 +644,6 @@ def get_compression_stats() -> dict[str, Any]:
         "total_tokens_saved": 0,
         "avg_reduction_pct": 0.0,
     })
-
 
 # Modified: 2026-02-11T12:00:00Z | Author: COPILOT | Change: Add honesty audit integration to analytics — evidence-backed codebase metrics
 
@@ -680,12 +666,13 @@ def get_honesty_audit() -> dict[str, Any]:
             "audit": audit,
         }
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         return {
             "status": "error",
-            "error": str(e),
+            "error": "Internal server error",
             "audit": None,
         }
-
 
 def print_honesty_audit() -> None:
     """Pretty-print the codebase honesty audit."""
@@ -705,7 +692,7 @@ def print_honesty_audit() -> None:
     raw = mult.get("raw_totals", {})
     eff = mult.get("effective_lines", {})
     prod = mult.get("productivity", {})
-    discounts = mult.get("honesty_discounts", {})
+    mult.get("honesty_discounts", {})
 
     gross = raw.get("gross_lines", comp.get("total_lines", 0))
     effective = eff.get("total", 0)
@@ -755,7 +742,6 @@ def print_honesty_audit() -> None:
     print()
     print(f"  {mult.get('verdict', '')}")
     print()
-
 
 # Modified: 2026-02-11T06:40:00Z | Author: COPILOT | Change: Add --traffic and --leaderboard CLI commands for per-model throughput analysis from token ledger
 
@@ -839,7 +825,6 @@ def get_traffic_stats() -> dict[str, Any]:
         },
     }
 
-
 def print_traffic_stats() -> None:
     """Pretty-print traffic stats from the token ledger."""
     stats = get_traffic_stats()
@@ -873,7 +858,6 @@ def print_traffic_stats() -> None:
     print(f"  Total:  {totals['requests']} requests  |  {totals['total_tokens']:,} tokens  |  {totals['total_duration_s']:.1f}s compute time")
     print()
 
-
 def print_leaderboard() -> None:
     """Pretty-print model speed leaderboard from the token ledger."""
     stats = get_traffic_stats()
@@ -902,7 +886,6 @@ def print_leaderboard() -> None:
         rank += 1
 
     print()
-
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
 
@@ -938,7 +921,6 @@ def print_summary() -> None:
 
     print(f"  Total Requests:  {t.get('total_requests', 0):>12,}")
     print()
-
 
 def print_system_specs() -> None:
     """Pretty-print development system specs."""
@@ -989,7 +971,6 @@ def print_system_specs() -> None:
     cc = ai["code_completion"]
     print(f"  Completions:  {cc['provider']}")
     print()
-
 
 def main():
     parser = argparse.ArgumentParser(description="SLATE Analytics & Cost Transparency (Spec 026)")
@@ -1071,7 +1052,6 @@ def main():
         print(json.dumps(get_analytics_data(), indent=2))
     else:
         print_summary()
-
 
 if __name__ == "__main__":
     main()

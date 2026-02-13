@@ -17,7 +17,6 @@ Security: All responses pass through DiscordSecurityGate before reaching Discord
 """
 
 import asyncio
-import logging
 import os
 import re
 import time
@@ -39,7 +38,6 @@ CONVERSATION_MAX_TURNS = int(os.environ.get("CONVERSATION_MAX_TURNS", "10"))
 # Brand constants (shared with slate_discord_bot.py)
 SLATE_COLOR = 0xB85A3C
 SLATE_FOOTER = "slate.ai — It's always better with a blank SLATE"
-
 
 # ── Question Detection ───────────────────────────────────────────────
 
@@ -176,7 +174,6 @@ class QuestionDetector:
         is_question = confidence >= 0.55
         return is_question, min(confidence, 1.0)
 
-
 # ── Conversation Tracking ────────────────────────────────────────────
 
 @dataclass
@@ -189,7 +186,6 @@ class Conversation:
     last_activity: float = field(default_factory=time.time)
     turn_count: int = 0
     bot_message_ids: set = field(default_factory=set)  # Track bot reply IDs
-
 
 class ConversationTracker:
     """
@@ -309,7 +305,6 @@ class ConversationTracker:
                 if conv:
                     logger.debug(f"Conversation timed out: user={key[0]} channel={key[1]}")
 
-
 # ── Deferred Response Queue ──────────────────────────────────────────
 
 @dataclass
@@ -321,7 +316,6 @@ class DeferredItem:
     channel_id: int
     user_id: int
     kb_answer: Optional[str] = None  # KB fallback already shown
-
 
 class DeferredResponseQueue:
     """
@@ -403,7 +397,6 @@ class DeferredResponseQueue:
                         processed += 1
             finally:
                 self._processing = False
-
 
 # ── Auto-Responder ───────────────────────────────────────────────────
 
@@ -561,7 +554,6 @@ class AutoResponder:
         context: Optional[list] = None
     ):
         """Generate an AI/KB response and send it to the channel."""
-        import discord
         from slate.discord_interactive import SupportResponseView, get_ml_logger
         from slate.discord_bot_security import classify_intent
 
@@ -636,10 +628,10 @@ class AutoResponder:
                     return
                 else:
                     ai_response = (
-                        "Interesting question! I don't have a specific answer right now, "
-                        "but here are some resources:\n"
-                        "• Check our [docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n"
-                        "• Browse specs with `/slate-specs`\n"
+                        "Interesting question! I don't have a specific answer right now, ",
+                        "but here are some resources:\n",
+                        "• Check our [docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n",
+                        "• Browse specs with `/slate-specs`\n",
                         "• Submit a topic request with `/slate-feedback`"
                     )
                     source = "📋 General"

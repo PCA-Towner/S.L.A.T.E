@@ -11,7 +11,6 @@ from slate.slate_dependency_forks import (
     get_fork_drift,
 )
 
-
 class TestDependencyForksRegistry:
     """Tests for the DEPENDENCY_FORKS registry."""
 
@@ -25,7 +24,6 @@ class TestDependencyForksRegistry:
         for name, info in DEPENDENCY_FORKS.items():
             assert isinstance(name, str)
             assert isinstance(info, dict)
-
 
 class TestCheckForkExists:
     """Tests for check_fork_exists()."""
@@ -59,7 +57,6 @@ class TestCheckForkExists:
         result = check_fork_exists("owner/repo", "fake-token")
         assert result is False or result is None or isinstance(result, dict)
 
-
 class TestGetUpstreamInfo:
     """Tests for get_upstream_info()."""
 
@@ -85,7 +82,6 @@ class TestGetUpstreamInfo:
         mock_urlopen.side_effect = Exception("Network error")
         result = get_upstream_info("owner/repo", "fake-token")
         assert result is None or isinstance(result, dict)
-
 
 class TestGetForkDrift:
     """Tests for get_fork_drift()."""

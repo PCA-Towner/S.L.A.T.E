@@ -1,7 +1,6 @@
 # test_slate_security_scanner.py
 
-import pytest
-from slate.slate_security_scanner import SecurityFinding, WORKSPACE_ROOT, SCAN_DIRS
+from slate.slate_security_scanner import SecurityFinding
 
 def test_security_finding_init():
     finding = SecurityFinding("test_rule", "HIGH", "test_file.py", 10, "Test message", "security")

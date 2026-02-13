@@ -15,9 +15,7 @@ from slate.action_guard import (
     is_safe,
 )
 
-
 # ── ActionResult & RateTracker ──────────────────────────────────────────
-
 
 class TestActionResult:
     """Tests for ActionResult dataclass."""
@@ -29,7 +27,6 @@ class TestActionResult:
     def test_blocked_result_str(self):
         r = ActionResult(allowed=False, action="test", reason="Bad")
         assert "[BLOCKED]" in str(r)
-
 
 class TestRateTracker:
     """Tests for RateTracker class."""
@@ -44,9 +41,7 @@ class TestRateTracker:
         tracker.add()
         assert tracker.count_recent() == 2
 
-
 # ── ActionGuard Core ────────────────────────────────────────────────────
-
 
 class TestActionGuardValidation:
     """Tests for ActionGuard.validate_action and related methods."""
@@ -94,9 +89,7 @@ class TestActionGuardValidation:
         result = guard.validate_action("network_request", "https://api.github.com/repos")
         assert result.allowed is True
 
-
 # ── Host Validation ─────────────────────────────────────────────────────
-
 
 class TestHostValidation:
     """Tests for ActionGuard.validate_host."""
@@ -121,9 +114,7 @@ class TestHostValidation:
         result = guard.validate_host("evil-server.example.com")
         assert result.allowed is False
 
-
 # ── File Path Validation ────────────────────────────────────────────────
-
 
 class TestFilePathValidation:
     """Tests for ActionGuard.validate_file_path."""
@@ -144,9 +135,7 @@ class TestFilePathValidation:
         result = guard.validate_file_path("C:\\Windows\\System32\\cmd.exe")
         assert result.allowed is False
 
-
 # ── K8s Manifest Validation ─────────────────────────────────────────────
-
 
 class TestK8sManifestValidation:
     """Tests for ActionGuard.validate_k8s_manifest."""
@@ -184,9 +173,7 @@ class TestK8sManifestValidation:
         result = guard.validate_k8s_manifest("runAsUser: 1000\nrunAsNonRoot: true")
         assert result.allowed is True
 
-
 # ── Container Image Validation ──────────────────────────────────────────
-
 
 class TestContainerImageValidation:
     """Tests for ActionGuard.validate_container_image."""
@@ -211,9 +198,7 @@ class TestContainerImageValidation:
         result = guard.validate_container_image("evil-registry.io/malware:latest")
         assert result.allowed is False
 
-
 # ── Audit Log ───────────────────────────────────────────────────────────
-
 
 class TestAuditLog:
     """Tests for audit log functionality."""
@@ -233,9 +218,7 @@ class TestAuditLog:
         guard.validate_action("command_exec", 'eval("bad")')
         assert guard.get_blocked_count() == 1
 
-
 # ── Module-level functions ──────────────────────────────────────────────
-
 
 class TestModuleFunctions:
     """Tests for module-level convenience functions."""

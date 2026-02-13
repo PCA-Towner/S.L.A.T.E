@@ -8,7 +8,6 @@ Semantic Kernel connector, SLATE role mapping, and CLI interface.
 All tests are offline (no real API calls) unless explicitly opted in.
 """
 
-import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -26,7 +25,6 @@ from slate.slate_github_models import (
     RateTracker,
     SLATE_ROLE_MAP,
 )
-
 
 class TestRateTracker(unittest.TestCase):
     """Tests for the free-tier rate limiter."""
@@ -57,7 +55,6 @@ class TestRateTracker(unittest.TestCase):
         self.assertEqual(remaining["rpm_remaining"], 10)
         self.assertEqual(remaining["rpd_remaining"], 145)
 
-
 class TestChatResponse(unittest.TestCase):
     """Tests for the ChatResponse dataclass."""
 
@@ -78,7 +75,6 @@ class TestChatResponse(unittest.TestCase):
         self.assertEqual(r.usage, {})
         self.assertEqual(r.finish_reason, "")
         self.assertAlmostEqual(r.latency_ms, 0.0, places=1)
-
 
 class TestModelCatalog(unittest.TestCase):
     """Tests for the static model catalog."""
@@ -102,7 +98,6 @@ class TestModelCatalog(unittest.TestCase):
     def test_endpoint_is_github_models(self):
         self.assertEqual(GITHUB_MODELS_ENDPOINT, "https://models.inference.ai.azure.com")
 
-
 class TestSlateRoleMap(unittest.TestCase):
     """Tests for SLATE role → model mapping."""
 
@@ -117,7 +112,6 @@ class TestSlateRoleMap(unittest.TestCase):
                 model, GITHUB_MODELS_CATALOG,
                 f"Role '{role}' maps to '{model}' which is not in catalog"
             )
-
 
 class TestGitHubModelsClient(unittest.TestCase):
     """Tests for the main client class."""
@@ -214,12 +208,10 @@ class TestGitHubModelsClient(unittest.TestCase):
         self.assertFalse(response.ok)
         self.assertIn("Authentication failed", response.error)
 
-
 class TestGitHubModelsWithFallback(unittest.TestCase):
     """Tests for the fallback chain (GitHub Models → Ollama)."""
 
     def test_ollama_fallback_map_has_all_roles(self):
-        fb = GitHubModelsWithFallback.__dict__
         fallback_map = GitHubModelsWithFallback.OLLAMA_FALLBACK_MAP
         for role in SLATE_ROLE_MAP:
             self.assertIn(role, fallback_map, f"Role '{role}' missing from Ollama fallback map")
@@ -260,7 +252,6 @@ class TestGitHubModelsWithFallback(unittest.TestCase):
         self.assertFalse(response.ok)
         self.assertIn("unavailable", response.error)
 
-
 class TestRateLimits(unittest.TestCase):
     """Tests for rate limit configuration."""
 
@@ -278,7 +269,6 @@ class TestRateLimits(unittest.TestCase):
         self.assertEqual(high["rpm"], 15)
         self.assertEqual(high["rpd"], 150)
 
-
 class TestSKConnector(unittest.TestCase):
     """Tests for the Semantic Kernel connector factory."""
 
@@ -294,10 +284,8 @@ class TestSKConnector(unittest.TestCase):
     @patch("slate.slate_github_models.get_github_token", return_value="")
     def test_sk_service_fails_without_token(self, mock_token):
         """Verify SK service creation fails gracefully without token."""
-        from slate.slate_github_models import create_github_models_sk_service
         with self.assertRaises(RuntimeError):
             create_github_models_sk_service(role="code")
-
 
 if __name__ == "__main__":
     unittest.main()

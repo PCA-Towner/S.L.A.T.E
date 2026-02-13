@@ -13,9 +13,7 @@ from slate.slate_runner_benchmark import (
     RunnerBenchmark,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestRunnerProfiles:
     """Tests for runner profile definitions."""
@@ -40,9 +38,7 @@ class TestRunnerProfiles:
         assert RUNNER_PROFILES["gpu_heavy"]["gpu_memory_mb"] > RUNNER_PROFILES["gpu_light"]["gpu_memory_mb"]
         assert RUNNER_PROFILES["gpu_light"]["gpu_memory_mb"] > RUNNER_PROFILES["light"]["gpu_memory_mb"]
 
-
 # ── SystemResources ─────────────────────────────────────────────────────
-
 
 class TestSystemResources:
     """Tests for SystemResources dataclass."""
@@ -61,9 +57,7 @@ class TestSystemResources:
         assert len(res.gpu_memory_total_mb) == 2
         assert res.cpu_cores == 16
 
-
 # ── RunnerBenchmark ─────────────────────────────────────────────────────
-
 
 class TestRunnerBenchmark:
     """Tests for RunnerBenchmark capacity calculations."""

@@ -40,7 +40,6 @@ Usage:
 import importlib
 import logging
 import sys
-import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -55,7 +54,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 # Log injection prevention: strip control characters from user-provided strings
 _LOG_SANITIZE_RE = __import__("re").compile(r'[\r\n\x00-\x1f\x7f-\x9f]')
 
-
 def _sanitize_log(value: str) -> str:
     """Sanitize a value for safe log output — strips newlines and control chars.
 
@@ -69,7 +67,6 @@ def _sanitize_log(value: str) -> str:
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-
 @dataclass
 class ReloadRecord:
     """Record of a module reload event."""
@@ -79,7 +76,6 @@ class ReloadRecord:
     error: Optional[str] = None
     duration_ms: float = 0.0
 
-
 @dataclass
 class RegisteredModule:
     """A module registered for hot-reload."""
@@ -88,7 +84,6 @@ class RegisteredModule:
     last_reloaded: Optional[str] = None
     reload_count: int = 0
     file_path: Optional[str] = None
-
 
 class ModuleRegistry:
     """Thread-safe registry for dynamically reloadable modules.
@@ -326,12 +321,10 @@ class ModuleRegistry:
         if len(self._history) > self._max_history:
             self._history = self._history[-self._max_history:]
 
-
 # ─── Singleton ────────────────────────────────────────────────────────────────
 
 _global_registry: Optional[ModuleRegistry] = None
 _registry_lock = threading.Lock()
-
 
 def get_registry() -> ModuleRegistry:
     """Get or create the global module registry singleton."""
@@ -341,7 +334,6 @@ def get_registry() -> ModuleRegistry:
             if _global_registry is None:
                 _global_registry = ModuleRegistry()
     return _global_registry
-
 
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
@@ -388,7 +380,6 @@ def main():
         print(json.dumps(registry.status(), indent=2))
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

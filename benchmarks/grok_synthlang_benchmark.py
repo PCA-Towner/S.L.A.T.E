@@ -20,10 +20,7 @@ Output: Python-formatted results dict.
 
 import json
 import re
-import time
-import sys
-from dataclasses import dataclass, field, asdict
-from typing import Dict, List, Tuple
+from dataclasses import dataclass, asdict
 
 try:
     import tiktoken

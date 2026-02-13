@@ -472,7 +472,6 @@ def create_github_models_sk_service(
     """
     # Modified: 2026-02-09T02:00:00Z | Author: COPILOT | Change: SK connector for GitHub Models
     from semantic_kernel.connectors.ai.open_ai import OpenAIChatCompletion
-    from openai import AsyncOpenAI
 
     _token = token or get_github_token()
     if not _token:

@@ -64,7 +64,7 @@ def run_inference_task(task_id: int, model: str, prompt: str) -> Dict:
         return {
             "task_id": task_id,
             "success": False,
-            "error": str(e),
+            "error": "Internal server error",
             "elapsed": time.time() - start_time
         }
 

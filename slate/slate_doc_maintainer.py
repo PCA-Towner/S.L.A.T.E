@@ -22,7 +22,6 @@ Usage:
 
 import logging
 import argparse
-import json
 import re
 import subprocess
 import sys
@@ -50,7 +49,6 @@ SOURCE_DIRS = [
 ]
 
 STALENESS_THRESHOLD_DAYS = 7
-
 
 class DocMaintainer:
     """Autonomous documentation maintenance."""
@@ -321,7 +319,6 @@ class DocMaintainer:
             logging.debug("Suppressed exception", exc_info=True)
         return 0
 
-
 def main():
     """CLI entrypoint."""
     parser = argparse.ArgumentParser(description="SLATE Doc Maintainer")
@@ -379,7 +376,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,5 @@
 # test_slate_discord_launcher.py
 
-import pytest
 from unittest.mock import patch, Mock
 from slate.slate_discord_launcher import main, signal_handler, _running
 

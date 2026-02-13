@@ -37,7 +37,6 @@ Usage:
 
 import argparse
 import json
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -48,12 +47,10 @@ RELEASE_STATE_FILE = WORKSPACE_ROOT / ".slate_release_state.json"
 PYPROJECT_FILE = WORKSPACE_ROOT / "pyproject.toml"
 INSTALL_SCRIPT = WORKSPACE_ROOT / "install_slate.py"
 
-
 class ReleaseChannel:
     STABLE = "stable"
     BETA = "beta"
     NIGHTLY = "nightly"
-
 
 class ReleaseManager:
     """
@@ -180,7 +177,9 @@ class ReleaseManager:
                     print(f"  [{icon}] {name}")
                 return passed
             except (subprocess.SubprocessError, OSError) as e:
-                checks.append({"name": name, "passed": False, "error": str(e)})
+                logger.exception("Error: %s", e)
+
+                checks.append({"name": name, "passed": False, "error": "Internal server error"})
                 if verbose:
                     print(f"  [✗] {name}: {e}")
                 return False
@@ -392,7 +391,9 @@ class ReleaseManager:
                     result["update_available"] = latest_tag != current and latest_tag > current
 
         except Exception as e:
-            result["error"] = str(e)
+            logger.exception("Error: %s", e)
+
+            result["error"] = "Internal server error"
 
         return result
 
@@ -450,7 +451,6 @@ class ReleaseManager:
         print()
         print("=" * 60)
         print()
-
 
 def main():
     parser = argparse.ArgumentParser(
@@ -511,7 +511,6 @@ def main():
         print(json.dumps(mgr.status(), indent=2))
     else:
         mgr.print_status()
-
 
 if __name__ == "__main__":
     main()

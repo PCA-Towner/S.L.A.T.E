@@ -39,7 +39,6 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 
 logger = logging.getLogger(__name__)
 
-
 class NodeType(Enum):
     """Types of nodes in the interaction tree."""
     HUB = "hub"                    # Central navigation point
@@ -51,7 +50,6 @@ class NodeType(Enum):
     CHECKPOINT = "checkpoint"      # Save progress point
     CONSEQUENCE = "consequence"    # Show outcome of action
 
-
 class EmotionalTone(Enum):
     """Emotional context for AI responses (psychological engagement)."""
     WELCOMING = "welcoming"        # Warm, inviting
@@ -62,7 +60,6 @@ class EmotionalTone(Enum):
     CELEBRATORY = "celebratory"    # Acknowledging success
     CAUTIONARY = "cautionary"      # Gentle warnings
     MYSTERIOUS = "mysterious"      # Intrigue about what's ahead
-
 
 @dataclass
 class InteractionOption:
@@ -83,7 +80,6 @@ class InteractionOption:
     reversible: bool = True         # Can this be undone?
     estimated_time: Optional[str] = None
 
-
 @dataclass
 class InteractionNode:
     """A node in the interaction tree."""
@@ -98,7 +94,6 @@ class InteractionNode:
     unlocked: bool = True
     parent_id: Optional[str] = None
     ai_prompt: Optional[str] = None  # Prompt for AI to generate dynamic content
-
 
 class DevelopmentMap:
     """Visual representation of the development landscape."""
@@ -161,7 +156,6 @@ class DevelopmentMap:
             "health": "good",
             "last_activity": None
         }
-
 
 class AICompanion:
     """
@@ -261,7 +255,6 @@ class AICompanion:
             return self.get_dialogue(tone)
 
         try:
-            import httpx
 
             personality = ", ".join([f"{k} ({int(v*100)}%)" for k, v in self.PERSONALITY_TRAITS.items()])
 
@@ -321,7 +314,6 @@ Response:"""
         if recommended:
             return f"I'd suggest exploring **{recommended.label}**. {recommended.description}"
         return None
-
 
 class InteractiveExperience:
     """
@@ -1005,11 +997,13 @@ class InteractiveExperience:
 
             return result
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             self.action_history[-1]["status"] = "error"
-            self.action_history[-1]["error"] = str(e)
+            self.action_history[-1]["error"] = "Internal server error"
             return {
                 "success": False,
-                "error": str(e),
+                "error": "Internal server error",
                 "companion_dialogue": self.companion.get_dialogue(EmotionalTone.SUPPORTIVE)
             }
 
@@ -1106,7 +1100,7 @@ class InteractiveExperience:
             }
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -1128,7 +1122,7 @@ class InteractiveExperience:
             }
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -1235,10 +1229,8 @@ class InteractiveExperience:
             "zones": {k: DevelopmentMap.get_zone_status(k) for k in DevelopmentMap.ZONES}
         }
 
-
 # Global experience instance
 _experience: Optional[InteractiveExperience] = None
-
 
 def get_experience() -> InteractiveExperience:
     """Get or create the global interactive experience."""
@@ -1246,7 +1238,6 @@ def get_experience() -> InteractiveExperience:
     if _experience is None:
         _experience = InteractiveExperience()
     return _experience
-
 
 if __name__ == "__main__":
     import argparse

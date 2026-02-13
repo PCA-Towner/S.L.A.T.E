@@ -34,10 +34,8 @@ Usage:
     python slate/slate_watcher.py --status
 """
 
-import json
 import logging
 import sys
-import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -56,7 +54,6 @@ try:
 except ImportError:
     WATCHFILES_AVAILABLE = False
     logger.warning("watchfiles not installed — file watcher disabled")
-
 
 # ─── Path-to-Module mapping ──────────────────────────────────────────────────
 
@@ -85,7 +82,6 @@ def path_to_module(file_path: Path) -> Optional[str]:
         return None
     return '.'.join(parts)
 
-
 # ─── Change Categories ───────────────────────────────────────────────────────
 
 class ChangeCategory:
@@ -95,7 +91,6 @@ class ChangeCategory:
     TASK = "task"
     CONFIG = "config"
     UNKNOWN = "unknown"
-
 
 def categorize_change(file_path: Path) -> str:
     """Categorize a changed file into a change type."""
@@ -116,7 +111,6 @@ def categorize_change(file_path: Path) -> str:
         return ChangeCategory.CONFIG
     else:
         return ChangeCategory.UNKNOWN
-
 
 # ─── Change Event ─────────────────────────────────────────────────────────────
 
@@ -139,12 +133,10 @@ class FileChangeEvent:
             "timestamp": self.timestamp,
         }
 
-
 # ─── File Watcher ─────────────────────────────────────────────────────────────
 
 # Map watchfiles Change enum to human-readable strings
 CHANGE_NAMES = {1: "added", 2: "modified", 3: "deleted"}
-
 
 class SlateFileWatcher:
     """Watches SLATE workspace paths for changes and triggers reloads.
@@ -301,7 +293,6 @@ class SlateFileWatcher:
                 "last_change": self._change_history[-1] if self._change_history else None,
             }
 
-
 # ─── Integrated Watcher + Registry ───────────────────────────────────────────
 
 class DevReloadManager:
@@ -447,7 +438,6 @@ class DevReloadManager:
                 ],
             }
 
-
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -501,7 +491,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

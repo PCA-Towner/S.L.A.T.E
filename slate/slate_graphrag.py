@@ -24,7 +24,6 @@ dependencies beyond what SLATE already uses.
 # Modified: 2026-02-09T19:00:00Z | Author: Claude Opus 4.6 | Change: Create GraphRAG knowledge system
 
 import logging
-import json
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -37,7 +36,6 @@ GRAPH_DIR = WORKSPACE_ROOT / ".slate_index" / "graphrag"
 GRAPH_FILE = GRAPH_DIR / "knowledge_graph.json"
 ENTITIES_FILE = GRAPH_DIR / "entities.json"
 RELATIONS_FILE = GRAPH_DIR / "relations.json"
-
 
 # ── Data Classes ───────────────────────────────────────────────────────
 
@@ -61,7 +59,6 @@ class Entity:
             "source_file": self.source_file,
         }
 
-
 @dataclass
 class Relation:
     """An edge in the knowledge graph."""
@@ -80,7 +77,6 @@ class Relation:
             "properties": self.properties,
         }
 
-
 @dataclass
 class GraphQuery:
     """Result of a graph traversal query."""
@@ -90,7 +86,6 @@ class GraphQuery:
     context: str = ""
     depth: int = 0
     duration_ms: float = 0
-
 
 # ── Knowledge Graph Engine ─────────────────────────────────────────────
 
@@ -251,7 +246,6 @@ class KnowledgeGraph:
             "entity_types": dict(type_counts),
             "relation_types": dict(rel_counts),
         }
-
 
 # ── Graph Builder ──────────────────────────────────────────────────────
 
@@ -663,7 +657,6 @@ class GraphBuilder:
 
         return count
 
-
 # ── GraphRAG Query Engine ──────────────────────────────────────────────
 
 class GraphRAG:
@@ -788,11 +781,9 @@ class GraphRAG:
         print("============================================================")
         print()
 
-
 # ── Module-Level Helpers ───────────────────────────────────────────────
 
 _graphrag: Optional[GraphRAG] = None
-
 
 def get_graphrag() -> GraphRAG:
     """Get or create the GraphRAG singleton."""
@@ -800,7 +791,6 @@ def get_graphrag() -> GraphRAG:
     if _graphrag is None:
         _graphrag = GraphRAG()
     return _graphrag
-
 
 # ── CLI ────────────────────────────────────────────────────────────────
 

@@ -29,7 +29,6 @@ import logging
 import argparse
 import json
 import subprocess
-import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -217,7 +216,6 @@ DEPENDENCY_FORKS = {
     },
 }
 
-
 def _get_token() -> str:
     """Get GitHub token from git credential manager."""
     try:
@@ -232,7 +230,6 @@ def _get_token() -> str:
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
     return ""
-
 
 def _api_request(path: str, method: str = "GET",
                  data: Optional[dict] = None, token: str = "") -> dict:
@@ -257,10 +254,9 @@ def _api_request(path: str, method: str = "GET",
     except urllib.error.HTTPError as e:
         error_body = e.read().decode("utf-8", errors="replace")
         return {"error": True, "status": e.code, "message": error_body}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": True, "message": "Internal server error"}
-
 
 def check_fork_exists(upstream: str, token: str) -> dict:
     """Check if we already have a fork of the upstream repo."""
@@ -284,7 +280,6 @@ def check_fork_exists(upstream: str, token: str) -> dict:
         "updated_at": result.get("updated_at", ""),
         "html_url": result.get("html_url", ""),
     }
-
 
 def get_upstream_info(upstream: str, token: str) -> dict:
     """Get latest release and commit info from upstream."""
@@ -321,7 +316,6 @@ def get_upstream_info(upstream: str, token: str) -> dict:
 
     return info
 
-
 def get_fork_drift(upstream: str, fork_repo: str, token: str) -> dict:
     """Compare fork with upstream to measure drift."""
     owner, repo = upstream.split("/")
@@ -347,7 +341,6 @@ def get_fork_drift(upstream: str, fork_repo: str, token: str) -> dict:
         "behind_by": compare.get("behind_by", 0),
         "total_commits": compare.get("total_commits", 0),
     }
-
 
 def fork_repo(upstream: str, token: str) -> dict:
     """Fork an upstream repo into the SLATE account."""
@@ -385,7 +378,6 @@ def fork_repo(upstream: str, token: str) -> dict:
         "default_branch": result.get("default_branch", "main"),
     }
 
-
 def sync_fork(upstream: str, token: str) -> dict:
     """Sync a fork with its upstream (GitHub's merge-upstream API)."""
     owner, repo = upstream.split("/")
@@ -419,7 +411,6 @@ def sync_fork(upstream: str, token: str) -> dict:
         "upstream": upstream,
         "fork": fork_full,
     }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Commands
@@ -480,7 +471,6 @@ def cmd_status(token: str, as_json: bool = False) -> int:
     print()
     return 0
 
-
 def cmd_check(token: str, as_json: bool = False) -> int:
     """Check upstream drift for all existing forks."""
     results = []
@@ -528,7 +518,6 @@ def cmd_check(token: str, as_json: bool = False) -> int:
     print()
     return 0
 
-
 def cmd_fork(upstream: str, token: str) -> int:
     """Fork a single upstream repo."""
     print(f"Forking {upstream} into {ORG}...")
@@ -547,7 +536,6 @@ def cmd_fork(upstream: str, token: str) -> int:
         print(f"  ✗ Failed: {result.get('error', 'Unknown error')}")
         return 1
 
-
 def cmd_sync(upstream: str, token: str) -> int:
     """Sync a single fork with upstream."""
     print(f"Syncing {ORG}/{upstream.split('/')[-1]} with {upstream}...")
@@ -559,7 +547,6 @@ def cmd_sync(upstream: str, token: str) -> int:
     else:
         print(f"  ✗ {result.get('error', 'Sync failed')}")
         return 1
-
 
 def cmd_sync_all(token: str) -> int:
     """Sync all existing forks."""
@@ -592,7 +579,6 @@ def cmd_sync_all(token: str) -> int:
     print(f"  Results: {synced} synced, {failed} failed, {skipped} skipped")
     return 0 if failed == 0 else 1
 
-
 def cmd_init(token: str) -> int:
     """Fork all tracked dependencies that aren't forked yet."""
     print("═" * 60)
@@ -622,7 +608,6 @@ def cmd_init(token: str) -> int:
     print()
     print(f"  Results: {created} created, {existed} already existed, {failed} failed")
     return 0 if failed == 0 else 1
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Main
@@ -680,7 +665,6 @@ Examples:
     else:
         # Default: show status
         return cmd_status(token, as_json=args.json)
-
 
 if __name__ == "__main__":
     sys.exit(main())

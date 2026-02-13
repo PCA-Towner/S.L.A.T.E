@@ -15,7 +15,6 @@ Measures tokens/second from Ollama's eval_count and eval_duration response field
 import logging
 import json
 import os
-import subprocess
 import time
 import urllib.request
 from datetime import datetime, timezone

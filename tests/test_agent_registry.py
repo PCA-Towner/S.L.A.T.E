@@ -5,11 +5,8 @@ Tests for SLATE Agent Registry (kernel-style module system).
 All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
-import sys
 import threading
 from pathlib import Path
-
-import pytest
 
 # Ensure workspace root is on path
 WORKSPACE_ROOT = Path(__file__).parent.parent
@@ -22,7 +19,6 @@ from slate_core.plugins.agent_registry import (
     AgentRegistry,
     AgentState,
 )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Fixtures
@@ -50,7 +46,6 @@ class MockAgent(AgentBase):
     def execute(self, task):
         return {"success": True, "result": f"mocked: {task.get('title', '')}"}
 
-
 class FailingAgent(AgentBase):
     """Agent that fails on_load."""
     AGENT_ID = "FAILLOAD"
@@ -68,7 +63,6 @@ class FailingAgent(AgentBase):
     def on_load(self):
         return False
 
-
 class DependentAgent(AgentBase):
     """Agent that depends on MOCK."""
     AGENT_ID = "DEPENDENT"
@@ -84,12 +78,10 @@ class DependentAgent(AgentBase):
     def execute(self, task):
         return {"success": True, "result": "dependent ok"}
 
-
 @pytest.fixture
 def registry(tmp_path):
     """Create a fresh registry with tmp_path as agents dir."""
     return AgentRegistry(agents_dir=tmp_path / "agents")
-
 
 @pytest.fixture
 def populated_registry(registry):
@@ -104,7 +96,6 @@ def populated_registry(registry):
     )
     registry._agents["MOCK"] = info
     return registry
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # AgentState Tests
@@ -127,7 +118,6 @@ class TestAgentState:
 
         # Assert
         assert agent.state == AgentState.UNLOADED
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # AgentBase Tests
@@ -192,7 +182,6 @@ class TestAgentBase:
         assert caps[0].name == "mock_capability"
         assert "mock" in caps[0].patterns
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # AgentCapability Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -222,7 +211,6 @@ class TestAgentCapability:
         assert cap.requires_gpu is True
         assert cap.gpu_memory_mb == 4096
         assert len(cap.patterns) == 2
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # AgentRegistry Tests
@@ -258,7 +246,6 @@ class TestAgentRegistryDiscovery:
 
         # Assert
         assert discovered == []
-
 
 class TestAgentRegistryLoadUnload:
     def test_load_unknown_agent_returns_false(self, registry):
@@ -299,7 +286,6 @@ class TestAgentRegistryLoadUnload:
 
         # Assert
         assert result is True
-
 
 class TestAgentRegistryRouting:
     def test_route_no_agents_returns_none(self, registry):
@@ -365,7 +351,6 @@ class TestAgentRegistryRouting:
         assert result["success"] is False
         assert "No agent" in result["error"]
 
-
 class TestAgentRegistryHealthChecks:
     def test_health_check_all_empty(self, registry):
         # Arrange — no agents
@@ -403,7 +388,6 @@ class TestAgentRegistryHealthChecks:
         # Assert
         assert info.state == AgentState.DEGRADED
 
-
 class TestAgentRegistryFallback:
     def test_set_fallback(self, registry):
         # Arrange & Act
@@ -411,7 +395,6 @@ class TestAgentRegistryFallback:
 
         # Assert
         assert registry._fallback_routes["ALPHA"] == "COPILOT"
-
 
 class TestAgentRegistryLifecycle:
     def test_lifecycle_callback_fires(self, populated_registry):
@@ -429,7 +412,6 @@ class TestAgentRegistryLifecycle:
         states = [e[2] for e in events]
         assert "unloading" in states
         assert "unloaded" in states
-
 
 class TestAgentRegistryStatus:
     def test_status_returns_structure(self, populated_registry):
@@ -454,7 +436,6 @@ class TestAgentRegistryStatus:
         assert len(agents) == 1
         assert agents[0]["id"] == "MOCK"
         assert agents[0]["state"] == "unloaded"
-
 
 class TestAgentRegistryPersistence:
     def test_save_and_load_state(self, populated_registry, tmp_path):
@@ -481,7 +462,6 @@ class TestAgentRegistryPersistence:
 
         # Assert
         assert loaded is False
-
 
 class TestAgentRegistryThreadSafety:
     def test_concurrent_access(self, populated_registry):

@@ -5,11 +5,9 @@ import subprocess
 from unittest.mock import patch
 from slate.slate_k8s import run, detect_provider, NAMESPACE
 
-
 def test_namespace_is_slate():
     """NAMESPACE constant should be 'slate'."""
     assert NAMESPACE == "slate"
-
 
 def test_run_command_success():
     """run() with a simple echo should succeed."""
@@ -17,12 +15,10 @@ def test_run_command_success():
     assert result.returncode == 0
     assert "Hello" in result.stdout.strip()
 
-
 def test_run_command_not_found():
     """run() with a nonexistent command should return returncode=1."""
     result = run(["__nonexistent_command_12345__"], check=False, capture=True)
     assert result.returncode == 1
-
 
 def test_detect_provider_kubectl_available():
     """detect_provider() should return kubectl version when available."""
@@ -54,7 +50,6 @@ def test_detect_provider_kubectl_available():
 
     assert providers["kubectl"] == "v1.23.6"
     assert providers["cluster_connected"] is True
-
 
 def test_detect_provider_cluster_not_connected():
     """detect_provider() should report cluster not connected when cluster-info fails."""

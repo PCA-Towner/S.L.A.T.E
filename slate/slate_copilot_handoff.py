@@ -403,7 +403,9 @@ class EMHLHandoff:
             }
 
         except Exception as e:
-            return {"agent": context.to_agent, "error": str(e)}
+            logger.exception("Error: %s", e)
+
+            return {"agent": context.to_agent, "error": "Internal server error"}
 
     def _record_handoff(self, context: HandoffContext,
                         phase: str = "initiated",
@@ -574,8 +576,8 @@ class EMHLHandoff:
             "measured_only_pct": f"{measured_only * 100:.0f}%",
             "conservative_50pct": round(compound * 0.5, 0),
             "note": (
-                "Theoretical maximum assumes all factors multiply independently. "
-                "Real-world gains have diminishing returns. Conservative "
+                "Theoretical maximum assumes all factors multiply independently. ",
+                "Real-world gains have diminishing returns. Conservative ",
                 "estimate uses 50% of theoretical."
             ),
         }

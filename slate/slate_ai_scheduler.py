@@ -27,7 +27,6 @@ import logging
 import argparse
 import json
 import subprocess
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -125,7 +124,6 @@ MEMORY_THRESHOLDS = {
     "critical": 0.90, # 90% - pause new tasks
 }
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # DATA CLASSES
 # ═══════════════════════════════════════════════════════════════════════
@@ -137,7 +135,6 @@ class TaskStatus(Enum):
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
-
 
 @dataclass(order=True)
 class AITask:
@@ -194,7 +191,6 @@ class AITask:
             dependencies=data.get("dependencies", []),
         )
 
-
 @dataclass
 class GPUState:
     """Current state of a GPU."""
@@ -205,7 +201,6 @@ class GPUState:
     active_tasks: int = 0
     loaded_models: list = field(default_factory=list)
     available: bool = True
-
 
 @dataclass
 class GPUHealthStatus:
@@ -223,7 +218,6 @@ class GPUHealthStatus:
         """Check if GPU can accept new tasks based on health state."""
         return self.health_state in ("healthy", "caution")
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # OLLAMA CLIENT
 # ═══════════════════════════════════════════════════════════════════════
@@ -239,7 +233,6 @@ except ImportError:
         def list_models(self) -> list[str]: return []
         def running_models(self) -> list[dict]: return []
         def generate(self, prompt: str, **kwargs) -> dict: return {"response": "", "error": "no client"}
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # AI SCHEDULER
@@ -305,7 +298,6 @@ class AIScheduler:
             logging.debug("Suppressed exception", exc_info=True)
     def _save_queue(self):
         """Save queue with file locking for safe concurrent access."""
-        from slate_core.file_lock import FileLock
         data = {
             "pending": [t.to_dict() for t in self.task_queue],
             "completed": [t.to_dict() for t in self.completed_tasks[-100:]],  # Keep last 100
@@ -418,7 +410,6 @@ class AIScheduler:
 
         Returns True if slot acquired, False if timed out.
         """
-        from slate_core.file_lock import FileLock
         lock = FileLock(GPU_EXEC_LOCK_FILE, timeout=timeout)
         try:
             with lock.acquire():
@@ -436,7 +427,6 @@ class AIScheduler:
 
     def release_gpu_slot(self):
         """Release a GPU execution slot."""
-        from slate_core.file_lock import FileLock
         lock = FileLock(GPU_EXEC_LOCK_FILE, timeout=5.0)
         try:
             with lock.acquire():
@@ -452,7 +442,6 @@ class AIScheduler:
                 # Expire stale entries (>5 min old = probably crashed)
                 updated = data.get('updated_at', '')
                 if updated:
-                    from datetime import datetime, timezone
                     try:
                         ts = datetime.fromisoformat(updated)
                         age = (datetime.now(timezone.utc) - ts).total_seconds()
@@ -511,7 +500,7 @@ class AIScheduler:
                 continue
             # Map priority
             prio_map = {"critical": 1, "high": 3, "medium": 5, "low": 8}
-            priority = prio_map.get(task.get("priority", "medium"), 5)
+            prio_map.get(task.get("priority", "medium"), 5)
             # Infer task type
             task_type = self._infer_task_type(
                 task.get("title", ""),
@@ -802,7 +791,6 @@ class AIScheduler:
         print()
         print("=" * 70)
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # CLI
 # ═══════════════════════════════════════════════════════════════════════
@@ -856,7 +844,6 @@ def main():
 
     else:
         scheduler.print_status()
-
 
 if __name__ == "__main__":
     main()

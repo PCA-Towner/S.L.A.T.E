@@ -343,8 +343,8 @@ class TestStabilityIntegration:
     def test_monitor_with_registered_services(self):
         """Monitor tracks registered circuit breakers."""
         monitor = HealthMonitor()
-        cb1 = monitor.register_service("ollama", failure_threshold=3)
-        cb2 = monitor.register_service("chromadb", failure_threshold=3)
+        monitor.register_service("ollama", failure_threshold=3)
+        monitor.register_service("chromadb", failure_threshold=3)
 
         services = monitor.check_services()
         assert "ollama" in services

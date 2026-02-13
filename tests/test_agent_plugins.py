@@ -60,13 +60,6 @@ class TestAgentImports:
 
 def _get_all_agents():
     """Import and instantiate all agent classes."""
-    from slate_core.plugins.agents.alpha_agent import AlphaAgent
-    from slate_core.plugins.agents.beta_agent import BetaAgent
-    from slate_core.plugins.agents.gamma_agent import GammaAgent
-    from slate_core.plugins.agents.delta_agent import DeltaAgent
-    from slate_core.plugins.agents.epsilon_agent import EpsilonAgent
-    from slate_core.plugins.agents.zeta_agent import ZetaAgent
-    from slate_core.plugins.agents.copilot_agent import CopilotAgent
 
     return [
         AlphaAgent(),
@@ -152,7 +145,6 @@ class TestAgentContract:
 class TestEpsilonAgent:
     def test_spec_to_markdown(self):
         # Arrange
-        from slate_core.plugins.agents.epsilon_agent import EpsilonAgent
         agent = EpsilonAgent()
 
         spec = {
@@ -176,7 +168,6 @@ class TestEpsilonAgent:
 
     def test_capacity_patterns(self):
         # Arrange
-        from slate_core.plugins.agents.epsilon_agent import EpsilonAgent
         agent = EpsilonAgent()
 
         # Act
@@ -188,7 +179,6 @@ class TestEpsilonAgent:
 
     def test_generate_capacity_spec(self, tmp_path):
         # Arrange
-        from slate_core.plugins.agents.epsilon_agent import EpsilonAgent
         import slate_core.plugins.agents.epsilon_agent as eps_mod
         original = eps_mod.SPECS_DIR
         eps_mod.SPECS_DIR = tmp_path
@@ -215,7 +205,6 @@ class TestEpsilonAgent:
 class TestZetaAgent:
     def test_benchmark_patterns(self):
         # Arrange
-        from slate_core.plugins.agents.zeta_agent import ZetaAgent
         agent = ZetaAgent()
 
         # Act
@@ -228,7 +217,6 @@ class TestZetaAgent:
 
     def test_save_benchmark(self, tmp_path):
         # Arrange
-        from slate_core.plugins.agents.zeta_agent import ZetaAgent
         import slate_core.plugins.agents.zeta_agent as zeta_mod
         original = zeta_mod.BENCH_DIR
         zeta_mod.BENCH_DIR = tmp_path
@@ -248,8 +236,6 @@ class TestZetaAgent:
 
     def test_disk_io_benchmark(self, tmp_path):
         # Arrange
-        from slate_core.plugins.agents.zeta_agent import ZetaAgent
-        import slate_core.plugins.agents.zeta_agent as zeta_mod
         original = zeta_mod.BENCH_DIR
         zeta_mod.BENCH_DIR = tmp_path
 

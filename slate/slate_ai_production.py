@@ -58,7 +58,6 @@ HEALTH_LOG = PROD_DIR / "health_log.jsonl"
 SLA_REPORT_DIR = PROD_DIR / "sla_reports"
 OLLAMA_URL = os.environ.get("SLATE_OLLAMA_URL", "http://127.0.0.1:11434")
 
-
 # ── SLA Targets ─────────────────────────────────────────────────────────
 
 SLA_TARGETS = {
@@ -100,7 +99,6 @@ FAILOVER_CHAINS = {
     "slate-planner:latest": ["mistral:latest", "llama3.2:latest"],
 }
 
-
 # ── Data Classes ────────────────────────────────────────────────────────
 
 @dataclass
@@ -121,7 +119,6 @@ class HealthCheckResult:
     def to_dict(self) -> dict:
         return asdict(self)
 
-
 @dataclass
 class SLAStatus:
     """SLA compliance status for a model."""
@@ -137,7 +134,6 @@ class SLAStatus:
     def to_dict(self) -> dict:
         return asdict(self)
 
-
 @dataclass
 class ReadinessCheck:
     """Individual readiness check result."""
@@ -148,7 +144,6 @@ class ReadinessCheck:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
 
 @dataclass
 class ProductionReadiness:
@@ -161,7 +156,6 @@ class ProductionReadiness:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
 
 # ── GPU Snapshot ────────────────────────────────────────────────────────
 
@@ -191,7 +185,6 @@ def _get_gpu_info() -> list[dict]:
         logging.debug("Suppressed exception", exc_info=True)
     return []
 
-
 def _query_ollama_health(model: str) -> dict:
     """Quick health query to Ollama."""
     payload = json.dumps({
@@ -213,7 +206,6 @@ def _query_ollama_health(model: str) -> dict:
     data["_elapsed"] = elapsed
     return data
 
-
 def _get_ollama_models() -> list[str]:
     """Get available Ollama models."""
     try:
@@ -224,7 +216,6 @@ def _get_ollama_models() -> list[str]:
     except Exception:
         return []
 
-
 def _get_running_models() -> list[dict]:
     """Get currently loaded models in Ollama."""
     try:
@@ -234,7 +225,6 @@ def _get_running_models() -> list[dict]:
         return data.get("models", [])
     except Exception:
         return []
-
 
 # ── Health Monitor ──────────────────────────────────────────────────────
 
@@ -338,7 +328,6 @@ class HealthMonitor:
         with open(HEALTH_LOG, "a", encoding="utf-8") as f:
             f.write(json.dumps(result.to_dict(), default=str) + "\n")
 
-
 # ── SLA Checker ─────────────────────────────────────────────────────────
 
 class SLAChecker:
@@ -422,7 +411,6 @@ class SLAChecker:
             metrics=metrics,
         )
 
-
 # ── Failover Manager ───────────────────────────────────────────────────
 
 class FailoverManager:
@@ -459,11 +447,13 @@ class FailoverManager:
                 "latency_ms": round(resp.get("_elapsed", 0) * 1000, 1),
             })
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             results.append({
                 "model": model,
                 "role": "primary",
                 "status": "failed",
-                "error": str(e),
+                "error": "Internal server error",
             })
 
         # Test fallbacks
@@ -484,15 +474,16 @@ class FailoverManager:
                     "latency_ms": round(resp.get("_elapsed", 0) * 1000, 1),
                 })
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 results.append({
                     "model": fallback,
                     "role": f"fallback-{i+1}",
                     "status": "failed",
-                    "error": str(e),
+                    "error": "Internal server error",
                 })
 
         return results
-
 
 # ── Readiness Assessor ──────────────────────────────────────────────────
 
@@ -639,7 +630,6 @@ class ReadinessAssessor:
             blocking_issues=blocking,
         )
 
-
 # ── Production Manager ──────────────────────────────────────────────────
 
 class ProductionManager:
@@ -681,7 +671,7 @@ class ProductionManager:
                     method="POST",
                 )
                 with urllib.request.urlopen(req, timeout=120) as resp:
-                    data = json.loads(resp.read())
+                    json.loads(resp.read())
                 elapsed = time.time() - start
                 results[model] = {
                     "status": "warmed",
@@ -689,7 +679,9 @@ class ProductionManager:
                 }
                 print(f"    Loaded in {elapsed*1000:.0f}ms")
             except Exception as e:
-                results[model] = {"status": "failed", "error": str(e)}
+                logger.exception("Error: %s", e)
+
+                results[model] = {"status": "failed", "error": "Internal server error"}
                 print(f"    Failed: {e}")
 
         return results
@@ -738,7 +730,6 @@ class ProductionManager:
                 logging.debug("Suppressed exception", exc_info=True)
         state[key] = value
         PROD_STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
-
 
 # ── CLI ─────────────────────────────────────────────────────────────────
 
@@ -856,7 +847,6 @@ def main():
         print(f"  Failover Chains: {status['failover_chains']}")
         print(f"  Last Health:     {status['last_health_check']}")
         print("=" * 60)
-
 
 if __name__ == "__main__":
     main()

@@ -47,7 +47,6 @@ class TestTrafficDataHelpers:
 
     def test_record_analytics_with_ollama(self):
         """_record_analytics with ollama should track local tokens."""
-        from slate.unified_ai_backend import _record_analytics
 
         # Should not raise
         _record_analytics("ollama", "slate-fast", 50, 150)
@@ -86,7 +85,6 @@ class TestRecordTrafficMethod:
 
     def test_record_traffic_zero_tokens(self):
         """_record_traffic should handle zero-token results gracefully."""
-        from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
 
         backend = UnifiedAIBackend()
         result = InferenceResult(
@@ -108,13 +106,12 @@ class TestRecordTrafficMethod:
 
     def test_record_traffic_gpu_id_assignment(self):
         """slate-fast should record to GPU 1, others to GPU 0."""
-        from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
 
         backend = UnifiedAIBackend()
 
         # Mock the token counter to capture the event
         mock_counter = MagicMock()
-        mock_event_class = MagicMock()
+        MagicMock()
 
         with patch('slate.unified_ai_backend._get_token_counter', return_value=mock_counter):
             with patch('slate.token_counter.InferenceEvent') as mock_ie:
@@ -132,7 +129,6 @@ class TestRecordTrafficMethod:
 
     def test_record_traffic_non_gpu_provider(self):
         """Non-GPU providers (claude_code, gemini) should also record traffic."""
-        from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
 
         backend = UnifiedAIBackend()
         result = InferenceResult(
@@ -193,7 +189,6 @@ class TestTokenCounterIntegration:
 
     def test_session_stats_after_recording(self):
         """Session stats should reflect recorded events."""
-        from slate.token_counter import TokenCounter, InferenceEvent
 
         counter = TokenCounter()
         # Record a few events
@@ -242,7 +237,6 @@ class TestAnalyticsIntegration:
     def test_record_tokens_local_percentage(self):
         """Ollama tokens should increase local_percentage."""
         try:
-            from slate.slate_analytics import record_tokens, load_daily
 
             record_tokens(
                 provider="ollama",
@@ -265,7 +259,6 @@ class TestExecuteTrafficRecording:
 
     def test_execute_calls_record_traffic_on_success(self):
         """Successful execute() should trigger _record_traffic."""
-        from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
 
         backend = UnifiedAIBackend()
 
@@ -294,7 +287,6 @@ class TestExecuteTrafficRecording:
 
     def test_execute_does_not_record_on_failure(self):
         """Failed execute() should NOT trigger _record_traffic."""
-        from slate.unified_ai_backend import UnifiedAIBackend, InferenceResult
 
         backend = UnifiedAIBackend()
 

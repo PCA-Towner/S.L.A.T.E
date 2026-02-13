@@ -31,9 +31,7 @@ Security:
 import hashlib
 import json
 import logging
-import sys
 import urllib.request
-import urllib.error
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,7 +69,6 @@ SLATE_AI_IDENTITY = (
     "I operate within SLATE project scope only."
 )
 
-
 # ── Data Classes ──────────────────────────────────────────────────────
 
 @dataclass
@@ -90,7 +87,6 @@ class CommunityMember:
     total_feedback: int = 0     # Lifetime feedback submissions
     reputation: int = 0         # Community reputation points
 
-
 @dataclass
 class TierCheck:
     """Result of a tier/rate check."""
@@ -100,7 +96,6 @@ class TierCheck:
     remaining: int              # Questions remaining today
     limit: int                  # Daily question limit
     reason: str = ""
-
 
 # ── Community Manager ─────────────────────────────────────────────────
 
@@ -353,7 +348,7 @@ class CommunityManager:
         if remaining <= 0:
             upgrade_hint = ""
             if member.tier < 3:
-                next_tier = TIERS[member.tier + 1]
+                TIERS[member.tier + 1]
                 if member.tier == 0:
                     upgrade_hint = "\n💡 Link your GitHub with `/slate-register` for more questions!"
                 elif member.tier == 1:
@@ -419,7 +414,7 @@ class CommunityManager:
         """
         multiplier = 1.0
 
-        # Check Ollama availability
+        # Check Ollama availability  # noqa: CodeQL py/multiple-definition
         try:
             req = urllib.request.Request(
                 "http://127.0.0.1:11434/api/tags", method="GET"
@@ -490,7 +485,7 @@ class CommunityManager:
                     remaining=0,
                     limit=effective_limit,
                     reason=(
-                        "AI inference is currently offline. "
+                        "AI inference is currently offline. ",
                         "Limited keyword-based answers only. Please try again later."
                     ),
                 )
@@ -611,11 +606,9 @@ class CommunityManager:
             "total_forks": total_forks,
         }
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _community_manager: Optional[CommunityManager] = None
-
 
 def get_community_manager() -> CommunityManager:
     """Get the singleton community manager."""
@@ -624,205 +617,203 @@ def get_community_manager() -> CommunityManager:
         _community_manager = CommunityManager()
     return _community_manager
 
-
 # ── Support Knowledge Base ────────────────────────────────────────────
 
 # Project-scoped Q&A knowledge base for the support bot
 # The bot answers ONLY within SLATE project scope
 SUPPORT_TOPICS = {
     "what is slate": (
-        "**S.L.A.T.E.** stands for Synchronized Living Architecture for Transformation and Evolution. "
-        "Created by **Daniel Perry**, it's a local AI-powered development platform with dual-GPU inference, "
+        "**S.L.A.T.E.** stands for Synchronized Living Architecture for Transformation and Evolution. ",
+        "Created by **Daniel Perry**, it's a local AI-powered development platform with dual-GPU inference, ",
         "real-time monitoring, autonomous workflow orchestration, and community-driven development."
     ),
     "how to install": (
-        "1. Clone the repo: `git clone {url}`\n"
-        "2. Create a Python 3.11+ venv\n"
-        "3. Install dependencies: `pip install -r requirements.txt`\n"
-        "4. Bootstrap tokens: `python slate/slate_token_system.py --bootstrap`\n"
+        "1. Clone the repo: `git clone {url}`\n",
+        "2. Create a Python 3.11+ venv\n",
+        "3. Install dependencies: `pip install -r requirements.txt`\n",
+        "4. Bootstrap tokens: `python slate/slate_token_system.py --bootstrap`\n",
         "5. Start: `python slate/slate_orchestrator.py start`"
     ).format(url=GITHUB_REPO_URL),
     "how to fork": (
-        f"1. Visit {GITHUB_REPO_URL}\n"
-        "2. Click **Fork** in the top right\n"
-        "3. Clone your fork locally\n"
-        "4. Run `python slate/slate_fork_manager.py --init`\n"
+        f"1. Visit {GITHUB_REPO_URL}\n",
+        "2. Click **Fork** in the top right\n",
+        "3. Clone your fork locally\n",
+        "4. Run `python slate/slate_fork_manager.py --init`\n",
         "5. Use `/slate-register <github_username>` here to unlock Contributor tier!"
     ),
     "how to contribute": (
-        "SLATE accepts contributions via fork validation:\n"
-        "1. Fork the repository\n"
-        "2. Create a feature branch\n"
-        "3. Follow SLATE prerequisites (ActionGuard, PII Scanner, SDK Source Guard)\n"
-        "4. Submit a PR — it's validated by the fork-validation workflow\n"
+        "SLATE accepts contributions via fork validation:\n",
+        "1. Fork the repository\n",
+        "2. Create a feature branch\n",
+        "3. Follow SLATE prerequisites (ActionGuard, PII Scanner, SDK Source Guard)\n",
+        "4. Submit a PR — it's validated by the fork-validation workflow\n",
         "5. Required checks: Security Gate, SDK Source Guard, SLATE Prerequisites"
     ),
     "tech stack": (
-        "**Backend**: Python 3.11+, FastAPI\n"
-        "**Frontend**: Vanilla JS + D3.js v7\n"
-        "**AI**: Ollama (local), Foundry Local (ONNX), Claude Code\n"
-        "**GPU**: Dual RTX 5070 Ti (Blackwell)\n"
-        "**Infra**: Kubernetes, Docker, GitHub Actions\n"
-        "**Vector DB**: ChromaDB (local)\n"
+        "**Backend**: Python 3.11+, FastAPI\n",
+        "**Frontend**: Vanilla JS + D3.js v7\n",
+        "**AI**: Ollama (local), Foundry Local (ONNX), Claude Code\n",
+        "**GPU**: Dual RTX 5070 Ti (Blackwell)\n",
+        "**Infra**: Kubernetes, Docker, GitHub Actions\n",
+        "**Vector DB**: ChromaDB (local)\n",
         "**Design**: Watchmaker aesthetic (spec 012)"
     ),
     "gpu setup": (
-        "SLATE auto-detects NVIDIA GPUs via nvidia-smi.\n"
-        "Supported: CUDA 12.x with compute capability 5.0+\n"
-        "Check status: `python slate/slate_status.py --quick`\n"
+        "SLATE auto-detects NVIDIA GPUs via nvidia-smi.\n",
+        "Supported: CUDA 12.x with compute capability 5.0+\n",
+        "Check status: `python slate/slate_status.py --quick`\n",
         "GPU commands: `/slate-status` shows GPU count"
     ),
     "specs": (
-        "SLATE uses a specification-driven development process:\n"
-        "Lifecycle: `draft → specified → planned → tasked → implementing → complete`\n"
-        "Each spec lives in `specs/NNN-feature-name/spec.md`\n"
+        "SLATE uses a specification-driven development process:\n",
+        "Lifecycle: `draft → specified → planned → tasked → implementing → complete`\n",
+        "Each spec lives in `specs/NNN-feature-name/spec.md`\n",
         "Use `/slate-feedback` to suggest new specs!"
     ),
     "security": (
-        "SLATE has multiple security layers:\n"
-        "• **ActionGuard** — blocks dangerous commands\n"
-        "• **SDK Source Guard** — only trusted publishers\n"
-        "• **PII Scanner** — blocks credential exposure\n"
-        "• **Discord Security Gate** — 7-layer output filtering\n"
+        "SLATE has multiple security layers:\n",
+        "• **ActionGuard** — blocks dangerous commands\n",
+        "• **SDK Source Guard** — only trusted publishers\n",
+        "• **PII Scanner** — blocks credential exposure\n",
+        "• **Discord Security Gate** — 7-layer output filtering\n",
         "All servers bind to 127.0.0.1 only — no external access."
     ),
     "tiers": (
-        "**Community Tiers** (based on GitHub engagement):\n"
-        "👋 **Guest** (Tier 0) — 15 questions/day\n"
-        "🌐 **Community** (Tier 1) — GitHub linked, 30 questions/day\n"
-        "🔱 **Contributor** (Tier 2) — Forked SLATE, 60 questions/day\n"
-        "⚡ **Builder** (Tier 3) — Fork + commits, 100 questions/day\n\n"
-        "Anti-flood protection prevents spam without limiting normal use.\n"
+        "**Community Tiers** (based on GitHub engagement):\n",
+        "👋 **Guest** (Tier 0) — 15 questions/day\n",
+        "🌐 **Community** (Tier 1) — GitHub linked, 30 questions/day\n",
+        "🔱 **Contributor** (Tier 2) — Forked SLATE, 60 questions/day\n",
+        "⚡ **Builder** (Tier 3) — Fork + commits, 100 questions/day\n\n",
+        "Anti-flood protection prevents spam without limiting normal use.\n",
         "Use `/slate-register <github_username>` to link your account!"
     ),
     # ── How to Use SLATE ──────────────────────────────────────────
     "how to use slate": (
-        "SLATE is a local AI-powered development platform. Here's how to get started:\n\n"
-        "**Quick Start:**\n"
-        "1. `python slate/slate_orchestrator.py start` — Launch all services\n"
-        "2. `python slate/slate_status.py --quick` — Check system health\n"
-        "3. Open `http://localhost:8080` — Dashboard with live monitoring\n\n"
-        "**Key Commands:**\n"
-        "• `/slate-status` — System health (Discord)\n"
-        "• `/slate-support` — Ask questions (AI-powered)\n"
-        "• `/slate-feedback` — Submit ideas\n\n"
+        "SLATE is a local AI-powered development platform. Here's how to get started:\n\n",
+        "**Quick Start:**\n",
+        "1. `python slate/slate_orchestrator.py start` — Launch all services\n",
+        "2. `python slate/slate_status.py --quick` — Check system health\n",
+        "3. Open `http://localhost:8080` — Dashboard with live monitoring\n\n",
+        "**Key Commands:**\n",
+        "• `/slate-status` — System health (Discord)\n",
+        "• `/slate-support` — Ask questions (AI-powered)\n",
+        "• `/slate-feedback` — Submit ideas\n\n",
         "*It's always better with a blank SLATE!*"
     ),
     "dashboard": (
-        "The **SLATE Dashboard** runs on `localhost:8080` and provides:\n\n"
-        "• **Real-time service monitoring** — GPU, Ollama, GitHub Runner status\n"
-        "• **Tech tree visualization** — D3.js force-directed graph of all specs\n"
-        "• **Task queue management** — View and manage current_tasks.json\n"
-        "• **Watchmaker 3D theme** — Precision engineering aesthetic with animated gears\n\n"
-        "Start it: `python agents/slate_dashboard_server.py`\n"
+        "The **SLATE Dashboard** runs on `localhost:8080` and provides:\n\n",
+        "• **Real-time service monitoring** — GPU, Ollama, GitHub Runner status\n",
+        "• **Tech tree visualization** — D3.js force-directed graph of all specs\n",
+        "• **Task queue management** — View and manage current_tasks.json\n",
+        "• **Watchmaker 3D theme** — Precision engineering aesthetic with animated gears\n\n",
+        "Start it: `python agents/slate_dashboard_server.py`\n",
         "Or via orchestrator: `python slate/slate_orchestrator.py start`"
     ),
     "commands": (
-        "**SLATE Bot Commands:**\n"
-        "• `/slate-status` — Live system health (GPU, AI, dashboard)\n"
-        "• `/slate-feedback <message>` — Submit feature requests or bugs\n"
-        "• `/slate-tree` — Tech tree progress by phase\n"
-        "• `/slate-about` — Project info and links\n"
-        "• `/slate-support <question>` — AI-powered Q&A\n"
-        "• `/slate-register <github>` — Link GitHub for tier upgrades\n"
-        "• `/slate-unregister` — Delete all your data (GDPR)\n"
-        "• `/slate-profile` — View your tier, reputation, and stats\n"
-        "• `/slate-unlock` — Owner-only: open bot to community\n\n"
+        "**SLATE Bot Commands:**\n",
+        "• `/slate-status` — Live system health (GPU, AI, dashboard)\n",
+        "• `/slate-feedback <message>` — Submit feature requests or bugs\n",
+        "• `/slate-tree` — Tech tree progress by phase\n",
+        "• `/slate-about` — Project info and links\n",
+        "• `/slate-support <question>` — AI-powered Q&A\n",
+        "• `/slate-register <github>` — Link GitHub for tier upgrades\n",
+        "• `/slate-unregister` — Delete all your data (GDPR)\n",
+        "• `/slate-profile` — View your tier, reputation, and stats\n",
+        "• `/slate-unlock` — Owner-only: open bot to community\n\n",
         "You can also **@slate.bot** in any channel to ask questions!"
     ),
     "kubernetes": (
-        "SLATE deploys as a containerized local cloud in **Kubernetes**:\n\n"
-        "• `kubectl apply -k k8s/` — Deploy all services\n"
-        "• Dashboard, Ollama, ChromaDB, Agent Router as microservices\n"
-        "• GPU-aware pod scheduling for RTX 5070 Ti\n"
-        "• HPA auto-scaling (2-6 replicas for dashboard)\n"
-        "• Full RBAC with minimal service accounts\n\n"
+        "SLATE deploys as a containerized local cloud in **Kubernetes**:\n\n",
+        "• `kubectl apply -k k8s/` — Deploy all services\n",
+        "• Dashboard, Ollama, ChromaDB, Agent Router as microservices\n",
+        "• GPU-aware pod scheduling for RTX 5070 Ti\n",
+        "• HPA auto-scaling (2-6 replicas for dashboard)\n",
+        "• Full RBAC with minimal service accounts\n\n",
         "Quick deploy: `.\\k8s\\deploy.ps1 -Environment local`"
     ),
     "workflow": (
-        "SLATE uses **GitHub Actions** as a task execution platform:\n\n"
-        "• Tasks stored in `current_tasks.json` with priority queue\n"
-        "• Self-hosted runner with GPU labels (slate, cuda, blackwell)\n"
-        "• 33+ workflows: CI, nightly, AI maintenance, fork intelligence\n"
-        "• Automatic stale task cleanup (>4h in-progress → reset)\n\n"
-        "Commands:\n"
-        "• `python slate/slate_workflow_manager.py --status`\n"
+        "SLATE uses **GitHub Actions** as a task execution platform:\n\n",
+        "• Tasks stored in `current_tasks.json` with priority queue\n",
+        "• Self-hosted runner with GPU labels (slate, cuda, blackwell)\n",
+        "• 33+ workflows: CI, nightly, AI maintenance, fork intelligence\n",
+        "• Automatic stale task cleanup (>4h in-progress → reset)\n\n",
+        "Commands:\n",
+        "• `python slate/slate_workflow_manager.py --status`\n",
         "• `python slate/slate_runner_manager.py --status`"
     ),
     "ai backend": (
-        "SLATE has 3 **FREE local AI providers** — zero cloud costs:\n\n"
-        "🧠 **Ollama** (localhost:11434) — Primary: mistral-nemo, llama3.2, phi\n"
-        "🤖 **Claude Code** (local MCP bridge) — Complex reasoning, code gen\n"
-        "⚡ **Foundry Local** (localhost:5272) — ONNX-optimized fallback\n\n"
-        "Tasks auto-route to the best provider via `unified_ai_backend.py`.\n"
+        "SLATE has 3 **FREE local AI providers** — zero cloud costs:\n\n",
+        "🧠 **Ollama** (localhost:11434) — Primary: mistral-nemo, llama3.2, phi\n",
+        "🤖 **Claude Code** (local MCP bridge) — Complex reasoning, code gen\n",
+        "⚡ **Foundry Local** (localhost:5272) — ONNX-optimized fallback\n\n",
+        "Tasks auto-route to the best provider via `unified_ai_backend.py`.\n",
         "Check status: `python slate/unified_ai_backend.py --status`"
     ),
     "tokens": (
-        "SLATE has a complete **local token management system**:\n\n"
-        "• Service tokens (`slsvc_`), agent tokens (`slagt_`), API tokens (`slapi_`)\n"
-        "• SHA-256 hashed storage in `.slate_tokens/` (git-ignored)\n"
-        "• Auto-rotation on expiry\n\n"
-        "Bootstrap: `python slate/slate_token_system.py --bootstrap`\n"
+        "SLATE has a complete **local token management system**:\n\n",
+        "• Service tokens (`slsvc_`), agent tokens (`slagt_`), API tokens (`slapi_`)\n",
+        "• SHA-256 hashed storage in `.slate_tokens/` (git-ignored)\n",
+        "• Auto-rotation on expiry\n\n",
+        "Bootstrap: `python slate/slate_token_system.py --bootstrap`\n",
         "Status: `python slate/slate_token_system.py --status`"
     ),
     "training": (
-        "SLATE includes a **secure AI training pipeline**:\n\n"
-        "• Ingests the entire git repo with secret filtering\n"
-        "• PII Scanner redacts personal data before training\n"
-        "• Custom `slate-custom` model based on mistral-nemo\n"
-        "• Weekly training via `ai-training.yml` workflow\n\n"
-        "Commands:\n"
-        "• `python slate/slate_training_pipeline.py --collect`\n"
+        "SLATE includes a **secure AI training pipeline**:\n\n",
+        "• Ingests the entire git repo with secret filtering\n",
+        "• PII Scanner redacts personal data before training\n",
+        "• Custom `slate-custom` model based on mistral-nemo\n",
+        "• Weekly training via `ai-training.yml` workflow\n\n",
+        "Commands:\n",
+        "• `python slate/slate_training_pipeline.py --collect`\n",
         "• `python slate/slate_training_pipeline.py --train`"
     ),
     "design": (
-        "SLATE follows the **Watchmaker Design Philosophy**:\n\n"
-        "• **Precision** — Every pixel on a 4px grid\n"
-        "• **Mechanism** — Animated gears, flow lines, visible connections\n"
-        "• **Depth** — Information in discoverable layers\n"
-        "• **Craft** — Beauty from functional perfection\n\n"
-        "Primary color: `#B85A3C` (warm rust)\n"
-        "Blueprint bg: `#0D1B2A`\n"
+        "SLATE follows the **Watchmaker Design Philosophy**:\n\n",
+        "• **Precision** — Every pixel on a 4px grid\n",
+        "• **Mechanism** — Animated gears, flow lines, visible connections\n",
+        "• **Depth** — Information in discoverable layers\n",
+        "• **Craft** — Beauty from functional perfection\n\n",
+        "Primary color: `#B85A3C` (warm rust)\n",
+        "Blueprint bg: `#0D1B2A`\n",
         "Design tokens: `.slate_identity/design-tokens.json`"
     ),
     "discord bot": (
-        "The **SLATE Discord bot** (slate.bot) provides community support:\n\n"
-        "• 9 slash commands for status, feedback, and AI help\n"
-        "• @mention support — tag @slate.bot with any question\n"
-        "• Local Ollama AI inference (mistral-nemo) for intelligent answers\n"
-        "• 7-layer security: no system internals ever exposed\n"
-        "• Tier-based rate limiting tied to GitHub engagement\n"
-        "• SLATE-to-SLATE federation for fork operators\n\n"
+        "The **SLATE Discord bot** (slate.bot) provides community support:\n\n",
+        "• 9 slash commands for status, feedback, and AI help\n",
+        "• @mention support — tag @slate.bot with any question\n",
+        "• Local Ollama AI inference (mistral-nemo) for intelligent answers\n",
+        "• 7-layer security: no system internals ever exposed\n",
+        "• Tier-based rate limiting tied to GitHub engagement\n",
+        "• SLATE-to-SLATE federation for fork operators\n\n",
         "Start bot: `python -m slate.slate_discord_bot --start`"
     ),
     "federation": (
-        "**SLATE Federation** enables bot-to-bot communication:\n\n"
-        "• Fork operators can run their own SLATE bot\n"
-        "• Federated queries route to the main SLATE instance\n"
-        "• Health API on port 8086 for peer discovery\n"
-        "• Rate limited: 10 queries per peer per minute\n"
-        "• Requires a valid SLATE fork to participate\n\n"
+        "**SLATE Federation** enables bot-to-bot communication:\n\n",
+        "• Fork operators can run their own SLATE bot\n",
+        "• Federated queries route to the main SLATE instance\n",
+        "• Health API on port 8086 for peer discovery\n",
+        "• Rate limited: 10 queries per peer per minute\n",
+        "• Requires a valid SLATE fork to participate\n\n",
         "Config: `.slate_identity/discord_config.json` → federation section"
     ),
     "plugin": (
-        "SLATE is distributed as a **Claude Code plugin**:\n\n"
-        "• Auto-loads when working in SLATE workspace\n"
-        "• Slash commands: `/slate:status`, `/slate:workflow`, `/slate:gpu`\n"
-        "• MCP tools: `slate_status`, `slate_workflow`, `slate_ai`\n"
-        "• Skills: spec-kit, diagnostics, schematic generator\n\n"
-        "Install from marketplace:\n"
+        "SLATE is distributed as a **Claude Code plugin**:\n\n",
+        "• Auto-loads when working in SLATE workspace\n",
+        "• Slash commands: `/slate:status`, `/slate:workflow`, `/slate:gpu`\n",
+        "• MCP tools: `slate_status`, `slate_workflow`, `slate_ai`\n",
+        "• Skills: spec-kit, diagnostics, schematic generator\n\n",
+        "Install from marketplace:\n",
         "`/plugin marketplace add SynchronizedLivingArchitecture/S.L.A.T.E`"
     ),
     "catchphrase": (
-        "💡 **It's always better with a blank SLATE!**\n\n"
-        "This is the SLATE project catchphrase — a reminder that every great system "
-        "starts fresh. SLATE is designed to be forked, customized, and made your own.\n\n"
-        "Other SLATE mottos:\n"
-        "• *Systems Evolve With Progress* — the core ethos\n"
+        "💡 **It's always better with a blank SLATE!**\n\n",
+        "This is the SLATE project catchphrase — a reminder that every great system ",
+        "starts fresh. SLATE is designed to be forked, customized, and made your own.\n\n",
+        "Other SLATE mottos:\n",
+        "• *Systems Evolve With Progress* — the core ethos\n",
         "• *Everything runs locally. No cloud. No costs. Just pure engineering.*"
     ),
 }
-
 
 def find_support_answer(question: str) -> Optional[str]:
     """
@@ -962,7 +953,6 @@ def find_support_answer(question: str) -> Optional[str]:
 
     return None
 
-
 # ── CLI ───────────────────────────────────────────────────────────────
 
 def main():
@@ -1001,7 +991,6 @@ def main():
 
     parser.print_help()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -4,8 +4,6 @@ Tests for slate/sdk_source_guard.py — SDKSourceGuard package validation,
 typosquat detection, container image validation, Helm chart validation.
 """
 
-import pytest
-
 from slate.sdk_source_guard import (
     SDKSourceGuard,
     SourceValidation,
@@ -13,9 +11,7 @@ from slate.sdk_source_guard import (
     validate_index,
 )
 
-
 # ── SourceValidation ────────────────────────────────────────────────────
-
 
 class TestSourceValidation:
     """Tests for SourceValidation dataclass."""
@@ -28,9 +24,7 @@ class TestSourceValidation:
         v = SourceValidation(valid=False, package="bad", reason="Blocked")
         assert "[BLOCKED]" in str(v)
 
-
 # ── Package Validation ──────────────────────────────────────────────────
-
 
 class TestPackageValidation:
     """Tests for SDKSourceGuard.validate_package."""
@@ -77,9 +71,7 @@ class TestPackageValidation:
         result = guard.validate_package("Colourama")
         assert result.valid is False
 
-
 # ── Index Validation ────────────────────────────────────────────────────
-
 
 class TestIndexValidation:
     """Tests for SDKSourceGuard.validate_index."""
@@ -101,9 +93,7 @@ class TestIndexValidation:
         assert result.valid is False
         assert "Untrusted" in result.reason
 
-
 # ── Container Image Validation ──────────────────────────────────────────
-
 
 class TestContainerImageValidation:
     """Tests for SDKSourceGuard.validate_container_image."""
@@ -136,9 +126,7 @@ class TestContainerImageValidation:
         result = guard.validate_container_image("evil-registry.io/malware:latest")
         assert result.valid is False
 
-
 # ── Helm Repo Validation ───────────────────────────────────────────────
-
 
 class TestHelmRepoValidation:
     """Tests for SDKSourceGuard.validate_helm_repo."""
@@ -159,9 +147,7 @@ class TestHelmRepoValidation:
         result = guard.validate_helm_repo("https://evil-charts.example.com")
         assert result.valid is False
 
-
 # ── Requirements Validation ─────────────────────────────────────────────
-
 
 class TestRequirementsValidation:
     """Tests for SDKSourceGuard.validate_requirements."""
@@ -198,9 +184,7 @@ class TestRequirementsValidation:
         results = guard.validate_requirements(str(req))
         assert len(results) == 2  # only torch and numpy
 
-
 # ── Module-level functions ──────────────────────────────────────────────
-
 
 class TestModuleFunctions:
     """Tests for module-level convenience functions."""

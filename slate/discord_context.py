@@ -21,7 +21,6 @@ specific, SLATE-aware answers instead of generic troubleshooting.
 
 import json
 import logging
-import re
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -32,7 +31,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 logger = logging.getLogger("slate.context")
 
 # ── Rolling Channel Buffer ──────────────────────────────────────────────
-
 
 class RollingChannelBuffer:
     """
@@ -116,7 +114,6 @@ class RollingChannelBuffer:
         """Total messages across all channels."""
         return sum(len(buf) for buf in self._buffers.values())
 
-
 class UserConversationTracker:
     """
     Per-user conversation history for multi-turn @mention sessions.
@@ -192,9 +189,7 @@ class UserConversationTracker:
         for k in expired:
             del self._histories[k]
 
-
 # ── Knowledge Context Builder ───────────────────────────────────────────
-
 
 # Spec keyword → spec directory mapping (built at startup)
 SPEC_KEYWORD_MAP = {
@@ -259,7 +254,6 @@ SPEC_KEYWORD_MAP = {
     "experience": ["008-slate-guided-experience"],
     "roadmap": ["009-slate-copilot-roadmap-awareness"],
 }
-
 
 class KnowledgeContextBuilder:
     """

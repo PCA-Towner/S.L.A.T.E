@@ -4,15 +4,12 @@ Tests for slate/slate_k8s_deploy.py — K8s deployment manager.
 Tests focus on logic paths without requiring a live cluster.
 """
 
-import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 import sys
-import yaml  # type: ignore[import-untyped]
 
 # Add workspace root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
 
 class TestK8sDeployImport:
     """Test that the module can be imported."""
@@ -33,7 +30,6 @@ class TestK8sDeployImport:
         assert callable(cmd_deploy)
         assert callable(cmd_health)
         assert callable(cmd_teardown)
-
 
 class TestK8sManifestPaths:
     """Test that manifest paths are correctly resolved."""
@@ -61,7 +57,6 @@ class TestK8sManifestPaths:
     def test_kustomization_exists(self):
         kustom = Path(__file__).parent.parent / "k8s" / "kustomization.yaml"
         assert kustom.exists(), "k8s/kustomization.yaml must exist"
-
 
 class TestK8sManifestValidity:
     """Test that YAML manifests are valid."""
@@ -116,7 +111,6 @@ class TestK8sManifestValidity:
                         continue
                     assert False, f"{f.name}:{i+1} contains 0.0.0.0 binding: {stripped}"
 
-
 class TestHelmChart:
     """Test Helm chart structure."""
 
@@ -142,7 +136,6 @@ class TestHelmChart:
         yamls = list(templates.glob("*.yaml"))
         assert len(yamls) > 0, "Helm templates directory must have YAML files"
 
-
 class TestKustomizeOverlays:
     """Test Kustomize overlay structure."""
 
@@ -156,20 +149,17 @@ class TestKustomizeOverlays:
         kustom = Path(__file__).parent.parent / "k8s" / "overlays" / overlay / "kustomization.yaml"
         assert kustom.exists(), f"Overlay {overlay} must have kustomization.yaml"
 
-
 class TestK8sDeployMethods:
     """Test K8s deploy functions with mocked subprocess."""
 
     @patch("slate.slate_k8s_deploy.subprocess.run")
     def test_check_prerequisites_kubectl_found(self, mock_run):
-        from slate.slate_k8s_deploy import check_prerequisites
         mock_run.return_value = MagicMock(returncode=0, stdout="Client Version: v1.31.0")
         prereqs = check_prerequisites()
         assert prereqs["kubectl"] is True
 
     @patch("slate.slate_k8s_deploy.subprocess.run")
     def test_check_prerequisites_kubectl_missing(self, mock_run):
-        from slate.slate_k8s_deploy import check_prerequisites
         mock_run.side_effect = FileNotFoundError
         prereqs = check_prerequisites()
         assert prereqs["kubectl"] is False

@@ -143,7 +143,7 @@ class IntegratedAutonomousLoop:
                 data = json.loads(resp.read().decode())
                 models = data.get("models", [])
                 return {"healthy": True, "models": len(models)}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "error": "Internal server error"[:80]}
 
@@ -158,7 +158,7 @@ class IntegratedAutonomousLoop:
             if r.returncode == 0:
                 gpus = [line.strip() for line in r.stdout.strip().split("\n") if line.strip()]
                 return {"healthy": True, "gpus": len(gpus), "details": gpus}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "error": "Internal server error"[:80]}
         return {"healthy": False}
@@ -181,7 +181,7 @@ class IntegratedAutonomousLoop:
             return {"healthy": False, "error": "no deployments found"}
         except FileNotFoundError:
             return {"healthy": False, "error": "kubectl not found"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "error": "Internal server error"[:80]}
 
@@ -197,7 +197,7 @@ class IntegratedAutonomousLoop:
                 cwd=str(self.workspace), encoding="utf-8", errors="replace",
             )
             return {"healthy": r.returncode == 0, "output_lines": len(r.stdout.split("\n"))}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"healthy": False, "error": "Internal server error"[:80]}
 
@@ -415,7 +415,6 @@ class IntegratedAutonomousLoop:
             if self.state["cycles"] % 20 == 0:
                 self._log("Periodic re-warmup: refreshing model keep-alive...")
                 try:
-                    from slate.slate_warmup import SlateWarmup
                     w = SlateWarmup()
                     w.preload_models()
                 except Exception as e:
@@ -425,7 +424,6 @@ class IntegratedAutonomousLoop:
             if self.state["cycles"] % 50 == 0 and self.state["cycles"] > 0:
                 self._log("Periodic: refreshing embedding index...")
                 try:
-                    from slate.slate_warmup import SlateWarmup
                     w = SlateWarmup()
                     w.build_embeddings()
                 except Exception as e:
@@ -564,7 +562,6 @@ def main():
         for t in tasks:
             print(f"  [{t.get('priority', '?'):>6}] {t.get('title', '')[:60]}")
     elif args.warmup:
-        from slate.slate_warmup import SlateWarmup
         SlateWarmup().warmup()
     elif args.json:
         print(json.dumps(loop.get_status(), indent=2, default=str))

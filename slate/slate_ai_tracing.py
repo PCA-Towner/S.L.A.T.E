@@ -35,7 +35,6 @@ import json
 import os
 import subprocess
 import sys
-import statistics
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,7 +66,6 @@ try:
 except ImportError:
     pass
 
-
 # ── Data Classes ────────────────────────────────────────────────────────
 
 @dataclass
@@ -97,7 +95,6 @@ class InferenceTrace:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
 
 @dataclass
 class ModelMetrics:
@@ -160,7 +157,6 @@ class ModelMetrics:
             "avg_tokens_per_sec": round(self.avg_tokens_per_sec, 1),
         }
 
-
 # ── GPU Snapshot ────────────────────────────────────────────────────────
 
 def get_gpu_snapshot(gpu_index: int = 0) -> dict:
@@ -184,7 +180,6 @@ def get_gpu_snapshot(gpu_index: int = 0) -> dict:
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
     return {"gpu_index": gpu_index, "memory_used_mb": 0, "memory_total_mb": 0, "utilization_pct": 0}
-
 
 # ── JSON Span Exporter ─────────────────────────────────────────────────
 
@@ -214,7 +209,6 @@ class JSONFileExporter:
                     except json.JSONDecodeError:
                         continue
         return records
-
 
 # ── Tracer ──────────────────────────────────────────────────────────────
 
@@ -478,11 +472,9 @@ class SlateAITracer:
         self._trace_count = 0
         print("  Trace data cleared.")
 
-
 # ── Singleton ───────────────────────────────────────────────────────────
 
 _global_tracer: Optional[SlateAITracer] = None
-
 
 def get_tracer() -> SlateAITracer:
     """Get or create the global tracer instance."""
@@ -490,7 +482,6 @@ def get_tracer() -> SlateAITracer:
     if _global_tracer is None:
         _global_tracer = SlateAITracer()
     return _global_tracer
-
 
 # ── CLI ─────────────────────────────────────────────────────────────────
 
@@ -549,7 +540,6 @@ def main():
                   f"{t.get('latency_ms', 0):>6.0f}ms {t.get('task_type', '?')}")
 
     print("\n" + "=" * 60)
-
 
 if __name__ == "__main__":
     main()

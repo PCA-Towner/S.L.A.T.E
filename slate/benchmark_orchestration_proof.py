@@ -53,9 +53,11 @@ def call_ollama(prompt: str, system: str = "", model: str = "slate-fast:latest",
                 "latency_ms": round(elapsed, 1),
                 "tokens": ec, "tok_per_sec": round(ec / (ed / 1e9), 1) if ed > 0 else 0}
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         return {"ok": False, "content": "", "model": model,
                 "latency_ms": round((time.time() - start) * 1000, 1),
-                "tokens": 0, "tok_per_sec": 0, "error": str(e)}
+                "tokens": 0, "tok_per_sec": 0, "error": "Internal server error"}
 
 
 def call_gemini(prompt: str, system: str = "", max_tokens: int = 512) -> dict:
@@ -110,7 +112,7 @@ def pattern_1():
 
     # Step 1: Gemini designs
     plan = call_gemini(
-        "Design a Python LRU cache class. List the methods needed, their signatures, "
+        "Design a Python LRU cache class. List the methods needed, their signatures, ",
         "and the data structures to use. Be concise — output a numbered list only.",
         system="You are a software architect. Output only a design spec, no code."
     )
@@ -161,7 +163,7 @@ def pattern_2():
 
     # Step 1: Ollama writes initial code
     draft = call_ollama(
-        "Write a Python function `binary_search(arr, target)` that returns the index or -1. "
+        "Write a Python function `binary_search(arr, target)` that returns the index or -1. ",
         "Include edge case handling. Output only the function code.",
         system="You are a Python developer."
     )
@@ -298,8 +300,8 @@ def pattern_4():
 
     # Step 1: Gemini reasons
     reasoning = call_gemini(
-        "A developer says: 'Using a global mutex for database connection pooling is fine because "
-        "it prevents race conditions.' Analyze this claim step by step. Is it correct? "
+        "A developer says: 'Using a global mutex for database connection pooling is fine because ",
+        "it prevents race conditions.' Analyze this claim step by step. Is it correct? ",
         "What are the tradeoffs? Be specific.",
         system="You are a concurrency expert. Think step by step."
     )
@@ -353,8 +355,8 @@ def pattern_5():
 
     t0 = time.time()
     question = (
-        "Write a Python function `flatten(nested_list)` that flattens arbitrarily nested lists. "
-        "Handle edge cases: empty lists, non-list items, mixed nesting depths. "
+        "Write a Python function `flatten(nested_list)` that flattens arbitrarily nested lists. ",
+        "Handle edge cases: empty lists, non-list items, mixed nesting depths. ",
         "Output ONLY the function."
     )
 
@@ -454,7 +456,6 @@ def main():
     print("  PROOF COMPLETE — ALL ORCHESTRATION PATTERNS")
     print("═" * 75)
 
-    total_api_calls = 0
     total_time = 0
     all_ok = True
 

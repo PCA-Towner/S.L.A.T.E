@@ -1,12 +1,10 @@
 # test_discord_showcase.py
 
-import os
-import asyncio
 from unittest.mock import MagicMock, patch
 import pytest
 from discord.ext import commands
 from discord import Guild, Channel
-from slate.discord_showcase import SHOWCASE_ENABLED, SHOWCASE_CHANNEL, ShowcaseScheduler
+from slate.discord_showcase import SHOWCASE_CHANNEL, ShowcaseScheduler
 
 @pytest.fixture
 def bot():

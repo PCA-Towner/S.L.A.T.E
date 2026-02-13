@@ -56,7 +56,6 @@ ANSI = {
     "reset":     "\033[0m",
 }
 
-
 # ── Data Classes ───────────────────────────────────────────────────────
 
 @dataclass
@@ -75,7 +74,6 @@ class BrandAsset:
         if self.size_bytes < 10:
             return "empty"
         return "ok"
-
 
 @dataclass
 class TokenValidation:
@@ -97,7 +95,6 @@ class TokenValidation:
             return 100.0
         return round(self.matched / self.total_tokens * 100, 1)
 
-
 @dataclass
 class BrandReport:
     """Complete brand health report."""
@@ -108,7 +105,6 @@ class BrandReport:
     theme_count: int = 0
     pages_branded: int = 0
     overall_health: str = "unknown"
-
 
 # ── Brand Engine ───────────────────────────────────────────────────────
 
@@ -467,11 +463,9 @@ class SLATEBrand:
             ],
         }
 
-
 # ── Module-Level Helpers ───────────────────────────────────────────────
 
 _brand: Optional[SLATEBrand] = None
-
 
 def get_brand() -> SLATEBrand:
     """Get or create the brand singleton."""
@@ -479,7 +473,6 @@ def get_brand() -> SLATEBrand:
     if _brand is None:
         _brand = SLATEBrand()
     return _brand
-
 
 # ── CLI ────────────────────────────────────────────────────────────────
 

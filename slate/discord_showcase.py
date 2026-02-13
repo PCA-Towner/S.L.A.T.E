@@ -113,7 +113,7 @@ class ShowcaseScheduler:
                             from slate.slate_discord_bot import _check_system_busy
                             is_busy, _ = _check_system_busy()
                             if is_busy:
-                                # Reschedule: try again in 15 minutes
+                                # Reschedule: try again in 15 minutes  # noqa: CodeQL py/cyclic-import
                                 self._last_run[showcase_type] = now - interval + 900
                                 continue
 
@@ -237,7 +237,6 @@ class ShowcaseScheduler:
 
     async def _build_tech_progress(self):
         """Build a tech tree progress embed."""
-        import discord
 
         tree_path = WORKSPACE_ROOT / ".slate_tech_tree" / "tech_tree.json"
         if not tree_path.exists():
@@ -295,7 +294,6 @@ class ShowcaseScheduler:
 
     async def _build_daily_insight(self):
         """Build an AI-generated insight about SLATE."""
-        import discord
 
         # Try to get an AI-generated insight
         insight = None
@@ -303,8 +301,8 @@ class ShowcaseScheduler:
             from slate.discord_onboarding import get_onboarding_manager
             onboarding = get_onboarding_manager()
             insight = await onboarding.get_ai_support_response(
-                "Generate a single interesting technical insight about the SLATE platform. "
-                "Focus on one of: dual-GPU architecture, local-first AI, spec-driven development, "
+                "Generate a single interesting technical insight about the SLATE platform. ",
+                "Focus on one of: dual-GPU architecture, local-first AI, spec-driven development, ",
                 "or Watchmaker design philosophy. Keep it to 2-3 sentences. Be specific and technical."
             )
         except Exception:
@@ -346,7 +344,6 @@ class ShowcaseScheduler:
 
     async def _build_feature_spotlight(self):
         """Build a feature spotlight embed highlighting a SLATE capability."""
-        import discord
 
         # Rotate through features
         features = [

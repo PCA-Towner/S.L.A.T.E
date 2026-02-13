@@ -12,7 +12,6 @@ logger = logging.getLogger(__name__)
 - No cheating: solutions must be generated fresh from the test requirements
 """
 
-import logging
 import json
 import os
 import subprocess
@@ -237,7 +236,7 @@ class PhoneNumber:
         self.area_code = cleaned[:3]
 
     def pretty(self):
-        return f"({self.area_code})-{self.number[3:6]}-{self.number[6:]}"
+        return f"({self.area_code})-{self.number[3:6]}-{self.number[6:]}",
 ''',
 
 "luhn": '''
@@ -492,7 +491,7 @@ def run_exercise(name: str, solution: str) -> dict:
         }
     except subprocess.TimeoutExpired:
         return {"name": name, "passed": False, "error": "TIMEOUT", "time_s": 30.0}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"name": name, "passed": False, "error": "Internal server error", "time_s": 0}
 

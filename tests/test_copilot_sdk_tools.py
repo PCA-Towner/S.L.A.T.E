@@ -6,7 +6,6 @@ Tests for slate/copilot_sdk_tools.py — Copilot SDK tool definitions
 import pytest
 from pathlib import Path
 
-
 class TestPydanticModels:
     """Test Pydantic parameter models for SDK tools."""
 
@@ -70,7 +69,6 @@ class TestPydanticModels:
             assert params.scope == "full"
         except ImportError:
             pytest.skip("copilot_sdk_tools not importable")
-
 
 class TestToolConstants:
     """Test tool module constants."""

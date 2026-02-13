@@ -19,9 +19,7 @@ from slate.slate_ai_evaluation import (
     EvaluationSuite,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestConstants:
     """Tests for evaluation constants."""
@@ -49,9 +47,7 @@ class TestConstants:
     def test_baselines_file_is_path(self):
         assert isinstance(BASELINES_FILE, Path)
 
-
 # ── Data Classes ────────────────────────────────────────────────────────
-
 
 class TestTestResult:
     """Tests for TestResult dataclass."""
@@ -111,7 +107,6 @@ class TestTestResult:
         assert result.passed is False
         assert result.error is not None
 
-
 class TestModelScoreCard:
     """Tests for ModelScoreCard dataclass."""
 
@@ -160,7 +155,6 @@ class TestModelScoreCard:
         assert d["model"] == "test-model"
         assert "pass_rate" in d
 
-
 class TestRegressionAlert:
     """Tests for RegressionAlert dataclass."""
 
@@ -191,9 +185,7 @@ class TestRegressionAlert:
         assert isinstance(d, dict)
         assert d["severity"] == "critical"
 
-
 # ── ModelEvaluator ──────────────────────────────────────────────────────
-
 
 class TestModelEvaluator:
     """Tests for ModelEvaluator class."""
@@ -202,9 +194,7 @@ class TestModelEvaluator:
         evaluator = ModelEvaluator("slate-fast:latest")
         assert evaluator.model == "slate-fast:latest"
 
-
 # ── RegressionDetector ──────────────────────────────────────────────────
-
 
 class TestRegressionDetector:
     """Tests for RegressionDetector class."""
@@ -233,9 +223,7 @@ class TestRegressionDetector:
         assert isinstance(alerts, list)
         assert len(alerts) == 0
 
-
 # ── EvaluationSuite ─────────────────────────────────────────────────────
-
 
 class TestEvaluationSuite:
     """Tests for EvaluationSuite class."""

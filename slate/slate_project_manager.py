@@ -11,7 +11,6 @@ Modified: 2026-02-10T12:00:00Z | Author: Claude Opus 4.5 | Change: Initial imple
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -23,7 +22,6 @@ from typing import Optional
 WORKSPACE_ROOT = Path(__file__).parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
-
 
 @dataclass
 class ProjectConfig:
@@ -39,13 +37,11 @@ class ProjectConfig:
     status: str = "stopped"
     container_id: Optional[str] = None
 
-
 @dataclass
 class ProjectState:
     """State of all SLATE projects."""
     projects: dict = field(default_factory=dict)
     last_updated: str = field(default_factory=lambda: datetime.now().isoformat())
-
 
 class SlateProjectManager:
     """
@@ -266,7 +262,7 @@ SLATE_PROJECT_IMAGE=ghcr.io/synchronizedlivingarchitecture/slate-project:latest
         project_dir = Path(project.path)
 
         try:
-            result = subprocess.run(
+            subprocess.run(
                 ["docker", "compose", "down"],
                 cwd=project_dir,
                 capture_output=True,
@@ -372,7 +368,6 @@ SLATE_PROJECT_IMAGE=ghcr.io/synchronizedlivingarchitecture/slate-project:latest
 
         print(f"✓ Deleted project: {name}")
         return True
-
 
 def main():
     parser = argparse.ArgumentParser(
@@ -481,7 +476,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

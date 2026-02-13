@@ -6,7 +6,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
 class TestConstants:
     """Test module-level constants."""
 
@@ -43,7 +42,6 @@ class TestConstants:
             assert isinstance(prompt, str)
             assert len(prompt) > 20
 
-
 class TestFinding:
     """Test Finding dataclass."""
 
@@ -61,7 +59,6 @@ class TestFinding:
         assert f.line_number == 42
 
     def test_finding_to_dict(self):
-        from slate.grok_heavy_slate_procedure import Finding
         f = Finding(
             severity='medium',
             file_path='app.py',
@@ -77,7 +74,6 @@ class TestFinding:
         assert d['line'] == 10  # to_dict() uses 'line' not 'line_number'
 
     def test_finding_timestamp(self):
-        from slate.grok_heavy_slate_procedure import Finding
         f = Finding(
             severity='low',
             file_path='x.py',
@@ -87,7 +83,6 @@ class TestFinding:
             source='test'
         )
         assert f.timestamp is not None or 'timestamp' in f.to_dict()
-
 
 class TestAuditReport:
     """Test AuditReport dataclass."""
@@ -107,7 +102,6 @@ class TestAuditReport:
         assert report.files_scanned == 10
 
     def test_report_to_dict(self):
-        from slate.grok_heavy_slate_procedure import AuditReport, Finding
         report = AuditReport(
             findings=[Finding('critical', 'x.py', 99, 'd', 'r', 's')],
             files_scanned=5,
@@ -131,7 +125,6 @@ class TestAuditReport:
         d = report.to_dict()
         assert len(d['findings']) == 0
 
-
 class TestGrokHeavySlateProcedure:
     """Test GrokHeavySlateProcedure class."""
 
@@ -149,31 +142,26 @@ class TestGrokHeavySlateProcedure:
         assert proc._should_skip(WORKSPACE_ROOT / '.venv' / 'lib' / 'foo.py') is True
 
     def test_should_skip_node_modules(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure, WORKSPACE_ROOT
         proc = GrokHeavySlateProcedure()
         assert proc._should_skip(WORKSPACE_ROOT / 'node_modules' / 'express' / 'index.js') is True
 
     def test_should_not_skip_source(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure, WORKSPACE_ROOT
         proc = GrokHeavySlateProcedure()
         assert proc._should_skip(WORKSPACE_ROOT / 'slate' / 'slate_status.py') is False
 
     def test_select_model_code_audit(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure
         proc = GrokHeavySlateProcedure()
         model = proc._select_model('code_audit')
         # Should return a model name string or None
         assert model is None or isinstance(model, str)
 
     def test_parse_llm_response_empty(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure
         proc = GrokHeavySlateProcedure()
         findings = proc._parse_llm_response('', Path('test.py'))
         assert isinstance(findings, list)
         assert len(findings) == 0
 
     def test_parse_llm_response_json(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure
         proc = GrokHeavySlateProcedure()
         response = json.dumps({
             'findings': [{
@@ -187,7 +175,6 @@ class TestGrokHeavySlateProcedure:
         assert isinstance(findings, list)
 
     def test_status_returns_dict(self):
-        from slate.grok_heavy_slate_procedure import GrokHeavySlateProcedure
         proc = GrokHeavySlateProcedure()
         s = proc.status()
         assert isinstance(s, dict)

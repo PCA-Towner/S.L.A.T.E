@@ -26,14 +26,12 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 
 logger = logging.getLogger(__name__)
 
-
 class ActionState(Enum):
     """State of an action button."""
     READY = "ready"
     RUNNING = "running"
     SUCCESS = "success"
     ERROR = "error"
-
 
 @dataclass
 class ControlAction:
@@ -49,7 +47,6 @@ class ControlAction:
     state: ActionState = ActionState.READY
     last_result: Optional[Dict[str, Any]] = None
     last_run: Optional[datetime] = None
-
 
 # Real, executable actions organized by category
 CONTROL_ACTIONS: Dict[str, List[ControlAction]] = {
@@ -299,7 +296,6 @@ GUIDED_SEQUENCES = {
     },
 }
 
-
 class ControlPanel:
     """
     Main control panel that executes real commands.
@@ -360,7 +356,6 @@ class ControlPanel:
 
         # Check ollama
         try:
-            import httpx
             r = httpx.get("http://localhost:11434/api/tags", timeout=2)
             status["ollama"] = "online" if r.status_code == 200 else "offline"
         except Exception:
@@ -442,9 +437,9 @@ class ControlPanel:
                 "duration_ms": result.get("duration_ms", 0)
             }
 
-        except Exception as e:
+        except Exception:
             action.state = ActionState.ERROR
-            action.last_result = {"success": False, "error": str(e)}
+            action.last_result = {"success": False, "error": "Internal server error"}
             logger.exception("Unhandled error")
             return {"success": False, "action_id": action_id, "error": "Internal server error"}
 
@@ -478,7 +473,7 @@ class ControlPanel:
             }
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -505,7 +500,7 @@ class ControlPanel:
             }
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -530,7 +525,7 @@ class ControlPanel:
             }
         except subprocess.TimeoutExpired:
             return {"success": False, "error": f"Timeout after {timeout}s"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -608,10 +603,8 @@ class ControlPanel:
         self.sequence_step = 0
         return {"success": True, "message": "Sequence cancelled"}
 
-
 # Global instance
 _panel: Optional[ControlPanel] = None
-
 
 def get_panel() -> ControlPanel:
     """Get or create the global control panel."""
@@ -619,7 +612,6 @@ def get_panel() -> ControlPanel:
     if _panel is None:
         _panel = ControlPanel()
     return _panel
-
 
 if __name__ == "__main__":
     import argparse

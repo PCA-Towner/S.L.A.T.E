@@ -42,7 +42,6 @@ Usage:
 import argparse
 import json
 import logging
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -93,7 +92,6 @@ TRUSTED_REGISTRIES = [
     "docker.io/library/",
 ]
 
-
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def _run(cmd: List[str], timeout: int = 30, cwd: Optional[str] = None) -> subprocess.CompletedProcess:
@@ -111,10 +109,9 @@ def _run(cmd: List[str], timeout: int = 30, cwd: Optional[str] = None) -> subpro
         return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="Timeout")
     except FileNotFoundError:
         return subprocess.CompletedProcess(cmd, returncode=-2, stdout="", stderr=f"Command not found: {cmd[0]}")
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return subprocess.CompletedProcess(cmd, returncode=-3, stdout="", stderr="Internal server error")
-
 
 def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool, int, str]:
     """Check HTTP endpoint health. Returns (ok, status_code, body_snippet)."""
@@ -126,10 +123,9 @@ def _http_check(host: str, port: int, path: str, timeout: int = 5) -> Tuple[bool
         body = resp.read(256).decode("utf-8", errors="replace")
         conn.close()
         return resp.status < 500, resp.status, body[:128]
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return False, 0, "Internal server error"
-
 
 # ─── Docker Service Manager ──────────────────────────────────────────────────
 
@@ -374,7 +370,7 @@ class SlateDockerService:
         """
         try:
             cmd = self._compose_cmd_for_profile(profile)
-        except (RuntimeError, FileNotFoundError) as e:
+        except (RuntimeError, FileNotFoundError):
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -426,7 +422,7 @@ class SlateDockerService:
         """
         try:
             cmd = self._compose_cmd_for_profile(profile)
-        except (RuntimeError, FileNotFoundError) as e:
+        except (RuntimeError, FileNotFoundError):
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -455,7 +451,7 @@ class SlateDockerService:
         """Restart containers."""
         try:
             cmd = self._compose_cmd_for_profile(profile)
-        except (RuntimeError, FileNotFoundError) as e:
+        except (RuntimeError, FileNotFoundError):
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -472,7 +468,7 @@ class SlateDockerService:
         """Pull latest images for a profile."""
         try:
             cmd = self._compose_cmd_for_profile(profile)
-        except (RuntimeError, FileNotFoundError) as e:
+        except (RuntimeError, FileNotFoundError):
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -1021,7 +1017,6 @@ class SlateDockerService:
         print("=" * 60)
         print()
 
-
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -1220,7 +1215,6 @@ def main():
             print()
         else:
             print("  No SLATE volumes found")
-
 
 if __name__ == "__main__":
     main()

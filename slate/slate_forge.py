@@ -16,14 +16,12 @@ Usage:
 """
 
 import argparse
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parent.parent
 FORGE_PATH = WORKSPACE / 'FORGE.md'
 SECTIONS = ['STATUS', 'PLAN', 'OUTPUT', 'HANDOFF', 'MAGIC']
-
 
 def read_forge(section: str = None, filter_text: str = None) -> str:
     """Read FORGE.md contents, optionally filtered."""
@@ -57,7 +55,6 @@ def read_forge(section: str = None, filter_text: str = None) -> str:
         return f'No entries matching: {filter_text}'
 
     return content
-
 
 def append_forge(entry: str) -> str:
     """Append a new entry to FORGE.md."""
@@ -98,7 +95,6 @@ def append_forge(entry: str) -> str:
         f.write('\n' + entry + '\n')
 
     return f'✅ Entry appended to FORGE.md at {timestamp}'
-
 
 def forge_status() -> str:
     """Get collaboration summary."""
@@ -155,7 +151,6 @@ def forge_status() -> str:
 
     return '\n'.join(result)
 
-
 def forge_sync() -> str:
     """Sync FORGE.md across Docker volumes and MCP."""
     if not FORGE_PATH.exists():
@@ -188,7 +183,6 @@ def forge_sync() -> str:
 
     # Check K8s sync
     try:
-        import subprocess
         check = subprocess.run(
             ['kubectl', 'get', 'ns', 'slate', '--no-headers'],
             capture_output=True, text=True, timeout=10
@@ -204,7 +198,6 @@ def forge_sync() -> str:
         results.append('ℹ️ No sync targets available (Docker/K8s offline)')
 
     return '\n'.join(results)
-
 
 def main():
     parser = argparse.ArgumentParser(description='SLATE FORGE.md Manager')
@@ -228,7 +221,6 @@ def main():
     else:
         # Default: show status
         print(forge_status())
-
 
 if __name__ == '__main__':
     main()

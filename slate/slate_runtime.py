@@ -41,9 +41,9 @@ def check_integration(name, check_fn, details_fn=None):
         status = check_fn()
         details = details_fn() if details_fn and status else None
         return {"name": name, "status": "active" if status else "inactive", "details": details}
-    except BaseException as e:
+    except BaseException:
         logger.exception("Unhandled error")
-        return {"name": name, "status": "error", "error": str(e)}
+        return {"name": name, "status": "error", "error": "Internal server error"}
 
 def check_python():
     return sys.version_info >= (3, 11)
@@ -62,7 +62,6 @@ def check_pytorch():
 def pytorch_details():
     # Modified: 2026-02-08T21:45:00Z | Author: COPILOT | Change: Note CPU-only is expected locally, CUDA runs in Docker/K8s
     import torch
-    import os
     cuda_str = f", CUDA {torch.version.cuda}" if torch.cuda.is_available() else ", CPU"
     if not torch.cuda.is_available() and not os.environ.get("SLATE_DOCKER"):
         cuda_str += " (GPU via Docker/K8s)"
@@ -113,7 +112,6 @@ def check_gpu():
     # Modified: 2026-02-09T01:39:00Z | Author: Antigravity (Gemini) | Change: Use torch.cuda inside Docker
     if IS_DOCKER:
         try:
-            import torch
             return torch.cuda.is_available()
         except ImportError:
             return False
@@ -244,7 +242,6 @@ def check_github_models():
 def github_models_details():
     """Get GitHub Models status and catalog info."""
     try:
-        from slate.slate_github_models import GitHubModelsClient
         client = GitHubModelsClient()
         s = client.status()
         if s["authenticated"]:

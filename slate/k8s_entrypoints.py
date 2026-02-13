@@ -21,7 +21,6 @@ All services bind to 0.0.0.0 inside containers (K8s handles network isolation).
 """
 import logging
 import argparse
-import http.server
 import json
 import os
 import sys
@@ -37,7 +36,6 @@ OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "ollama-svc:11434")
 CHROMADB_HOST = os.environ.get("CHROMADB_HOST", "chromadb-svc:8000")
 VERSION = "2.4.0"
 START_TIME = time.time()
-
 
 def _json_handler_factory(component: str, port: int, extra_routes: dict = None):
     """Create a JSON HTTP handler with health + status endpoints."""
@@ -99,7 +97,6 @@ def _json_handler_factory(component: str, port: int, extra_routes: dict = None):
 
     return Handler
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Service: SLATE Core (port 8080)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -118,7 +115,7 @@ def start_core():
                 spec.loader.exec_module(mod)
                 if hasattr(mod, "get_status_json"):
                     return mod.get_status_json()
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error"}
         return {"status": "ok", "component": "slate-core", "mode": "k8s"}
@@ -143,7 +140,6 @@ def start_core():
     server = http.server.HTTPServer(("0.0.0.0", port), Handler)
     print(f"SLATE Core v{VERSION} ready on :{port}")
     server.serve_forever()
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Service: Agent Router (port 8081)
@@ -239,7 +235,6 @@ def start_agent_router():
     print(f"  Agents loaded: {list(agents.keys())}")
     server.serve_forever()
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Service: Autonomous Loop (port 8082)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -313,7 +308,7 @@ def start_autonomous_loop():
 
     # Main loop — periodic task discovery and health check
     interval = int(os.environ.get("SLATE_AUTONOMOUS_INTERVAL", "60"))
-    max_tasks = int(os.environ.get("SLATE_AUTONOMOUS_MAX_TASKS", "1000"))
+    int(os.environ.get("SLATE_AUTONOMOUS_MAX_TASKS", "1000"))
 
     while True:
         try:
@@ -338,7 +333,6 @@ def start_autonomous_loop():
             print(f"Autonomous Loop error: {e}", flush=True)
 
         time.sleep(interval)
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Service: Workflow Manager (port 8084)
@@ -417,7 +411,6 @@ def start_workflow_manager():
     print(f"SLATE Workflow Manager v{VERSION} ready on :{port}")
     server.serve_forever()
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Service: Dashboard (port 8080) — FastAPI
 # ─────────────────────────────────────────────────────────────────────────────
@@ -437,7 +430,6 @@ def start_dashboard():
         server = http.server.HTTPServer(("0.0.0.0", port), Handler)
         server.serve_forever()
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Main — entrypoint dispatcher
 # ─────────────────────────────────────────────────────────────────────────────
@@ -448,7 +440,6 @@ SERVICES = {
     "workflow": start_workflow_manager,
     "dashboard": start_dashboard,
 }
-
 
 def main():
     parser = argparse.ArgumentParser(description="SLATE K8s Service Entrypoints")
@@ -474,7 +465,6 @@ def main():
         print(f"FATAL: {args.service} crashed: {e}")
         traceback.print_exc()
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

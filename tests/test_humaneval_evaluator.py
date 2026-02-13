@@ -1,6 +1,5 @@
 # test_humaneval_evaluator.py
 
-import pytest
 from slate.humaneval_evaluator import load_solutions, run_solution_with_tests, run_base_tests
 
 def test_load_solutions():

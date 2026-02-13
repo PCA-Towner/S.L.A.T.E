@@ -81,7 +81,6 @@ from slate.schematic_sdk.exporters import (
     SVGExporter,
 )
 
-
 # ── Component Tests ──────────────────────────────────────────────────────────
 
 class TestComponentEnums:
@@ -113,7 +112,6 @@ class TestComponentEnums:
         assert PortPosition.BOTTOM == "bottom"
         assert PortPosition.LEFT == "left"
 
-
 class TestPort:
     """Test Port dataclass."""
 
@@ -127,7 +125,6 @@ class TestPort:
         p = Port(id="p2", position=PortPosition.TOP, type="input")
         assert p.position == PortPosition.TOP
         assert p.type == "input"
-
 
 class TestComponent:
     """Test base Component and all node types."""
@@ -190,7 +187,6 @@ class TestComponent:
         n = ServiceNode(id="l2", label="Layer 2", layer=2)
         assert n.layer == 2
 
-
 class TestConnection:
     """Test Connection and connector types."""
 
@@ -214,7 +210,6 @@ class TestConnection:
         assert len(b.connected_nodes) == 2
         assert b.bus_width == 4.0
 
-
 class TestTerminals:
     """Test terminal components."""
 
@@ -227,7 +222,6 @@ class TestTerminals:
         t = OutputTerminal(id="out1", label="Responses", connected_from="api")
         assert t.connected_from == "api"
 
-
 class TestAnnotation:
     """Test Annotation dataclass."""
 
@@ -239,7 +233,6 @@ class TestAnnotation:
     def test_title_annotation(self):
         a = Annotation(id="a2", text="Title", position=(50, 50), style="title", anchor="middle")
         assert a.style == "title"
-
 
 class TestSchematicConfig:
     """Test SchematicConfig dataclass."""
@@ -260,7 +253,6 @@ class TestSchematicConfig:
         assert c.width == 1200
         assert c.title == "Custom"
         assert c.theme == "dark"
-
 
 # ── Theme Tests ──────────────────────────────────────────────────────────────
 
@@ -297,7 +289,6 @@ class TestThemeManager:
         border = tm.get_component_border("gpu", "active")
         assert isinstance(border, str)
 
-
 class TestSchematicColors:
     """Test SchematicColors dataclass."""
 
@@ -309,7 +300,6 @@ class TestSchematicColors:
         assert hasattr(c, "status_error")
         assert hasattr(c, "grid_lines")
 
-
 class TestSchematicTypography:
     """Test SchematicTypography dataclass."""
 
@@ -318,7 +308,6 @@ class TestSchematicTypography:
         assert hasattr(t, "font_display")
         assert hasattr(t, "font_mono")
         assert hasattr(t, "label_size")
-
 
 # ── Layout Tests ─────────────────────────────────────────────────────────────
 
@@ -330,7 +319,6 @@ class TestLayoutResult:
         assert r.positions["a"] == (100, 200)
         assert len(r.positions) == 2
         assert r.bounds == (0, 0, 500, 500)
-
 
 class TestHierarchicalLayout:
     """Test HierarchicalLayout algorithm."""
@@ -363,7 +351,6 @@ class TestHierarchicalLayout:
         # Same layer nodes should have same Y but different X
         assert result.positions["a"][1] == result.positions["b"][1]
         assert result.positions["a"][0] != result.positions["b"][0]
-
 
 class TestForceDirectedLayout:
     """Test ForceDirectedLayout algorithm."""
@@ -399,7 +386,6 @@ class TestForceDirectedLayout:
         assert positions[0] != positions[1]
         assert positions[1] != positions[2]
 
-
 class TestGridLayout:
     """Test GridLayout algorithm."""
 
@@ -426,7 +412,6 @@ class TestGridLayout:
         # Second row should be different Y
         assert result.positions["n3"][1] > result.positions["n0"][1]
 
-
 class TestGetLayoutEngine:
     """Test layout engine factory."""
 
@@ -441,7 +426,6 @@ class TestGetLayoutEngine:
     def test_grid(self):
         engine = get_layout_engine("grid")
         assert isinstance(engine, GridLayout)
-
 
 # ── SVG Renderer Tests ───────────────────────────────────────────────────────
 
@@ -538,7 +522,6 @@ class TestSVGRenderer:
         assert "arrowhead" in svg
         assert "shadow" in svg
 
-
 # ── Engine Tests ─────────────────────────────────────────────────────────────
 
 class TestSchematicEngine:
@@ -596,7 +579,7 @@ class TestSchematicEngine:
         e = SchematicEngine()
         e.add_node(ServiceNode(id="a", label="A"))
         e.add_node(ServiceNode(id="b", label="B"))
-        svg = e.render_svg()
+        e.render_svg()
         assert len(e.positions) == 2
 
     def test_set_theme(self):
@@ -650,7 +633,6 @@ class TestSchematicEngine:
         finally:
             os.unlink(path)
 
-
 class TestGenerateFunctions:
     """Test convenience generation functions."""
 
@@ -672,7 +654,6 @@ class TestGenerateFunctions:
     def test_generate_empty(self):
         svg = generate_system_diagram(title="Empty")
         assert "<?xml" in svg
-
 
 # ── Library Tests ────────────────────────────────────────────────────────────
 
@@ -719,7 +700,6 @@ class TestLibraryComponents:
     def test_custom_status(self):
         n = slate_dashboard(status=ComponentStatus.ERROR)
         assert n.status == ComponentStatus.ERROR
-
 
 class TestLibraryTemplates:
     """Test diagram templates."""
@@ -773,7 +753,6 @@ class TestLibraryTemplates:
         with pytest.raises(KeyError, match="Unknown template"):
             build_from_template("nonexistent")
 
-
 # ── Exporter Tests ───────────────────────────────────────────────────────────
 
 class TestSVGExporter:
@@ -789,7 +768,6 @@ class TestSVGExporter:
             assert result.read_text(encoding="utf-8") == svg
         finally:
             os.unlink(path)
-
 
 class TestHTMLExporter:
     """Test HTML export."""
@@ -813,7 +791,6 @@ class TestHTMLExporter:
         finally:
             os.unlink(path)
 
-
 class TestBase64Exporter:
     """Test Base64 encoding."""
 
@@ -828,7 +805,6 @@ class TestBase64Exporter:
         assert tag.startswith("<img")
         assert 'alt="Diagram"' in tag
         assert "data:image/svg+xml;base64," in tag
-
 
 class TestMarkdownExporter:
     """Test Markdown export."""
@@ -846,7 +822,6 @@ class TestMarkdownExporter:
     def test_to_link_with_title(self):
         link = MarkdownExporter.to_link("img.svg", alt="Test", title="Hover text")
         assert '"Hover text"' in link
-
 
 class TestJSONExporter:
     """Test JSON manifest export."""
@@ -872,7 +847,6 @@ class TestJSONExporter:
             assert data["content"] == svg
         finally:
             os.unlink(path)
-
 
 # ── Integration Tests ────────────────────────────────────────────────────────
 

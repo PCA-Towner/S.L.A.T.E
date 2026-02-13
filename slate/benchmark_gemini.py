@@ -81,10 +81,12 @@ def call_ollama(prompt: str, model: str = "slate-fast:latest", timeout: int = 30
             "source": "ollama",
         }
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         elapsed = (time.time() - start) * 1000
         return {"ok": False, "content": "", "model": model,
                 "latency_ms": round(elapsed, 1), "tokens": 0,
-                "tok_per_sec": 0, "source": "ollama", "error": str(e)}
+                "tok_per_sec": 0, "source": "ollama", "error": "Internal server error"}
 
 
 def call_gemini(prompt: str, model_name: str = None, task_type: str = "general") -> dict:
@@ -246,7 +248,7 @@ def main():
                     "model": model_name,
                     "source": source,
                     "ok": False,
-                    "error": str(e),
+                    "error": "Internal server error",
                 })
 
             # Small delay between API calls

@@ -6,7 +6,6 @@ Tests for slate/adaptive_instructions.py — K8s adaptive instruction layer
 import pytest
 from unittest.mock import MagicMock, patch
 
-
 # Import from the module (wrap in try/except for optional dependencies)
 try:
     from slate.adaptive_instructions import (
@@ -20,7 +19,6 @@ try:
 except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"adaptive_instructions not importable: {e}", allow_module_level=True)
-
 
 class TestInstructionMode:
     """Test InstructionMode enum values."""
@@ -43,7 +41,6 @@ class TestInstructionMode:
         assert "emergency" in modes
         assert "development" in modes
 
-
 class TestAgentAvailability:
     """Test AgentAvailability enum values."""
 
@@ -58,7 +55,6 @@ class TestAgentAvailability:
 
     def test_cpu_only(self):
         assert AgentAvailability.CPU_ONLY.value == "cpu-only"
-
 
 class TestSystemState:
     """Test SystemState dataclass."""
@@ -84,7 +80,6 @@ class TestSystemState:
         state.k8s_pods_ready = 2
         health = state.overall_health
         assert isinstance(health, str)
-
 
 class TestAdaptiveInstructionController:
     """Test AdaptiveInstructionController class."""

@@ -4,12 +4,10 @@
 #   validates suite runner, baseline storage, regression detection, MCP integration
 """Tests for slate/slate_benchmark.py — functional validation of benchmark infrastructure."""
 
-import json
 import sys
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 
 # Ensure workspace is on path
 WORKSPACE = Path(__file__).parent.parent
@@ -31,7 +29,6 @@ from slate.slate_benchmark import (
     REGRESSION_TOLERANCE,
 )
 
-
 # ─── Individual benchmark tests ──────────────────────────────────────────
 
 class TestCPUBenchmark:
@@ -50,7 +47,6 @@ class TestCPUBenchmark:
         result = benchmark_cpu_single()
         assert result["time_sec"] < 5.0, f"CPU too slow: {result['time_sec']}s"
 
-
 class TestMemoryBenchmark:
     def test_memory_returns_required_keys(self):
         result = benchmark_memory()
@@ -63,7 +59,6 @@ class TestMemoryBenchmark:
         """10MB allocation should complete in under 2 seconds."""
         result = benchmark_memory()
         assert result["time_sec"] < 2.0, f"Memory too slow: {result['time_sec']}s"
-
 
 class TestDiskBenchmark:
     def test_disk_returns_required_keys(self):
@@ -78,7 +73,6 @@ class TestDiskBenchmark:
         """20MB disk I/O should complete in under 10 seconds."""
         result = benchmark_disk()
         assert result["time_sec"] < 10.0, f"Disk too slow: {result['time_sec']}s"
-
 
 class TestGPUBenchmark:
     """Tests for GPU benchmarks — pass even without GPU."""
@@ -100,7 +94,6 @@ class TestGPUBenchmark:
         assert result["name"] == "gpu_matmul"
         assert result["category"] == "gpu"
 
-
 class TestOllamaBenchmark:
     """Tests for Ollama inference benchmark — mocked when unavailable."""
 
@@ -116,7 +109,6 @@ class TestOllamaBenchmark:
         result = benchmark_ollama_inference()
         assert result["available"] is False
         assert "No models" in result["reason"]
-
 
 # ─── Suite tests ──────────────────────────────────────────────────────────
 
@@ -140,7 +132,6 @@ class TestSuiteDefinitions:
     def test_regression_suite_equals_full(self):
         assert len(SUITES["regression"]) == len(SUITES["full"])
 
-
 class TestSuiteRunner:
     def test_quick_suite_runs_successfully(self):
         results = run_suite("quick")
@@ -163,7 +154,6 @@ class TestSuiteRunner:
         results = run_suite("nonexistent_suite")
         assert len(results["benchmarks"]) == len(SUITES["quick"])
 
-
 # ─── Baseline and regression tests ───────────────────────────────────────
 
 class TestBaseline:
@@ -185,7 +175,6 @@ class TestBaseline:
     def test_load_baseline_missing_returns_none(self, tmp_path):
         with patch("slate.slate_benchmark.BASELINE_FILE", tmp_path / "nonexistent.json"):
             assert load_baseline() is None
-
 
 class TestRegressionDetection:
     def _make_results(self, cpu_ops=500000, disk_mbps=200):
@@ -263,7 +252,6 @@ class TestRegressionDetection:
         regressions = detect_regressions(results, baseline)
         assert len(regressions) == 0
 
-
 class TestResultStorage:
     def test_save_results_creates_files(self, tmp_path):
         results = run_suite("quick")
@@ -299,7 +287,6 @@ class TestResultStorage:
         history = json.loads(history_file.read_text())
         assert len(history) == 3
 
-
 # ─── CLI tests ────────────────────────────────────────────────────────────
 
 class TestCLI:
@@ -307,7 +294,6 @@ class TestCLI:
         with patch("sys.argv", ["slate_benchmark.py", "--suite=quick"]):
             from slate.slate_benchmark import main
             assert main() == 0
-
 
 # ─── Module integrity ────────────────────────────────────────────────────
 

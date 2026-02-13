@@ -13,7 +13,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"slate_generative_ui not importable: {e}", allow_module_level=True)
 
-
 class TestDesignTokens:
     """Test design tokens for generative UI."""
 
@@ -39,14 +38,12 @@ class TestDesignTokens:
         assert "status_error" in colors
         assert "status_inactive" in colors
 
-
 class TestSchematicSDKAvailability:
     """Test schematic SDK availability flag."""
 
     def test_schematic_flag_is_bool(self):
         from slate.slate_generative_ui import SCHEMATIC_SDK_AVAILABLE
         assert isinstance(SCHEMATIC_SDK_AVAILABLE, bool)
-
 
 class TestGenerativeUIConstants:
     """Test module-level constants."""

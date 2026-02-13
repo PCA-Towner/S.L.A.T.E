@@ -4,7 +4,6 @@ Tests for slate/ml_orchestrator.py — model routing, GPU strategy,
 OllamaClient basics, constants.
 """
 
-
 from slate.ml_orchestrator import (
     MODEL_ROUTING,
     FALLBACK_ROUTING,
@@ -13,9 +12,7 @@ from slate.ml_orchestrator import (
     OllamaClient,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestConstants:
     """Tests for ML orchestrator constants."""
@@ -44,9 +41,7 @@ class TestConstants:
         assert GPU_STRATEGY[0]["max_vram_mb"] == 14000
         assert GPU_STRATEGY[1]["max_vram_mb"] == 14000
 
-
 # ── OllamaClient ───────────────────────────────────────────────────────
-
 
 class TestOllamaClient:
     """Tests for OllamaClient class."""
@@ -64,9 +59,7 @@ class TestOllamaClient:
         # Should return False when Ollama is not reachable
         assert client.is_running() is False
 
-
 # ── Model Routing ───────────────────────────────────────────────────────
-
 
 class TestModelRouting:
     """Tests for model routing configuration."""

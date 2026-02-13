@@ -152,7 +152,6 @@ class EMHLOrchestrator:
         4. green-perf-implementer: Implement with energy awareness
         5. emhl-orchestrator: Meta-analysis and feedback
         """
-        from slate.slate_copilot_handoff import EMHLHandoff
 
         pipeline = EMHLHandoff.PIPELINE
         results: list[PipelineStageResult] = []

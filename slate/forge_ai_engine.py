@@ -92,7 +92,6 @@ MAX_TOKENS = {
     "death": 200,
 }
 
-
 # ─── Fallback Content ────────────────────────────────────────────────────────
 
 FALLBACK_DIALOGUES = {
@@ -141,7 +140,6 @@ FALLBACK_DEATHS = [
      "every reaction has a price. Yours was paid in full."),
 ]
 
-
 # ─── Engine ───────────────────────────────────────────────────────────────────
 
 @dataclass
@@ -153,7 +151,6 @@ class ForgeAIResult:
     latency_ms: float = 0
     ai_generated: bool = False
     permission_tier: int = -1
-
 
 class ForgeAIEngine:
     """
@@ -399,11 +396,9 @@ class ForgeAIEngine:
         )
         return result or ForgeAIResult(text=self._get_fallback("death"))
 
-
 # ─── Singleton ────────────────────────────────────────────────────────────────
 
 _engine = None
-
 
 def get_engine() -> ForgeAIEngine:
     """Get or create the ForgeAIEngine singleton."""
@@ -411,7 +406,6 @@ def get_engine() -> ForgeAIEngine:
     if _engine is None:
         _engine = ForgeAIEngine()
     return _engine
-
 
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 

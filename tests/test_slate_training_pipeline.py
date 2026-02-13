@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
 class TestConstants:
     """Test module-level constants and patterns."""
 
@@ -39,7 +38,6 @@ class TestConstants:
         assert '.py' in TRAINING_FILE_EXTENSIONS
         assert '.yml' in TRAINING_FILE_EXTENSIONS or '.yaml' in TRAINING_FILE_EXTENSIONS
 
-
 class TestTrainingSample:
     """Test TrainingSample dataclass."""
 
@@ -55,7 +53,6 @@ class TestTrainingSample:
         assert sample.content_type == 'code'
 
     def test_sample_defaults(self):
-        from slate.slate_training_pipeline import TrainingSample
         sample = TrainingSample(
             source='test',
             content='x = 1',
@@ -64,7 +61,6 @@ class TestTrainingSample:
         )
         assert sample.commit_hash is None or isinstance(sample.commit_hash, str)
         assert sample.tokens_estimated >= 0 or sample.tokens_estimated is None
-
 
 class TestSecurityScanResult:
     """Test SecurityScanResult dataclass."""
@@ -82,7 +78,6 @@ class TestSecurityScanResult:
         assert len(result.secrets_found) == 0
 
     def test_create_unsafe_result(self):
-        from slate.slate_training_pipeline import SecurityScanResult
         result = SecurityScanResult(
             is_safe=False,
             secrets_found=['API key detected'],
@@ -93,7 +88,6 @@ class TestSecurityScanResult:
         assert result.is_safe is False
         assert len(result.secrets_found) == 1
 
-
 class TestSecretScanner:
     """Test SecretScanner class methods."""
 
@@ -103,14 +97,12 @@ class TestSecretScanner:
         assert hasattr(scanner, 'contains_secrets')
 
     def test_contains_secrets_clean(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         result = scanner.contains_secrets('x = 42\nprint("hello world")')
         assert isinstance(result, list)
         assert len(result) == 0
 
     def test_contains_secrets_with_api_key(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         # Pattern: api_key/secret_key/access_key = "value"
         content = 'api_key = "sk-1234567890abcdef1234567890abcdef"'
@@ -118,22 +110,18 @@ class TestSecretScanner:
         assert len(result) > 0
 
     def test_is_file_excluded_venv(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         assert scanner.is_file_excluded('.venv/lib/site-packages/foo.py') is True
 
     def test_is_file_excluded_node_modules(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         assert scanner.is_file_excluded('node_modules/express/index.js') is True
 
     def test_is_file_excluded_source(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         assert scanner.is_file_excluded('slate/slate_status.py') is False
 
     def test_get_stats(self):
-        from slate.slate_training_pipeline import SecretScanner
         scanner = SecretScanner()
         stats = scanner.get_stats()
         assert isinstance(stats, dict)
@@ -142,13 +130,11 @@ class TestSecretScanner:
     @patch('slate.slate_training_pipeline.scan_text')
     @patch('slate.slate_training_pipeline.redact_text')
     def test_scan_and_redact_clean(self, mock_redact, mock_scan):
-        from slate.slate_training_pipeline import SecretScanner
         mock_scan.return_value = []
         mock_redact.return_value = 'clean text'
         scanner = SecretScanner()
         result = scanner.scan_and_redact('clean text')
         assert result.is_safe is True
-
 
 class TestGitIngester:
     """Test GitIngester class structure."""
@@ -158,7 +144,6 @@ class TestGitIngester:
         ingester = GitIngester(Path('.'))
         assert hasattr(ingester, 'get_all_tracked_files')
         assert hasattr(ingester, 'collect_code_samples')
-
 
 class TestTrainingPipeline:
     """Test TrainingPipeline class."""
@@ -170,7 +155,6 @@ class TestTrainingPipeline:
         assert hasattr(pipeline, 'collect_training_data')
 
     def test_load_state_missing_file(self):
-        from slate.slate_training_pipeline import TrainingPipeline
         pipeline = TrainingPipeline()
         state = pipeline._load_state()
         assert isinstance(state, dict)

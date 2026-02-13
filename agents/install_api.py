@@ -88,14 +88,12 @@ def add_install_endpoints(app):
     @app.get("/api/install/log")
     async def install_log():
         """Return install log lines."""
-        from slate.install_tracker import InstallTracker
         lines = InstallTracker.get_install_log()
         return JSONResponse(content={"lines": lines, "count": len(lines)})
 
     @app.get("/api/install/steps")
     async def install_steps():
         """Return step definitions with metadata."""
-        from slate.install_tracker import InstallTracker
         steps = []
         for s in InstallTracker.INSTALL_STEPS:
             steps.append({
@@ -116,7 +114,6 @@ def add_install_endpoints(app):
         async def event_generator():
             try:
                 # Send initial state
-                from slate.install_tracker import InstallTracker
                 state = InstallTracker.load_state()
                 if state:
                     yield f"event: init\ndata: {json.dumps(state)}\n\n"
@@ -197,7 +194,6 @@ def run_standalone_server(port: int = 8080):
         return None
 
     import uvicorn
-    import threading
 
     def _serve():
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")

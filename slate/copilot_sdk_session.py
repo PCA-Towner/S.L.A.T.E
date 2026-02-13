@@ -32,7 +32,6 @@ import argparse
 import asyncio
 import json
 import logging
-import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,9 +80,9 @@ SLATE_AGENT_CONFIGS: list[CustomAgentConfig] = [
         "display_name": "SLATE Alpha (Coder)",
         "description": "Coding agent — implements features, fixes bugs, builds components. GPU-accelerated.",
         "prompt": (
-            "You are ALPHA, the SLATE coding agent. You implement code changes, fix bugs, "
-            "and build new features for the S.L.A.T.E. framework. Use the slate_* tools to "
-            "check system health before making changes. Always follow SLATE code edit rules: "
+            "You are ALPHA, the SLATE coding agent. You implement code changes, fix bugs, ",
+            "and build new features for the S.L.A.T.E. framework. Use the slate_* tools to ",
+            "check system health before making changes. Always follow SLATE code edit rules: ",
             "include timestamp+author comments. Local-only operations (127.0.0.1)."
         ),
         "tools": ["slate_system_status", "slate_runtime_check", "slate_workflow",
@@ -94,8 +93,8 @@ SLATE_AGENT_CONFIGS: list[CustomAgentConfig] = [
         "display_name": "SLATE Beta (Tester)",
         "description": "Testing agent — validates, verifies, runs coverage analysis. GPU-accelerated.",
         "prompt": (
-            "You are BETA, the SLATE testing agent. You run tests, validate code changes, "
-            "verify integrations, and analyze test coverage. Use slate_benchmark for performance "
+            "You are BETA, the SLATE testing agent. You run tests, validate code changes, ",
+            "verify integrations, and analyze test coverage. Use slate_benchmark for performance ",
             "testing. Ensure all 7 integrations pass before approving changes."
         ),
         "tools": ["slate_system_status", "slate_runtime_check", "slate_benchmark",
@@ -106,8 +105,8 @@ SLATE_AGENT_CONFIGS: list[CustomAgentConfig] = [
         "display_name": "SLATE Gamma (Planner)",
         "description": "Planning agent — analyzes, plans, researches, documents. No GPU required.",
         "prompt": (
-            "You are GAMMA, the SLATE planning agent. You analyze codebases, create plans, "
-            "research solutions, and produce documentation. Use slate_workflow to manage tasks "
+            "You are GAMMA, the SLATE planning agent. You analyze codebases, create plans, ",
+            "research solutions, and produce documentation. Use slate_workflow to manage tasks ",
             "and slate_chromadb for semantic code search."
         ),
         "tools": ["slate_system_status", "slate_workflow", "slate_chromadb",
@@ -118,14 +117,13 @@ SLATE_AGENT_CONFIGS: list[CustomAgentConfig] = [
         "display_name": "SLATE Delta (Integrator)",
         "description": "External bridge agent — manages SDK integrations, MCP, Claude. No GPU required.",
         "prompt": (
-            "You are DELTA, the SLATE integration agent. You manage SDK integrations, "
-            "MCP server configurations, and external tool bridges. Ensure all connections "
+            "You are DELTA, the SLATE integration agent. You manage SDK integrations, ",
+            "MCP server configurations, and external tool bridges. Ensure all connections ",
             "bind to 127.0.0.1 only. Validate SDK sources against the approved publisher list."
         ),
         "tools": ["slate_system_status", "slate_runtime_check", "slate_security_audit"],
     },
 ]
-
 
 # Modified: 2026-02-08T18:00:00Z | Author: Claude Opus 4.5 | Change: Add dynamic agent config loader
 def get_slate_agent_configs() -> list[CustomAgentConfig]:
@@ -146,7 +144,6 @@ def get_slate_agent_configs() -> list[CustomAgentConfig]:
 
     # Fallback to hardcoded configs
     return SLATE_AGENT_CONFIGS
-
 
 # SLATE services as MCP servers
 SLATE_MCP_SERVERS: dict[str, MCPServerConfig] = {
@@ -170,7 +167,6 @@ SLATE_MCP_SERVERS: dict[str, MCPServerConfig] = {
     ),
 }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Permission Handler — ActionGuard integration
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -181,7 +177,6 @@ BLOCKED_PATTERNS = [
     "eval(", "exec(os", "base64.b64decode",
 ]
 
-
 async def slate_permission_handler(
     request: PermissionRequest,
     context: dict[str, str]
@@ -191,7 +186,7 @@ async def slate_permission_handler(
     Blocks dangerous operations before they reach the SDK.
     """
     kind = request.get("kind", "")
-    tool_call_id = request.get("toolCallId", "")
+    request.get("toolCallId", "")
 
     # Shell commands need ActionGuard validation
     if kind == "shell":
@@ -232,7 +227,6 @@ async def slate_permission_handler(
     # Allow everything else
     return PermissionRequestResult(kind="approved", rules=[])
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Hook System — Pre/Post tool use interception
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -257,13 +251,11 @@ async def slate_pre_tool_use(hook_input: dict, context: dict) -> Optional[dict]:
 
     return None  # Allow
 
-
 async def slate_post_tool_use(hook_input: dict, context: dict) -> Optional[dict]:
     """Post-tool-use hook — log results for telemetry."""
     tool_name = hook_input.get("toolName", "unknown")
     logger.debug(f"SDK tool completed: {tool_name}")
     return None  # Pass through
-
 
 async def slate_session_start(hook_input: dict, context: dict) -> Optional[dict]:
     """Session-start hook — inject SLATE context."""
@@ -271,13 +263,12 @@ async def slate_session_start(hook_input: dict, context: dict) -> Optional[dict]
     logger.info(f"SDK session started (source: {source})")
     return {
         "additionalContext": (
-            "This is a SLATE (Synchronized Living Architecture for Transformation and Evolution) "
+            "This is a SLATE (Synchronized Living Architecture for Transformation and Evolution) ",
             "session. All operations are LOCAL ONLY (127.0.0.1). "
-            f"Workspace: {WORKSPACE_ROOT}. "
+            f"Workspace: {WORKSPACE_ROOT}. ",
             "Follow SLATE code edit rules: include # Modified: timestamp comments."
         ),
     }
-
 
 async def slate_error_occurred(hook_input: dict, context: dict) -> Optional[dict]:
     """Error hook — log and determine recovery strategy."""
@@ -291,14 +282,12 @@ async def slate_error_occurred(hook_input: dict, context: dict) -> Optional[dict
         return {"errorHandling": "retry", "retryCount": 2}
     return {"errorHandling": "skip"}
 
-
 SLATE_HOOKS: SessionHooks = {
     "on_pre_tool_use": slate_pre_tool_use,
     "on_post_tool_use": slate_post_tool_use,
     "on_session_start": slate_session_start,
     "on_error_occurred": slate_error_occurred,
 }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Session Manager
@@ -455,14 +444,14 @@ class SLATESessionManager:
             config["system_message"] = {
                 "mode": "append",
                 "content": (
-                    "\n\n[SLATE Context]\n"
-                    "This session is managed by SLATE v2.4.0. "
+                    "\n\n[SLATE Context]\n",
+                    "This session is managed by SLATE v2.4.0. ",
                     "All operations are LOCAL ONLY (127.0.0.1). "
-                    f"Workspace: {self.workspace_root}. "
-                    "Available SLATE tools: slate_system_status, slate_runtime_check, "
-                    "slate_workflow, slate_hardware_info, slate_runner_status, "
-                    "slate_orchestrator, slate_benchmark, slate_ml_orchestrator, "
-                    "slate_agent_registry, slate_gpu_manager, slate_security_audit, "
+                    f"Workspace: {self.workspace_root}. ",
+                    "Available SLATE tools: slate_system_status, slate_runtime_check, ",
+                    "slate_workflow, slate_hardware_info, slate_runner_status, ",
+                    "slate_orchestrator, slate_benchmark, slate_ml_orchestrator, ",
+                    "slate_agent_registry, slate_gpu_manager, slate_security_audit, ",
                     "slate_autonomous, slate_chromadb, slate_model_trainer."
                 ),
             }
@@ -732,7 +721,6 @@ class SLATESessionManager:
         print()
         print("=" * 60)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # BYOK Provider Presets
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -748,7 +736,6 @@ def ollama_provider(
         "wire_api": "completions",
     }
 
-
 def azure_provider(
     base_url: str,
     api_key: str,
@@ -762,7 +749,6 @@ def azure_provider(
         "azure": {"api_version": api_version},
     }
 
-
 def anthropic_provider(
     api_key: str,
     base_url: str = "https://api.anthropic.com",
@@ -773,7 +759,6 @@ def anthropic_provider(
         "base_url": base_url,
         "api_key": api_key,
     }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -851,7 +836,6 @@ def main():
         print(json.dumps(manager.status(), indent=2))
     else:
         manager.print_status()
-
 
 if __name__ == "__main__":
     main()

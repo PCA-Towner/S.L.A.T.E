@@ -400,7 +400,6 @@ class SlateOrchestrator:
             # Check ChromaDB index freshness
             if _port_open(8000):
                 try:
-                    import urllib.request
                     resp = urllib.request.urlopen("http://127.0.0.1:8000/api/v2/heartbeat", timeout=3)
                     if resp.status == 200:
                         print("  [OK] ChromaDB: Healthy")
@@ -514,7 +513,6 @@ class SlateOrchestrator:
         time.sleep(2)
         dashboard_ok = False
         try:
-            import urllib.request
             resp = urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=5)
             dashboard_ok = resp.status == 200
         except Exception:
@@ -655,7 +653,6 @@ class SlateOrchestrator:
 
         # Check runner via GitHub API
         try:
-            from slate.slate_runner_manager import SlateRunnerManager
             manager = SlateRunnerManager()
             gh_cli = manager.gh_cli
 
@@ -688,7 +685,6 @@ class SlateOrchestrator:
                 logging.debug("Suppressed exception", exc_info=True)
         # Check workflow
         try:
-            from slate.slate_workflow_manager import SlateWorkflowManager
             manager = SlateWorkflowManager()
             analysis = manager.analyze_tasks()
             result["workflow"]["task_count"] = analysis.get("total", 0)

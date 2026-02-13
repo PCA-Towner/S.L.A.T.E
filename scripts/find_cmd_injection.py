@@ -16,7 +16,7 @@ pat_shell = re.compile(r'subprocess\.(run|call|Popen|check_output|check_call)\(.
 # Pattern: os.system
 pat_os = re.compile(r'os\.(system|popen)\(')
 
-print("=== Command Injection Analysis ===\n")
+# print("=== Command Injection Analysis ===\n")
 
 for py in sorted(ws.rglob('*.py')):
     rel = str(py.relative_to(ws))
@@ -44,7 +44,7 @@ for py in sorted(ws.rglob('*.py')):
             print()
 
 # Also check network binding findings
-print("\n=== Network Binding (0.0.0.0) Analysis ===\n")
+# print("\n=== Network Binding (0.0.0.0) Analysis ===\n")
 pat_bind = re.compile(r'["\']0\.0\.0\.0["\']')
 SECURITY_FILES = {'action_guard.py', 'slate_security_scanner.py', 'pii_scanner.py', 'sdk_source_guard.py'}
 for py in sorted(ws.rglob('*.py')):

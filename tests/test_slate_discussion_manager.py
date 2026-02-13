@@ -4,7 +4,6 @@ Tests for slate/slate_discussion_manager.py — discussion log operations,
 event tracking, Q&A tracking, utility functions.
 """
 
-import pytest
 from unittest.mock import patch
 
 from slate.slate_discussion_manager import (
@@ -14,9 +13,7 @@ from slate.slate_discussion_manager import (
     track_qa,
 )
 
-
 # ── Fixtures ────────────────────────────────────────────────────────────
-
 
 @pytest.fixture
 def tmp_log(tmp_path):
@@ -25,9 +22,7 @@ def tmp_log(tmp_path):
     with patch("slate.slate_discussion_manager.DISCUSSION_LOG_FILE", log_file):
         yield log_file
 
-
 # ── load/save discussion log ────────────────────────────────────────────
-
 
 class TestDiscussionLog:
     """Tests for discussion log persistence."""
@@ -45,9 +40,7 @@ class TestDiscussionLog:
         assert len(loaded["events"]) == 1
         assert loaded["events"][0]["event"] == "test"
 
-
 # ── log_event ───────────────────────────────────────────────────────────
-
 
 class TestLogEvent:
     """Tests for the log_event function."""
@@ -71,9 +64,7 @@ class TestLogEvent:
         assert len(log["events"]) == 2
         assert len(log["discussions"]["42"]["events"]) == 2
 
-
 # ── track_qa ────────────────────────────────────────────────────────────
-
 
 class TestTrackQA:
     """Tests for Q&A tracking."""

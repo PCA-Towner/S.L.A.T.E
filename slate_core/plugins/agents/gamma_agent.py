@@ -48,11 +48,11 @@ class GammaAgent(AgentBase):
 
         prompt = (
             f"Task: {title}\n"
-            f"Description: {description}\n\n"
-            "Provide a structured analysis with:\n"
-            "1. Current state assessment\n"
-            "2. Recommended approach\n"
-            "3. Implementation steps\n"
+            f"Description: {description}\n\n",
+            "Provide a structured analysis with:\n",
+            "1. Current state assessment\n",
+            "2. Recommended approach\n",
+            "3. Implementation steps\n",
             "4. Risk factors\n"
         )
 
@@ -68,7 +68,7 @@ class GammaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "model": "slate-planner",
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

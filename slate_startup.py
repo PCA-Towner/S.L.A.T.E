@@ -504,7 +504,6 @@ def start_services_full() -> int:
     if is_port_open(OLLAMA_PORT):
         try:
             sys.path.insert(0, str(WORKSPACE))
-            from slate.ml_orchestrator import MLOrchestrator
             ml = MLOrchestrator()
 
             # Ensure SLATE custom models exist

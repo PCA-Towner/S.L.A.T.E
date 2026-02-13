@@ -295,7 +295,6 @@ class TestPatternIntegrity:
             assert 0.0 < confidence <= 1.0
 
     def test_multi_step_patterns_compile(self):
-        import re
         for pattern, confidence in MULTI_STEP_PATTERNS:
             compiled = re.compile(pattern, re.IGNORECASE)
             assert compiled is not None

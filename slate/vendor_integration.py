@@ -50,10 +50,12 @@ def check_openai_agents() -> dict[str, Any]:
             "integration_file": "slate/vendor_agents_sdk.py",
         }
     except ImportError as e:
+        logger.exception("Error: %s", e)
+
         return {
             "name": "openai-agents-python",
             "available": False,
-            "error": str(e),
+            "error": "Internal server error",
         }
 
 
@@ -80,10 +82,12 @@ def check_autogen() -> dict[str, Any]:
             "integration_file": "slate/vendor_autogen_sdk.py",
         }
     except ImportError as e:
+        logger.exception("Error: %s", e)
+
         return {
             "name": "autogen",
             "available": False,
-            "error": str(e),
+            "error": "Internal server error",
         }
 
 
@@ -105,10 +109,12 @@ def check_semantic_kernel() -> dict[str, Any]:
             "integration_file": "slate/slate_semantic_kernel.py",
         }
     except ImportError as e:
+        logger.exception("Error: %s", e)
+
         return {
             "name": "semantic-kernel",
             "available": False,
-            "error": str(e),
+            "error": "Internal server error",
         }
 
 
@@ -136,10 +142,12 @@ def check_copilot_sdk() -> dict[str, Any]:
             ],
         }
     except ImportError as e:
+        logger.exception("Error: %s", e)
+
         return {
             "name": "copilot-sdk",
             "available": False,
-            "error": str(e),
+            "error": "Internal server error",
         }
 
 
@@ -197,7 +205,9 @@ def run_integration_tests() -> dict[str, Any]:
         else:
             results.append({"name": "openai-agents", "test": "import", "passed": False})
     except Exception as e:
-        results.append({"name": "openai-agents", "test": "import", "passed": False, "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        results.append({"name": "openai-agents", "test": "import", "passed": False, "error": "Internal server error"})
 
     # Test autogen
     try:
@@ -207,14 +217,18 @@ def run_integration_tests() -> dict[str, Any]:
         else:
             results.append({"name": "autogen", "test": "import", "passed": False})
     except Exception as e:
-        results.append({"name": "autogen", "test": "import", "passed": False, "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        results.append({"name": "autogen", "test": "import", "passed": False, "error": "Internal server error"})
 
     # Test semantic-kernel
     try:
         import semantic_kernel
         results.append({"name": "semantic-kernel", "test": "import", "passed": True, "version": semantic_kernel.__version__})
     except Exception as e:
-        results.append({"name": "semantic-kernel", "test": "import", "passed": False, "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        results.append({"name": "semantic-kernel", "test": "import", "passed": False, "error": "Internal server error"})
 
     # Test copilot-sdk
     try:
@@ -222,7 +236,9 @@ def run_integration_tests() -> dict[str, Any]:
         sys.path.insert(0, str(sdk_path))
         results.append({"name": "copilot-sdk", "test": "import", "passed": True})
     except Exception as e:
-        results.append({"name": "copilot-sdk", "test": "import", "passed": False, "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        results.append({"name": "copilot-sdk", "test": "import", "passed": False, "error": "Internal server error"})
 
     # Test spec-kit (check files exist)
     try:
@@ -230,7 +246,9 @@ def run_integration_tests() -> dict[str, Any]:
         readme = spec_kit_path / "README.md"
         results.append({"name": "spec-kit", "test": "exists", "passed": readme.exists()})
     except Exception as e:
-        results.append({"name": "spec-kit", "test": "exists", "passed": False, "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        results.append({"name": "spec-kit", "test": "exists", "passed": False, "error": "Internal server error"})
 
     passed = sum(1 for r in results if r.get("passed", False))
     return {

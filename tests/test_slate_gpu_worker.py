@@ -1,6 +1,5 @@
 # test_test_slate_gpu_worker.py
 
-import pytest
 from slate.slate_gpu_worker import generate_test_for_module, batch_generate_tests
 
 def test_generate_test_for_module():

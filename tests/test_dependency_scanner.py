@@ -11,7 +11,6 @@ The DependencyScanner implements the SLATE Installation Ethos:
 """
 
 import json
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -27,7 +26,6 @@ from slate.slate_dependency_scanner import (
     DependencyResult,
     ScanReport,
 )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DependencyLocation Tests
@@ -73,7 +71,6 @@ class TestDependencyLocation:
         assert d["version"] == "1.0"
         assert d["size_mb"] == 100.5
         assert d["metadata"] == {"key": "value"}
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DependencyResult Tests
@@ -129,7 +126,6 @@ class TestDependencyResult:
         assert len(d["locations"]) == 1
         assert d["best_location"]["version"] == "1.0"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # ScanReport Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -164,7 +160,6 @@ class TestScanReport:
         # Assert
         assert d["drives_scanned"] == ["C:", "D:"]
         assert d["needs_install"] == ["pytorch"]
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DependencyScanner Tests
@@ -323,7 +318,6 @@ class TestDependencyScanner:
         assert "pytorch" in report.needs_install
         assert "ollama" in report.needs_install
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Link Creation Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -357,7 +351,6 @@ class TestLinkCreation:
 
         # Assert - should not overwrite real directories
         assert result is False
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Integration Tests
@@ -403,7 +396,6 @@ class TestScannerIntegration:
         parsed = json.loads(json_str)
         assert "results" in parsed
         assert "workspace" in parsed
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SLATE Installation Ethos Tests
@@ -466,7 +458,6 @@ class TestSlateInstallationEthos:
         # needs_install should only contain deps with action='install'
         for dep_name in report.needs_install:
             assert report.results[dep_name].action == "install"
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

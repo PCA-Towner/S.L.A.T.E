@@ -388,7 +388,9 @@ try {{
             else:
                 result["error"] = run_result.stderr.strip()
         except Exception as e:
-            result["error"] = str(e)
+            logger.exception("Error: %s", e)
+
+            result["error"] = "Internal server error"
 
         return result
 

@@ -485,7 +485,7 @@ class UnifiedAutonomousLoop:
             # Fetch issues with 'autonomous' or 'slate-task' labels
             import urllib.request
             api_url = (
-                "https://api.github.com/repos/SynchronizedLivingArchitecture/S.L.A.T.E"
+                "https://api.github.com/repos/SynchronizedLivingArchitecture/S.L.A.T.E",
                 "/issues?state=open&labels=autonomous&per_page=10"
             )
             req = urllib.request.Request(api_url, headers={
@@ -799,26 +799,26 @@ class UnifiedAutonomousLoop:
         # AI Note: When modifying this file, add a dated comment with your agent name.
         try:
             few_shot_prompt = (
-                "Classify this task into exactly ONE agent category.\n\n"
-                "## Examples\n\n"
-                "Task: 'Add retry logic to the Ollama client when connection times out'\n"
-                'Answer: {"agent": "ALPHA", "confidence": 0.95}\n\n'
-                "Task: 'Write unit tests for the token system validation methods'\n"
-                'Answer: {"agent": "BETA", "confidence": 0.92}\n\n'
-                "Task: 'Research how TRELLIS.2 handles low-VRAM GPUs and document findings'\n"
-                'Answer: {"agent": "GAMMA", "confidence": 0.90}\n\n'
-                "Task: 'Connect Claude Code SDK to the unified AI backend'\n"
-                'Answer: {"agent": "DELTA", "confidence": 0.88}\n\n'
-                "Task: 'The dashboard shows stale data, investigate why sync is failing'\n"
-                'Answer: {"agent": "COPILOT_CHAT", "confidence": 0.87}\n\n'
-                "Task: 'Refactor task discovery and add 3 new sources, then update wiki'\n"
-                'Answer: {"agent": "COPILOT", "confidence": 0.85}\n\n'
-                "Task: 'Redesign plugin architecture to support hot-reloading'\n"
+                "Classify this task into exactly ONE agent category.\n\n",
+                "## Examples\n\n",
+                "Task: 'Add retry logic to the Ollama client when connection times out'\n",
+                'Answer: {"agent": "ALPHA", "confidence": 0.95}\n\n',
+                "Task: 'Write unit tests for the token system validation methods'\n",
+                'Answer: {"agent": "BETA", "confidence": 0.92}\n\n',
+                "Task: 'Research how TRELLIS.2 handles low-VRAM GPUs and document findings'\n",
+                'Answer: {"agent": "GAMMA", "confidence": 0.90}\n\n',
+                "Task: 'Connect Claude Code SDK to the unified AI backend'\n",
+                'Answer: {"agent": "DELTA", "confidence": 0.88}\n\n',
+                "Task: 'The dashboard shows stale data, investigate why sync is failing'\n",
+                'Answer: {"agent": "COPILOT_CHAT", "confidence": 0.87}\n\n',
+                "Task: 'Refactor task discovery and add 3 new sources, then update wiki'\n",
+                'Answer: {"agent": "COPILOT", "confidence": 0.85}\n\n',
+                "Task: 'Redesign plugin architecture to support hot-reloading'\n",
                 'Answer: {"agent": "ANTIGRAVITY", "confidence": 0.91}\n\n'
-                f"## Your Task\n\nTask: '{combined[:300]}'\n\n"
-                "Categories: ALPHA (code), BETA (test), GAMMA (analyze/document), "
-                "DELTA (integrations), COPILOT_CHAT (diagnose), COPILOT (multi-step), "
-                "ANTIGRAVITY (architecture)\n\n"
+                f"## Your Task\n\nTask: '{combined[:300]}'\n\n",
+                "Categories: ALPHA (code), BETA (test), GAMMA (analyze/document), ",
+                "DELTA (integrations), COPILOT_CHAT (diagnose), COPILOT (multi-step), ",
+                "ANTIGRAVITY (architecture)\n\n",
                 'Output ONLY valid JSON: {"agent": "NAME", "confidence": 0.0-1.0}'
             )
             result = self._infer_with_fallback(
@@ -1118,29 +1118,29 @@ class UnifiedAutonomousLoop:
             task_type = "code_generation" if agent == "ALPHA" else "code_review"
             if is_test_task:
                 system_prompt = (
-                    "You are SLATE-CODER, an autonomous testing agent for the S.L.A.T.E. framework. "
-                    "Write a COMPLETE test file with unit tests for the given module. "
-                    "Use pytest conventions. Import the module under test. "
-                    "Include at least 3 test functions covering key functionality. "
-                    "Output ONLY the test file code in a python code block. "
+                    "You are SLATE-CODER, an autonomous testing agent for the S.L.A.T.E. framework. ",
+                    "Write a COMPLETE test file with unit tests for the given module. ",
+                    "Use pytest conventions. Import the module under test. ",
+                    "Include at least 3 test functions covering key functionality. ",
+                    "Output ONLY the test file code in a python code block. ",
                     "Include the Modified comment at the top."
                 )
             # Modified: 2026-02-10T16:50:00-05:00 | Author: Gemini (Antigravity) | Change: Add game/web-dev system prompt
             elif any(fp.startswith("docs/pages/") for fp in str(file_paths).split(",")):
                 system_prompt = (
-                    "You are SLATE-CODER, an autonomous game/web developer. "
-                    "You are working on a Canvas 2D game with a blueprint/Da Vinci aesthetic. "
-                    "Write clean, modular JavaScript/HTML/CSS code. "
-                    "Output the COMPLETE file code in a code block with the appropriate language tag "
-                    "(```javascript, ```html, or ```css). "
+                    "You are SLATE-CODER, an autonomous game/web developer. ",
+                    "You are working on a Canvas 2D game with a blueprint/Da Vinci aesthetic. ",
+                    "Write clean, modular JavaScript/HTML/CSS code. ",
+                    "Output the COMPLETE file code in a code block with the appropriate language tag ",
+                    "(```javascript, ```html, or ```css). ",
                     "Include a // Modified comment at the top with the current date and your agent name."
                 )
             else:
                 system_prompt = (
-                    "You are SLATE-CODER, an autonomous coding agent for the S.L.A.T.E. framework. "
-                    "Analyze the task and provide a concrete implementation. "
-                    "If code changes are needed, output the COMPLETE modified code for the file. "
-                    "Include the Modified comment at the top. "
+                    "You are SLATE-CODER, an autonomous coding agent for the S.L.A.T.E. framework. ",
+                    "Analyze the task and provide a concrete implementation. ",
+                    "If code changes are needed, output the COMPLETE modified code for the file. ",
+                    "Include the Modified comment at the top. ",
                     "Be precise, follow Python 3.11+ conventions, use type hints."
                 )
             prompt = f"Task: {title}\nDescription: {desc}\n"
@@ -1235,7 +1235,7 @@ class UnifiedAutonomousLoop:
                 "changes_applied": len(applied_changes),
                 "log_file": str(log_file.relative_to(self.workspace)) if log_file.exists() else None,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1258,7 +1258,7 @@ class UnifiedAutonomousLoop:
                 "source": result.get("source", ""),
                 "duration_s": round(time.time() - start, 1),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1330,9 +1330,9 @@ class UnifiedAutonomousLoop:
                 "papers_found": len(papers)
             }
 
-        except Exception as e:
+        except Exception:
             logger.exception("Research task failed")
-            return {"success": False, "error": str(e), "duration_s": round(time.time() - start, 1)}
+            return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
     def _execute_integration_task(self, task: dict) -> dict:
         """Execute an integration task."""
@@ -1353,7 +1353,7 @@ class UnifiedAutonomousLoop:
                 "source": result.get("source", ""),
                 "duration_s": round(time.time() - start, 1),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1377,7 +1377,7 @@ class UnifiedAutonomousLoop:
                 "source": plan_result.get("source", ""),
                 "duration_s": round(time.time() - start, 1),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1419,7 +1419,7 @@ class UnifiedAutonomousLoop:
                 "bridge_task_id": task_id,
                 "duration_s": round(time.time() - start, 1),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1514,7 +1514,7 @@ class UnifiedAutonomousLoop:
                 "duration_s": round(elapsed, 1),
                 "log_file": str(log_file.relative_to(self.workspace)) if log_file.exists() else None,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error", "duration_s": round(time.time() - start, 1)}
 
@@ -1888,7 +1888,6 @@ class UnifiedAutonomousLoop:
             # Refresh model keep-alive every 10 tasks to prevent GPU unloading
             if tasks_executed % 10 == 0:
                 try:
-                    from slate.slate_warmup import SlateWarmup
                     SlateWarmup().preload_models()
                     self._log("Refreshed model keep-alive")
                 except Exception:

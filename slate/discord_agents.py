@@ -99,7 +99,6 @@ AGENT_REGISTRY = {
     },
 }
 
-
 class AgentBridge:
     """Bridge between Discord bot and the SLATE agent registry."""
 
@@ -288,11 +287,9 @@ class AgentBridge:
             "latest_activity": forge_entries[-1] if forge_entries else None,
         }
 
-
 # ── Singleton ─────────────────────────────────────────────────────────
 
 _agent_bridge: Optional[AgentBridge] = None
-
 
 def get_agent_bridge(security_gate=None) -> AgentBridge:
     """Get or create the agent bridge singleton."""

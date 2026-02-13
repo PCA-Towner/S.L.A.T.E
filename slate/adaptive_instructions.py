@@ -42,10 +42,7 @@ import logging
 
 import argparse
 import json
-import logging
 import os
-import subprocess
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -636,7 +633,7 @@ class AdaptiveInstructionController:
         ]
         if state.gpu_memory_used_gb > state.gpu_memory_total_gb * 0.8:
             ctx.caution_directives.append(
-                f"GPU memory pressure: {state.gpu_memory_used_gb:.1f}/{state.gpu_memory_total_gb:.1f} GB used. "
+                f"GPU memory pressure: {state.gpu_memory_used_gb:.1f}/{state.gpu_memory_total_gb:.1f} GB used. ",
                 "Avoid loading additional models."
             )
 

@@ -118,7 +118,9 @@ class ForkDependencyManager:
             else:
                 status["error"] = "Fork not found"
         except Exception as e:
-            status["error"] = str(e)
+            logger.exception("Error: %s", e)
+
+            status["error"] = "Internal server error"
 
         return status
 

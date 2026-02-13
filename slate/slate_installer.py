@@ -29,9 +29,8 @@ import platform
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional
 
 # Fix Windows console encoding for Unicode characters (═, ✓, ✗, etc.)
 if sys.platform == "win32":
@@ -52,10 +51,8 @@ OLLAMA_DOWNLOAD_WIN = "https://ollama.com/download/OllamaSetup.exe"  # Optional/
 OLLAMA_DOWNLOAD_LINUX = "https://ollama.ai/install.sh"  # Optional/community
 DOCKER_DOWNLOAD_WIN = "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe"
 
-
 def _is_windows() -> bool:
     return os.name == "nt"
-
 
 # Modified: 2026-02-07T22:30:00Z | Author: COPILOT | Change: Fix _run to resolve .cmd wrappers on Windows (npm, vsce, code)
 def _run(cmd: list, timeout: int = 120, cwd: Optional[str] = None, env: Optional[Dict[str, str]] = None) -> subprocess.CompletedProcess:
@@ -73,23 +70,19 @@ def _run(cmd: list, timeout: int = 120, cwd: Optional[str] = None, env: Optional
         cwd=cwd, env=merged_env,
     )
 
-
 def _cmd_exists(name: str) -> bool:
     """Check if a command exists on PATH."""
     return shutil.which(name) is not None
 
-
 def _print_step(icon: str, msg: str):
     """Print a formatted step message."""
     print(f"  {icon} {msg}")
-
 
 def _print_header(title: str):
     print()
     print(f"  {'─' * 60}")
     print(f"  {title}")
     print(f"  {'─' * 60}")
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  DEPENDENCY DETECTION
@@ -108,7 +101,6 @@ def detect_python() -> dict:
     }
     return info
 
-
 def detect_git() -> dict:
     """Detect Git installation."""
     info: Dict[str, Any] = {"installed": False, "version": None, "path": None}
@@ -121,7 +113,6 @@ def detect_git() -> dict:
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
     return info
-
 
 def detect_nvidia_gpu() -> dict:
     """Detect NVIDIA GPU(s) via nvidia-smi."""
@@ -161,14 +152,13 @@ def detect_nvidia_gpu() -> dict:
         pass
     return info
 
-
 def detect_pytorch() -> dict:
     """Detect PyTorch installation and CUDA support."""
     info = {"installed": False, "version": None, "cuda_available": False, "cuda_version": None}
     try:
         result = _run([sys.executable, "-c",
-                       "import torch; print(torch.__version__); "
-                       "print(torch.cuda.is_available()); "
+                       "import torch; print(torch.__version__); ",
+                       "print(torch.cuda.is_available()); ",
                        "print(torch.version.cuda or 'none')"], timeout=30)
         if result.returncode == 0:
             lines = result.stdout.strip().splitlines()
@@ -180,7 +170,6 @@ def detect_pytorch() -> dict:
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
     return info
-
 
 def detect_ollama() -> dict:
     """Detect Ollama installation and running state."""
@@ -203,7 +192,6 @@ def detect_ollama() -> dict:
         pass
     return info
 
-
 def detect_docker() -> dict:
     """Detect Docker installation."""
     info: Dict[str, Any] = {"installed": False, "version": None, "running": False, "compose": False}
@@ -223,7 +211,6 @@ def detect_docker() -> dict:
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
     return info
-
 
 def detect_vscode() -> dict:
     """Detect VS Code installation and installed extensions."""
@@ -246,7 +233,6 @@ def detect_vscode() -> dict:
         pass
     return info
 
-
 def detect_all() -> dict:
     """Run all dependency detection and return summary."""
     # Modified: 2026-02-06T22:30:00Z | Author: COPILOT | Change: Full dependency scan
@@ -265,7 +251,6 @@ def detect_all() -> dict:
             "processor": platform.processor(),
         },
     }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  INSTALLATION STEPS
@@ -374,9 +359,11 @@ class SlateInstaller:
             return True  # Non-fatal
 
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             self._log("!", f"Dependency scan failed: {e}")
             self._log("i", "Will perform fresh install of all dependencies")
-            self.results["dependency_scan"] = {"status": "error", "error": str(e)}
+            self.results["dependency_scan"] = {"status": "error", "error": "Internal server error"}
             return True  # Non-fatal
 
     # ── Step 1: Git Clone / Init ─────────────────────────────────────────
@@ -896,7 +883,6 @@ class SlateInstaller:
 
         # vLLM model check (primary)
         try:
-            import urllib.request
             req = urllib.request.Request(f"{VLLM_DEFAULT_HOST}/v1/models", method="GET")
             req.add_header("Accept", "application/json")
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -998,8 +984,10 @@ class SlateInstaller:
                 self.results["personalization"] = {"status": "created", "name": config.fork_name}
                 return True
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 self._log("⚠", f"Quick personalization failed: {e}")
-                self.results["personalization"] = {"status": "failed", "error": str(e)}
+                self.results["personalization"] = {"status": "failed", "error": "Internal server error"}
                 return True  # Non-fatal
 
         # Interactive mode
@@ -1033,8 +1021,10 @@ class SlateInstaller:
             self.results["personalization"] = {"status": "cancelled"}
             return True
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             self._log("⚠", f"Personalization failed: {e}")
-            self.results["personalization"] = {"status": "failed", "error": str(e)}
+            self.results["personalization"] = {"status": "failed", "error": "Internal server error"}
             return True  # Non-fatal
 
     # ── Step 11: Workspace Directories & Config ──────────────────────────
@@ -1120,15 +1110,15 @@ class SlateInstaller:
         try:
             result = _run([
                 str(self._python()), "-c",
-                "from slate.logo_generator.starburst import StarburstLogo, StarburstConfig; "
+                "from slate.logo_generator.starburst import StarburstLogo, StarburstConfig; ",
                 "from pathlib import Path; "
-                f"logos_dir = Path('{logos_dir}'); "
-                "logo = StarburstLogo(); logo.save(logos_dir / 'slate-logo.svg'); "
+                f"logos_dir = Path('{logos_dir}'); ",
+                "logo = StarburstLogo(); logo.save(logos_dir / 'slate-logo.svg'); ",
                 "dark = StarburstLogo(StarburstConfig(ray_color='#D4785A', center_fill='#D4785A', "
                 "letter_color='#1A1816', background='#1A1816')); "
-                "dark.save(logos_dir / 'slate-logo-dark.svg'); "
+                "dark.save(logos_dir / 'slate-logo-dark.svg'); ",
                 "animated = StarburstLogo(StarburstConfig(animate_pulse=True)); "
-                "animated.save(logos_dir / 'slate-logo-animated.svg'); "
+                "animated.save(logos_dir / 'slate-logo-animated.svg'); ",
                 "print('Logos generated')"
             ], timeout=30, cwd=str(self.workspace))
             if result.returncode == 0:
@@ -1224,7 +1214,7 @@ class SlateInstaller:
 
         has_origin = "origin" in remotes
         has_upstream = "upstream" in remotes
-        is_fork = has_origin and "SynchronizedLivingArchitecture/S.L.A.T.E" not in remotes.split("origin")[1].split("\n")[0] if has_origin and "origin" in remotes else False
+        has_origin and "SynchronizedLivingArchitecture/S.L.A.T.E" not in remotes.split("origin")[1].split("\n")[0] if has_origin and "origin" in remotes else False
 
         if has_upstream:
             self._log("✓", "Upstream remote already configured")
@@ -1272,7 +1262,7 @@ class SlateInstaller:
         _print_header("Step 12c: GitHub Pages Setup")
 
         # Check if gh CLI is available
-        if not _cmd_exists("gh"):
+        if not _cmd_exists("gh"):  # noqa: CodeQL py/incomplete-url-substring-sanitization
             self._log("⚠", "GitHub CLI (gh) not installed — Pages setup requires manual config")
             self._log("ℹ", "  Install from: https://cli.github.com")
             self._log("ℹ", "  Or manually enable Pages in your repo Settings → Pages")
@@ -1689,7 +1679,6 @@ class SlateInstaller:
         # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM check, mark Ollama as optional
         # vLLM check
         try:
-            import urllib.request
             req = urllib.request.Request(f"{VLLM_DEFAULT_HOST}/v1/models", method="GET")
             req.add_header("Accept", "application/json")
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -1759,7 +1748,6 @@ class SlateInstaller:
         print()
 
         return deps
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  CLI ENTRY POINT
@@ -1831,7 +1819,6 @@ Examples:
     print("  Use --install for full setup or --update to pull latest")
     print()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

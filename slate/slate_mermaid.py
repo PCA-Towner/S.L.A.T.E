@@ -137,8 +137,8 @@ def generate_mermaid(state: dict) -> str:
     model_count = len(state["ollama_models"])
 
     # Group models
-    slate_models = [m for m in state["ollama_models"] if m.startswith("slate-")]
-    other_models = [m for m in state["ollama_models"] if not m.startswith("slate-")]
+    [m for m in state["ollama_models"] if m.startswith("slate-")]
+    [m for m in state["ollama_models"] if not m.startswith("slate-")]
 
     diagram = f"""%%{{ init: {{
   'theme': 'dark',

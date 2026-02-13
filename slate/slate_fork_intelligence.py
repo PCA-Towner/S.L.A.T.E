@@ -43,7 +43,6 @@ OLLAMA_MODEL = "mistral-nemo"  # Default local model
 SLATE_REPO = "SynchronizedLivingArchitecture/S.L.A.T.E"
 STATE_FILE = WORKSPACE_ROOT / ".slate_fork_intelligence.json"
 
-
 @dataclass
 class ForkChange:
     """Represents a detected change in a fork."""
@@ -56,7 +55,6 @@ class ForkChange:
     recommendation: str = ""
     ai_analysis: str = ""
 
-
 @dataclass
 class ForkIntelligenceState:
     """Persisted state for fork intelligence."""
@@ -64,7 +62,6 @@ class ForkIntelligenceState:
     upstream_commits: Dict[str, str] = field(default_factory=dict)
     downstream_forks: List[str] = field(default_factory=list)
     pending_actions: List[Dict] = field(default_factory=list)
-
 
 class LocalAIAnalyzer:
     """Uses local Ollama for AI analysis."""
@@ -114,7 +111,6 @@ Respond concisely with:
             return "[AI timeout]"
         except Exception as e:
             return f"[AI error: {e}]"
-
 
 class ForkIntelligence:
     """Agentic fork monitoring and intelligence system."""
@@ -463,7 +459,6 @@ Recent commit messages:
         print()
         print("=" * 70)
 
-
 def main():
     parser = argparse.ArgumentParser(description="SLATE Fork Intelligence")
     parser.add_argument("--analyze", action="store_true", help="Run full analysis")
@@ -516,7 +511,6 @@ def main():
 
     else:
         intel.print_status()
-
 
 if __name__ == "__main__":
     main()

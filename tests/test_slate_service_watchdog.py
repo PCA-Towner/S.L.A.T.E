@@ -120,7 +120,6 @@ class TestPidManagement:
 
     def test_write_and_clear_pid(self, tmp_path):
         wd = ServiceWatchdog()
-        import slate.slate_service_watchdog as mod
         original = mod.PID_FILE
         mod.PID_FILE = tmp_path / "test.pid"
         try:
@@ -136,7 +135,6 @@ class TestPidManagement:
 
     def test_check_existing_no_pid_file(self, tmp_path):
         wd = ServiceWatchdog()
-        import slate.slate_service_watchdog as mod
         original = mod.PID_FILE
         mod.PID_FILE = tmp_path / "nonexistent.pid"
         try:
@@ -147,7 +145,6 @@ class TestPidManagement:
 
     def test_check_existing_stale_pid(self, tmp_path):
         wd = ServiceWatchdog()
-        import slate.slate_service_watchdog as mod
         original = mod.PID_FILE
         pid_file = tmp_path / "stale.pid"
         pid_file.write_text("999999999")  # Very unlikely to be a real PID

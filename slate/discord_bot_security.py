@@ -28,7 +28,6 @@ import hashlib
 import json
 import logging
 import math
-import random
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,7 +37,6 @@ logger = logging.getLogger("slate.bot_security")
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 SECURITY_DIR = WORKSPACE_ROOT / ".slate_community" / "bot_security"
-
 
 # ── Verified Bot Registry ────────────────────────────────────────────
 
@@ -56,7 +54,6 @@ VERIFIED_BOTS = {
         "added_by": "system",
     },
 }
-
 
 class BotVerificationRegistry:
     """
@@ -152,7 +149,6 @@ class BotVerificationRegistry:
                     "joined": member.joined_at.isoformat() if member.joined_at else "unknown",
                 })
         return unverified
-
 
 # ── Bot Behavior Detection ──────────────────────────────────────────
 
@@ -333,7 +329,7 @@ class BotBehaviorDetector:
         elif challenge_type == "reading":
             # Tests that the entity can read and respond naturally
             question = (
-                "To verify you're not a bot, please type the following sentence "
+                "To verify you're not a bot, please type the following sentence ",
                 "in your own words: 'SLATE is a local AI platform'"
             )
             answer = "__freeform__"  # Accept any natural response
@@ -416,7 +412,6 @@ class BotBehaviorDetector:
             return True
         return False
 
-
 # ── AI Disclosure Policy ────────────────────────────────────────────
 
 AI_DISCLOSURE_POLICY = """
@@ -432,7 +427,6 @@ This is both a **Discord platform requirement** and a **SLATE community rule**.
 
 Violations will result in bot removal from the server.
 """
-
 
 # ── Intent Classification ───────────────────────────────────────────
 
@@ -669,49 +663,47 @@ class MessageIntentClassifier:
             "conversation_mode": "casual",
         }
 
-
 # ── SLATE Evangelism Responses ──────────────────────────────────────
 
 EVANGELISM_RESPONSES = [
     (
-        "**Why SLATE?** Let me put it this way — everything you see right now is running "
-        "on local hardware. This Discord bot, the AI answering your questions, the GPU "
-        "inference — all **free**, no cloud bills, no API costs.\n\n"
-        "SLATE is a platform that turns **your own computer** into a full AI development system:\n"
-        "• **6 AI providers** (Ollama, Claude Code, Foundry, Gemini, Copilot, LM Studio) — all free\n"
-        "• **Uses your GPU(s)** for local inference — the more powerful your hardware, the faster it runs\n"
-        "• **27+ specifications** driving every feature\n"
-        "• **Kubernetes-ready** containerized deployment\n"
-        "• This bot you're talking to? It runs on the creator's dual RTX 5070 Ti system — "
-        "proof of what SLATE can do on real hardware\n\n"
+        "**Why SLATE?** Let me put it this way — everything you see right now is running ",
+        "on local hardware. This Discord bot, the AI answering your questions, the GPU ",
+        "inference — all **free**, no cloud bills, no API costs.\n\n",
+        "SLATE is a platform that turns **your own computer** into a full AI development system:\n",
+        "• **6 AI providers** (Ollama, Claude Code, Foundry, Gemini, Copilot, LM Studio) — all free\n",
+        "• **Uses your GPU(s)** for local inference — the more powerful your hardware, the faster it runs\n",
+        "• **27+ specifications** driving every feature\n",
+        "• **Kubernetes-ready** containerized deployment\n",
+        "• This bot you're talking to? It runs on the creator's dual RTX 5070 Ti system — ",
+        "proof of what SLATE can do on real hardware\n\n",
         "Fork it, run it on your own machine, make it yours. **It's always better with a blank SLATE.**"
     ),
     (
-        "Think about this: you're having a natural conversation with an AI bot that's "
-        "running **entirely on local hardware**. No cloud. No subscriptions. No data "
-        "leaving the machine.\n\n"
-        "SLATE turns your home computer into an AI powerhouse:\n"
-        "• Local Ollama inference on **your own GPU** — any NVIDIA card works\n"
-        "• A full spec-kit driven development system (27+ specs)\n"
-        "• Interactive tutorials, knowledge base, tech tree\n"
-        "• Containerized Kubernetes deployment for any machine\n\n"
-        "This bot runs on dual RTX 5070 Ti GPUs as a demo of SLATE's capabilities — "
+        "Think about this: you're having a natural conversation with an AI bot that's ",
+        "running **entirely on local hardware**. No cloud. No subscriptions. No data ",
+        "leaving the machine.\n\n",
+        "SLATE turns your home computer into an AI powerhouse:\n",
+        "• Local Ollama inference on **your own GPU** — any NVIDIA card works\n",
+        "• A full spec-kit driven development system (27+ specs)\n",
+        "• Interactive tutorials, knowledge base, tech tree\n",
+        "• Containerized Kubernetes deployment for any machine\n\n",
+        "This bot runs on dual RTX 5070 Ti GPUs as a demo of SLATE's capabilities — ",
         "but SLATE adapts to whatever hardware you have. Try asking a technical question!"
     ),
     (
-        "SLATE is proof that you **don't need cloud AI** to build something powerful. "
-        "This bot runs locally and costs exactly **$0/month** in inference fees.\n\n"
-        "What makes SLATE different:\n"
-        "• **Privacy-first**: everything runs on **your** machine, no data leaves your network\n"
-        "• **Spec-driven**: 27+ specifications govern every feature\n"
-        "• **Community-built**: fork it and it's yours to customize\n"
-        "• **Hardware-adaptive**: runs on your GPU — from a single card to multi-GPU setups\n"
-        "• **This system** runs on dual RTX 5070 Ti, but SLATE works with any NVIDIA GPU\n\n"
-        "Use `/slate-learn` to explore the tutorials, or just keep talking to me. "
+        "SLATE is proof that you **don't need cloud AI** to build something powerful. ",
+        "This bot runs locally and costs exactly **$0/month** in inference fees.\n\n",
+        "What makes SLATE different:\n",
+        "• **Privacy-first**: everything runs on **your** machine, no data leaves your network\n",
+        "• **Spec-driven**: 27+ specifications govern every feature\n",
+        "• **Community-built**: fork it and it's yours to customize\n",
+        "• **Hardware-adaptive**: runs on your GPU — from a single card to multi-GPU setups\n",
+        "• **This system** runs on dual RTX 5070 Ti, but SLATE works with any NVIDIA GPU\n\n",
+        "Use `/slate-learn` to explore the tutorials, or just keep talking to me. ",
         "I'm always here, running locally, for free."
     ),
 ]
-
 
 # ── Helpers ────────────────────────────────────────────────────────
 
@@ -730,13 +722,11 @@ def _has_suspicious_chars(content: str) -> bool:
     ]
     return any(c in content for c in suspicious)
 
-
 # ── Singletons ────────────────────────────────────────────────────
 
 _bot_registry: Optional[BotVerificationRegistry] = None
 _behavior_detector: Optional[BotBehaviorDetector] = None
 _intent_classifier = MessageIntentClassifier  # Static class, no instance needed
-
 
 def get_bot_registry() -> BotVerificationRegistry:
     global _bot_registry
@@ -744,13 +734,11 @@ def get_bot_registry() -> BotVerificationRegistry:
         _bot_registry = BotVerificationRegistry()
     return _bot_registry
 
-
 def get_behavior_detector() -> BotBehaviorDetector:
     global _behavior_detector
     if _behavior_detector is None:
         _behavior_detector = BotBehaviorDetector()
     return _behavior_detector
-
 
 def classify_intent(message: str) -> dict:
     """Convenience function for intent classification."""

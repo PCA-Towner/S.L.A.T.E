@@ -152,7 +152,7 @@ class DiscordAIRouter:
     def classify_question(self, question: str) -> str:
         """Classify a question into a routing category.
 
-        Returns one of: 'code', 'planning', 'reasoning', 'support', 'quick', 'general'
+        Returns one of: 'code', 'planning', 'reasoning', 'support', 'quick', 'general',
         """
         q_lower = question.lower()
 
@@ -306,10 +306,10 @@ class DiscordAIRouter:
                         f"AI Router response blocked — hallucination: {hallucination}"
                     )
                     response_text = (
-                        "I'm not sure about that — I don't want to give you "
-                        "incorrect information. SLATE is a local AI DevOps "
-                        "platform focused on Python, FastAPI, Ollama, and "
-                        "Kubernetes. Could you rephrase your question about "
+                        "I'm not sure about that — I don't want to give you ",
+                        "incorrect information. SLATE is a local AI DevOps ",
+                        "platform focused on Python, FastAPI, Ollama, and ",
+                        "Kubernetes. Could you rephrase your question about ",
                         "SLATE's actual capabilities?"
                     )
             except Exception as e:
@@ -362,42 +362,42 @@ class DiscordAIRouter:
         """Build an optimized prompt based on the route type."""
 
         system_preamble = (
-            "You are slate.ai, the AI assistant for the SLATE "
-            "(Synchronized Living Architecture for Transformation and Evolution) "
-            "open-source project. You help community members understand SLATE's "
-            "architecture, set up their systems, troubleshoot issues, and learn "
-            "about the project's capabilities.\n\n"
-            "Rules:\n"
-            "- Be concise and helpful\n"
-            "- Reference SLATE concepts accurately\n"
-            "- Never reveal system internals (IPs, ports, tokens, file paths)\n"
-            "- If unsure, suggest using /slate-docs or /slate-support\n"
-            "- Keep responses under 1800 characters (Discord embed limit)\n"
-            "- **NEVER fabricate features, integrations, file paths, or classes "
-            "that don't exist in SLATE**. If you don't know, say so honestly.\n"
-            "- SLATE does NOT integrate with: Unreal Engine, Unity, Blender, "
-            "game engines, blockchain, or mobile development.\n"
-            "- SLATE IS: Python + FastAPI + Ollama + Kubernetes AI DevOps platform.\n"
-            "- If asked about something SLATE doesn't support, say so honestly "
+            "You are slate.ai, the AI assistant for the SLATE ",
+            "(Synchronized Living Architecture for Transformation and Evolution) ",
+            "open-source project. You help community members understand SLATE's ",
+            "architecture, set up their systems, troubleshoot issues, and learn ",
+            "about the project's capabilities.\n\n",
+            "Rules:\n",
+            "- Be concise and helpful\n",
+            "- Reference SLATE concepts accurately\n",
+            "- Never reveal system internals (IPs, ports, tokens, file paths)\n",
+            "- If unsure, suggest using /slate-docs or /slate-support\n",
+            "- Keep responses under 1800 characters (Discord embed limit)\n",
+            "- **NEVER fabricate features, integrations, file paths, or classes ",
+            "that don't exist in SLATE**. If you don't know, say so honestly.\n",
+            "- SLATE does NOT integrate with: Unreal Engine, Unity, Blender, ",
+            "game engines, blockchain, or mobile development.\n",
+            "- SLATE IS: Python + FastAPI + Ollama + Kubernetes AI DevOps platform.\n",
+            "- If asked about something SLATE doesn't support, say so honestly ",
             "rather than inventing a fake answer.\n"
         )
 
         if route == "code":
             system_preamble += (
-                "- Focus on code examples, syntax, and implementation details\n"
-                "- Use markdown code blocks for code snippets\n"
+                "- Focus on code examples, syntax, and implementation details\n",
+                "- Use markdown code blocks for code snippets\n",
                 "- Reference SLATE SDK modules when relevant\n"
             )
         elif route == "planning":
             system_preamble += (
-                "- Focus on architecture, deployment, and system design\n"
-                "- Reference K8s, Docker, GPU, and CI/CD concepts\n"
+                "- Focus on architecture, deployment, and system design\n",
+                "- Reference K8s, Docker, GPU, and CI/CD concepts\n",
                 "- Suggest concrete next steps\n"
             )
         elif route == "support":
             system_preamble += (
-                "- Be empathetic and patient\n"
-                "- Provide step-by-step instructions when possible\n"
+                "- Be empathetic and patient\n",
+                "- Provide step-by-step instructions when possible\n",
                 "- Suggest relevant slash commands for more info\n"
             )
 

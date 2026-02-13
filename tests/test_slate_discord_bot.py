@@ -1,7 +1,6 @@
 # test_slate_discord_bot.py
 
 import pytest
-import asyncio
 from unittest.mock import patch, MagicMock
 from slate.slate_discord_bot import DiscordBot
 

@@ -245,7 +245,6 @@ def benchmark_gpu_memory(target_mb: int | None = None) -> dict[str, Any]:
 def benchmark_gpu_compute() -> dict[str, Any]:
     """GPU compute benchmark — 10 x 2000x2000 matmul."""
     try:
-        import torch
         if not torch.cuda.is_available():
             return {"name": "gpu_matmul", "category": "gpu", "available": False}
 
@@ -325,7 +324,9 @@ def benchmark_ollama_inference() -> dict[str, Any]:
                 "prompt_eval_sec": round(data.get("prompt_eval_duration", 0) / 1e9, 3),
             })
         except Exception as e:
-            model_results.append({"model": model, "error": str(e), "tokens_per_sec": 0})
+            logger.exception("Error: %s", e)
+
+            model_results.append({"model": model, "error": "Internal server error", "tokens_per_sec": 0})
 
     # Aggregate metric: average tokens/sec across tested models
     valid_tps = [r["tokens_per_sec"] for r in model_results if r.get("tokens_per_sec", 0) > 0]
@@ -461,10 +462,10 @@ def run_suite(suite_name: str) -> dict[str, Any]:
             result = fn()
             result["duration_sec"] = round(time.perf_counter() - bench_start, 3)
             results["benchmarks"].append(result)
-        except Exception as e:
+        except Exception:
             logger.exception(f"Benchmark {label} crashed")
             results["benchmarks"].append({
-                "name": label, "available": False, "error": str(e),
+                "name": label, "available": False, "error": "Internal server error",
                 "duration_sec": round(time.perf_counter() - bench_start, 3),
             })
 

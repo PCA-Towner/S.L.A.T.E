@@ -1,4 +1,3 @@
-import os
 
 path = r"e:\11132025\slate_web\dashboard_template.py"
 with open(path, "r", encoding="utf-8") as f:
@@ -27,7 +26,7 @@ if start_idx == -1 or end_idx == -1:
     print("Could not find <style> block")
     exit(1)
 
-print(f"Replacing lines {start_idx+1} to {end_idx+1}")
+# print(f"Replacing lines {start_idx+1} to {end_idx+1}")
 
 new_lines = [
     "    <style>\n",
@@ -39,4 +38,4 @@ final_lines = lines[:start_idx] + new_lines + lines[end_idx+1:]
 
 with open(path, "w", encoding="utf-8") as f:
     f.writelines(final_lines)
-print("Success")
+# print("Success")

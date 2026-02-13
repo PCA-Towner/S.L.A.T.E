@@ -41,7 +41,7 @@ def build_template() -> str:
     # Generate assets inline
     logo_icon_svg = SlateLogoGenerator.generate(48, "icon")
     constellation_svg = GeometricPatternGenerator.constellation_grid(1920, 1080, 60, seed=42)
-    constellation_uri = _svg_to_data_uri(constellation_svg)
+    _svg_to_data_uri(constellation_svg)
 
     tokens = SlateDesignTokens.generate_tokens("dark")
 

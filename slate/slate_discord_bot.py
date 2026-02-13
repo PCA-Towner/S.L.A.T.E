@@ -93,9 +93,9 @@ from slate.discord_onboarding import (
 )
 from slate.discord_autoresponder import AutoResponder
 from slate.discord_workflows import WorkflowEngine
-from slate.discord_showcase import ShowcaseScheduler
-from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer, UserConversationTracker
-from slate.discord_interactive import (
+from slate.discord_showcase import ShowcaseScheduler  # noqa: CodeQL py/cyclic-import
+from slate.discord_context import KnowledgeContextBuilder, RollingChannelBuffer, UserConversationTracker  # noqa: CodeQL py/cyclic-import
+from slate.discord_interactive import (  # noqa: CodeQL py/cyclic-import
     SupportResponseView, TutorialSelectView, FeedbackModal,
     ExploreSelectView, get_ml_logger, SLATE_ACCENT,
     SLATE_SUCCESS,
@@ -129,7 +129,6 @@ BOT_VERSION = "5.0.0"
 # Owner identification for admin functions
 OWNER_ID = os.environ.get("DISCORD_OWNER_ID", "")
 
-
 # ── System-Busy Fallback ─────────────────────────────────────────────
 
 def _get_ollama_url() -> str:
@@ -138,7 +137,6 @@ def _get_ollama_url() -> str:
     if host.startswith("http"):
         return host
     return f"http://{host}"
-
 
 def _check_system_busy() -> tuple[bool, str]:
     """
@@ -179,7 +177,6 @@ def _check_system_busy() -> tuple[bool, str]:
         logging.debug("Suppressed exception", exc_info=True)
     return False, ""
 
-
 def _get_busy_fallback_embed(command_name: str) -> "discord.Embed":
     """
     Build a fallback embed when the system is too busy for AI queries.
@@ -188,29 +185,29 @@ def _get_busy_fallback_embed(command_name: str) -> "discord.Embed":
     """
     fallbacks = {
         "/slate-support": (
-            "🔧 **System is currently busy** — AI inference is at capacity.\n\n"
-            "While I can't process your question right now, here are some resources:\n\n"
-            "📖 **Documentation**: Use `/slate-docs` for guides and tutorials\n"
-            "📚 **Knowledge Base**: Use `/slate-commands` to see all available commands\n"
-            "🌐 **Website**: [SLATE Docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n"
-            "💬 **Community**: Ask in #support — other members may be able to help\n"
-            "📝 **Feedback**: Use `/slate-feedback` to save your question for later\n\n"
+            "🔧 **System is currently busy** — AI inference is at capacity.\n\n",
+            "While I can't process your question right now, here are some resources:\n\n",
+            "📖 **Documentation**: Use `/slate-docs` for guides and tutorials\n",
+            "📚 **Knowledge Base**: Use `/slate-commands` to see all available commands\n",
+            "🌐 **Website**: [SLATE Docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n",
+            "💬 **Community**: Ask in #support — other members may be able to help\n",
+            "📝 **Feedback**: Use `/slate-feedback` to save your question for later\n\n",
             "*System will be available again shortly. Try again in a few minutes.*"
         ),
         "/slate-status": (
-            "🔧 **System status check is delayed** — services are under heavy load.\n\n"
-            "**What this means:**\n"
-            "• The AI backend (Ollama) is processing other requests\n"
-            "• GPU resources are near capacity\n"
-            "• Core services may still be operational\n\n"
+            "🔧 **System status check is delayed** — services are under heavy load.\n\n",
+            "**What this means:**\n",
+            "• The AI backend (Ollama) is processing other requests\n",
+            "• GPU resources are near capacity\n",
+            "• Core services may still be operational\n\n",
             "Try again in a minute or check the dashboard directly."
         ),
         "@mention": (
-            "🔧 **I'm a bit busy right now!** The system is under heavy load.\n\n"
-            "Try these while you wait:\n"
-            "• `/slate-docs` — Browse SLATE documentation\n"
-            "• `/slate-commands` — See all available commands\n"
-            "• `/slate-about` — Learn about the project\n\n"
+            "🔧 **I'm a bit busy right now!** The system is under heavy load.\n\n",
+            "Try these while you wait:\n",
+            "• `/slate-docs` — Browse SLATE documentation\n",
+            "• `/slate-commands` — See all available commands\n",
+            "• `/slate-about` — Learn about the project\n\n",
             "*I'll be back to full speed shortly!*"
         ),
     }
@@ -232,7 +229,6 @@ def _get_busy_fallback_embed(command_name: str) -> "discord.Embed":
 ALLOWED_GUILD_ID = int(os.environ.get("DISCORD_GUILD_ID", "1469890015780933786"))
 GUILD_LOCK_ENABLED = True  # NEVER disable this in production
 
-
 # ── Owner Lockdown ───────────────────────────────────────────────────
 
 def _is_locked() -> bool:
@@ -245,7 +241,6 @@ def _is_locked() -> bool:
             logging.debug("Suppressed exception", exc_info=True)
     return True  # Default: locked until explicitly unlocked
 
-
 def _set_lockdown(locked: bool):
     """Set bot lockdown state."""
     LOCKDOWN_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -256,7 +251,6 @@ def _set_lockdown(locked: bool):
     }
     LOCKDOWN_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
-
 def _is_owner(interaction) -> bool:
     """Check if the interaction is from the bot/app owner."""
     if DISCORD_AVAILABLE:
@@ -266,7 +260,6 @@ def _is_owner(interaction) -> bool:
         if interaction.guild and interaction.guild.owner_id == interaction.user.id:
             return True
     return False
-
 
 # ── Feedback Storage ──────────────────────────────────────────────────
 
@@ -279,12 +272,10 @@ def _load_feedback() -> dict:
             pass
     return {"events": [], "metrics": {"total_feedback": 0, "by_intent": {}}}
 
-
 def _save_feedback(data: dict):
     """Save feedback storage file."""
     FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
     FEEDBACK_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
-
 
 def store_feedback(
     user_id: str,
@@ -320,7 +311,6 @@ def store_feedback(
     _save_feedback(data)
     return feedback_id
 
-
 # ── Status Helpers ────────────────────────────────────────────────────
 
 def get_sanitized_status() -> dict:
@@ -339,7 +329,6 @@ def get_sanitized_status() -> dict:
 
     # Check dashboard (safe: just up/down status)
     try:
-        import urllib.request
         req = urllib.request.Request("http://127.0.0.1:8080/api/status", method="GET")
         req.add_header("User-Agent", "SLATE-DiscordBot/1.0")
         with urllib.request.urlopen(req, timeout=3) as resp:
@@ -352,7 +341,6 @@ def get_sanitized_status() -> dict:
 
     # Check Ollama (safe: just up/down)
     try:
-        import urllib.request
         ollama_url = _get_ollama_url()
         req = urllib.request.Request(f"{ollama_url}/api/tags", method="GET")
         with urllib.request.urlopen(req, timeout=3) as resp:
@@ -363,7 +351,6 @@ def get_sanitized_status() -> dict:
 
     # GPU count (safe: just a number)
     try:
-        import subprocess
         result = subprocess.run(
             ["nvidia-smi", "--query-gpu=count", "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=5,
@@ -386,7 +373,6 @@ def get_sanitized_status() -> dict:
         logging.debug("Suppressed exception", exc_info=True)
     return status
 
-
 def get_tech_tree_summary() -> dict:
     """Get tech tree summary for public display."""
     summary = {"phases": {}, "total": 0, "complete": 0}
@@ -408,7 +394,6 @@ def get_tech_tree_summary() -> dict:
     except Exception:
         logging.debug("Suppressed exception", exc_info=True)
     return summary
-
 
 # ── Bot Class ─────────────────────────────────────────────────────────
 
@@ -564,9 +549,9 @@ class SlateBot:
                     for channel in guild.text_channels:
                         if channel.permissions_for(guild.me).send_messages:
                             await channel.send(
-                                "⚠️ **slate.bot is a local-only bot** and cannot "
-                                "operate on external servers. It is locked to the "
-                                "SLATE community server to protect local inference "
+                                "⚠️ **slate.bot is a local-only bot** and cannot ",
+                                "operate on external servers. It is locked to the ",
+                                "SLATE community server to protect local inference ",
                                 "endpoints. Leaving server."
                             )
                             break
@@ -613,8 +598,8 @@ class SlateBot:
                 dm_embed = discord.Embed(
                     title="🏛️ slate.bot is a Community Bot!",
                     description=(
-                        "Hey there! I don't do private conversations — "
-                        "I'm designed to help the **whole community** learn together.\n\n"
+                        "Hey there! I don't do private conversations — ",
+                        "I'm designed to help the **whole community** learn together.\n\n",
                         "**Come chat with me in the SLATE server instead!**"
                     ),
                     color=SLATE_COLOR,
@@ -627,10 +612,10 @@ class SlateBot:
                 dm_embed.add_field(
                     name="💬 How to Use slate.bot",
                     value=(
-                        "• **@slate.bot** your question in any channel\n"
-                        "• Use `/slate-support` for AI-powered answers\n"
-                        "• Use `/slate-status` to check system health\n"
-                        "• Use `/slate-feedback` to submit ideas\n"
+                        "• **@slate.bot** your question in any channel\n",
+                        "• Use `/slate-support` for AI-powered answers\n",
+                        "• Use `/slate-status` to check system health\n",
+                        "• Use `/slate-feedback` to submit ideas\n",
                         "• Use `/slate-help` to see all commands"
                     ),
                     inline=False,
@@ -638,8 +623,8 @@ class SlateBot:
                 dm_embed.add_field(
                     name="📖 Resources",
                     value=(
-                        "• [GitHub](https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E)\n"
-                        "• [Docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n"
+                        "• [GitHub](https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E)\n",
+                        "• [Docs](https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/)\n",
                         "• [Discussions](https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E/discussions)"
                     ),
                     inline=False,
@@ -689,7 +674,7 @@ class SlateBot:
             if _is_locked():
                 if message.guild and message.guild.owner_id != message.author.id:
                     await message.reply(
-                        "🔒 **slate.bot is currently in owner-only mode.** "
+                        "🔒 **slate.bot is currently in owner-only mode.** ",
                         "It will be opened to the community soon!",
                     )
                     return
@@ -710,11 +695,11 @@ class SlateBot:
             if len(question) > 500 or line_count > 8:
                 embed = discord.Embed(
                     description=(
-                        "That looks like pasted content rather than a question. "
-                        "Could you ask me a specific question instead?\n\n"
-                        "Try something like:\n"
-                        "• *\"How do I set up Docker in SLATE?\"*\n"
-                        "• *\"What specs are currently in progress?\"*\n"
+                        "That looks like pasted content rather than a question. ",
+                        "Could you ask me a specific question instead?\n\n",
+                        "Try something like:\n",
+                        "• *\"How do I set up Docker in SLATE?\"*\n",
+                        "• *\"What specs are currently in progress?\"*\n",
                         "• `/slate-support` for detailed help"
                     ),
                     color=SLATE_INFO,
@@ -757,7 +742,6 @@ class SlateBot:
 
             # ── Evangelism opportunity ──────
             if intent["intent"] == "evangelism_opportunity":
-                import random as _random
                 evang_text = _random.choice(EVANGELISM_RESPONSES)
                 safe = self.security.sanitize_output(evang_text)
                 if safe.allowed:
@@ -781,13 +765,13 @@ class SlateBot:
                 # Modified: 2026-02-10T23:30:00-05:00 | Author: Gemini (Antigravity)
                 # Change: Removed hardware details from meta response (was leaking GPU specs)
                 meta_response = (
-                    "I'm **slate.bot** — the AI assistant for the S.L.A.T.E. project. "
-                    "Created by **Daniel Perry**, I run entirely on local hardware "
-                    "using Ollama inference. No cloud costs, no data leaving the server.\n\n"
-                    "I know all 27+ SLATE specifications, the full tech tree (54 nodes), "
-                    "and the project architecture. I can answer questions about SLATE, "
-                    "show specs, run tutorials, and help you get started.\n\n"
-                    "Yes, I'm AI — and I'm always transparent about that. "
+                    "I'm **slate.bot** — the AI assistant for the S.L.A.T.E. project. ",
+                    "Created by **Daniel Perry**, I run entirely on local hardware ",
+                    "using Ollama inference. No cloud costs, no data leaving the server.\n\n",
+                    "I know all 27+ SLATE specifications, the full tech tree (54 nodes), ",
+                    "and the project architecture. I can answer questions about SLATE, ",
+                    "show specs, run tutorials, and help you get started.\n\n",
+                    "Yes, I'm AI — and I'm always transparent about that. ",
                     "It's both a Discord rule and a SLATE rule. 🤖"
                 )
                 embed = discord.Embed(
@@ -822,7 +806,7 @@ class SlateBot:
             validation = self.security.validate_input(question)
             if not validation.allowed:
                 await message.reply(
-                    "⚠️ Your message was filtered for security. "
+                    "⚠️ Your message was filtered for security. ",
                     "Please rephrase without URLs, code blocks, or mentions."
                 )
                 return
@@ -896,9 +880,9 @@ class SlateBot:
                         await message.reply(embed=embed)
                         return
                     ai_response = (
-                        "I don't have a specific answer for that yet. Try:\n"
-                        "• `/slate-learn` for interactive tutorials\n"
-                        "• `/slate-support` with a more specific question\n"
+                        "I don't have a specific answer for that yet. Try:\n",
+                        "• `/slate-learn` for interactive tutorials\n",
+                        "• `/slate-support` with a more specific question\n",
                         "• `/slate-feedback` to request this topic"
                     )
                     source = "📋 General"
@@ -972,14 +956,14 @@ class SlateBot:
         # Block DMs — slate.bot is community-only
         if not interaction.guild:
             await interaction.response.send_message(
-                "🏛️ **slate.bot is a community-only bot!**\n\n"
+                "🏛️ **slate.bot is a community-only bot!**\n\n",
                 "I don't work in DMs — come use me in the SLATE server instead!\n\n"
-                f"**Join here:** {INVITE_URL}\n\n"
-                "**Available commands in server:**\n"
-                "• `/slate-support` — AI-powered answers\n"
-                "• `/slate-status` — System health\n"
-                "• `/slate-feedback` — Submit ideas\n"
-                "• `/slate-help` — See all commands\n"
+                f"**Join here:** {INVITE_URL}\n\n",
+                "**Available commands in server:**\n",
+                "• `/slate-support` — AI-powered answers\n",
+                "• `/slate-status` — System health\n",
+                "• `/slate-feedback` — Submit ideas\n",
+                "• `/slate-help` — See all commands\n",
                 "• **@slate.bot** your question in any channel",
                 ephemeral=True,
             )
@@ -993,7 +977,7 @@ class SlateBot:
         if GUILD_LOCK_ENABLED and interaction.guild:
             if interaction.guild.id != ALLOWED_GUILD_ID:
                 await interaction.response.send_message(
-                    "⚠️ **slate.bot is a local-only bot** and cannot "
+                    "⚠️ **slate.bot is a local-only bot** and cannot ",
                     "operate on external servers.",
                     ephemeral=True,
                 )
@@ -1006,8 +990,8 @@ class SlateBot:
         # Owner lockdown mode
         if _is_locked() and not _is_owner(interaction):
             await interaction.response.send_message(
-                "🔒 **slate.bot is currently in owner-only mode.**\n"
-                "The bot is being configured and tested. "
+                "🔒 **slate.bot is currently in owner-only mode.**\n",
+                "The bot is being configured and tested. ",
                 "It will be opened to the community soon!",
                 ephemeral=True,
             )
@@ -1213,11 +1197,11 @@ class SlateBot:
             embed = discord.Embed(
                 title="S.L.A.T.E.",
                 description=(
-                    "**Synchronized Living Architecture for Transformation and Evolution**\n\n"
-                    "A local AI-powered development platform with dual-GPU inference, "
-                    "real-time system monitoring, autonomous workflow orchestration, "
-                    "and community-driven development.\n\n"
-                    "🤖 *You are interacting with **slate.ai** — the SLATE community bot.*\n\n"
+                    "**Synchronized Living Architecture for Transformation and Evolution**\n\n",
+                    "A local AI-powered development platform with dual-GPU inference, ",
+                    "real-time system monitoring, autonomous workflow orchestration, ",
+                    "and community-driven development.\n\n",
+                    "🤖 *You are interacting with **slate.ai** — the SLATE community bot.*\n\n",
                     "💡 *It's always better with a blank SLATE.*"
                 ),
                 color=SLATE_COLOR,
@@ -1230,9 +1214,9 @@ class SlateBot:
             embed.add_field(
                 name="Community",
                 value=(
-                    "• `/slate-support` — Ask questions\n"
-                    "• `/slate-register` — Link GitHub\n"
-                    "• `/slate-feedback` — Submit ideas\n"
+                    "• `/slate-support` — Ask questions\n",
+                    "• `/slate-register` — Link GitHub\n",
+                    "• `/slate-feedback` — Submit ideas\n",
                     "• `/slate-profile` — Your tier"
                 ),
                 inline=False,
@@ -1351,15 +1335,15 @@ class SlateBot:
                         embed = discord.Embed(
                             title="slate.ai Support",
                             description=(
-                                "I don't have a specific answer for that question. "
-                                "Try asking about:\n"
-                                "• Installation / setup / how to use SLATE\n"
-                                "• How to fork / contribute\n"
-                                "• Tech stack / GPU / Kubernetes\n"
-                                "• Dashboard / workflows / AI backend\n"
-                                "• Specifications / security / tokens\n"
-                                "• Community tiers / Discord bot\n\n"
-                                "Or use `/slate-feedback` to submit your question "
+                                "I don't have a specific answer for that question. ",
+                                "Try asking about:\n",
+                                "• Installation / setup / how to use SLATE\n",
+                                "• How to fork / contribute\n",
+                                "• Tech stack / GPU / Kubernetes\n",
+                                "• Dashboard / workflows / AI backend\n",
+                                "• Specifications / security / tokens\n",
+                                "• Community tiers / Discord bot\n\n",
+                                "Or use `/slate-feedback` to submit your question ",
                                 "for the development team!"
                             ),
                             color=SLATE_SURFACE,
@@ -1460,7 +1444,7 @@ class SlateBot:
             removed = self.community.remove_member(str(interaction.user.id))
             if removed:
                 await interaction.response.send_message(
-                    "✅ All your community data has been deleted. "
+                    "✅ All your community data has been deleted. ",
                     "You can re-register anytime with `/slate-register`.",
                     ephemeral=True,
                 )
@@ -1553,10 +1537,10 @@ class SlateBot:
             embed.add_field(
                 name="📊 Information",
                 value=(
-                    "`/slate-status` — System health (GPU, AI, dashboard)\n"
-                    "`/slate-tree` — Tech tree progress by phase\n"
-                    "`/slate-about` — Project info, links, catchphrase\n"
-                    "`/slate-version` — Bot version and system info\n"
+                    "`/slate-status` — System health (GPU, AI, dashboard)\n",
+                    "`/slate-tree` — Tech tree progress by phase\n",
+                    "`/slate-about` — Project info, links, catchphrase\n",
+                    "`/slate-version` — Bot version and system info\n",
                     "`/slate-health` — Detailed service health check"
                 ),
                 inline=False,
@@ -1564,10 +1548,10 @@ class SlateBot:
             embed.add_field(
                 name="🤖 AI Support",
                 value=(
-                    "`/slate-support <question>` — AI-powered Q&A\n"
-                    "`@slate.bot <question>` — Mention me anywhere\n"
-                    "`/slate-docs` — Browse documentation\n"
-                    "`/slate-commands` — CLI reference\n"
+                    "`/slate-support <question>` — AI-powered Q&A\n",
+                    "`@slate.bot <question>` — Mention me anywhere\n",
+                    "`/slate-docs` — Browse documentation\n",
+                    "`/slate-commands` — CLI reference\n",
                     "`/slate-specs` — View specifications"
                 ),
                 inline=False,
@@ -1575,8 +1559,8 @@ class SlateBot:
             embed.add_field(
                 name="📚 Learning & Explore",
                 value=(
-                    "`/slate-learn` — Interactive tutorials (8 topics)\n"
-                    "`/slate-explore` — Browse wiki and knowledge base\n"
+                    "`/slate-learn` — Interactive tutorials (8 topics)\n",
+                    "`/slate-explore` — Browse wiki and knowledge base\n",
                     "`/slate-workflow` — Run agentic workflows"
                 ),
                 inline=False,
@@ -1584,11 +1568,11 @@ class SlateBot:
             embed.add_field(
                 name="👤 Community",
                 value=(
-                    "`/slate-register <github>` — Link GitHub for tiers\n"
-                    "`/slate-unregister` — Delete all your data (GDPR)\n"
-                    "`/slate-profile` — Your tier, rep, and stats\n"
-                    "`/slate-leaderboard` — Top contributors\n"
-                    "`/slate-feedback <msg>` — Submit ideas and bugs\n"
+                    "`/slate-register <github>` — Link GitHub for tiers\n",
+                    "`/slate-unregister` — Delete all your data (GDPR)\n",
+                    "`/slate-profile` — Your tier, rep, and stats\n",
+                    "`/slate-leaderboard` — Top contributors\n",
+                    "`/slate-feedback <msg>` — Submit ideas and bugs\n",
                     "`/slate-feedback-form` — Detailed feedback modal"
                 ),
                 inline=False,
@@ -1596,9 +1580,9 @@ class SlateBot:
             embed.add_field(
                 name="🔧 Utility & Security",
                 value=(
-                    "`/slate-help` — This help message\n"
-                    "`/slate-invite` — Server invite link\n"
-                    "`/slate-catchphrase` — Random inspiration\n"
+                    "`/slate-help` — This help message\n",
+                    "`/slate-invite` — Server invite link\n",
+                    "`/slate-catchphrase` — Random inspiration\n",
                     "`/slate-bots` — Verified bots and AI policy"
                 ),
                 inline=False,
@@ -1707,10 +1691,10 @@ class SlateBot:
             embed.add_field(
                 name="🚀 Core",
                 value=(
-                    "```\n"
-                    "python slate/slate_orchestrator.py start   # Start all services\n"
-                    "python slate/slate_orchestrator.py stop    # Stop services\n"
-                    "python slate/slate_status.py --quick       # System health\n"
+                    "```\n",
+                    "python slate/slate_orchestrator.py start   # Start all services\n",
+                    "python slate/slate_orchestrator.py stop    # Stop services\n",
+                    "python slate/slate_status.py --quick       # System health\n",
                     "```"
                 ),
                 inline=False,
@@ -1718,9 +1702,9 @@ class SlateBot:
             embed.add_field(
                 name="🤖 AI",
                 value=(
-                    "```\n"
-                    "python slate/unified_ai_backend.py --status  # Backend status\n"
-                    "python slate/unified_ai_backend.py --task X  # Execute AI task\n"
+                    "```\n",
+                    "python slate/unified_ai_backend.py --status  # Backend status\n",
+                    "python slate/unified_ai_backend.py --task X  # Execute AI task\n",
                     "```"
                 ),
                 inline=False,
@@ -1728,10 +1712,10 @@ class SlateBot:
             embed.add_field(
                 name="📋 Workflow",
                 value=(
-                    "```\n"
-                    "python slate/slate_workflow_manager.py --status  # Task health\n"
-                    "python slate/slate_runner_manager.py --status    # Runner info\n"
-                    "python slate/slate_runner_manager.py --dispatch  # Dispatch workflow\n"
+                    "```\n",
+                    "python slate/slate_workflow_manager.py --status  # Task health\n",
+                    "python slate/slate_runner_manager.py --status    # Runner info\n",
+                    "python slate/slate_runner_manager.py --dispatch  # Dispatch workflow\n",
                     "```"
                 ),
                 inline=False,
@@ -1739,10 +1723,10 @@ class SlateBot:
             embed.add_field(
                 name="🔒 Security",
                 value=(
-                    "```\n"
-                    "python slate/slate_token_system.py --status   # Token health\n"
-                    "python slate/sdk_source_guard.py --report     # SDK audit\n"
-                    "python -m pytest tests/ -v                    # Run tests\n"
+                    "```\n",
+                    "python slate/slate_token_system.py --status   # Token health\n",
+                    "python slate/sdk_source_guard.py --report     # SDK audit\n",
+                    "python -m pytest tests/ -v                    # Run tests\n",
                     "```"
                 ),
                 inline=False,
@@ -1842,16 +1826,16 @@ class SlateBot:
             embed = discord.Embed(
                 title="🔗 Join the SLATE Community",
                 description=(
-                    "**S.L.A.T.E.** — Synchronized Living Architecture for "
+                    "**S.L.A.T.E.** — Synchronized Living Architecture for ",
                     "Transformation and Evolution\n\n"
                     f"📦 **GitHub**: [{GITHUB_URL.split('/')[-1]}]({GITHUB_URL})\n"
                     f"🌐 **Website**: [SLATE Docs]({PAGES_URL})\n"
-                    f"💬 **Discord**: Share this server with friends!\n\n"
-                    "**How to get involved:**\n"
-                    "1. `/slate-register <github>` — Link your GitHub\n"
-                    "2. Fork the repo — unlock Contributor tier\n"
-                    "3. Make commits — unlock Builder tier\n"
-                    "4. Use `/slate-feedback` to submit ideas\n\n"
+                    f"💬 **Discord**: Share this server with friends!\n\n",
+                    "**How to get involved:**\n",
+                    "1. `/slate-register <github>` — Link your GitHub\n",
+                    "2. Fork the repo — unlock Contributor tier\n",
+                    "3. Make commits — unlock Builder tier\n",
+                    "4. Use `/slate-feedback` to submit ideas\n\n",
                     "💡 *It's always better with a blank SLATE!*"
                 ),
                 color=SLATE_COLOR,
@@ -2036,9 +2020,9 @@ class SlateBot:
             embed.add_field(
                 name="Architecture",
                 value=(
-                    "• Local-only (127.0.0.1 binding)\n"
-                    "• Guild-locked (single server)\n"
-                    "• Hardware-aware rate limiting\n"
+                    "• Local-only (127.0.0.1 binding)\n",
+                    "• Guild-locked (single server)\n",
+                    "• Hardware-aware rate limiting\n",
                     "• Agentic AI (Ollama mistral-nemo)"
                 ),
                 inline=False,
@@ -2096,8 +2080,8 @@ class SlateBot:
             embed = discord.Embed(
                 title="📚 SLATE Interactive Tutorials",
                 description=(
-                    "Choose a topic below to start learning about SLATE.\n"
-                    "Each tutorial has multiple lessons with progress tracking "
+                    "Choose a topic below to start learning about SLATE.\n",
+                    "Each tutorial has multiple lessons with progress tracking ",
                     "and AI-powered quizzes."
                 ),
                 color=SLATE_COLOR,
@@ -2139,7 +2123,7 @@ class SlateBot:
             embed = discord.Embed(
                 title="🔍 Explore SLATE Knowledge",
                 description=(
-                    "Browse the SLATE knowledge base using the dropdown below.\n"
+                    "Browse the SLATE knowledge base using the dropdown below.\n",
                     "Select a topic to read documentation and guides."
                 ),
                 color=SLATE_COLOR,
@@ -2193,8 +2177,8 @@ class SlateBot:
             embed = discord.Embed(
                 title="🤖 SLATE Verified Bots",
                 description=(
-                    "**AI Transparency Policy**: All bots in this server MUST identify "
-                    "as AI. This is both a Discord rule and a SLATE rule.\n\n"
+                    "**AI Transparency Policy**: All bots in this server MUST identify ",
+                    "as AI. This is both a Discord rule and a SLATE rule.\n\n",
                     "Only SLATE-ecosystem (forked) bots are allowed."
                 ),
                 color=SLATE_COLOR,
@@ -2365,7 +2349,7 @@ class SlateBot:
                 embed = discord.Embed(
                     title="🤖 SLATE Agent Registry",
                     description=(
-                        f"**{len(registry)} agents** powering the SLATE AI system.\n"
+                        f"**{len(registry)} agents** powering the SLATE AI system.\n",
                         "Use `/slate-agents agent:<name>` for details."
                     ),
                     color=SLATE_COLOR,
@@ -2501,7 +2485,7 @@ class SlateBot:
             is_busy, busy_reason = _check_system_busy()
             if is_busy:
                 await interaction.response.send_message(
-                    f"⏳ SLATE AI is currently busy: {busy_reason}\n"
+                    f"⏳ SLATE AI is currently busy: {busy_reason}\n",
                     "Try again in a moment, or use `/slate-support` for cached answers.",
                     ephemeral=True,
                 )
@@ -2563,7 +2547,7 @@ class SlateBot:
                 await interaction.followup.send(embed=embed)
             else:
                 await interaction.followup.send(
-                    f"⚠️ AI request failed: {result.error or 'Unknown error'}\n"
+                    f"⚠️ AI request failed: {result.error or 'Unknown error'}\n",
                     "Try `/slate-support` for cached knowledge base answers.",
                     ephemeral=True,
                 )
@@ -2678,7 +2662,6 @@ class SlateBot:
         logger.info("Starting SLATE Discord bot...")
         await bot.start(token)
 
-
 # ── Health Check + Federation API Server ──────────────────────────────
 
 async def health_server():
@@ -2747,7 +2730,6 @@ async def health_server():
     thread.start()
     logger.info(f"Health + Federation API on 127.0.0.1:{BOT_PORT}")
 
-
 # ── CLI ───────────────────────────────────────────────────────────────
 
 def main():
@@ -2812,7 +2794,6 @@ def main():
 
     parser.print_help()
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -11,7 +11,6 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
 class TestInstallCopilotSdkImport:
     """Test module imports correctly."""
 
@@ -31,7 +30,6 @@ class TestInstallCopilotSdkImport:
         from slate.install_copilot_sdk import PYTHON
         assert isinstance(PYTHON, Path)
 
-
 class TestCheckDependency:
     """Test check_dependency function."""
 
@@ -41,18 +39,14 @@ class TestCheckDependency:
         assert check_dependency("json") is True
 
     def test_check_nonexistent_package(self):
-        from slate.install_copilot_sdk import check_dependency
         assert check_dependency("nonexistent_package_xyz_12345") is False
 
     def test_check_with_import_name(self):
-        from slate.install_copilot_sdk import check_dependency
         # os module is always available
         assert check_dependency("os-module", import_name="os") is True
 
     def test_check_bad_import_name(self):
-        from slate.install_copilot_sdk import check_dependency
         assert check_dependency("some-package", import_name="zzzz_not_real") is False
-
 
 class TestInstallDependency:
     """Test install_dependency function (mocked)."""
@@ -67,17 +61,14 @@ class TestInstallDependency:
 
     @patch("subprocess.run")
     def test_install_failure(self, mock_run):
-        from slate.install_copilot_sdk import install_dependency
         mock_run.return_value = MagicMock(returncode=1)
         result = install_dependency("bad-package")
         assert result is False
 
     @patch("subprocess.run", side_effect=Exception("timeout"))
     def test_install_exception(self, mock_run):
-        from slate.install_copilot_sdk import install_dependency
         result = install_dependency("crash-package")
         assert result is False
-
 
 class TestCheckInstallStatus:
     """Test check_install_status returns expected structure."""
@@ -93,7 +84,6 @@ class TestCheckInstallStatus:
         assert "integrations" in status
 
     def test_status_dependencies_checked(self):
-        from slate.install_copilot_sdk import check_install_status
         status = check_install_status()
         deps = status["dependencies"]
         assert isinstance(deps, dict)
@@ -101,7 +91,6 @@ class TestCheckInstallStatus:
         assert "pydantic" in deps
 
     def test_status_files_checked(self):
-        from slate.install_copilot_sdk import check_install_status
         status = check_install_status()
         files = status["files"]
         assert isinstance(files, dict)
@@ -109,17 +98,14 @@ class TestCheckInstallStatus:
         assert "mcp_server" in files
 
     def test_status_integrations_checked(self):
-        from slate.install_copilot_sdk import check_install_status
         status = check_install_status()
         integrations = status["integrations"]
         assert isinstance(integrations, dict)
         assert "vscode_extension" in integrations
 
     def test_status_python_exists(self):
-        from slate.install_copilot_sdk import check_install_status
         status = check_install_status()
         assert isinstance(status["python_exists"], bool)
-
 
 class TestPrintCheckStatus:
     """Test print_check_status output."""
@@ -129,7 +115,6 @@ class TestPrintCheckStatus:
         print_check_status()
         captured = capsys.readouterr()
         assert "SLATE Copilot SDK" in captured.out
-
 
 class TestMain:
     """Test main() CLI."""

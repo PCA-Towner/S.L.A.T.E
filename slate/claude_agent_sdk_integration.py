@@ -25,7 +25,6 @@ import logging
 """
 
 import asyncio
-import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Callable
@@ -47,7 +46,6 @@ from slate.vendor_agents_sdk import (
 
 # Modified: 2026-02-09T04:45:00Z | Author: Claude | Change: Import vendor autogen SDK for multi-agent conversations
 
-
 # ============================================================================
 # SLATE Custom Tools (SDK MCP Servers)
 # ============================================================================
@@ -60,7 +58,6 @@ def tool(name: str, description: str, input_schema: Dict[str, Any]):
         func._tool_input_schema = input_schema
         return func
     return decorator
-
 
 @tool(
     "slate_status",
@@ -95,7 +92,6 @@ async def slate_status_tool(args: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error checking status: {e}"}]}
 
-
 @tool(
     "slate_workflow",
     "Manage SLATE task workflow queue - view, cleanup, or enforce rules",
@@ -129,7 +125,6 @@ async def slate_workflow_tool(args: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error with workflow: {e}"}]}
 
-
 @tool(
     "slate_gpu",
     "Manage dual-GPU load balancing for Ollama LLMs",
@@ -162,7 +157,6 @@ async def slate_gpu_tool(args: Dict[str, Any]) -> Dict[str, Any]:
         return {"content": [{"type": "text", "text": result}]}
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error with GPU: {e}"}]}
-
 
 @tool(
     "slate_orchestrator",
@@ -198,7 +192,6 @@ async def slate_orchestrator_tool(args: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error with orchestrator: {e}"}]}
 
-
 @tool(
     "slate_ai",
     "Execute AI tasks using SLATE's unified backend (routes to free local LLMs)",
@@ -233,7 +226,6 @@ async def slate_ai_tool(args: Dict[str, Any]) -> Dict[str, Any]:
         return {"content": [{"type": "text", "text": result}]}
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error with AI backend: {e}"}]}
-
 
 @tool(
     "slate_k8s",
@@ -275,7 +267,6 @@ async def slate_k8s_tool(args: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         return {"content": [{"type": "text", "text": f"Error with K8s: {e}"}]}
 
-
 # All SLATE tools
 SLATE_TOOLS = [
     slate_status_tool,
@@ -285,7 +276,6 @@ SLATE_TOOLS = [
     slate_ai_tool,
     slate_k8s_tool,
 ]
-
 
 def create_slate_tools():
     """
@@ -307,7 +297,6 @@ def create_slate_tools():
         )
     """
     return SLATE_TOOLS
-
 
 # ============================================================================
 # SLATE Hooks (ActionGuard Integration)
@@ -446,7 +435,6 @@ class SlateHooks:
 
         return {}
 
-
 def create_slate_hooks():
     """
     Create SLATE hooks for Claude Agent SDK.
@@ -473,7 +461,6 @@ def create_slate_hooks():
         )
     """
     return SlateHooks()
-
 
 # ============================================================================
 # SLATE Subagents
@@ -539,7 +526,6 @@ Only update documentation files, never modify code.""",
     },
 }
 
-
 # ============================================================================
 # SLATE Agent Options Builder
 # ============================================================================
@@ -565,7 +551,6 @@ class ActionGuardInputGuardrail:
             return {"blocked": True, "reason": f"ActionGuard: {result.reason}"}
         return {}
 
-
 def _create_sdk_action_guard_guardrail():
     """Create an SDK InputGuardrail wrapping ActionGuard, if SDK available."""
     if not AGENTS_SDK_AVAILABLE or SDKInputGuardrail is None:
@@ -587,7 +572,6 @@ def _create_sdk_action_guard_guardrail():
         return SDKInputGuardrail(guardrail_function=action_guard_check)
     except Exception:
         return None
-
 
 def get_sdk_agents() -> Dict[str, Any]:
     """
@@ -779,7 +763,6 @@ Use SLATE MCP tools (slate_*) for system management.
 """,
     }
 
-
 # ============================================================================
 # CLI Interface
 # ============================================================================
@@ -869,7 +852,6 @@ async def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,7 +1,7 @@
 # test_slate_stress_benchmark.py
 
 import pytest
-from slate.slate_stress_benchmark import GPUMonitor, OllamaClient
+from slate.slate_stress_benchmark import GPUMonitor
 
 @pytest.fixture
 def mock_client():

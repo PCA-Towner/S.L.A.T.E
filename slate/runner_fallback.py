@@ -13,7 +13,6 @@ Usage:
     python slate/runner_fallback.py --allow-fallback  # Enable fallback mode
 """
 
-import logging
 import argparse
 import json
 import subprocess
@@ -104,7 +103,7 @@ def check_self_hosted_runner() -> dict:
                     for r in runners
                 ],
             }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"available": False, "error": "Internal server error", "runners": []}
 

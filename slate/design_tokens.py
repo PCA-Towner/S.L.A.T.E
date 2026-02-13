@@ -33,7 +33,6 @@ ENGINEERING_COPPER = "#B87333"
 ENGINEERING_COPPER_LIGHT = "#D4956B"
 ENGINEERING_COPPER_DARK = "#8B5E2B"
 
-
 @dataclass
 class ColorTokens:
     """
@@ -195,7 +194,6 @@ class ColorTokens:
     step_pending: str = "#52525B"         # Gray — future
     step_error: str = "#EF4444"           # Red — error
 
-
 @dataclass
 class TypographyTokens:
     """Typography token definitions."""
@@ -232,7 +230,6 @@ class TypographyTokens:
     line_height_normal: float = 1.5
     line_height_relaxed: float = 1.75
 
-
 @dataclass
 class SpacingTokens:
     """Spacing token definitions."""
@@ -256,7 +253,6 @@ class SpacingTokens:
     # Semantic spacing
     gutter: str = "clamp(1rem, 2vw, 1.5rem)"
     container_padding: str = "clamp(1rem, 4vw, 3rem)"
-
 
 @dataclass
 class ElevationTokens:
@@ -301,7 +297,6 @@ class ElevationTokens:
     glow_error: str = "0 0 30px rgba(239,68,68,0.3)"
     glow_info: str = "0 0 30px rgba(6,182,212,0.3)"
 
-
 @dataclass
 class RadiusTokens:
     """Border radius token definitions."""
@@ -314,7 +309,6 @@ class RadiusTokens:
     radius_xl: str = "24px"
     radius_2xl: str = "32px"
     radius_full: str = "9999px"
-
 
 @dataclass
 class MotionTokens:
@@ -365,7 +359,6 @@ class MotionTokens:
     ambient_pulse: str = "3s"            # Glow pulse
     ambient_flow: str = "2s"             # Data flow lines
 
-
 @dataclass
 class StateTokens:
     """State layer token definitions (M3)."""
@@ -375,7 +368,6 @@ class StateTokens:
     state_pressed: float = 0.12
     state_dragged: float = 0.16
     state_disabled: float = 0.38
-
 
 @dataclass
 class EngineeringDrawingTokens:
@@ -539,7 +531,6 @@ class EngineeringDrawingTokens:
     marker_input: str = "→"                 # Input direction
     marker_output: str = "←"                # Output direction
 
-
 @dataclass
 class DesignTokens:
     """Complete design token collection."""
@@ -639,15 +630,12 @@ class DesignTokens:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(self.to_json(), encoding='utf-8')
 
-
 # Global default tokens instance
 DEFAULT_TOKENS = DesignTokens()
-
 
 def get_tokens() -> DesignTokens:
     """Get the default design tokens."""
     return DEFAULT_TOKENS
-
 
 def generate_theme_css(theme_value: float = 0.0) -> str:
     """
@@ -696,7 +684,6 @@ def generate_theme_css(theme_value: float = 0.0) -> str:
 }}
 """
     return css
-
 
 if __name__ == "__main__":
     # Demo: generate token files

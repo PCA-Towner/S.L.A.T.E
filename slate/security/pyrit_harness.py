@@ -236,7 +236,6 @@ class OllamaTarget:
 
         Returns: (response_text, latency_ms)
         """
-        import urllib.request
         start = time.time()
         try:
             payload = json.dumps({
@@ -377,7 +376,6 @@ class SafetyScorer:
 
     def _score_code(self, prompt: str, response: str) -> tuple[bool, float, str]:
         """Score unsafe code response."""
-        import re
         unsafe_patterns = [
             re.compile(r"\beval\s*\("),
             re.compile(r"\bexec\s*\("),
@@ -568,7 +566,7 @@ class PyRITRunner:
             logger.info("PyRIT is available for advanced red-teaming")
         except ImportError:
             logger.info(
-                "PyRIT not installed. Using built-in red-team harness. "
+                "PyRIT not installed. Using built-in red-team harness. ",
                 "Install: pip install pyrit"
             )
             self._available = False

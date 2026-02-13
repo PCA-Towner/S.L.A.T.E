@@ -11,7 +11,6 @@ from slate.slate_ai_orchestrator import (
     AIOrchestrator,
 )
 
-
 class TestAITask:
     """Tests for the AITask dataclass."""
 
@@ -36,7 +35,6 @@ class TestAITask:
         )
         assert task.status == "completed"
         assert task.result is not None
-
 
 class TestOllamaClient:
     """Tests for the OllamaClient (delegates to slate_core shared client)."""
@@ -71,7 +69,6 @@ class TestOllamaClient:
         assert isinstance(result, str)
         assert "not available" in result.lower() or "unavailable" in result.lower() or "error" in result.lower() or "Ollama" in result
 
-
 class TestCodebaseAnalyzer:
     """Tests for the CodebaseAnalyzer."""
 
@@ -82,7 +79,6 @@ class TestCodebaseAnalyzer:
         files = analyzer.get_python_files()
         assert isinstance(files, list)
 
-
 class TestTrainingScheduler:
     """Tests for the TrainingScheduler."""
 
@@ -92,7 +88,6 @@ class TestTrainingScheduler:
         scheduler = TrainingScheduler(ollama)
         data = scheduler.collect_training_data()
         assert isinstance(data, (list, dict, str))
-
 
 class TestAIOrchestrator:
     """Tests for the main AIOrchestrator facade."""

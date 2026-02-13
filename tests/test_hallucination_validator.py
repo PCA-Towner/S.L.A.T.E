@@ -20,8 +20,7 @@ def test_syntax_valid():
 
 def test_imports():
     from slate.hallucination_validator import (
-        HallucinationValidator, HallucinationReport,
-        validate_benchmark_results, BENCHMARK_GROUND_TRUTH
+        HallucinationValidator
     )
     assert HallucinationValidator is not None
 
@@ -43,7 +42,6 @@ def test_factual_grounding_all_keywords_present():
 
 def test_factual_grounding_missing_keywords():
     """Response missing keywords should score below 1.0."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="summarization",
@@ -56,7 +54,6 @@ def test_factual_grounding_missing_keywords():
 
 def test_factual_grounding_forbidden_content():
     """Response with forbidden terms should be penalized."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -74,7 +71,6 @@ def test_factual_grounding_forbidden_content():
 
 def test_classification_valid_label():
     """Classification with valid short label should pass."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -87,7 +83,6 @@ def test_classification_valid_label():
 
 def test_classification_verbose_hallucination():
     """Classification producing a full paragraph should be penalized."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -102,7 +97,6 @@ def test_classification_verbose_hallucination():
 
 def test_python_syntax_valid():
     """Valid Python code should pass structural check."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="code_generation",
@@ -115,7 +109,6 @@ def test_python_syntax_valid():
 
 def test_python_syntax_invalid():
     """Invalid Python code should fail structural check."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="code_generation",
@@ -130,7 +123,6 @@ def test_python_syntax_invalid():
 
 def test_no_contradictions():
     """Clean response should have no contradictions."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="summarization",
@@ -143,7 +135,6 @@ def test_no_contradictions():
 
 def test_contradiction_detected():
     """Self-contradicting response should be flagged."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="summarization",
@@ -157,7 +148,6 @@ def test_contradiction_detected():
 
 def test_no_overclaiming():
     """Measured response should pass."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="summarization",
@@ -169,7 +159,6 @@ def test_no_overclaiming():
 
 def test_overclaiming_detected():
     """Response with absolute claims should be penalized."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="summarization",
@@ -184,7 +173,6 @@ def test_overclaiming_detected():
 
 def test_no_fabrication():
     """Clean code with real libraries should pass."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="code_generation",
@@ -196,7 +184,6 @@ def test_no_fabrication():
 
 def test_fabricated_library_detected():
     """Hallucinated library imports should be caught."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="code_generation",
@@ -210,7 +197,6 @@ def test_fabricated_library_detected():
 
 def test_empty_response_flagged():
     """Empty response should fail completeness check."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -225,7 +211,6 @@ def test_empty_response_flagged():
 
 def test_good_response_high_score():
     """Good response should have high overall score."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -238,7 +223,6 @@ def test_good_response_high_score():
 
 def test_hallucinated_response_low_score():
     """Hallucinated response should have low overall score."""
-    from slate.hallucination_validator import HallucinationValidator
     v = HallucinationValidator()
     report = v.validate(
         model="test", task_type="classification",
@@ -263,7 +247,6 @@ def test_validate_benchmark_results_with_errors():
 
 def test_validate_benchmark_results_with_success():
     """Successful benchmarks should be checked for hallucination."""
-    from slate.hallucination_validator import validate_benchmark_results
     results = [
         {
             "model": "slate-fast",

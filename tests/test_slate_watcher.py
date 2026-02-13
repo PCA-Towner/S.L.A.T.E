@@ -13,7 +13,6 @@ from slate.slate_watcher import (
     WORKSPACE_ROOT,
 )
 
-
 class TestChangeCategory:
     """Tests for the ChangeCategory constants."""
 
@@ -45,7 +44,6 @@ class TestChangeCategory:
         result = categorize_change(Path("/some/random/path/unknown.txt"))
         assert result == ChangeCategory.UNKNOWN
 
-
 class TestFileChangeEvent:
     """Tests for the FileChangeEvent class."""
 
@@ -68,7 +66,6 @@ class TestFileChangeEvent:
         assert d["change_type"] == "created"
         assert d["category"] == ChangeCategory.SKILL
         assert "timestamp" in d
-
 
 class TestSlateFileWatcher:
     """Tests for the SlateFileWatcher class."""
@@ -94,7 +91,6 @@ class TestSlateFileWatcher:
         # Should not raise
         watcher.stop()
         assert watcher.is_running is False
-
 
 class TestDevReloadManager:
     """Tests for the DevReloadManager class."""

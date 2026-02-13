@@ -126,8 +126,19 @@ export class HeroScene extends Scene {
                 .setInteractive({ useHandCursor: true });
 
             hitArea.on('pointerdown', () => {
-                if (cta.url) window.open(cta.url, '_blank');
-                else if (cta.scene) this.scene.launch(cta.scene);
+                if (cta.url) {
+                    window.open(cta.url, '_blank');
+                } else if (cta.scene) {
+                    // Sync with NavBar if possible
+                    if (cta.scene === 'DashboardScene') {
+                        this.game.events.emit('nav-switch', 5); // 5 = Dashboard
+                    } else if (cta.scene === 'LearnScene') {
+                        this.game.events.emit('nav-switch', 9); // 9 = Learn
+                    } else {
+                        // Fallback for non-nav scenes
+                        this.scene.start(cta.scene);
+                    }
+                }
             });
 
             const container = this.add.container(bx, ctaY, [btnG, label, hitArea]);
@@ -197,7 +208,7 @@ export class HeroScene extends Scene {
         this.time.delayedCall(1200, () => {
             subheadline.setText(
                 COMMERCIAL_CONFIG.SUBHEADLINE ||
-                'Unify Claude Code, Copilot, and Antigravity with full-spectrum aurora control'
+                'HARDWARE · SOFTWARE · TOKENWARE'
             );
             this.tweens.add({ targets: subheadline, alpha: 0.85, duration: 800, ease: 'Sine.easeOut' });
         });

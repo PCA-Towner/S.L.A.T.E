@@ -13,7 +13,6 @@ Tests cover:
 - Hot-reload support
 """
 
-import os
 import sys
 import tempfile
 import time
@@ -32,7 +31,6 @@ from slate.instruction_loader import (
     get_instruction_loader,
     WORKSPACE_ROOT as LOADER_WORKSPACE_ROOT,
 )
-
 
 class TestEnvironmentDetection:
     """Test K8s environment detection."""
@@ -58,7 +56,6 @@ class TestEnvironmentDetection:
                 result = loader.is_k8s_environment()
                 # In local test env, this should be False
                 assert result is False
-
 
 class TestLocalFallback:
     """Test loading instructions from local files."""
@@ -94,7 +91,6 @@ class TestLocalFallback:
         agent_names = [c["name"] for c in configs]
         assert "slate-alpha" in agent_names
         assert "slate-beta" in agent_names
-
 
 class TestAgentPrompts:
     """Test agent prompt retrieval."""
@@ -132,7 +128,6 @@ class TestAgentPrompts:
         if config:  # May be empty if agent not found
             assert "prompt" in config or "name" in config
 
-
 class TestMCPTools:
     """Test MCP tool definition retrieval."""
 
@@ -164,7 +159,6 @@ class TestMCPTools:
 
         for tool in tools:
             assert "input_schema" in tool, f"Tool {tool['name']} missing input_schema"
-
 
 class TestCaching:
     """Test instruction caching."""
@@ -216,7 +210,6 @@ class TestCaching:
 
         # Should have reloaded
         assert loaded_at1 != loaded_at2
-
 
 class TestConfigMapLoading:
     """Test loading from ConfigMap (simulated)."""
@@ -280,7 +273,6 @@ agents:
             prompt = loader.get_agent_prompt("CUSTOM")
             assert "Custom prompt text" in prompt
 
-
 class TestHotReload:
     """Test hot-reload functionality."""
 
@@ -314,7 +306,6 @@ class TestHotReload:
         # Thread should be stopped
         assert loader._watcher_thread is None or not loader._watcher_thread.is_alive()
 
-
 class TestInstructionSet:
     """Test InstructionSet dataclass."""
 
@@ -333,7 +324,6 @@ class TestInstructionSet:
         assert d["claude_md_length"] == 6
         assert "abc123" in d["version"]
 
-
 class TestSingleton:
     """Test singleton pattern."""
 
@@ -345,7 +335,6 @@ class TestSingleton:
         loader2 = get_instruction_loader()
 
         assert loader1 is loader2
-
 
 class TestStatus:
     """Test status reporting."""
@@ -378,7 +367,6 @@ class TestStatus:
         # Should be SHA256 hex digest (64 chars)
         assert len(version) == 64
         assert all(c in "0123456789abcdef" for c in version)
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

@@ -4,7 +4,6 @@ Tests for slate/runner_cost_tracker.py — cost calculation, data persistence,
 runner type detection, and savings analysis.
 """
 
-import pytest
 from unittest.mock import patch
 
 from slate.runner_cost_tracker import (
@@ -15,9 +14,7 @@ from slate.runner_cost_tracker import (
     calculate_job_cost,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestConstants:
     """Tests for runner cost constants."""
@@ -40,9 +37,7 @@ class TestConstants:
         assert data["runs"] == []
         assert data["total_saved_usd"] == 0
 
-
 # ── load_cost_data / save_cost_data ─────────────────────────────────────
-
 
 class TestDataPersistence:
     """Tests for cost data file operations."""
@@ -72,9 +67,7 @@ class TestDataPersistence:
             save_cost_data(data)
             assert data["last_updated"] is not None
 
-
 # ── calculate_job_cost ──────────────────────────────────────────────────
-
 
 class TestCalculateJobCost:
     """Tests for the calculate_job_cost function."""

@@ -10,11 +10,9 @@ benchmark pipeline, and cloud comparison logic.
 """
 
 import json
-import os
 import sys
-import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -338,7 +336,7 @@ class TestUnifiedBackendIntegration:
         """vLLM should be in TASK_ROUTING chains."""
         from slate.unified_ai_backend import TASK_ROUTING
         # vLLM should be in most routing chains (not 3d/avatar/asset)
-        gpu_tasks = [k for k in TASK_ROUTING if not k.endswith("_generation") or k == "code_generation" or k == "test_generation"]
+        [k for k in TASK_ROUTING if not k.endswith("_generation") or k == "code_generation" or k == "test_generation"]
         for task_type in ["code_generation", "code_review", "classification"]:
             assert "vllm" in TASK_ROUTING[task_type], f"vLLM missing from TASK_ROUTING['{task_type}']"
 
@@ -351,12 +349,10 @@ class TestUnifiedBackendIntegration:
 
     def test_vllm_in_gpu_providers(self):
         """vLLM should be classified as a local GPU provider."""
-        from slate.unified_ai_backend import UnifiedAIBackend
         assert "vllm" in UnifiedAIBackend.LOCAL_GPU_PROVIDERS
 
     def test_vllm_model_default(self):
         """vLLM default model should be 'auto'."""
-        from slate.unified_ai_backend import UnifiedAIBackend
         backend = UnifiedAIBackend(enforce_scheduling=False)
         model = backend.get_model_for_task("code_generation", "vllm")
         assert model == "auto"

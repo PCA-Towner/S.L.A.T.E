@@ -45,7 +45,6 @@ K8S_MODE = os.environ.get("SLATE_K8S", "false").lower() == "true"
 
 logger = logging.getLogger(__name__)
 
-
 class GuidedModeState(Enum):
     """States for guided mode execution."""
     INACTIVE = "inactive"      # Standard dashboard mode
@@ -56,7 +55,6 @@ class GuidedModeState(Enum):
     COMPLETE = "complete"      # All steps finished
     ERROR = "error"            # Recoverable error state
 
-
 class StepStatus(Enum):
     """Status of individual guided steps."""
     PENDING = "pending"
@@ -65,7 +63,6 @@ class StepStatus(Enum):
     COMPLETE = "complete"
     SKIPPED = "skipped"
     ERROR = "error"
-
 
 @dataclass
 class StepResult:
@@ -76,7 +73,6 @@ class StepResult:
     recovery_hint: Optional[str] = None
     auto_advance: bool = True
     delay_seconds: float = 2.0
-
 
 @dataclass
 class GuidedStep:
@@ -93,7 +89,6 @@ class GuidedStep:
     auto_advance: bool = True
     advance_delay: float = 2.0  # Seconds before auto-advance
     status: StepStatus = StepStatus.PENDING
-
 
 # Define the guided mode flow
 GUIDED_STEPS: List[GuidedStep] = [
@@ -209,7 +204,6 @@ GUIDED_STEPS: List[GuidedStep] = [
     )
 ]
 
-
 class AIGuidanceNarrator:
     """
     AI narrator that provides contextual guidance during setup.
@@ -253,7 +247,6 @@ class AIGuidanceNarrator:
     async def _ai_enhance_narration(self, base_text: str, step: GuidedStep, event: str) -> str:
         """Use Ollama to enhance narration with context."""
         try:
-            import httpx
 
             prompt = f"""You are SLATE's AI assistant guiding a user through setup.
 Current step: {step.title}
@@ -289,7 +282,6 @@ Be encouraging and specific about what's happening."""
 
         if self.use_ai and self.ollama_available:
             try:
-                import httpx
 
                 prompt = f"""A user setting up SLATE encountered an error:
 Step: {step.title}
@@ -315,7 +307,6 @@ Be reassuring and actionable."""
             except Exception:
                 logging.debug("Suppressed exception", exc_info=True)
         return base_explanation
-
 
 class GuidedExecutor:
     """
@@ -489,7 +480,6 @@ class GuidedExecutor:
             logging.debug("Suppressed exception", exc_info=True)
         # Check Ollama
         try:
-            import httpx
             response = httpx.get(f"{OLLAMA_URL}/api/tags", timeout=2)
             if response.status_code == 200:
                 detected.append("Ollama")
@@ -545,7 +535,6 @@ class GuidedExecutor:
     async def _action_setup_ollama(self, step: GuidedStep) -> StepResult:
         """Setup Ollama connection."""
         try:
-            import httpx
             response = httpx.get(f"{OLLAMA_URL}/api/tags", timeout=5)
             if response.status_code == 200:
                 data = response.json()
@@ -566,7 +555,6 @@ class GuidedExecutor:
     async def _action_start_dashboard(self, step: GuidedStep) -> StepResult:
         """Check/start dashboard server."""
         try:
-            import httpx
             response = httpx.get(f"{DASHBOARD_URL}/health", timeout=2)
             if response.status_code == 200:
                 return StepResult(success=True, message=f"Dashboard already running at {DASHBOARD_URL}")
@@ -631,7 +619,6 @@ class GuidedExecutor:
         checks = []
 
         try:
-            import httpx
             # Dashboard
             try:
                 r = httpx.get(f"{DASHBOARD_URL}/health", timeout=2)
@@ -744,10 +731,8 @@ class GuidedExecutor:
             "results": {k: {"success": v.success, "message": v.message} for k, v in self.results.items()}
         }
 
-
 # Global executor instance
 _executor: Optional[GuidedExecutor] = None
-
 
 def get_executor() -> GuidedExecutor:
     """Get or create the global guided mode executor."""
@@ -755,7 +740,6 @@ def get_executor() -> GuidedExecutor:
     if _executor is None:
         _executor = GuidedExecutor()
     return _executor
-
 
 def get_combined_guide_status() -> Dict[str, Any]:
     """Get combined status of setup guide and workflow guide."""
@@ -776,7 +760,6 @@ def get_combined_guide_status() -> Dict[str, Any]:
         "ready_for_workflow": setup_status["state"] == "complete" or setup_status["progress_percent"] > 50
     }
 
-
 async def transition_to_workflow_guide() -> Dict[str, Any]:
     """
     Transition from setup guide to workflow guide.
@@ -785,16 +768,13 @@ async def transition_to_workflow_guide() -> Dict[str, Any]:
     to skip setup and go directly to job submission.
     """
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         return engine.start()
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"success": False, "error": "Internal server error"}
 
-
 if __name__ == "__main__":
-    import asyncio
 
     async def main():
         executor = GuidedExecutor()

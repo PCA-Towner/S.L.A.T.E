@@ -11,7 +11,6 @@ from slate.slate_fork_intelligence import (
     ForkIntelligence,
 )
 
-
 class TestForkChange:
     """Tests for the ForkChange dataclass."""
 
@@ -54,7 +53,6 @@ class TestForkChange:
         assert d["breaking"] is True
         assert d["recommendation"] == "review"
 
-
 class TestForkIntelligenceState:
     """Tests for the ForkIntelligenceState dataclass."""
 
@@ -64,7 +62,6 @@ class TestForkIntelligenceState:
         assert state.upstream_commits == {}
         assert state.downstream_forks == []
         assert state.pending_actions == []
-
 
 class TestLocalAIAnalyzer:
     """Tests for the LocalAIAnalyzer Ollama client."""
@@ -87,7 +84,6 @@ class TestLocalAIAnalyzer:
         assert analyzer.available is False
         result = analyzer.analyze("test", "test")
         assert "unavailable" in result.lower() or "AI" in result
-
 
 class TestForkIntelligence:
     """Tests for the ForkIntelligence main class."""

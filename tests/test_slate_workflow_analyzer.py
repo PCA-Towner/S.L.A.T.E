@@ -4,17 +4,13 @@ Tests for slate/slate_workflow_analyzer.py — workflow categorization,
 deprecation detection, redundancy checking, health analysis.
 """
 
-import pytest
-
 from slate.slate_workflow_analyzer import (
     WorkflowAnalyzer,
     WORKFLOW_CATEGORIES,
     DEPRECATED_PATTERNS,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestConstants:
     """Tests for workflow analyzer constants."""
@@ -36,9 +32,7 @@ class TestConstants:
         assert "old_shell_syntax" in DEPRECATED_PATTERNS
         assert "external_action" in DEPRECATED_PATTERNS
 
-
 # ── WorkflowAnalyzer with temp workspace ────────────────────────────────
-
 
 @pytest.fixture
 def workspace(tmp_path):
@@ -49,29 +43,29 @@ def workspace(tmp_path):
 
     # Create ci.yml
     (wf_dir / "ci.yml").write_text(
-        "name: CI\non:\n  push:\n  pull_request:\n  workflow_dispatch:\n"
-        "jobs:\n  test:\n    runs-on: [self-hosted, slate]\n"
+        "name: CI\non:\n  push:\n  pull_request:\n  workflow_dispatch:\n",
+        "jobs:\n  test:\n    runs-on: [self-hosted, slate]\n",
         "    steps:\n      - run: echo 'test'\n",
         encoding="utf-8",
     )
 
     # Create cd.yml
     (wf_dir / "cd.yml").write_text(
-        "name: CD\non:\n  push:\n    branches: [main]\n"
+        "name: CD\non:\n  push:\n    branches: [main]\n",
         "jobs:\n  deploy:\n    runs-on: [self-hosted, slate]\n",
         encoding="utf-8",
     )
 
     # Create codeql.yml
     (wf_dir / "codeql.yml").write_text(
-        "name: CodeQL\non:\n  push:\n  schedule:\n"
+        "name: CodeQL\non:\n  push:\n  schedule:\n",
         "jobs:\n  analyze:\n    runs-on: [self-hosted, slate]\n",
         encoding="utf-8",
     )
 
     # Create docker.yml
     (wf_dir / "docker.yml").write_text(
-        "name: Docker\non:\n  push:\n  workflow_dispatch:\n"
+        "name: Docker\non:\n  push:\n  workflow_dispatch:\n",
         "jobs:\n  build:\n    runs-on: [self-hosted, slate]\n",
         encoding="utf-8",
     )
@@ -84,7 +78,6 @@ def workspace(tmp_path):
     (tmp_path / "pyproject.toml").write_text("[project]\nname='slate'\n", encoding="utf-8")
 
     return tmp_path
-
 
 class TestWorkflowAnalyzer:
     """Tests for WorkflowAnalyzer class."""
@@ -138,9 +131,7 @@ class TestWorkflowAnalyzer:
         results = analyzer.analyze_all()
         assert results["health"]["total_workflows"] == 0
 
-
 # ── Trigger Extraction ──────────────────────────────────────────────────
-
 
 class TestTriggerExtraction:
     """Tests for trigger extraction from workflow content."""
@@ -164,9 +155,7 @@ class TestTriggerExtraction:
         triggers = analyzer._extract_triggers(content)
         assert "workflow_dispatch" in triggers
 
-
 # ── Categorization ──────────────────────────────────────────────────────
-
 
 class TestCategorization:
     """Tests for workflow categorization."""
@@ -186,9 +175,7 @@ class TestCategorization:
         cats = analyzer._categorize_workflow("docker.yml")
         assert "docker" in cats
 
-
 # ── Deprecated Detection ───────────────────────────────────────────────
-
 
 class TestDeprecatedDetection:
     """Tests for deprecated pattern/file detection."""
@@ -198,7 +185,7 @@ class TestDeprecatedDetection:
         wf_dir.mkdir(parents=True)
         # Create workflow with deprecated pattern
         (wf_dir / "bad.yml").write_text(
-            "name: Bad\njobs:\n  test:\n    shell: bash\n"
+            "name: Bad\njobs:\n  test:\n    shell: bash\n",
             "    runs-on: ubuntu-latest\n",
             encoding="utf-8",
         )

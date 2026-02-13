@@ -157,7 +157,7 @@ class TestEventRegistry:
 
 class TestEventWriter:
     def test_creates_directory_structure(self, tmp_event_dir):
-        writer = EventWriter(event_dir=tmp_event_dir)
+        EventWriter(event_dir=tmp_event_dir)
         assert Path(tmp_event_dir).exists()
         assert (Path(tmp_event_dir) / "snapshots").exists()
         assert (Path(tmp_event_dir) / "archive").exists()
@@ -207,7 +207,7 @@ class TestEventWriter:
     def test_chain_recovery_on_reopen(self, tmp_event_dir):
         """Verify writer recovers chain state when reopened."""
         writer1 = EventWriter(event_dir=tmp_event_dir)
-        e1 = writer1.append(SecurityEvent(source_module="first"))
+        writer1.append(SecurityEvent(source_module="first"))
         hash_after_first = writer1._last_hash
 
         # Open a new writer on the same file

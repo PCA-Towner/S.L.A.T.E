@@ -7,11 +7,9 @@ and security integration without modifying real config files.
 
 import json
 from pathlib import Path
-import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-
 
 class TestClaudeCodeValidatorImport:
     """Test module imports correctly."""
@@ -27,7 +25,6 @@ class TestClaudeCodeValidatorImport:
         assert callable(create_pretool_hook)
         assert callable(create_claude_code_mcp_tool)
 
-
 class TestValidationResult:
     """Test ValidationResult dataclass."""
 
@@ -40,7 +37,6 @@ class TestValidationResult:
         assert result.suggestions == []
 
     def test_create_invalid_result(self):
-        from slate.claude_code_validator import ValidationResult
         result = ValidationResult(
             valid=False,
             component="broken",
@@ -51,16 +47,13 @@ class TestValidationResult:
         assert len(result.suggestions) == 2
 
     def test_str_representation_pass(self):
-        from slate.claude_code_validator import ValidationResult
         result = ValidationResult(valid=True, component="comp", message="OK")
         assert "[PASS]" in str(result)
         assert "comp" in str(result)
 
     def test_str_representation_fail(self):
-        from slate.claude_code_validator import ValidationResult
         result = ValidationResult(valid=False, component="comp", message="Bad")
         assert "[FAIL]" in str(result)
-
 
 class TestClaudeCodeConfig:
     """Test ClaudeCodeConfig dataclass."""
@@ -76,14 +69,12 @@ class TestClaudeCodeConfig:
         assert config.hooks == {}
 
     def test_config_with_values(self):
-        from slate.claude_code_validator import ClaudeCodeConfig
         config = ClaudeCodeConfig(
             settings={"key": "value"},
             mcp_servers={"slate": {"command": "python"}},
         )
         assert config.settings["key"] == "value"
         assert "slate" in config.mcp_servers
-
 
 class TestClaudeCodeValidator:
     """Test ClaudeCodeValidator class."""
@@ -96,14 +87,12 @@ class TestClaudeCodeValidator:
         assert validator.config is not None
 
     def test_validator_loads_config(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         # Should have attempted to load .claude/settings.json
         assert isinstance(validator.config.settings, dict)
 
     def test_validate_all_returns_list(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_all()
@@ -119,7 +108,6 @@ class TestClaudeCodeValidator:
             assert isinstance(r, ValidationResult)
 
     def test_validate_settings(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_settings()
@@ -128,28 +116,24 @@ class TestClaudeCodeValidator:
         assert any("settings" in r.component.lower() for r in results)
 
     def test_validate_mcp_servers(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_mcp_servers()
         assert isinstance(results, list)
 
     def test_validate_permissions(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_permissions()
         assert isinstance(results, list)
 
     def test_validate_hooks(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_hooks()
         assert isinstance(results, list)
 
     def test_validate_security_integration(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_security_integration()
@@ -159,18 +143,15 @@ class TestClaudeCodeValidator:
                     for r in results)
 
     def test_validate_sdk_compatibility(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         workspace = Path(__file__).parent.parent
         validator = ClaudeCodeValidator(workspace=workspace)
         results = validator.validate_sdk_compatibility()
         assert isinstance(results, list)
 
-
 class TestValidatorWithTempWorkspace:
     """Test validator with a temporary workspace directory."""
 
     def test_empty_workspace(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         with tempfile.TemporaryDirectory() as tmpdir:
             validator = ClaudeCodeValidator(workspace=Path(tmpdir))
             results = validator.validate_all()
@@ -179,7 +160,6 @@ class TestValidatorWithTempWorkspace:
             assert any(not r.valid for r in results)
 
     def test_workspace_with_settings(self):
-        from slate.claude_code_validator import ClaudeCodeValidator
         with tempfile.TemporaryDirectory() as tmpdir:
             claude_dir = Path(tmpdir) / ".claude"
             claude_dir.mkdir()
@@ -190,7 +170,6 @@ class TestValidatorWithTempWorkspace:
             results = validator.validate_settings()
             assert any(r.valid and "settings" in r.component.lower() for r in results)
 
-
 class TestCreatePretoolHook:
     """Test create_pretool_hook function."""
 
@@ -198,7 +177,6 @@ class TestCreatePretoolHook:
         from slate.claude_code_validator import create_pretool_hook
         hook = create_pretool_hook()
         assert isinstance(hook, dict)
-
 
 class TestValidateToolUse:
     """Test _validate_tool_use function."""
@@ -209,10 +187,8 @@ class TestValidateToolUse:
         assert isinstance(result, dict)
 
     def test_validate_bash_tool(self):
-        from slate.claude_code_validator import _validate_tool_use
         result = _validate_tool_use("Bash", {"command": "python slate/slate_status.py"})
         assert isinstance(result, dict)
-
 
 class TestCreateMCPTool:
     """Test create_claude_code_mcp_tool function."""

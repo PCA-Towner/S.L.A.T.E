@@ -2,9 +2,6 @@
 
 import pytest
 from slate.mcp_http_bridge import run_tool
-from pathlib import Path
-import subprocess
-import logging
 
 @pytest.fixture
 def mock_tools():

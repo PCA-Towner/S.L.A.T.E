@@ -89,21 +89,18 @@ class TestModelResolution:
     @patch("slate.slate_semantic_kernel._get_available_models")
     def test_resolve_fallback_model(self, mock_models):
         """Should return fallback when preferred is missing."""
-        from slate.slate_semantic_kernel import _resolve_model
         mock_models.return_value = ["mistral-nemo:latest", "llama3.2:3b"]
         assert _resolve_model("code") == "mistral-nemo:latest"
 
     @patch("slate.slate_semantic_kernel._get_available_models")
     def test_resolve_any_available(self, mock_models):
         """Should return any available model as last resort."""
-        from slate.slate_semantic_kernel import _resolve_model
         mock_models.return_value = ["phi:latest"]
         assert _resolve_model("code") == "phi:latest"
 
     @patch("slate.slate_semantic_kernel._get_available_models")
     def test_resolve_no_models(self, mock_models):
         """Should return preferred model name even if nothing available."""
-        from slate.slate_semantic_kernel import _resolve_model
         mock_models.return_value = []
         result = _resolve_model("code")
         assert result == "slate-coder:latest"
@@ -128,14 +125,12 @@ class TestSKStatus:
 
     def test_sk_version_reported(self):
         """Status must report SK version."""
-        from slate.slate_semantic_kernel import get_sk_status
         status = get_sk_status()
         assert status["semantic_kernel"]["available"] is True
         assert "." in status["semantic_kernel"]["version"]
 
     def test_plugins_list(self):
         """Status must report all 3 plugin names."""
-        from slate.slate_semantic_kernel import get_sk_status
         status = get_sk_status()
         assert "slate_system" in status["plugins"]
         assert "slate_search" in status["plugins"]
@@ -143,13 +138,11 @@ class TestSKStatus:
 
     def test_security_enforcement(self):
         """Status must report ActionGuard enforcement."""
-        from slate.slate_semantic_kernel import get_sk_status
         status = get_sk_status()
         assert "ActionGuard" in status["security"]
 
     def test_status_json_serializable(self):
         """Status dict must be JSON serializable."""
-        from slate.slate_semantic_kernel import get_sk_status
         status = get_sk_status()
         dumped = json.dumps(status)
         assert len(dumped) > 10
@@ -182,7 +175,6 @@ class TestSKPlugins:
     @pytest.mark.asyncio
     async def test_kernel_creates_without_plugins(self):
         """Kernel should create without plugins when disabled."""
-        from slate.slate_semantic_kernel import create_slate_kernel
         try:
             kernel = await create_slate_kernel(
                 model_role="fast",
@@ -255,7 +247,6 @@ class TestOllamaAvailability:
     @patch("urllib.request.urlopen", side_effect=Exception("Connection refused"))
     def test_check_ollama_unavailable(self, mock_urlopen):
         """Should return False when Ollama is down."""
-        from slate.slate_semantic_kernel import _check_ollama_available
         assert _check_ollama_available() is False
 
     @patch("urllib.request.urlopen")

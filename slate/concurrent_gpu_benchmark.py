@@ -10,7 +10,6 @@ Concurrency levels 1→4. No unified_ai_backend overhead.
 
 import json
 import os
-import sys
 import subprocess
 import time
 import urllib.request
@@ -84,14 +83,14 @@ def run_single_task(model: str, task_type: str, prompt: str, task_id: int) -> di
             "gen_tok_s": gen_tok_s, "prompt_tok_s": prompt_tok_s,
             "success": True, "error": None,
         }
-    except Exception as e:
+    except Exception:
         elapsed = time.perf_counter() - start
         return {
             "task_id": task_id, "model": model, "task_type": task_type,
             "gen_tokens": 0, "prompt_tokens": 0, "total_tokens": 0,
             "duration_s": round(elapsed, 3),
             "gen_tok_s": 0, "prompt_tok_s": 0,
-            "success": False, "error": str(e)[:150],
+            "success": False, "error": "Internal server error"[:150],
         }
 
 

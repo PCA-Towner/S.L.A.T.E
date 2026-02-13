@@ -17,7 +17,6 @@ from slate.slate_warmup import (
     INDEX_REFRESH_INTERVAL,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
@@ -34,7 +33,6 @@ class TestConstants:
     def test_log_dir(self):
         assert LOG_DIR.parts[-1] == "warmup"
         assert LOG_DIR.parts[-2] == "slate_logs"
-
 
 class TestPreloadModels:
     """Tests for PRELOAD_MODELS configuration."""
@@ -68,7 +66,6 @@ class TestPreloadModels:
         names = [m["name"] for m in PRELOAD_MODELS]
         assert any("slate-fast" in n for n in names)
 
-
 class TestOllamaEnvConfig:
     """Tests for OLLAMA_ENV_CONFIG."""
 
@@ -83,7 +80,6 @@ class TestOllamaEnvConfig:
 
     def test_keep_alive_set(self):
         assert OLLAMA_ENV_CONFIG["OLLAMA_KEEP_ALIVE"] == "24h"
-
 
 class TestSlateWarmup:
     """Tests for SlateWarmup class."""

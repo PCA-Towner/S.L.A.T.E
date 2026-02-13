@@ -350,7 +350,7 @@ def gradual_warmup(guard: Optional['GPUGuard'] = None) -> WarmupProfile:
         warmup_start = time.time()
 
         for stage, size in enumerate(WARMUP_SIZES):
-            stage_start = time.time()
+            time.time()
             # Run small matrix multiply
             a = torch.randn(size, size, device=device)
             b = torch.randn(size, size, device=device)
@@ -481,7 +481,7 @@ class SafeBenchmarkRunner:
                 if "out of memory" in err_str or "cuda" in err_str:
                     error[0] = ("oom", str(e))
                 else:
-                    error[0] = ("error", str(e))
+                    error[0] = ("error", "Internal benchmark error")
 
         thread = threading.Thread(target=_target, daemon=True)
         thread.start()

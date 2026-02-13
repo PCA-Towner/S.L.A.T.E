@@ -20,7 +20,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"slate_ai_scheduler not importable: {e}", allow_module_level=True)
 
-
 class TestTaskStatus:
     """Test TaskStatus enum."""
 
@@ -29,7 +28,6 @@ class TestTaskStatus:
 
     def test_has_running_status(self):
         assert hasattr(TaskStatus, "RUNNING") or hasattr(TaskStatus, "ACTIVE")
-
 
 class TestAITask:
     """Test AITask dataclass."""
@@ -66,7 +64,6 @@ class TestAITask:
         assert task.task_id == "test_2"
         assert task.priority == 7
 
-
 class TestGPUConfig:
     """Test GPU configuration constants."""
 
@@ -84,7 +81,6 @@ class TestGPUConfig:
             assert "preferred_tasks" in config
             assert isinstance(config["preferred_tasks"], list)
 
-
 class TestModelVRAM:
     """Test model VRAM requirements."""
 
@@ -99,7 +95,6 @@ class TestModelVRAM:
         model_names = list(MODEL_VRAM.keys())
         slate_models = [m for m in model_names if "slate" in m.lower()]
         assert len(slate_models) > 0
-
 
 class TestOllamaClient:
     """Test OllamaClient class."""
@@ -123,7 +118,6 @@ class TestOllamaClient:
         mock_urlopen.side_effect = Exception("Connection refused")
         client = OllamaClient()
         assert client.is_running() is False
-
 
 class TestAIScheduler:
     """Test AIScheduler class."""

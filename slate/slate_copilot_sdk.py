@@ -623,8 +623,10 @@ class SlateCopilotPlugin:
                         return result.get("textResultForLlm", str(result))
                     return str(result)
                 except Exception as e:
+                    logger.exception("Error: %s", e)
+
                     hook_error_occurred(
-                        {"error": str(e), "errorContext": "tool_execution", "recoverable": False, "timestamp": int(time.time()), "cwd": str(WORKSPACE_ROOT)},
+                        {"error": "Internal server error", "errorContext": "tool_execution", "recoverable": False, "timestamp": int(time.time()), "cwd": str(WORKSPACE_ROOT)},
                         {},
                     )
                     return f"ERROR: {e}"

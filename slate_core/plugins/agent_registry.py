@@ -53,7 +53,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Agent State Machine
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -67,7 +66,6 @@ class AgentState(Enum):
     DEGRADED = "degraded"       # Health check failed, fallback active
     UNLOADING = "unloading"     # Being removed
     ERROR = "error"             # Failed to load or crashed
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Agent Capability Descriptor
@@ -83,7 +81,6 @@ class AgentCapability:
     cpu_cores: int = 1
     priority: int = 50                      # 0=highest, 100=lowest
     description: str = ""
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Agent Base Class (Abstract — all agents must implement)
@@ -124,7 +121,7 @@ class AgentBase(ABC):
     @abstractmethod
     def capabilities(self) -> List[AgentCapability]:
         """Return list of capabilities this agent provides."""
-        ...
+        ...  # noqa: CodeQL py/ineffectual-statement
 
     @abstractmethod
     def execute(self, task: dict) -> dict:
@@ -136,7 +133,7 @@ class AgentBase(ABC):
         Returns:
             dict with 'success' (bool), 'result' (str), 'error' (optional str)
         """
-        ...
+        ...  # noqa: CodeQL py/ineffectual-statement
 
     def on_load(self) -> bool:
         """Called when agent is loaded. Return False to abort load."""
@@ -172,7 +169,6 @@ class AgentBase(ABC):
             "capabilities": [c.name for c in self.capabilities()],
         }
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Agent Info (lightweight descriptor for unloaded agents)
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -191,7 +187,6 @@ class AgentInfo:
     state: AgentState = AgentState.UNLOADED
     instance: Optional[AgentBase] = None
     load_error: Optional[str] = None
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Agent Registry (kernel module manager)
@@ -520,7 +515,9 @@ class AgentRegistry:
 
                         results[agent_id] = health
                     except Exception as e:
-                        results[agent_id] = {"healthy": False, "error": str(e)}
+                        logger.exception("Error: %s", e)
+
+                        results[agent_id] = {"healthy": False, "error": "Internal server error"}
                         if info.state == AgentState.ACTIVE:
                             info.state = AgentState.DEGRADED
                 else:
@@ -625,14 +622,12 @@ class AgentRegistry:
             logger.warning("Failed to load registry state: %s", e)
             return False
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Singleton
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _global_registry: Optional[AgentRegistry] = None
 _registry_lock = threading.Lock()
-
 
 def get_agent_registry() -> AgentRegistry:
     """Get or create the global agent registry singleton."""
@@ -642,7 +637,6 @@ def get_agent_registry() -> AgentRegistry:
             if _global_registry is None:
                 _global_registry = AgentRegistry()
     return _global_registry
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -736,7 +730,6 @@ def main():
             print("=" * 50)
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

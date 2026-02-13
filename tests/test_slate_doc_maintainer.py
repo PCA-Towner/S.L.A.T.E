@@ -1,7 +1,6 @@
 import pytest
-from pathlib import Path
 from datetime import timedelta, datetime
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from slate.slate_doc_maintainer import DocMaintainer, WORKSPACE_ROOT, STALENESS_THRESHOLD_DAYS
 
 @pytest.fixture

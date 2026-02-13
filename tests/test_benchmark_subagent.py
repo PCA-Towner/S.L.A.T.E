@@ -6,7 +6,6 @@
 import json
 from unittest.mock import patch, MagicMock
 
-import pytest
 
 from slate.benchmark_subagent import call_ollama, TASKS
 
@@ -76,7 +75,6 @@ class TestCallGemini:
 
     @patch("slate.slate_gemini.get_gemini_client")
     def test_success_returns_content(self, mock_get_client):
-        from slate.benchmark_subagent import call_gemini
         mock_resp = MagicMock()
         mock_resp.ok = True
         mock_resp.content = "Generated code here"
@@ -135,7 +133,6 @@ class TestPatternA:
 
     @patch("slate.benchmark_subagent.call_ollama")
     def test_pattern_a_quality_score(self, mock_ollama):
-        from slate.benchmark_subagent import pattern_a
         mock_ollama.return_value = {
             "ok": True, "content": "class RateLimiter:\n    def __init__(self):\n        pass",
             "model": "slate-fast:latest", "latency_ms": 50,

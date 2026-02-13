@@ -233,7 +233,7 @@ class DependencyScanner:
                 cmd, capture_output=True, text=True, timeout=timeout,
                 cwd=str(self.workspace)
             )
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return subprocess.CompletedProcess(cmd, 1, "", "Internal server error")
 
@@ -412,7 +412,7 @@ class DependencyScanner:
         # Check if PyTorch is importable from current Python
         check_result = self._run_cmd([
             sys.executable, "-c",
-            "import torch; print(torch.__version__); print(torch.cuda.is_available()); "
+            "import torch; print(torch.__version__); print(torch.cuda.is_available()); ",
             "print(torch.version.cuda or 'none'); import torch; print(torch.__file__)"
         ], timeout=30)
 

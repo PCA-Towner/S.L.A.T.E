@@ -11,7 +11,6 @@ Tests:
 - UI component generators
 """
 
-import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -20,9 +19,7 @@ import pytest
 WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-
 # ── DevCycleEngine Tests ────────────────────────────────────────────────────
-
 
 class TestDevCycleEngine:
     """Tests for the development cycle state machine."""
@@ -49,7 +46,6 @@ class TestDevCycleEngine:
     @pytest.mark.asyncio
     async def test_stage_transition(self, engine):
         """Test transitioning between stages."""
-        from slate.dev_cycle_engine import DevCycleStage
 
         result = await engine.transition_stage(DevCycleStage.CODE)
         assert result["success"] is True
@@ -61,7 +57,6 @@ class TestDevCycleEngine:
     @pytest.mark.asyncio
     async def test_advance_stage(self, engine):
         """Test advancing to next stage in sequence."""
-        from slate.dev_cycle_engine import DevCycleStage
 
         result = await engine.advance_stage()
         assert result["success"] is True
@@ -72,7 +67,6 @@ class TestDevCycleEngine:
     @pytest.mark.asyncio
     async def test_full_cycle(self, engine):
         """Test completing a full development cycle."""
-        from slate.dev_cycle_engine import DevCycleStage
 
         stages = [DevCycleStage.CODE, DevCycleStage.TEST, DevCycleStage.DEPLOY, DevCycleStage.FEEDBACK, DevCycleStage.PLAN]
 
@@ -86,10 +80,9 @@ class TestDevCycleEngine:
     @pytest.mark.asyncio
     async def test_add_activity(self, engine):
         """Test adding activities to stages."""
-        from slate.dev_cycle_engine import DevCycleStage
 
         # add_activity takes title/description, not StageActivity object
-        activity = await engine.add_activity(
+        await engine.add_activity(
             title="Write tests",
             description="Create unit tests",
             stage=DevCycleStage.CODE,
@@ -107,9 +100,7 @@ class TestDevCycleEngine:
         assert "stages" in data  # Implementation uses 'stages' not 'segments'
         assert len(data["stages"]) == 5
 
-
 # ── InteractiveTutor Tests ──────────────────────────────────────────────────
-
 
 class TestInteractiveTutor:
     """Tests for the AI learning engine."""
@@ -160,7 +151,7 @@ class TestInteractiveTutor:
         # Complete first step to trigger first_step achievement
         await tutor.start_learning_session("slate-fundamentals")
         step = await tutor.get_next_step()
-        result = await tutor.complete_step(step.id, {})
+        await tutor.complete_step(step.id, {})
 
         # Check achievements - get_achievements returns list of dicts
         achievements = tutor.get_achievements()
@@ -182,16 +173,13 @@ class TestInteractiveTutor:
         await tutor.complete_step(step.id, {})
 
         # Create new tutor to test loading
-        from slate.interactive_tutor import InteractiveTutor, reset_tutor
         reset_tutor()
         tutor2 = InteractiveTutor(workspace=tmp_path)
         progress = tutor2.progress  # Access property directly
 
         assert step.id in progress.completed_steps
 
-
 # ── ClaudeFeedbackLayer Tests ───────────────────────────────────────────────
-
 
 class TestClaudeFeedbackLayer:
     """Tests for the Claude Code feedback layer."""
@@ -232,7 +220,6 @@ class TestClaudeFeedbackLayer:
         assert stats.total_tools == 0
 
         # Record some events
-        from slate.claude_feedback_layer import ToolEvent
 
         for i in range(3):
             event = ToolEvent(
@@ -253,7 +240,6 @@ class TestClaudeFeedbackLayer:
     @pytest.mark.asyncio
     async def test_pattern_detection(self, layer):
         """Test usage pattern detection."""
-        from slate.claude_feedback_layer import ToolEvent
 
         # Create repetitive pattern
         for i in range(15):
@@ -287,9 +273,7 @@ class TestClaudeFeedbackLayer:
         assert "success_rate" in metrics
         assert "tool_distribution" in metrics
 
-
 # ── Interactive API Tests ───────────────────────────────────────────────────
-
 
 class TestInteractiveAPI:
     """Tests for the FastAPI interactive endpoints."""
@@ -385,9 +369,7 @@ class TestInteractiveAPI:
         data = response.json()
         assert data.get("success") is True
 
-
 # ── UI Component Tests ──────────────────────────────────────────────────────
-
 
 class TestUIComponents:
     """Tests for UI component generators."""
@@ -407,7 +389,6 @@ class TestUIComponents:
 
     def test_dev_cycle_ring_compact(self):
         """Test compact ring variant."""
-        from slate_web.components.dev_cycle_ring import DevCycleRingGenerator
 
         generator = DevCycleRingGenerator()
         svg = generator.generate_ring_svg(
@@ -462,9 +443,6 @@ class TestUIComponents:
 
     def test_component_css_generation(self):
         """Test CSS generation for components."""
-        from slate_web.components.dev_cycle_ring import DevCycleRingGenerator
-        from slate_web.components.learning_panel import LearningPanelGenerator
-        from slate_web.components.feedback_stream import FeedbackStreamGenerator
 
         ring_css = DevCycleRingGenerator().generate_css()
         panel_css = LearningPanelGenerator().generate_css()
@@ -474,9 +452,7 @@ class TestUIComponents:
         assert ".learning-panel" in panel_css
         assert ".feedback-stream" in stream_css
 
-
 # ── Integration Tests ───────────────────────────────────────────────────────
-
 
 class TestIntegration:
     """Integration tests for the complete interactive experience."""
@@ -484,14 +460,12 @@ class TestIntegration:
     @pytest.mark.asyncio
     async def test_learning_with_feedback_integration(self, tmp_path):
         """Test that learning completion records feedback events."""
-        from slate.interactive_tutor import InteractiveTutor, reset_tutor
-        from slate.claude_feedback_layer import ClaudeFeedbackLayer, reset_feedback_layer
 
         reset_tutor()
         reset_feedback_layer()
 
         tutor = InteractiveTutor(workspace=tmp_path)
-        layer = ClaudeFeedbackLayer(workspace=tmp_path)
+        ClaudeFeedbackLayer(workspace=tmp_path)
 
         # Start learning session
         await tutor.start_learning_session("slate-fundamentals")
@@ -533,9 +507,7 @@ class TestIntegration:
         code_activities = await engine.get_activities(stage=DevCycleStage.CODE)
         assert any(a.status.value == "complete" for a in code_activities)
 
-
 # ── GitHub Achievement Tests ────────────────────────────────────────────────
-
 
 class TestGitHubAchievements:
     """Tests for GitHub achievement tracking."""
@@ -607,14 +579,12 @@ class TestGitHubAchievements:
         assert "in_progress" in status
         assert "recommendations" in status
 
-
 class TestGitHubLearningPath:
     """Tests for the GitHub Mastery learning path."""
 
     @pytest.fixture
     def tutor(self, tmp_path):
         """Create tutor with temporary state."""
-        from slate.interactive_tutor import InteractiveTutor, reset_tutor
         reset_tutor()
         return InteractiveTutor(workspace=tmp_path)
 
@@ -649,7 +619,6 @@ class TestGitHubLearningPath:
         for ach_id in github_achievements:
             matching = [a for a in all_achievements if a["id"] == ach_id]  # Use dict access
             assert len(matching) == 1, f"Achievement {ach_id} not found"
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

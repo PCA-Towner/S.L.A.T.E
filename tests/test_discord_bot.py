@@ -25,7 +25,6 @@ from slate.slate_discord_bot import (
     DISCORD_AVAILABLE,
 )
 
-
 # ── Status Sanitization ──────────────────────────────────────────────
 
 # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Cache get_sanitized_status in module fixture — saves ~13s (5 calls × 2.7s each → 1 call)
@@ -33,7 +32,6 @@ from slate.slate_discord_bot import (
 def cached_sanitized_status():
     """Module-scoped cached sanitized status — avoids redundant subprocess calls."""
     return get_sanitized_status()
-
 
 class TestSanitizedStatus:
     """Verify that status output contains NO system internals."""
@@ -63,7 +61,6 @@ class TestSanitizedStatus:
         assert "E:\\" not in status_str
         assert "/home/" not in status_str
 
-
 # ── Tech Tree Summary ─────────────────────────────────────────────────
 
 class TestTechTreeSummary:
@@ -84,7 +81,6 @@ class TestTechTreeSummary:
         summary_str = json.dumps(summary)
         assert "E:\\" not in summary_str
         assert ".py" not in summary_str  # No source file paths
-
 
 # ── Feedback Storage ──────────────────────────────────────────────────
 
@@ -136,7 +132,6 @@ class TestFeedbackStorage:
                 store_feedback("u1", "#fb", "Test")
                 data = json.loads(fb_file.read_text())
                 assert data["events"][0]["source"] == "discord"
-
 
 # ── Bot Initialization ────────────────────────────────────────────────
 

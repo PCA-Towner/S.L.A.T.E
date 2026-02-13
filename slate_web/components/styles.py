@@ -814,7 +814,6 @@ def get_dashboard_css(tokens_css: str) -> str:
         .gear-reverse { animation-direction: reverse; }
 
         @keyframes gear-spin-eased {
-            from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
 

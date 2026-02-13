@@ -20,7 +20,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Dict, List, Optional
 
-
 # Discord-specific SVG icons (inline paths)
 FEEDBACK_TYPE_ICONS = {
     "bug_report": "M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z",
@@ -38,7 +37,6 @@ COMMAND_ICONS = {
     "default": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
 }
 
-
 @dataclass
 class DiscordBotConfig:
     """Configuration for the Discord bot widget."""
@@ -48,7 +46,6 @@ class DiscordBotConfig:
     max_feedback_items: int = 5
     compact_mode: bool = False
     poll_interval_ms: int = 15000
-
 
 class DiscordBotWidget:
     """
@@ -705,9 +702,7 @@ if (document.readyState === "loading") {{
         except (ValueError, TypeError):
             return ""
 
-
 # ── Factory Function ────────────────────────────────────────────────────────
-
 
 def generate_discord_widget(
     status: Optional[Dict] = None,
@@ -720,9 +715,7 @@ def generate_discord_widget(
     generator = DiscordBotWidget(config)
     return generator.generate_html_component(status, stats, feedback, commands)
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 if __name__ == "__main__":
     import argparse

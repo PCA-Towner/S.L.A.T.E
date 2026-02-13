@@ -34,7 +34,6 @@ Usage:
 import logging
 import argparse
 import json
-import os
 import sys
 import statistics
 import time
@@ -56,7 +55,6 @@ EVAL_DIR = WORKSPACE_ROOT / "slate_logs" / "evaluations"
 EVAL_STATE_FILE = EVAL_DIR / "eval_state.json"
 BASELINES_FILE = EVAL_DIR / "baselines.json"
 OLLAMA_URL = os.environ.get("SLATE_OLLAMA_URL", "http://127.0.0.1:11434")
-
 
 # ── Golden Test Cases ───────────────────────────────────────────────────
 # Modified: 2026-02-11T07:35:00Z | Author: COPILOT | Change: Add harder benchmark tasks to prevent score saturation (Fix #8)
@@ -205,7 +203,6 @@ GOLDEN_TESTS = {
     ],
 }
 
-
 # ── Data Classes ────────────────────────────────────────────────────────
 
 @dataclass
@@ -226,7 +223,6 @@ class TestResult:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
 
 @dataclass
 class ModelScoreCard:
@@ -251,7 +247,6 @@ class ModelScoreCard:
         d["pass_rate"] = round(self.pass_rate, 4)
         return d
 
-
 @dataclass
 class RegressionAlert:
     """Alert for detected quality regression."""
@@ -265,7 +260,6 @@ class RegressionAlert:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
 
 # ── Ollama Query ────────────────────────────────────────────────────────
 
@@ -292,7 +286,6 @@ def _query_ollama(model: str, prompt: str, system: str = "",
     data["_elapsed"] = elapsed
     return data
 
-
 def _get_available_models() -> list[str]:
     """Get list of available Ollama models."""
     try:
@@ -302,7 +295,6 @@ def _get_available_models() -> list[str]:
         return [m.get("name", "") for m in data.get("models", [])]
     except Exception:
         return []
-
 
 # ── Model Evaluator ─────────────────────────────────────────────────────
 
@@ -436,7 +428,6 @@ class ModelEvaluator:
         )
         return card
 
-
 # ── Benchmark Runner ────────────────────────────────────────────────────
 
 class BenchmarkRunner:
@@ -483,7 +474,7 @@ class BenchmarkRunner:
                     latencies.append(elapsed * 1000)
                     tps_values.append(tok_per_sec)
                     token_counts.append(eval_count)
-                except Exception as e:
+                except Exception:
                     latencies.append(0)
                     tps_values.append(0)
 
@@ -505,7 +496,6 @@ class BenchmarkRunner:
             print(f"  Benchmarking {model}...")
             self.benchmark_model(model, iterations)
         return self.results
-
 
 # ── Regression Detector ─────────────────────────────────────────────────
 
@@ -598,7 +588,6 @@ class RegressionDetector:
 
         self.alerts.extend(alerts)
         return alerts
-
 
 # ── Evaluation Suite ────────────────────────────────────────────────────
 
@@ -781,7 +770,6 @@ class EvaluationSuite:
             "golden_test_count": sum(len(v) for v in GOLDEN_TESTS.values()),
         }
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────
 
 def main():
@@ -900,7 +888,6 @@ def main():
     suite = EvaluationSuite()
     status = suite.get_status()
     print(json.dumps(status, indent=2) if args.json else "Run with --status, --evaluate, --benchmark, or --report")
-
 
 if __name__ == "__main__":
     main()

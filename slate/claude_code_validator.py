@@ -19,7 +19,6 @@ import json
 import logging
 import os
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -31,7 +30,6 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 from slate.action_guard import get_guard
 
 logger = logging.getLogger("slate.claude_code_validator")
-
 
 # ── Configuration Schema ─────────────────────────────────────────────────
 
@@ -86,7 +84,6 @@ DEFAULT_SLATE_HOOKS = {
     ],
 }
 
-
 # ── Data Classes ─────────────────────────────────────────────────────────
 
 @dataclass
@@ -101,7 +98,6 @@ class ValidationResult:
         status = "PASS" if self.valid else "FAIL"
         return f"[{status}] {self.component}: {self.message}"
 
-
 @dataclass
 class ClaudeCodeConfig:
     """Parsed Claude Code configuration."""
@@ -113,7 +109,6 @@ class ClaudeCodeConfig:
     permissions: dict = field(default_factory=dict)
     plugins: list = field(default_factory=list)
     hooks: dict = field(default_factory=dict)
-
 
 # ── ClaudeCodeValidator Class ────────────────────────────────────────────
 
@@ -638,7 +633,6 @@ class ClaudeCodeValidator:
 
         return "\n".join(lines)
 
-
 # ── Hook Handler Functions ───────────────────────────────────────────────
 
 def create_pretool_hook() -> dict:
@@ -647,7 +641,6 @@ def create_pretool_hook() -> dict:
         "hook_event_name": "PreToolUse",
         "validate": lambda tool_name, tool_input: _validate_tool_use(tool_name, tool_input),
     }
-
 
 def _validate_tool_use(tool_name: str, tool_input: dict) -> dict:
     """Validate tool use through ActionGuard."""
@@ -673,7 +666,6 @@ def _validate_tool_use(tool_name: str, tool_input: dict) -> dict:
 
     return {"permissionDecision": "allow"}
 
-
 # ── MCP Server Enhancement ───────────────────────────────────────────────
 
 def create_claude_code_mcp_tool() -> dict:
@@ -693,7 +685,6 @@ def create_claude_code_mcp_tool() -> dict:
             },
         },
     }
-
 
 # ── CLI ──────────────────────────────────────────────────────────────────
 
@@ -773,7 +764,6 @@ def main():
 
             if failed > 0:
                 sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

@@ -25,7 +25,6 @@ Dependencies: aiohttp (already installed), no discord.py needed.
 
 import logging
 import asyncio
-import json
 import subprocess
 import sys
 import time
@@ -42,7 +41,7 @@ try:
         EMBED_COLORS, WebhookResult,
     )
 except ImportError:
-    print("[!] discord_webhooks.py not found. Run from workspace root.")
+    # print("[!] discord_webhooks.py not found. Run from workspace root.")  # Suppressed: module-level print
     sys.exit(1)
 
 # ── Constants ──────────────────────────────────────────────────────────
@@ -56,14 +55,12 @@ BAR_FULL = "█"
 BAR_EMPTY = "░"
 BAR_LENGTH = 10
 
-
 # ── Helpers ────────────────────────────────────────────────────────────
 
 def _progress_bar(percent: float, length: int = BAR_LENGTH) -> str:
     """Create a text-based progress bar."""
     filled = int(percent / 100 * length)
     return BAR_FULL * filled + BAR_EMPTY * (length - filled)
-
 
 def _format_uptime(start_time: float) -> str:
     """Format uptime from a start timestamp."""
@@ -76,7 +73,6 @@ def _format_uptime(start_time: float) -> str:
     elif hours:
         return f"{hours}h {mins}m"
     return f"{mins}m"
-
 
 # ── System Data Collectors ─────────────────────────────────────────────
 
@@ -108,7 +104,6 @@ def collect_gpu_data() -> List[Dict[str, Any]]:
     except Exception:
         return []
 
-
 def collect_ollama_data() -> Dict[str, Any]:
     """Collect Ollama model status."""
     try:
@@ -124,7 +119,6 @@ def collect_ollama_data() -> Dict[str, Any]:
             }
     except Exception:
         return {"online": False, "model_count": 0, "models": []}
-
 
 def collect_task_data() -> Dict[str, Any]:
     """Collect task data from current_tasks.json."""
@@ -143,7 +137,6 @@ def collect_task_data() -> Dict[str, Any]:
         }
     except Exception:
         return {"total": 0, "pending": 0, "in_progress": 0, "completed": 0}
-
 
 def collect_docker_data() -> Dict[str, Any]:
     """Collect Docker container health."""
@@ -170,17 +163,14 @@ def collect_docker_data() -> Dict[str, Any]:
     except Exception:
         return {"available": False, "containers": []}
 
-
 def collect_dashboard_health() -> Dict[str, Any]:
     """Check dashboard API health."""
     try:
-        import urllib.request
         req = urllib.request.Request(f"{DASHBOARD_URL}/health", method="GET")
         with urllib.request.urlopen(req, timeout=5) as resp:
             return {"online": True, "status_code": resp.status}
     except Exception:
         return {"online": False, "status_code": 0}
-
 
 def collect_last_commit() -> Dict[str, str]:
     """Get last git commit info."""
@@ -203,7 +193,6 @@ def collect_last_commit() -> Dict[str, str]:
         logging.debug("Suppressed exception", exc_info=True)
     return {"sha": "unknown", "message": "", "relative_time": "", "author": ""}
 
-
 def collect_k8s_data() -> Dict[str, Any]:
     """Collect Kubernetes deployment health."""
     try:
@@ -223,7 +212,6 @@ def collect_k8s_data() -> Dict[str, Any]:
         return {"available": True, "deployments": deployments}
     except Exception:
         return {"available": False, "deployments": []}
-
 
 # ── Status Embed Builder ──────────────────────────────────────────────
 
@@ -329,7 +317,6 @@ def build_status_embed(start_time: float) -> DiscordEmbed:
     embed.footer = f"SLATE v3.0.0 • Updated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}"
     return embed
 
-
 # ── Message Persistence ───────────────────────────────────────────────
 
 def load_status_message_id() -> Optional[str]:
@@ -343,7 +330,6 @@ def load_status_message_id() -> Optional[str]:
         logging.debug("Suppressed exception", exc_info=True)
     return None
 
-
 def save_status_message_id(message_id: str):
     """Save status message ID for resuming after restart."""
     STATUS_MESSAGE_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -355,7 +341,6 @@ def save_status_message_id(message_id: str):
         }, indent=2),
         encoding="utf-8",
     )
-
 
 # ── Live Dashboard Controller ─────────────────────────────────────────
 
@@ -477,11 +462,9 @@ class LiveDashboard:
         print("=" * 60)
         print()
 
-
 # ── Module Singleton ───────────────────────────────────────────────────
 
 _dashboard: Optional[LiveDashboard] = None
-
 
 def get_live_dashboard() -> LiveDashboard:
     """Get or create the live dashboard singleton."""
@@ -489,7 +472,6 @@ def get_live_dashboard() -> LiveDashboard:
     if _dashboard is None:
         _dashboard = LiveDashboard()
     return _dashboard
-
 
 # ── CLI ────────────────────────────────────────────────────────────────
 

@@ -19,7 +19,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"dev_cycle_engine not importable: {e}", allow_module_level=True)
 
-
 class TestDevCycleStage:
     """Test DevCycleStage enum."""
 
@@ -42,7 +41,6 @@ class TestDevCycleStage:
         stages = list(DevCycleStage)
         assert len(stages) == 5
 
-
 class TestActivityStatus:
     """Test ActivityStatus enum."""
 
@@ -54,7 +52,6 @@ class TestActivityStatus:
 
     def test_complete_status(self):
         assert ActivityStatus.COMPLETE.value == "complete"
-
 
 class TestStageMetadata:
     """Test stage metadata map."""
@@ -80,7 +77,6 @@ class TestStageMetadata:
             assert "integrations" in meta
             assert isinstance(meta["integrations"], list)
 
-
 class TestStageActivity:
     """Test StageActivity dataclass."""
 
@@ -104,7 +100,6 @@ class TestStageActivity:
         d = activity.to_dict()
         assert isinstance(d, dict)
         assert d["title"] == "Deploy"
-
 
 class TestDevCycleEngine:
     """Test DevCycleEngine class."""

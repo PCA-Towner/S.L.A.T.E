@@ -1,7 +1,6 @@
 # test_graph_analysis.py
 
 import pytest
-from collections import defaultdict
 import json
 from slate.graph_analysis import load_graph, build_adjacency, analyze_centrality, analyze_betweenness, analyze_pagerank
 

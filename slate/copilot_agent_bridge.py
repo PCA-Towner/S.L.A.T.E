@@ -95,8 +95,8 @@ class CopilotAgentBridge:
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
             "prompt": (
                 f"AUTONOMOUS TASK: {title}\n\n"
-                f"Details: {description}\n\n"
-                "INSTRUCTION: Execute this task using your available SLATE tools. "
+                f"Details: {description}\n\n",
+                "INSTRUCTION: Execute this task using your available SLATE tools. ",
                 "Follow the DIAGNOSE → ACT → VERIFY pattern."
             ),
             "tools_hint": tools_hint or [],

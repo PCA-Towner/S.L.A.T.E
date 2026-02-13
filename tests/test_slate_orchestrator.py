@@ -9,16 +9,13 @@ import os
 import time
 from unittest.mock import patch
 
-
 from slate.slate_orchestrator import (
     WORKSPACE_ROOT,
     detect_mode,
     SlateOrchestrator,
 )
 
-
 # ── detect_mode ─────────────────────────────────────────────────────────
-
 
 class TestDetectMode:
     """Tests for detect_mode()."""
@@ -56,9 +53,7 @@ class TestDetectMode:
         mode = detect_mode()
         assert mode in ("dev", "prod")
 
-
 # ── SlateOrchestrator init ──────────────────────────────────────────────
-
 
 class TestSlateOrchestratorInit:
     """Tests for SlateOrchestrator initialization."""
@@ -81,9 +76,7 @@ class TestSlateOrchestratorInit:
         orch = SlateOrchestrator()
         assert orch.workspace == WORKSPACE_ROOT
 
-
 # ── _get_python ─────────────────────────────────────────────────────────
-
 
 class TestGetPython:
     """Tests for SlateOrchestrator._get_python()."""
@@ -96,9 +89,7 @@ class TestGetPython:
         orch = SlateOrchestrator()
         assert "python" in orch._get_python().lower()
 
-
 # ── State management ───────────────────────────────────────────────────
-
 
 class TestStateManagement:
     """Tests for state save/load."""
@@ -122,16 +113,13 @@ class TestStateManagement:
         finally:
             mod.STATE_FILE = original
 
-
 # ── PID management ──────────────────────────────────────────────────────
-
 
 class TestPidManagement:
     """Tests for PID file operations."""
 
     def test_write_and_clear_pid(self, tmp_path):
         orch = SlateOrchestrator()
-        import slate.slate_orchestrator as mod
         original = mod.PID_FILE
         mod.PID_FILE = tmp_path / "test.pid"
         try:
@@ -146,7 +134,6 @@ class TestPidManagement:
 
     def test_check_existing_no_file(self, tmp_path):
         orch = SlateOrchestrator()
-        import slate.slate_orchestrator as mod
         original = mod.PID_FILE
         mod.PID_FILE = tmp_path / "nonexistent.pid"
         try:
@@ -156,7 +143,6 @@ class TestPidManagement:
 
     def test_check_existing_stale_pid(self, tmp_path):
         orch = SlateOrchestrator()
-        import slate.slate_orchestrator as mod
         original = mod.PID_FILE
         pid_file = tmp_path / "stale.pid"
         pid_file.write_text("999999999")
@@ -167,9 +153,7 @@ class TestPidManagement:
         finally:
             mod.PID_FILE = original
 
-
 # ── _auto_restart_service ───────────────────────────────────────────────
-
 
 class TestAutoRestartService:
     """Tests for exponential backoff auto-restart."""
@@ -204,9 +188,7 @@ class TestAutoRestartService:
         result = orch._auto_restart_service("dashboard")
         assert result is False  # Backoff should prevent restart
 
-
 # ── status ──────────────────────────────────────────────────────────────
-
 
 class TestStatus:
     """Tests for SlateOrchestrator.status()."""
@@ -235,9 +217,7 @@ class TestStatus:
         status = orch.status(skip_dashboard_check=True)
         assert status["dashboard"]["running"] is True
 
-
 # ── print_status ────────────────────────────────────────────────────────
-
 
 class TestPrintStatus:
     """Tests for SlateOrchestrator.print_status()."""
@@ -258,9 +238,7 @@ class TestPrintStatus:
         captured = capsys.readouterr()
         assert "DEV" in captured.out
 
-
 # ── stop ────────────────────────────────────────────────────────────────
-
 
 class TestStop:
     """Tests for SlateOrchestrator.stop()."""
@@ -272,7 +250,6 @@ class TestStop:
 
     def test_stop_clears_pid(self, tmp_path):
         orch = SlateOrchestrator()
-        import slate.slate_orchestrator as mod
         original = mod.PID_FILE
         pid_file = tmp_path / "test.pid"
         pid_file.write_text(str(os.getpid()))
@@ -283,9 +260,7 @@ class TestStop:
         finally:
             mod.PID_FILE = original
 
-
 # ── CLI main ────────────────────────────────────────────────────────────
-
 
 class TestMain:
     """Tests for main() CLI entry point."""
@@ -300,7 +275,6 @@ class TestMain:
 
     @patch("sys.argv", ["slate_orchestrator.py", "status"])
     def test_status_text(self, capsys):
-        from slate.slate_orchestrator import main
         main()
         captured = capsys.readouterr()
         assert "SLATE System Status" in captured.out

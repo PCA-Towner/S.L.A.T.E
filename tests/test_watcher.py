@@ -316,7 +316,6 @@ class TestDevReloadManager:
     def test_trigger_reload_all(self):
         """trigger_reload with no module reloads all registered."""
         # Arrange
-        from slate.slate_watcher import DevReloadManager
         mgr = DevReloadManager()
 
         # Act
@@ -329,7 +328,6 @@ class TestDevReloadManager:
     def test_trigger_reload_specific(self):
         """trigger_reload with a specific module reloads just that one."""
         # Arrange
-        from slate.slate_watcher import DevReloadManager
         mgr = DevReloadManager()
 
         # Act
@@ -343,7 +341,6 @@ class TestDevReloadManager:
         """Broadcast callback receives reload events."""
         # Arrange
         messages = []
-        from slate.slate_watcher import DevReloadManager
         mgr = DevReloadManager(broadcast_callback=lambda msg: messages.append(msg))
 
         # Act

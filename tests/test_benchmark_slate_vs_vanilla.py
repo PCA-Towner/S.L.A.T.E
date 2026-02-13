@@ -3,7 +3,6 @@
 # NOTE: All AIs modifying this file must add a dated comment.
 """Tests for slate/benchmark_slate_vs_vanilla.py — SLATE vs vanilla benchmark."""
 
-import pytest
 
 from slate.benchmark_slate_vs_vanilla import check_quality, BENCHMARK_TASKS
 

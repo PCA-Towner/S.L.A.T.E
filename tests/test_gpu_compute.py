@@ -30,7 +30,6 @@ def test_cuda_available():
 
 def test_single_gpu_compute():
     """Run matmul benchmark on each GPU individually."""
-    import torch
 
     if not torch.cuda.is_available():
         pytest.skip("No CUDA available")
@@ -83,7 +82,6 @@ def test_single_gpu_compute():
 
 def test_multi_gpu_parallel():
     """Run matmul on both GPUs simultaneously."""
-    import torch
 
     if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
         pytest.skip("Need 2+ GPUs for multi-GPU test")
@@ -113,7 +111,6 @@ def test_multi_gpu_parallel():
 
 def test_embedding_simulation():
     """Simulate transformer-style embedding computation on GPU."""
-    import torch
 
     if not torch.cuda.is_available():
         pytest.skip("No CUDA available")

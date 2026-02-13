@@ -7,7 +7,6 @@ from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
 class TestConstants:
     """Test module-level constants."""
 
@@ -33,7 +32,6 @@ class TestConstants:
             assert 'gpu_required' in config
 
     def test_workflow_config_categories(self):
-        from slate.slate_workflow_coordinator import WORKFLOW_CONFIG
         categories = {c['category'] for c in WORKFLOW_CONFIG.values()}
         assert len(categories) >= 2
 
@@ -44,7 +42,6 @@ class TestConstants:
             assert len(OPTIMAL_SEQUENCE) >= 3
         else:
             assert len(OPTIMAL_SEQUENCE) >= 3
-
 
 class TestWorkflowRun:
     """Test WorkflowRun dataclass."""
@@ -61,14 +58,12 @@ class TestWorkflowRun:
         assert run.status == 'completed'
 
     def test_run_defaults(self):
-        from slate.slate_workflow_coordinator import WorkflowRun
         run = WorkflowRun(
             workflow='nightly.yml',
             run_id='999',
             status='in_progress'
         )
         assert run.conclusion is None or run.conclusion == ''
-
 
 class TestExecutionPlan:
     """Test ExecutionPlan dataclass."""
@@ -84,7 +79,6 @@ class TestExecutionPlan:
         assert len(plan.phases) == 2
         assert plan.total_estimated_minutes == 30
 
-
 class TestWorkflowCoordinator:
     """Test WorkflowCoordinator class."""
 
@@ -95,7 +89,6 @@ class TestWorkflowCoordinator:
         assert hasattr(coord, 'generate_execution_plan')
 
     def test_get_workflow_list(self):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         coord = WorkflowCoordinator()
         workflows = coord.get_workflow_list()
         assert isinstance(workflows, list)
@@ -103,7 +96,6 @@ class TestWorkflowCoordinator:
         assert len(workflows) >= 1
 
     def test_generate_execution_plan(self):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         coord = WorkflowCoordinator()
         plan = coord.generate_execution_plan()
         assert hasattr(plan, 'phases')
@@ -118,13 +110,11 @@ class TestWorkflowCoordinator:
         assert hasattr(plan, 'phases')
 
     def test_load_state_missing(self):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         coord = WorkflowCoordinator()
         state = coord._load_state()
         assert isinstance(state, dict)
 
     def test_check_workflow_available(self):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         coord = WorkflowCoordinator()
         # Should return bool without error
         result = coord.check_workflow_available('ci.yml')
@@ -132,7 +122,6 @@ class TestWorkflowCoordinator:
 
     @patch('slate.slate_workflow_coordinator.WorkflowCoordinator._run_gh')
     def test_get_recent_runs_mock(self, mock_gh):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         mock_result = MagicMock()
         mock_result.stdout = json.dumps([])
         mock_result.returncode = 0
@@ -142,7 +131,6 @@ class TestWorkflowCoordinator:
         assert isinstance(runs, list)
 
     def test_analyze_workflow_efficiency(self):
-        from slate.slate_workflow_coordinator import WorkflowCoordinator
         coord = WorkflowCoordinator()
         result = coord.analyze_workflow_efficiency()
         assert isinstance(result, dict)

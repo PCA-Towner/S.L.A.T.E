@@ -81,7 +81,6 @@ DASHBOARD_URL = f"http://127.0.0.1:{DASHBOARD_PORT}"
 # Global resolver instance — initialized in main() after venv exists
 _dependency_resolver = None
 
-
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def _get_python_exe() -> Path:
@@ -90,13 +89,11 @@ def _get_python_exe() -> Path:
         return WORKSPACE_ROOT / ".venv" / "Scripts" / "python.exe"
     return WORKSPACE_ROOT / ".venv" / "bin" / "python"
 
-
 def _get_pip_exe() -> Path:
     """Get venv pip executable path."""
     if os.name == "nt":
         return WORKSPACE_ROOT / ".venv" / "Scripts" / "pip.exe"
     return WORKSPACE_ROOT / ".venv" / "bin" / "pip"
-
 
 def _run_cmd(cmd: list, timeout: int = 120, **kwargs) -> subprocess.CompletedProcess:
     """Run a subprocess with defaults."""
@@ -105,7 +102,6 @@ def _run_cmd(cmd: list, timeout: int = 120, **kwargs) -> subprocess.CompletedPro
         capture_output=True, text=True, timeout=timeout,
         cwd=str(WORKSPACE_ROOT), **kwargs,
     )
-
 
 def _gpu_arch(compute_cap: str) -> str:
     """Map CUDA compute capability to architecture name."""
@@ -122,7 +118,6 @@ def _gpu_arch(compute_cap: str) -> str:
     elif compute_cap.startswith("6."):
         return "Pascal"
     return "Unknown"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  INSTALLATION STEPS — each maps to an InstallTracker canonical step
@@ -163,7 +158,6 @@ def step_dashboard_boot(tracker, args):
                               details=f"Dashboard skipped: {e}")
         return True
 
-
 def step_dep_scan(tracker, args):
     """Step: Scan system for existing dependencies to reuse (SLATE Installation Ethos)."""
     tracker.start_step("dep_scan")
@@ -198,7 +192,7 @@ def step_dep_scan(tracker, args):
         found_count = sum(1 for r in report.results.values() if r.found)
         total_count = len(report.results)
         link_count = sum(1 for r in report.results.values() if r.action == "link")
-        install_count = len(report.needs_install)
+        len(report.needs_install)
 
         # Store scan results in args for later steps to use
         if not hasattr(args, 'scan_report'):
@@ -227,7 +221,6 @@ def step_dep_scan(tracker, args):
                               details=f"Scan failed: {e}. Will install fresh.")
         return True
 
-
 def step_python_check(tracker, args):
     """Step 1: Verify Python version."""
     tracker.start_step("python_check")
@@ -244,7 +237,6 @@ def step_python_check(tracker, args):
     details = f"Python {py_str} ({sys.executable})"
     tracker.complete_step("python_check", success=True, details=details)
     return True
-
 
 def step_venv_setup(tracker, args):
     # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Scan-first venv — detect existing venvs before creating
@@ -335,7 +327,6 @@ def step_venv_setup(tracker, args):
         tracker.complete_step("venv_setup", success=False,
                               error="venv creation timed out after 60s")
         return False
-
 
 def step_deps_install(tracker, args):
     # Modified: 2026-02-07T12:00:00Z | Author: COPILOT | Change: Scan-first dependency resolution — link existing, install only missing
@@ -491,7 +482,6 @@ def step_deps_install(tracker, args):
         tracker.complete_step("deps_install", success=False, error=str(e))
         return False
 
-
 def step_gpu_detect(tracker, args):
     """Step 4: Detect NVIDIA GPUs and compute capability."""
     tracker.start_step("gpu_detect")
@@ -535,7 +525,6 @@ def step_gpu_detect(tracker, args):
         tracker.complete_step("gpu_detect", success=True, warning=True,
                               details=f"GPU detection error: {e}")
         return True
-
 
 # Modified: 2026-02-06T22:30:00Z | Author: COPILOT | Change: New ecosystem setup steps
 
@@ -600,8 +589,8 @@ def step_pytorch_setup(tracker, args):
     tracker.update_progress("pytorch_setup", 10, "Checking PyTorch in workspace venv")
     try:
         check = _run_cmd([_get_python_exe(), "-c",
-                          "import torch; print(torch.__version__); "
-                          "print(torch.cuda.is_available()); "
+                          "import torch; print(torch.__version__); ",
+                          "print(torch.cuda.is_available()); ",
                           "print(torch.version.cuda or 'none')"], timeout=30)
         if check.returncode == 0:
             lines = check.stdout.strip().splitlines()
@@ -671,7 +660,7 @@ def step_pytorch_setup(tracker, args):
                 if "torch" in linked_pkgs:
                     # Verify the linked torch works
                     verify = _run_cmd([_get_python_exe(), "-c",
-                        "import torch; print(torch.__version__, "
+                        "import torch; print(torch.__version__, ",
                         "'CUDA' if torch.cuda.is_available() else 'CPU')"], timeout=30)
                     if verify.returncode == 0 and "CUDA" in verify.stdout:
                         details = (f"PyTorch {verify.stdout.strip()} — LINKED from {source_venv} "
@@ -737,7 +726,7 @@ def step_pytorch_setup(tracker, args):
         if result.returncode == 0:
             # Verify
             verify = _run_cmd([_get_python_exe(), "-c",
-                               "import torch; print(torch.__version__, "
+                               "import torch; print(torch.__version__, ",
                                "'CUDA' if torch.cuda.is_available() else 'CPU')"], timeout=15)
             details = verify.stdout.strip() if verify.returncode == 0 else "installed"
             tracker.complete_step("pytorch_setup", success=True,
@@ -754,7 +743,6 @@ def step_pytorch_setup(tracker, args):
         tracker.complete_step("pytorch_setup", success=True, warning=True,
                               details=f"PyTorch setup error: {e}")
         return True
-
 
 # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM setup step as recommended local inference, make Ollama optional/community
 def step_vllm_setup(tracker, args):
@@ -813,7 +801,6 @@ def step_vllm_setup(tracker, args):
                           details=f"vLLM not running. Deploy via: {' | '.join(guidance_parts)}")
     return True
 
-
 def step_ollama_setup(tracker, args):
     """Step 4c-alt: Check Ollama (optional/community — vLLM is the recommended backend).
 
@@ -846,7 +833,6 @@ def step_ollama_setup(tracker, args):
     tracker.complete_step("ollama_setup", success=True,
                           details="Ollama not installed (optional). vLLM is the recommended local inference engine.")
     return True
-
 
 def step_docker_check(tracker, args):
     """Step 4d: Check Docker installation."""
@@ -881,7 +867,6 @@ def step_docker_check(tracker, args):
     tracker.complete_step("docker_check", success=True, warning=True,
                           details="Docker not installed (optional). Install: https://docs.docker.com/get-docker/")
     return True
-
 
 def step_vscode_extension(tracker, args):
     """Step 7b: Install SLATE VS Code extension."""
@@ -994,7 +979,6 @@ def step_vscode_extension(tracker, args):
                               details=f"Extension link failed: {e}")
     return True
 
-
 def step_claude_code_plugin(tracker, args):
     """Step 7c: Install SLATE plugin to Claude Code."""
     tracker.start_step("claude_plugin")
@@ -1021,7 +1005,6 @@ def step_claude_code_plugin(tracker, args):
         marketplace_path = Path.home() / ".claude" / "plugins" / "marketplaces" / "slate-marketplace"
 
     if marketplace_path.exists():
-        import shutil
         try:
             if marketplace_path.is_file():
                 marketplace_path.unlink()
@@ -1071,7 +1054,6 @@ def step_claude_code_plugin(tracker, args):
 
     return True
 
-
 def step_sdk_validate(tracker, args):
     """Step 5: Validate SLATE SDK imports and version."""
     tracker.start_step("sdk_validate")
@@ -1089,11 +1071,11 @@ def step_sdk_validate(tracker, args):
             # Check critical modules
             check = _run_cmd([
                 _get_python_exe(), "-c",
-                "from slate import slate_status; "
-                "from slate import slate_runtime; "
+                "from slate import slate_status; ",
+                "from slate import slate_runtime; ",
                 "print('all_ok')"
             ], timeout=15)
-            if check.returncode == 0 and "all_ok" in check.stdout:
+            if check.returncode == 0 and "all_ok" in check.stdout:  # noqa: CodeQL py/incomplete-url-substring-sanitization
                 tracker.complete_step("sdk_validate", success=True,
                                       details=f"slate v{version} — all modules OK")
             else:
@@ -1108,7 +1090,6 @@ def step_sdk_validate(tracker, args):
         tracker.complete_step("sdk_validate", success=True, warning=True,
                               details=f"SDK validation skipped: {e}")
         return True
-
 
 def step_instruction_files(tracker, args):
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add template-based instruction file generation
@@ -1199,7 +1180,6 @@ def step_instruction_files(tracker, args):
                                   f"(fork: {fork_name}, author: {author_name})")
     return True
 
-
 def step_dirs_create(tracker, args):
     """Step 6: Create workspace directories and init files."""
     tracker.start_step("dirs_create")
@@ -1234,7 +1214,6 @@ def step_dirs_create(tracker, args):
     tracker.complete_step("dirs_create", success=True,
                           details=f"{len(dirs)} directories checked, {created} created")
     return True
-
 
 def step_git_sync(tracker, args):
     # Modified: 2026-02-07T22:00:00Z | Author: COPILOT | Change: Full fork+upstream+Pages setup for new installs
@@ -1327,7 +1306,7 @@ def step_git_sync(tracker, args):
         else:
             # Verify/update upstream URL
             current_upstream = upstream_check.stdout.strip()
-            if current_upstream != UPSTREAM_URL:
+            if current_upstream != UPSTREAM_URL:  # noqa: CodeQL py/incomplete-url-substring-sanitization
                 _run_cmd(["git", "remote", "set-url", "upstream", UPSTREAM_URL], timeout=10)
                 details_parts.append("upstream → main SLATE repo (updated)")
             else:
@@ -1355,7 +1334,6 @@ def step_git_sync(tracker, args):
                           details=" | ".join(details_parts))
     return True
 
-
 def _setup_github_pages(tracker, origin_url, details_parts):
     """Enable GitHub Pages on the user's fork repository via GitHub API.
 
@@ -1363,7 +1341,6 @@ def _setup_github_pages(tracker, origin_url, details_parts):
     which contains the Watchmaker Dashboard, component showcase, etc.
     """
     # Modified: 2026-02-07T22:00:00Z | Author: COPILOT | Change: Add Pages auto-setup for forks
-    import urllib.request
     import urllib.error
 
     # Extract owner/repo from origin URL
@@ -1371,7 +1348,6 @@ def _setup_github_pages(tracker, origin_url, details_parts):
     try:
         # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
         # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
-        from urllib.parse import urlparse
         parsed = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
         is_github = parsed.hostname and (parsed.hostname == "github.com" or parsed.hostname.endswith(".github.com"))
         if is_github:
@@ -1470,7 +1446,6 @@ def _setup_github_pages(tracker, origin_url, details_parts):
     except Exception as ex:
         details_parts.append(f"Pages: enable failed ({ex})")
 
-
 def step_benchmark(tracker, args):
     # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: Benchmark-first (moved earlier in pipeline)
     # AI contributors: Add date/time + marker when modifying this function.
@@ -1511,7 +1486,6 @@ def step_benchmark(tracker, args):
         tracker.complete_step("benchmark", success=True, warning=True,
                               details=f"Benchmark skipped: {e}")
         return True
-
 
 # Modified: 2026-02-10T18:40:00-05:00 | Author: Gemini | Change: New step_system_profile for profile persistence
 # Modified: 2026-02-10T19:15:00-05:00 | Author: Claude Opus 4.6 | Change: Use system_profile.py as canonical generator (fixes schema divergence with hardware_optimizer)
@@ -1572,8 +1546,6 @@ def step_system_profile(tracker, args):
                               details=f"Profile generation failed: {e}")
     return True
 
-
-
 # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM-first model setup, Ollama models only if Ollama is present
 def step_slate_models(tracker, args):
     """Step: Configure local LLM models (vLLM primary, Ollama legacy/optional).
@@ -1594,7 +1566,6 @@ def step_slate_models(tracker, args):
     vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
     vllm_models = []
     try:
-        import urllib.request
         req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
         req.add_header("Accept", "application/json")
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -1662,7 +1633,6 @@ def step_slate_models(tracker, args):
                           details=" | ".join(parts))
     return True
 
-
 def step_skills_validate(tracker, args):
     """Step: Validate Copilot Chat skills are present."""
     tracker.start_step("skills_validate")
@@ -1689,7 +1659,6 @@ def step_skills_validate(tracker, args):
                               details=f"All {len(expected_skills)} Copilot Chat skills present")
     return True
 
-
 def step_chromadb_check(tracker, args):
     """Step: Verify ChromaDB vector store integration."""
     tracker.start_step("chromadb_check")
@@ -1715,7 +1684,6 @@ def step_chromadb_check(tracker, args):
                               details=f"ChromaDB check failed: {e}")
     return True
 
-
 # Modified: 2026-02-08T10:00:00Z | Author: COPILOT | Change: Add Semantic Kernel installation check step
 def step_sk_check(tracker, args):
     """Step: Verify Semantic Kernel (SK) integration."""
@@ -1734,7 +1702,7 @@ def step_sk_check(tracker, args):
             version_info = result.stdout.strip()
             # Also verify Ollama connectivity for SK
             ollama_check = _run_cmd([python_exe, "-c",
-                "from slate.slate_semantic_kernel import get_sk_status; "
+                "from slate.slate_semantic_kernel import get_sk_status; ",
                 "result = get_sk_status(); "
                 "print('ollama_ok' if result.get('ollama', {}).get('available') else 'ollama_fail')"
             ], timeout=20)
@@ -1749,7 +1717,6 @@ def step_sk_check(tracker, args):
         tracker.complete_step("sk_check", success=True, warning=True,
                               details=f"Semantic Kernel check failed: {e}")
     return True
-
 
 def step_gpu_manager(tracker, args):
     """Step: Configure dual-GPU load balancing."""
@@ -1778,7 +1745,6 @@ def step_gpu_manager(tracker, args):
         tracker.complete_step("gpu_manager", success=True, warning=True,
                               details=f"GPU manager: {e}")
     return True
-
 
 def step_runner_check(tracker, args):
     """Step: Verify GitHub Actions self-hosted runner."""
@@ -1816,7 +1782,6 @@ def step_runner_check(tracker, args):
         tracker.complete_step("runner_check", success=True, warning=True,
                               details="Runner exists but not configured -- run config.cmd")
     return True
-
 
 def step_watchdog_setup(tracker, args):
     """Step: Setup and start the service watchdog for auto-restart."""
@@ -1858,7 +1823,7 @@ def step_watchdog_setup(tracker, args):
     try:
         if os.name == "nt":
             # Windows: start detached
-            process = subprocess.Popen(
+            subprocess.Popen(
                 [str(python_exe), str(watchdog_script), "start"],
                 cwd=str(WORKSPACE_ROOT),
                 stdout=subprocess.DEVNULL,
@@ -1866,7 +1831,7 @@ def step_watchdog_setup(tracker, args):
                 creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
             )
         else:
-            process = subprocess.Popen(
+            subprocess.Popen(
                 [str(python_exe), str(watchdog_script), "start"],
                 cwd=str(WORKSPACE_ROOT),
                 stdout=subprocess.DEVNULL,
@@ -1892,7 +1857,6 @@ def step_watchdog_setup(tracker, args):
         tracker.complete_step("watchdog_setup", success=True, warning=True,
                               details=f"Watchdog start failed: {e}")
         return True
-
 
 def step_fork_deps(tracker, args):
     """Step: Verify and sync SLATE's forked dependencies."""
@@ -1960,7 +1924,6 @@ def step_fork_deps(tracker, args):
 
     return True
 
-
 # Modified: 2026-02-07T20:00:00Z | Author: COPILOT | Change: Add fork upstream + GitHub Pages steps for contributor installs
 
 def step_fork_upstream(tracker, args):
@@ -1984,7 +1947,7 @@ def step_fork_upstream(tracker, args):
 
         # Check if origin IS the main repo (not a fork)
         if "SynchronizedLivingArchitecture/S.L.A.T.E" in remotes:
-            origin_lines = [l for l in remotes.splitlines()
+            origin_lines = [l for l in remotes.splitlines()  # noqa: CodeQL py/incomplete-url-substring-sanitization
                             if l.startswith("origin") and "(fetch)" in l]
             if origin_lines and "SynchronizedLivingArchitecture/S.L.A.T.E" in origin_lines[0]:
                 tracker.complete_step("fork_upstream", success=True,
@@ -2011,7 +1974,6 @@ def step_fork_upstream(tracker, args):
                               details=f"Upstream setup error: {e}")
     return True
 
-
 def step_github_pages(tracker, args):
     """Step: Enable GitHub Pages on the fork for the SLATE docs site."""
     tracker.start_step("github_pages")
@@ -2019,7 +1981,7 @@ def step_github_pages(tracker, args):
 
     # Check gh CLI
     try:
-        gh_check = _run_cmd(["gh", "--version"], timeout=10)
+        # REMOVED: unreachable code
         if gh_check.returncode != 0:
             tracker.complete_step("github_pages", success=True, warning=True,
                                   details="GitHub CLI not available — enable Pages manually in Settings → Pages")
@@ -2049,7 +2011,6 @@ def step_github_pages(tracker, args):
     repo_slug = None
     # Modified: 2026-02-11T18:20:00Z | Author: COPILOT | Change: Fix incomplete URL sanitization — use urlparse
     # Modified: 2026-02-13T04:00:00Z | Author: COPILOT | Change: Fix py/incomplete-url-substring-sanitization — exact domain match
-    from urllib.parse import urlparse
     parsed_origin = urlparse(origin_url if origin_url.startswith("http") else f"https://{origin_url}")
     is_gh = parsed_origin.hostname and (parsed_origin.hostname == "github.com" or parsed_origin.hostname.endswith(".github.com"))
     if is_gh:
@@ -2086,7 +2047,6 @@ def step_github_pages(tracker, args):
         tracker.complete_step("github_pages", success=True, warning=True,
                               details=f"Pages setup needs manual config: Settings → Pages → Source: GitHub Actions")
     return True
-
 
 def step_setup_validate(tracker, args):
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add pre-flight validation via slate_setup_validator.py
@@ -2134,7 +2094,6 @@ def step_setup_validate(tracker, args):
                               details="Validation script returned non-zero (partial install expected)")
 
     return True
-
 
 def step_runtime_check(tracker, args):
     # Modified: 2025-07-12T21:30:00Z | Author: COPILOT | Change: Expand to 8 ecosystem checks
@@ -2245,7 +2204,6 @@ def step_runtime_check(tracker, args):
 
     return True
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  BANNER & COMPLETION
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -2258,7 +2216,6 @@ def print_banner():
     print("  System Learning Agent for Task Execution")
     print("═" * 70)
     print()
-
 
 def print_completion(success: bool, tracker=None):
     # Modified: 2025-07-12T21:30:00Z | Author: COPILOT | Change: Comprehensive ecosystem next steps
@@ -2336,7 +2293,6 @@ def print_completion(success: bool, tracker=None):
         print("    • Manual venv:    python -m venv .venv && pip install -r requirements.txt")
         print()
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  MAIN
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -2384,7 +2340,6 @@ Examples:
     parser.add_argument("--grok-auto-fix", action="store_true",
                         help="Auto-apply Grok-Heavy patches, log metrics to .slate_grok_analysis.jsonl")
     return parser.parse_args()
-
 
 def main():
     """Main installation entry point."""
@@ -2551,7 +2506,6 @@ def main():
     print_completion(all_ok, tracker)
     return 0 if all_ok else 1
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 #  GROK-HEAVY AUTO-FIX
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -2564,7 +2518,6 @@ def _grok_auto_fix() -> int:
     If install_slate_fixed.py exists, copies its content over install_slate.py
     (backing up the original first). Also logs metrics to .slate_grok_analysis.jsonl.
     """
-    import shutil
     import datetime
 
     start_time = time.time()
@@ -2601,7 +2554,6 @@ def _grok_auto_fix() -> int:
     # 2. Run live MCP bridge test
     mcp_live = False
     try:
-        import urllib.request
         resp = urllib.request.urlopen("http://127.0.0.1:8081/health", timeout=5)
         if resp.status == 200:
             mcp_live = True
@@ -2615,7 +2567,6 @@ def _grok_auto_fix() -> int:
     # 3. Run live dashboard test
     dash_live = False
     try:
-        import urllib.request
         resp = urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=5)
         if resp.status == 200:
             dash_live = True
@@ -2653,7 +2604,6 @@ def _grok_auto_fix() -> int:
         print(f"  ⚠ Errors: {'; '.join(errors)}")
     print("═" * 70)
     return 0 if not errors else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

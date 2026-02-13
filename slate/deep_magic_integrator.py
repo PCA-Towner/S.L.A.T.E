@@ -1379,7 +1379,6 @@ class DeepMagicIntegrator:
             "magic_type": "deep_magic",
             "recommended_tools": ["pytest", "sympy", "numpy", "hypothesis"],
             "test_template": textwrap.dedent("""\
-                import pytest
                 import numpy as np
                 # Optional: import sympy for symbolic verification
 
@@ -1425,7 +1424,6 @@ class DeepMagicIntegrator:
             "magic_type": "empirical_magic",
             "recommended_tools": ["pytest", "hypothesis", "struct"],
             "test_template": textwrap.dedent("""\
-                import pytest
                 from hypothesis import given, strategies as st, settings
 
                 class TestEmpiricalIsolation:
@@ -1474,9 +1472,7 @@ class DeepMagicIntegrator:
             "magic_type": "heavy_wizardry",
             "recommended_tools": ["pytest", "unittest.mock", "platform"],
             "test_template": textwrap.dedent("""\
-                import sys
                 import platform
-                import pytest
                 from unittest.mock import patch, MagicMock
 
                 # Skip conditions for platform-specific tests

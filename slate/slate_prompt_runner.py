@@ -25,13 +25,11 @@ PROMPTS_DIR = WORKSPACE / 'prompts'
 INDEX_PATH = PROMPTS_DIR / 'index.json'
 OLLAMA_HOST = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434')
 
-
 def load_index() -> dict:
     """Load the prompt index."""
     if not INDEX_PATH.exists():
         return {'version': '1.0.0', 'prompts': []}
     return json.loads(INDEX_PATH.read_text(encoding='utf-8'))
-
 
 def list_prompts() -> str:
     """List all available prompts."""
@@ -55,7 +53,6 @@ def list_prompts() -> str:
         result.append(f'| {i} | {name} | {model} | {tags} | {desc} |')
 
     return '\n'.join(result)
-
 
 def get_prompt(name: str) -> str:
     """Get full details of a specific prompt."""
@@ -85,7 +82,6 @@ def get_prompt(name: str) -> str:
             return '\n'.join(result)
 
     return f'⚠️ Prompt not found: {name}\nAvailable: {", ".join(p.get("name", "?") for p in prompts)}'
-
 
 def run_prompt(name: str, model_override: str = None) -> str:
     """Execute a prompt via Ollama."""
@@ -150,7 +146,6 @@ def run_prompt(name: str, model_override: str = None) -> str:
     except Exception as e:
         return f'⚠️ Prompt execution failed: {e}'
 
-
 def validate_prompts() -> str:
     """Validate all prompts — check files exist, models available."""
     index = load_index()
@@ -166,7 +161,6 @@ def validate_prompts() -> str:
     # Check Ollama models
     available_models = set()
     try:
-        import urllib.request
         url = f'{OLLAMA_HOST}/api/tags'
         req = urllib.request.Request(url)
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -213,7 +207,6 @@ def validate_prompts() -> str:
         result.append('\n✅ All prompts valid!')
 
     return '\n'.join(result)
-
 
 def regenerate_index() -> str:
     """Regenerate the prompt index from prompt files."""
@@ -273,7 +266,6 @@ def regenerate_index() -> str:
     INDEX_PATH.write_text(json.dumps(index, indent=2), encoding='utf-8')
     return f'✅ Regenerated prompt index: {len(prompts)} prompts in {INDEX_PATH.name}'
 
-
 def main():
     parser = argparse.ArgumentParser(description='SLATE Prompt Runner')
     parser.add_argument('--list', action='store_true', help='List all prompts')
@@ -297,7 +289,6 @@ def main():
         print(regenerate_index())
     else:
         print(list_prompts())
-
 
 if __name__ == '__main__':
     main()

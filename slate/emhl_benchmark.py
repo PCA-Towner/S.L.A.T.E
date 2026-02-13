@@ -75,7 +75,6 @@ def benchmark_strategy_assignment():
 
     Verifies that confidence levels map to correct strategies.
     """
-    from slate.slate_copilot_handoff import EMHLHandoff
 
     print("  Test 2: Strategy Assignment")
 
@@ -106,7 +105,6 @@ def benchmark_handoff_prep_latency():
 
     prepare_handoff() should complete in <100ms for cached domains.
     """
-    from slate.slate_copilot_handoff import EMHLHandoff
 
     print("  Test 3: Handoff Preparation Latency")
 
@@ -146,7 +144,6 @@ def benchmark_confidence_feedback():
 
     Verify that success increases confidence and failure decreases it.
     """
-    from slate.slate_copilot_handoff import EMHLHandoff
 
     print("  Test 4: Confidence Feedback Loop")
 
@@ -226,7 +223,6 @@ def benchmark_agent_md_generation():
 
     Verify generated agent definitions have correct structure.
     """
-    from slate.emhl_orchestrator import EMHLOrchestrator
 
     print("  Test 6: Agent.md Generation")
 

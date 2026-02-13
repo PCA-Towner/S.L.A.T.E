@@ -88,7 +88,7 @@ def get_pytorch_info():
                 "cuda_version": cuda_ver}
     except ImportError:
         return {"installed": False}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"installed": False, "error": "Internal server error"}
 

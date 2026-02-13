@@ -3,17 +3,14 @@
 # and lifetime_stats is a dict (it's a LifetimeStats dataclass). All 3 tests failed.
 # Other AIs: include your own timestamp when modifying this file.
 
-import pytest
 from slate.token_counter import TokenCounter, InferenceEvent, ThroughputReport, LifetimeStats
 from datetime import datetime, timezone, timedelta
-
 
 @pytest.fixture
 def counter(tmp_path):
     """Create a TokenCounter with a temporary ledger."""
     ledger = tmp_path / "test_ledger.jsonl"
     return TokenCounter(ledger_path=ledger)
-
 
 def _make_event(agent="test_agent", model="slate-fast",
                 prompt_tokens=10, completion_tokens=5,
@@ -29,7 +26,6 @@ def _make_event(agent="test_agent", model="slate-fast",
         duration_ms=duration_ms,
     )
 
-
 def test_record_event(counter):
     """Record an event and verify session counters update."""
     event = _make_event()
@@ -38,7 +34,6 @@ def test_record_event(counter):
     assert counter._session_prompt_tokens == 10
     assert counter._session_completion_tokens == 5
 
-
 def test_record_multiple_events(counter):
     """Record multiple events and verify accumulation."""
     for i in range(5):
@@ -46,7 +41,6 @@ def test_record_multiple_events(counter):
     assert counter._session_calls == 5
     assert counter._session_prompt_tokens == 50
     assert counter._session_completion_tokens == 25
-
 
 def test_get_throughput_returns_report(counter):
     """get_throughput returns a ThroughputReport, not an int."""
@@ -58,7 +52,6 @@ def test_get_throughput_returns_report(counter):
     assert report.total_tokens == 150  # 10 * (10 + 5)
     assert report.calls_count == 10
     assert report.tokens_per_second > 0
-
 
 def test_get_lifetime_stats_returns_dataclass(counter):
     """get_lifetime_stats returns a LifetimeStats dataclass, not a dict."""
@@ -72,7 +65,6 @@ def test_get_lifetime_stats_returns_dataclass(counter):
     assert stats.total_prompt_tokens == 100
     assert stats.total_completion_tokens == 50
 
-
 def test_ledger_persists_to_disk(counter):
     """Events are written to the ledger file on disk."""
     counter.record(_make_event())
@@ -80,13 +72,11 @@ def test_ledger_persists_to_disk(counter):
     lines = counter.ledger_path.read_text(encoding="utf-8").strip().split("\n")
     assert len(lines) == 1
 
-
 def test_inference_event_properties():
     """Test InferenceEvent computed properties."""
     event = _make_event(prompt_tokens=100, completion_tokens=50, duration_ms=500)
     assert event.total_tokens == 150
     assert event.tokens_per_second == 100.0  # 50 completion / 0.5s
-
 
 def test_get_session_stats(counter):
     """Session stats return a dict with expected keys."""

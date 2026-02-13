@@ -14,7 +14,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"slate_copilot_sdk_bridge not importable: {e}", allow_module_level=True)
 
-
 class TestCopilotSDKBridge:
     """Test CopilotSDKBridge class."""
 

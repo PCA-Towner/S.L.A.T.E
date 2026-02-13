@@ -34,21 +34,21 @@ class SlateControlIntelligence:
 
     PROMPTS = {
         "pre-flight": (
-            "You are SLATE, an AI system operator. Given the current system state, "
-            "recommend the single most important action the user should take next. "
+            "You are SLATE, an AI system operator. Given the current system state, ",
+            "recommend the single most important action the user should take next. ",
             "Be extremely concise (1-2 sentences). State format: {state}"
         ),
         "post-action": (
-            "You are SLATE. Summarize this action result in one clear sentence. "
+            "You are SLATE. Summarize this action result in one clear sentence. ",
             "Action: {action}. Output: {output}"
         ),
         "error-recovery": (
-            "You are SLATE. This action failed: {action}. Error: {error}. "
+            "You are SLATE. This action failed: {action}. Error: {error}. ",
             "Suggest one fix in 1-2 sentences."
         ),
         "smart-order": (
-            "You are SLATE. Given this usage history, rank these 8 controls "
-            "by predicted next use: {controls}. History: {history}. "
+            "You are SLATE. Given this usage history, rank these 8 controls ",
+            "by predicted next use: {controls}. History: {history}. ",
             "Return only a JSON list of control names in order."
         ),
     }

@@ -6,7 +6,6 @@ All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
 import json
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -17,7 +16,6 @@ WORKSPACE_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
 from slate.slate_runner_manager import SlateRunnerManager
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Fixtures
@@ -30,7 +28,6 @@ def manager():
         mock_run.return_value = MagicMock(returncode=1, stdout="", stderr="")
         mgr = SlateRunnerManager()
     return mgr
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Initialization Tests
@@ -52,7 +49,6 @@ class TestInit:
                 mgr = SlateRunnerManager()
         # Assert — should have attempted to find runner
         assert mgr is not None
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Detection Tests
@@ -80,7 +76,6 @@ class TestDetect:
         result = mgr.detect()
         # Assert
         assert "runner" in result or "status" in result or len(result) > 0
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Runner Status Tests
@@ -111,7 +106,6 @@ class TestGetRunnerStatus:
         # Should indicate runner is not running
         status_str = json.dumps(result).lower()
         assert "offline" in status_str or "stopped" in status_str or "not" in status_str or "false" in status_str
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Workflow Dispatch Tests
@@ -145,7 +139,6 @@ class TestDispatchWorkflow:
         # Assert
         assert isinstance(result, dict)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Setup Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -162,7 +155,6 @@ class TestSetup:
         result = mgr.setup()
         # Assert
         assert isinstance(result, dict)
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

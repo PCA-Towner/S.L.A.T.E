@@ -83,7 +83,6 @@ def test_run_slate_command_success(_mock_mcp_import):
 
 def test_run_slate_command_failure(_mock_mcp_import):
     """run_slate_command returns failure on non-zero returncode."""
-    from slate.mcp_server import run_slate_command
     mock_result = MagicMock(returncode=1, stdout="", stderr="module not found")
     with patch("slate.mcp_server.subprocess.run", return_value=mock_result):
         result = run_slate_command("bad_module.py")
@@ -94,7 +93,6 @@ def test_run_slate_command_failure(_mock_mcp_import):
 def test_run_slate_command_timeout(_mock_mcp_import):
     """run_slate_command handles subprocess.TimeoutExpired gracefully."""
     import subprocess
-    from slate.mcp_server import run_slate_command
     with patch("slate.mcp_server.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="x", timeout=60)):
         result = run_slate_command("slow_module.py")
     assert result["success"] is False
@@ -104,7 +102,6 @@ def test_run_slate_command_timeout(_mock_mcp_import):
 
 def test_run_slate_command_exception(_mock_mcp_import):
     """run_slate_command handles unexpected exceptions without crashing."""
-    from slate.mcp_server import run_slate_command
     with patch("slate.mcp_server.subprocess.run", side_effect=OSError("no such file")):
         result = run_slate_command("missing.py")
     assert result["success"] is False
@@ -127,7 +124,6 @@ def test_read_json_tail_list(tmp_path, _mock_mcp_import):
 
 def test_read_json_tail_missing_file(_mock_mcp_import):
     """_read_json_tail returns error for missing files."""
-    import slate.mcp_server as mcp_mod
     with patch.object(mcp_mod, "WORKSPACE_ROOT", Path("/nonexistent_dir_xyz")):
         result = mcp_mod._read_json_tail("no_such.json")
     assert result["success"] is False
@@ -138,7 +134,6 @@ def test_read_json_tail_missing_file(_mock_mcp_import):
 
 def test_validate_mcp_token_no_token(_mock_mcp_import):
     """No _token in arguments allows the request through."""
-    import slate.mcp_server as mcp_mod
     args = {"format": "quick"}
     result = mcp_mod._validate_mcp_token(args, "slate_status")
     assert result["valid"] is True
@@ -147,7 +142,6 @@ def test_validate_mcp_token_no_token(_mock_mcp_import):
 
 def test_validate_mcp_token_system_unavailable(_mock_mcp_import):
     """When token system is None, requests with tokens are still allowed."""
-    import slate.mcp_server as mcp_mod
     with patch.object(mcp_mod, "_get_token_system", return_value=None):
         args = {"_token": "slsvc_somevalue"}
         result = mcp_mod._validate_mcp_token(args, "slate_status")
@@ -157,7 +151,6 @@ def test_validate_mcp_token_system_unavailable(_mock_mcp_import):
 
 def test_validate_mcp_token_invalid_rejected(_mock_mcp_import):
     """An invalid token causes rejection."""
-    import slate.mcp_server as mcp_mod
     mock_ts = MagicMock()
     mock_ts.validate_token.return_value = {"valid": False, "token_id": "t1", "reason": "Token has expired"}
     with patch.object(mcp_mod, "_get_token_system", return_value=mock_ts):

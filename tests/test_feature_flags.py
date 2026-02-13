@@ -13,9 +13,7 @@ from slate.feature_flags import (
     FLAGS_FILE,
 )
 
-
 # ── Constants ───────────────────────────────────────────────────────────
-
 
 class TestConstants:
     """Tests for feature flag constants."""
@@ -35,9 +33,7 @@ class TestConstants:
     def test_flags_file_constant(self):
         assert FLAGS_FILE == ".slate_flags.json"
 
-
 # ── FeatureFlag dataclass ───────────────────────────────────────────────
-
 
 class TestFeatureFlagDataclass:
     """Tests for FeatureFlag dataclass."""
@@ -48,9 +44,7 @@ class TestFeatureFlagDataclass:
         assert flag.enabled is True
         assert flag.source == "default"
 
-
 # ── FeatureFlags class ──────────────────────────────────────────────────
-
 
 class TestFeatureFlags:
     """Tests for FeatureFlags class."""
@@ -100,9 +94,7 @@ class TestFeatureFlags:
         assert isinstance(disabled, list)
         assert "cuda_graphs" in disabled
 
-
 # ── File persistence ────────────────────────────────────────────────────
-
 
 class TestFilePersistence:
     """Tests for flag file load/save."""

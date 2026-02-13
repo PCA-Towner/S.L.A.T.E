@@ -163,12 +163,12 @@ class GPUManager:
         env_file = self.workspace / ".ollama_env"
         env_content = (
             "# SLATE Ollama SLI-Style Dual-GPU Configuration\n"
-            f"# Modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | Author: Gemini (Antigravity)\n"
-            "# IMPORTANT: OLLAMA_SCHED_SPREAD=true distributes layers evenly across GPUs\n"
-            "# Without this, GPU 0 does all compute while GPU 1 only stores weights\n"
+            f"# Modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} | Author: Gemini (Antigravity)\n",
+            "# IMPORTANT: OLLAMA_SCHED_SPREAD=true distributes layers evenly across GPUs\n",
+            "# Without this, GPU 0 does all compute while GPU 1 only stores weights\n",
             "CUDA_VISIBLE_DEVICES=0,1\n"
             "OLLAMA_SCHED_SPREAD=true\n"
-            f"OLLAMA_HOST={os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')}\n"
+            f"OLLAMA_HOST={os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')}\n",
             "OLLAMA_NUM_PARALLEL=4\n"
             "OLLAMA_MAX_LOADED_MODELS=4\n"
             "OLLAMA_FLASH_ATTENTION=1\n"
@@ -182,8 +182,8 @@ class GPUManager:
             content = hook_file.read_text(encoding="utf-8")
             if "OLLAMA_SCHED_SPREAD" not in content:
                 additions = (
-                    "\n# SLATE SLI-Style Dual-GPU Ollama configuration\n"
-                    "# CRITICAL: Spread layers evenly across GPUs\n"
+                    "\n# SLATE SLI-Style Dual-GPU Ollama configuration\n",
+                    "# CRITICAL: Spread layers evenly across GPUs\n",
                     "$env:OLLAMA_SCHED_SPREAD = 'true'\n"
                     "$env:OLLAMA_NUM_PARALLEL = '4'\n"
                     "$env:OLLAMA_MAX_LOADED_MODELS = '4'\n"
@@ -317,7 +317,7 @@ class GPUManager:
                                      timeout=60)
             elapsed = time.time() - start
             return {"success": True, "elapsed_s": round(elapsed, 1)}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"[:80]}
 
@@ -346,7 +346,7 @@ class GPUManager:
             print(f"\n  Loaded Models ({len(loaded)}):")
             for m in loaded:
                 vram_gb = m.get("size_vram", 0) / 1e9
-                total_gb = m.get("size", 1) / 1e9
+                m.get("size", 1) / 1e9
                 offload = m.get("size_vram", 0) / max(m.get("size", 1), 1) * 100
                 print(f"    {m.get('name', '?'):30s} VRAM: {vram_gb:.1f}GB ({offload:.0f}% GPU)")
         else:

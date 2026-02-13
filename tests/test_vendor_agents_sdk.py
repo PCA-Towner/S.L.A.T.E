@@ -20,7 +20,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"vendor_agents_sdk not importable: {e}", allow_module_level=True)
 
-
 class TestVendorAgentsSdkConstants:
     """Test constants and paths."""
 
@@ -34,7 +33,6 @@ class TestVendorAgentsSdkConstants:
     def test_sdk_available_is_bool(self):
         assert isinstance(SDK_AVAILABLE, bool)
 
-
 class TestImportSdk:
     """Test _import_sdk function."""
 
@@ -47,7 +45,6 @@ class TestImportSdk:
         mock_path.exists.return_value = False
         result = _import_sdk()
         assert result is False
-
 
 class TestSdkExports:
     """Test that SDK exports are defined (may be None if not available)."""

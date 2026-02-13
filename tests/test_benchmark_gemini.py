@@ -6,7 +6,6 @@
 import json
 from unittest.mock import patch, MagicMock
 
-import pytest
 
 from slate.benchmark_gemini import call_ollama, BENCHMARKS
 
@@ -75,7 +74,6 @@ class TestCallGemini:
 
     @patch("slate.slate_gemini.get_gemini_client")
     def test_success(self, mock_get_client):
-        from slate.benchmark_gemini import call_gemini
         mock_resp = MagicMock()
         mock_resp.ok = True
         mock_resp.content = "code"
@@ -95,7 +93,6 @@ class TestCallGemini:
     @patch("slate.slate_gemini.get_gemini_client")
     def test_no_model_name(self, mock_get_client):
         """call_gemini without model_name skips rate limit check."""
-        from slate.benchmark_gemini import call_gemini
         mock_resp = MagicMock()
         mock_resp.ok = True
         mock_resp.content = "9 sheep"

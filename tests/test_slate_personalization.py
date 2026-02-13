@@ -13,7 +13,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"slate_personalization not importable: {e}", allow_module_level=True)
 
-
 class TestColorPalettes:
     """Test predefined color palettes."""
 
@@ -53,7 +52,6 @@ class TestColorPalettes:
         """Each palette's name field should match its dict key (capitalized)."""
         for key, palette in COLOR_PALETTES.items():
             assert palette["name"].lower() == key.lower()
-
 
 class TestPersonalizationConstants:
     """Test module constants."""

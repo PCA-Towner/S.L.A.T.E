@@ -213,8 +213,10 @@ def run_single(client: OllamaClient, task: dict, model: str) -> dict:
             eval_count = result_raw.get("eval_count", 0)
             total_ns = result_raw.get("total_duration", 0)
     except Exception as e:
+        logger.exception("Error: %s", e)
+
         return {
-            "model": model, "task": task["id"], "error": str(e),
+            "model": model, "task": task["id"], "error": "Internal server error",
             "passed": False, "duration_ms": (time.perf_counter() - t0) * 1000,
         }
 

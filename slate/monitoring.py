@@ -31,9 +31,7 @@ Usage:
 
 import json
 import logging
-import subprocess
 import threading
-import time
 from dataclasses import dataclass, field
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -48,7 +46,6 @@ if not log.handlers:
     log.addHandler(handler)
     log.setLevel(logging.INFO)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Prometheus Metric Types
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -58,7 +55,6 @@ class MetricType:
     GAUGE = "gauge"
     HISTOGRAM = "histogram"
     SUMMARY = "summary"
-
 
 @dataclass
 class Metric:
@@ -83,7 +79,6 @@ class Metric:
 
         lines.append(f"{self.name}{label_str} {self.value}")
         return "\n".join(lines)
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Metrics Registry
@@ -169,7 +164,6 @@ class MetricsRegistry:
             return name
         parts = sorted(f"{k}={v}" for k, v in labels.items())
         return f"{name}{{{'|'.join(parts)}}}"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Metrics Exporter
@@ -432,13 +426,11 @@ class MetricsExporter:
         """Render all metrics as JSON."""
         return json.dumps(self.registry.to_dict(), indent=2, default=str)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # HTTP Metrics Server
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _global_exporter: Optional[MetricsExporter] = None
-
 
 class MetricsHandler(BaseHTTPRequestHandler):
     """HTTP handler for Prometheus metrics endpoint."""
@@ -472,7 +464,6 @@ class MetricsHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:
         """Suppress request logging."""
 
-
 def start_metrics_server(port: int = 9090, host: str = "127.0.0.1") -> threading.Thread:
     """Start a background HTTP server for Prometheus metrics scraping.
 
@@ -491,7 +482,6 @@ def start_metrics_server(port: int = 9090, host: str = "127.0.0.1") -> threading
     thread.start()
     log.info(f"Metrics server started at http://{host}:{port}/metrics")
     return thread
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -524,7 +514,6 @@ def main():
         exporter = MetricsExporter()
         exporter.collect_all()
         print(exporter.render())
-
 
 if __name__ == "__main__":
     main()

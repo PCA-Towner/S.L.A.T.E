@@ -203,7 +203,7 @@ def generate_batch(router: SubagentRouter, batch_size: int = 60) -> dict:
 
                 success += 1
                 results["dispatched"] += 1
-            except Exception as e:
+            except Exception:
                 results["errors"] += 1
 
         results["by_type"][task_type] = success

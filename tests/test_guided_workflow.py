@@ -1,6 +1,5 @@
 # tests/test_guided_workflow.py
 
-import pytest
 from slate.guided_workflow import (
     JobTemplate,
     JobCategory,

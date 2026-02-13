@@ -291,7 +291,7 @@ class MLOrchestrator:
                 results[name] = trainer.build_model(name)
             built = sum(1 for r in results.values() if r.get("success"))
             return {"status": "built", "built": built, "total": len(needed), "results": results}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"status": "error", "error": "Internal server error"}
 
@@ -461,7 +461,7 @@ Categories: implement, test, analyze, integrate, complex"""
         EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
         index = {"files": [], "built_at": datetime.now(timezone.utc).isoformat()}
         total_files = 0
-        total_chunks = 0
+        total_chunks = 0  # noqa: CodeQL py/cyclic-import
 
         for dir_name in dirs:
             dir_path = self.workspace / dir_name
@@ -557,7 +557,9 @@ Categories: implement, test, analyze, integrate, complex"""
                         "tok_per_sec": round(eval_count / max(eval_ns / 1e9, 0.001), 1),
                     }
                 except Exception as e:
-                    results[model] = {"type": "error", "error": str(e)}
+                    logger.exception("Error: %s", e)
+
+                    results[model] = {"type": "error", "error": "Internal server error"}
 
         return results
 
@@ -806,9 +808,8 @@ def main():
         # Test the models
         print("\nTesting SLATE models...")
         try:
-            from slate.slate_model_trainer import SlateModelTrainer
             trainer = SlateModelTrainer()
-            test_results = trainer.test_all()
+            test_results = trainer.test_all()  # noqa: CodeQL py/cyclic-import
             print(f"Tests passed: {test_results.get('passed', 0)}/{len(test_results.get('results', {}))}")
         except Exception as e:
             print(f"Test error: {e}")

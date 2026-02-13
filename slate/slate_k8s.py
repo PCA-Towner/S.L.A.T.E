@@ -17,8 +17,6 @@ Commands:
 
 import argparse
 import json
-import subprocess
-import time
 from pathlib import Path
 
 WORKSPACE = Path(__file__).parent.parent
@@ -26,7 +24,6 @@ K8S_DIR = WORKSPACE / "k8s"
 K8S_LOCAL = K8S_DIR / "overlays" / "local"
 HELM_DIR = WORKSPACE / "helm" / "slate"
 NAMESPACE = "slate"
-
 
 def run(cmd: list[str], check: bool = True, capture: bool = False, timeout: int = 60) -> subprocess.CompletedProcess:
     """Run a command and return the result."""
@@ -47,7 +44,6 @@ def run(cmd: list[str], check: bool = True, capture: bool = False, timeout: int 
     except subprocess.TimeoutExpired:
         print(f"  [!] Command timed out: {' '.join(cmd)}")
         return subprocess.CompletedProcess(cmd, returncode=1, stdout="", stderr="timeout")
-
 
 def detect_provider() -> dict:
     """Detect which local K8s provider is available."""
@@ -115,7 +111,6 @@ def detect_provider() -> dict:
     providers["available"] = True
     return providers
 
-
 def build_images():
     """Build SLATE Docker images for local K8s."""
     print("\n  Building SLATE images for local K8s...")
@@ -150,7 +145,6 @@ def build_images():
         print("\n  [3/3] No Dockerfile.dev found, skipping dev image")
 
     print("\n  ✓ Image build complete")
-
 
 def deploy(method: str = "kustomize"):
     """Deploy SLATE to local K8s."""
@@ -212,7 +206,6 @@ def deploy(method: str = "kustomize"):
     print(f"  Ollama:    kubectl port-forward -n {NAMESPACE} svc/ollama-svc 11434:11434")
     print(f"  ChromaDB:  kubectl port-forward -n {NAMESPACE} svc/chromadb-svc 8000:8000")
 
-
 def teardown(method: str = "kustomize"):
     """Remove SLATE from K8s."""
     print("\n  Tearing down SLATE from K8s...")
@@ -228,7 +221,6 @@ def teardown(method: str = "kustomize"):
 
     print("  ✓ SLATE removed from K8s")
     print("  Note: PersistentVolumes are retained (Retain policy). Delete manually if needed.")
-
 
 def port_forward(service: str = "dashboard"):
     """Port-forward a SLATE service."""
@@ -250,7 +242,6 @@ def port_forward(service: str = "dashboard"):
     except KeyboardInterrupt:
         print("\n  Port-forward stopped")
 
-
 def show_logs(follow: bool = False, lines: int = 50):
     """Show logs from SLATE pods."""
     cmd = ["kubectl", "logs", "-n", NAMESPACE, "-l", "app.kubernetes.io/part-of=slate-system",
@@ -258,7 +249,6 @@ def show_logs(follow: bool = False, lines: int = 50):
     if follow:
         cmd.append("-f")
     run(cmd, check=False)
-
 
 def show_status():
     """Show SLATE K8s deployment status."""
@@ -315,7 +305,6 @@ def show_status():
     print("=" * 60)
     print()
 
-
 def main():
     parser = argparse.ArgumentParser(
         description="SLATE K8s Manager — Local Container Orchestration",
@@ -359,7 +348,6 @@ def main():
         show_logs(follow=args.follow, lines=args.lines)
     else:
         show_status()
-
 
 if __name__ == "__main__":
     main()

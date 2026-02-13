@@ -9,7 +9,6 @@ from slate.slate_multi_runner import (
     MultiRunnerCoordinator,
 )
 
-
 class TestRunnerInstance:
     """Tests for the RunnerInstance dataclass."""
 
@@ -37,7 +36,6 @@ class TestRunnerInstance:
         assert runner.started_at is None
         assert runner.tasks_completed == 0
 
-
 class TestMultiRunnerConfig:
     """Tests for the MultiRunnerConfig dataclass."""
 
@@ -59,7 +57,6 @@ class TestMultiRunnerConfig:
         )
         assert len(config.runners) == 2
         assert config.max_parallel_workflows == 4
-
 
 class TestMultiRunnerCoordinator:
     """Tests for the MultiRunnerCoordinator class."""

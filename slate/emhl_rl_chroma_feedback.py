@@ -428,11 +428,11 @@ class EMHLRLChromaFeedback:
                 "latest_timestamp": latest_ts,
             }
 
-        except Exception as e:
+        except Exception:
             return {
                 "domain": domain,
                 "warm_started": False,
-                "reason": str(e),
+                "reason": "Error occurred",
                 "initial_conf": 0.5,
             }
 
@@ -478,8 +478,8 @@ class EMHLRLChromaFeedback:
             {
                 "name": "emhl_rl_feedback_update",
                 "description": (
-                    "Process an RL feedback signal for an EMHL domain. "
-                    "Computes Robbins-Monro η-scheduled confidence update, "
+                    "Process an RL feedback signal for an EMHL domain. ",
+                    "Computes Robbins-Monro η-scheduled confidence update, ",
                     "stores in Chroma, propagates to domain docs."
                 ),
                 "inputSchema": {
@@ -499,7 +499,7 @@ class EMHLRLChromaFeedback:
             {
                 "name": "emhl_rl_feedback_status",
                 "description": (
-                    "Get combined status of RL engine and Chroma memory "
+                    "Get combined status of RL engine and Chroma memory ",
                     "for EMHL feedback tracking. Optionally for specific domain."
                 ),
                 "inputSchema": {
@@ -512,8 +512,8 @@ class EMHLRLChromaFeedback:
             {
                 "name": "emhl_rl_convergence",
                 "description": (
-                    "Check convergence state for an EMHL domain's RL learning. "
-                    "Returns whether confidence has stabilized, step count, "
+                    "Check convergence state for an EMHL domain's RL learning. ",
+                    "Returns whether confidence has stabilized, step count, ",
                     "and recommendation (continue/converged/diverging)."
                 ),
                 "inputSchema": {
@@ -527,7 +527,7 @@ class EMHLRLChromaFeedback:
             {
                 "name": "emhl_rl_warm_start",
                 "description": (
-                    "Warm-start RL engine for a domain from Chroma history. "
+                    "Warm-start RL engine for a domain from Chroma history. ",
                     "Restores confidence and step count from persistent records."
                 ),
                 "inputSchema": {

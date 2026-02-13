@@ -14,7 +14,6 @@ from slate.slate_runtime import (
     INTEGRATIONS,
 )
 
-
 class TestCheckIntegration:
     """Tests for the check_integration helper."""
 
@@ -42,7 +41,6 @@ class TestCheckIntegration:
         result = check_integration("python", lambda: False, lambda: "3.11.9")
         assert result["details"] is None
 
-
 class TestCheckPython:
     """Tests for Python version check."""
 
@@ -50,14 +48,12 @@ class TestCheckPython:
         # We're running 3.11+ so this should pass
         assert check_python() is True
 
-
 class TestCheckVenv:
     """Tests for venv check."""
 
     def test_venv_exists(self):
         # In workspace root, .venv exists
         assert check_venv() is True
-
 
 # Modified: 2026-02-11T03:25:00-05:00 | Author: Gemini (Antigravity)
 # Mock INTEGRATIONS for check_all tests — real checks import PyTorch which
@@ -67,7 +63,6 @@ _MOCK_INTEGRATIONS = [
     ("MockB", lambda: False, None),
     ("MockC", lambda: True, lambda: "v1"),
 ]
-
 
 class TestCheckAll:
     """Tests for check_all function."""
@@ -90,7 +85,6 @@ class TestCheckAll:
     def test_has_timestamp(self):
         results = check_all()
         assert "timestamp" in results
-
 
 class TestIntegrationsList:
     """Tests for the INTEGRATIONS constant."""

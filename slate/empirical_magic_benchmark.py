@@ -29,14 +29,11 @@ Cost: $0.00 (all local GPU inference via Ollama)
 """
 
 import json
-import os
 import sys
 import time
-import textwrap
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
 
 WORKSPACE = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(WORKSPACE))
@@ -47,7 +44,7 @@ if sys.platform == "win32":
     if hasattr(sys.stderr, 'reconfigure'):
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from slate.subagent_router import SubagentRouter, ReductionResult
+from slate.subagent_router import SubagentRouter
 
 # ── Paths ────────────────────────────────────────────────────
 RESULTS_DIR = WORKSPACE / "data"

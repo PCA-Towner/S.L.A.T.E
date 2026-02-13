@@ -12,14 +12,12 @@ from slate.slate_gpu_manager import (
     WORKSPACE_ROOT,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
     def test_ollama_base_localhost(self):
         assert "127.0.0.1" in OLLAMA_BASE
         assert "11434" in OLLAMA_BASE
-
 
 class TestGPUModelMap:
     """Tests for GPU_MODEL_MAP configuration — SLI spread mode."""
@@ -42,7 +40,6 @@ class TestGPUModelMap:
     def test_max_loaded_mb(self):
         assert GPU_MODEL_MAP[0]["max_loaded_mb"] == 14000
         assert GPU_MODEL_MAP[1]["max_loaded_mb"] == 14000
-
 
 class TestGPUManager:
     """Tests for GPUManager class."""

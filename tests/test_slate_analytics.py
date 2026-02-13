@@ -1,6 +1,5 @@
 # Modified: 2026-02-15T18:30:00-05:00 | Author: Gemini (Antigravity)
 
-import pytest
 from slate_coder import dev_SYSTEM
 
 def test_system_label():

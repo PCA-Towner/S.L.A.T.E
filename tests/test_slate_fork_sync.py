@@ -18,7 +18,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"slate_fork_sync not importable: {e}", allow_module_level=True)
 
-
 class TestForkInfo:
     """Test ForkInfo dataclass."""
 
@@ -43,7 +42,6 @@ class TestForkInfo:
         )
         assert info.submodule_path == "vendor/test"
 
-
 class TestForkRegistry:
     """Test the fork registry."""
 
@@ -59,7 +57,6 @@ class TestForkRegistry:
             assert fork.name
             assert fork.upstream
             assert fork.fork
-
 
 class TestCheckForkStatus:
     """Test check_fork_status function."""
@@ -80,7 +77,6 @@ class TestCheckForkStatus:
         fork = ForkInfo(name="test", upstream="o/test", fork="s/test", purpose="Testing")
         result = check_fork_status(fork)
         assert isinstance(result, dict)
-
 
 class TestGetAllForkStatus:
     """Test get_all_fork_status function."""

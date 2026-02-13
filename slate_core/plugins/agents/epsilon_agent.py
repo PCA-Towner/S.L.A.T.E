@@ -164,7 +164,7 @@ class EpsilonAgent(AgentBase):
         """Generate architecture specification."""
         prompt = (
             f"Generate an architecture specification for: {task.get('title', '')}\n"
-            f"Context: {task.get('description', '')}\n"
+            f"Context: {task.get('description', '')}\n",
             "Include: components, data flow, dependencies, deployment topology."
         )
         return self._generate_with_model(task, prompt, "architecture")
@@ -173,7 +173,7 @@ class EpsilonAgent(AgentBase):
         """Generate API specification."""
         prompt = (
             f"Generate an API specification for: {task.get('title', '')}\n"
-            f"Context: {task.get('description', '')}\n"
+            f"Context: {task.get('description', '')}\n",
             "Include: endpoints, request/response schemas, authentication, error codes."
         )
         return self._generate_with_model(task, prompt, "api")
@@ -182,7 +182,7 @@ class EpsilonAgent(AgentBase):
         """Generate security specification."""
         prompt = (
             f"Generate a security specification for: {task.get('title', '')}\n"
-            f"Context: {task.get('description', '')}\n"
+            f"Context: {task.get('description', '')}\n",
             "Include: threat model, attack vectors, mitigations, compliance checklist."
         )
         return self._generate_with_model(task, prompt, "security")
@@ -191,7 +191,7 @@ class EpsilonAgent(AgentBase):
         """Generate a generic specification document."""
         prompt = (
             f"Generate a specification document for: {task.get('title', '')}\n"
-            f"Details: {task.get('description', '')}\n"
+            f"Details: {task.get('description', '')}\n",
             "Include: overview, requirements, design, implementation plan, acceptance criteria."
         )
         return self._generate_with_model(task, prompt, "spec")
@@ -224,7 +224,7 @@ class EpsilonAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "artifacts": [str(spec_path)],
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

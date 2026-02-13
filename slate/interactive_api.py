@@ -39,41 +39,33 @@ from slate.claude_feedback_layer import (
 
 logger = logging.getLogger("slate.interactive_api")
 
-
 # ── Pydantic Models ─────────────────────────────────────────────────────────
-
 
 # Learning Models
 class StartSessionRequest(BaseModel):
     path_id: str = Field(..., description="Learning path ID to start")
 
-
 class CompleteStepRequest(BaseModel):
     step_id: str = Field(..., description="Step ID to complete")
     result: dict = Field(default_factory=dict, description="Step completion result")
-
 
 class AIExplainRequest(BaseModel):
     topic: str = Field(..., description="Topic to explain")
     context: dict = Field(default_factory=dict, description="Additional context")
 
-
 # Dev Cycle Models
 class TransitionRequest(BaseModel):
     to_stage: str = Field(..., description="Target stage (PLAN, CODE, TEST, DEPLOY, FEEDBACK)")
-
 
 class AddActivityRequest(BaseModel):
     stage: str = Field(..., description="Stage for the activity")
     title: str = Field(..., description="Activity title")
     description: str = Field(default="", description="Activity description")
 
-
 class UpdateActivityRequest(BaseModel):
     status: str = Field(..., description="New status (pending, in_progress, completed, failed)")
     progress_percent: Optional[int] = Field(None, description="Progress percentage 0-100")
     metrics: Optional[dict] = Field(None, description="Additional metrics")
-
 
 # Feedback Models
 class ToolEventRequest(BaseModel):
@@ -85,16 +77,13 @@ class ToolEventRequest(BaseModel):
     duration_ms: int = Field(0, description="Execution duration in milliseconds")
     session_id: Optional[str] = Field(None, description="Session ID")
 
-
 class RecoveryRequest(BaseModel):
     error: str = Field(..., description="Error message to recover from")
     context: Optional[dict] = Field(None, description="Additional context")
 
-
 # ── Learning Router ─────────────────────────────────────────────────────────
 
 learning_router = APIRouter(prefix="/api/interactive", tags=["Learning"])
-
 
 @learning_router.get("/paths")
 async def list_learning_paths():
@@ -119,14 +108,12 @@ async def list_learning_paths():
 
     return {"paths": result}
 
-
 @learning_router.post("/start")
 async def start_learning_session(request: StartSessionRequest):
     """Start a new learning session."""
     tutor = get_tutor()
     result = await tutor.start_learning_session(request.path_id)
     return result
-
 
 @learning_router.get("/progress")
 async def get_learning_progress():
@@ -142,7 +129,6 @@ async def get_learning_progress():
         "last_activity": progress.last_activity,
     }
 
-
 @learning_router.get("/current-step")
 async def get_current_step():
     """Get the current learning step."""
@@ -152,14 +138,12 @@ async def get_current_step():
         return {"step": None, "message": "No active learning session or path completed"}
     return {"step": step.to_dict()}
 
-
 @learning_router.post("/complete-step")
 async def complete_step(request: CompleteStepRequest):
     """Complete a learning step."""
     tutor = get_tutor()
     result = await tutor.complete_step(request.step_id, request.result)
     return result
-
 
 @learning_router.get("/achievements")
 async def get_achievements():
@@ -178,14 +162,12 @@ async def get_achievements():
         ]
     }
 
-
 @learning_router.post("/ai-explain")
 async def get_ai_explanation(request: AIExplainRequest):
     """Get an AI-powered explanation for a topic."""
     tutor = get_tutor()
     explanation = await tutor.get_ai_explanation(request.topic, request.context)
     return {"topic": request.topic, "explanation": explanation}
-
 
 @learning_router.get("/hints/{step_id}")
 async def get_step_hints(step_id: str, reveal_count: int = Query(1, ge=1, le=5)):
@@ -194,11 +176,9 @@ async def get_step_hints(step_id: str, reveal_count: int = Query(1, ge=1, le=5))
     hints = tutor.get_hints(step_id, reveal_count)
     return {"step_id": step_id, "hints": hints, "revealed": reveal_count}
 
-
 # ── Dev Cycle Router ────────────────────────────────────────────────────────
 
 devcycle_router = APIRouter(prefix="/api/devcycle", tags=["Development Cycle"])
-
 
 @devcycle_router.get("/state")
 async def get_cycle_state():
@@ -206,7 +186,6 @@ async def get_cycle_state():
     engine = get_dev_cycle_engine()
     state = await engine.get_current_state()
     return state.to_dict()
-
 
 @devcycle_router.post("/transition")
 async def transition_stage(request: TransitionRequest):
@@ -225,7 +204,6 @@ async def transition_stage(request: TransitionRequest):
     result = await engine.transition_stage(to_stage)
     return result
 
-
 @devcycle_router.get("/activities/{stage}")
 async def get_stage_activities(stage: str):
     """Get activities for a specific stage."""
@@ -240,7 +218,6 @@ async def get_stage_activities(stage: str):
     engine = get_dev_cycle_engine()
     activities = await engine.get_stage_activities(stage_enum)
     return {"stage": stage, "activities": [a.to_dict() for a in activities]}
-
 
 @devcycle_router.post("/activity")
 async def add_activity(request: AddActivityRequest):
@@ -264,7 +241,6 @@ async def add_activity(request: AddActivityRequest):
     await engine.add_activity(activity)
     return {"success": True, "activity": activity.to_dict()}
 
-
 @devcycle_router.put("/activity/{activity_id}")
 async def update_activity(activity_id: str, request: UpdateActivityRequest):
     """Update an existing activity."""
@@ -285,7 +261,6 @@ async def update_activity(activity_id: str, request: UpdateActivityRequest):
     )
     return result
 
-
 @devcycle_router.delete("/activity/{activity_id}")
 async def complete_activity(activity_id: str):
     """Mark an activity as completed."""
@@ -293,20 +268,17 @@ async def complete_activity(activity_id: str):
     result = await engine.complete_activity(activity_id)
     return result
 
-
 @devcycle_router.get("/visualization")
 async def get_visualization_data():
     """Get data for the animated dev cycle ring visualization."""
     engine = get_dev_cycle_engine()
     return engine.generate_visualization_data()
 
-
 @devcycle_router.get("/metrics")
 async def get_cycle_metrics():
     """Get development cycle metrics."""
     engine = get_dev_cycle_engine()
     return engine.get_metrics()
-
 
 @devcycle_router.post("/advance")
 async def advance_stage():
@@ -315,16 +287,13 @@ async def advance_stage():
     result = await engine.advance_stage()
     return result
 
-
 # ── Feedback Router ─────────────────────────────────────────────────────────
 
 feedback_router = APIRouter(prefix="/api/feedback", tags=["Feedback"])
 
-
 @feedback_router.post("/tool-event")
 async def record_tool_event(request: ToolEventRequest):
     """Record a tool execution event."""
-    import uuid
 
     layer = get_feedback_layer()
     event = ToolEvent(
@@ -339,7 +308,6 @@ async def record_tool_event(request: ToolEventRequest):
     )
     await layer.record_tool_event(event)
     return {"success": True, "event_id": event.id}
-
 
 @feedback_router.get("/history")
 async def get_tool_history(
@@ -358,14 +326,12 @@ async def get_tool_history(
     )
     return {"events": [e.to_dict() for e in events], "count": len(events)}
 
-
 @feedback_router.get("/patterns")
 async def get_patterns():
     """Get detected usage patterns."""
     layer = get_feedback_layer()
     patterns = await layer.analyze_patterns()
     return {"patterns": [p.to_dict() for p in patterns]}
-
 
 @feedback_router.get("/insights")
 async def get_insights():
@@ -374,7 +340,6 @@ async def get_insights():
     insights = await layer.generate_insights()
     return {"insights": insights}
 
-
 @feedback_router.post("/recovery")
 async def suggest_recovery(request: RecoveryRequest):
     """Get AI-powered error recovery suggestion."""
@@ -382,13 +347,11 @@ async def suggest_recovery(request: RecoveryRequest):
     suggestion = await layer.suggest_recovery(request.error, request.context)
     return {"error": request.error, "suggestion": suggestion}
 
-
 @feedback_router.get("/metrics")
 async def get_feedback_metrics():
     """Get feedback layer metrics."""
     layer = get_feedback_layer()
     return layer.get_metrics()
-
 
 @feedback_router.post("/session/start")
 async def start_feedback_session(session_id: str):
@@ -396,7 +359,6 @@ async def start_feedback_session(session_id: str):
     layer = get_feedback_layer()
     stats = await layer.start_session(session_id)
     return stats.to_dict()
-
 
 @feedback_router.post("/session/end")
 async def end_feedback_session(session_id: str):
@@ -407,7 +369,6 @@ async def end_feedback_session(session_id: str):
         raise HTTPException(status_code=404, detail="Session not found")
     return stats.to_dict()
 
-
 @feedback_router.get("/session/{session_id}")
 async def get_session_stats(session_id: str):
     """Get statistics for a session."""
@@ -417,11 +378,9 @@ async def get_session_stats(session_id: str):
         raise HTTPException(status_code=404, detail="Session not found")
     return stats.to_dict()
 
-
 # ── Combined Status ─────────────────────────────────────────────────────────
 
 status_router = APIRouter(prefix="/api/interactive-status", tags=["Status"])
-
 
 @status_router.get("")
 async def get_interactive_status():
@@ -473,59 +432,48 @@ async def get_interactive_status():
         "github": github_status,
     }
 
-
 # ── GitHub Achievements Router ──────────────────────────────────────────────
 
 github_router = APIRouter(prefix="/api/github", tags=["GitHub Achievements"])
-
 
 @github_router.get("/achievements")
 async def get_github_achievements():
     """Get all GitHub achievements with progress."""
     try:
-        from slate.github_achievements import get_github_tracker
         tracker = get_github_tracker()
         return {"achievements": tracker.get_all_achievements()}
     except ImportError:
         return {"achievements": [], "error": "GitHub achievements module not available"}
 
-
 @github_router.get("/achievements/status")
 async def get_github_achievement_status():
     """Get GitHub achievement status summary."""
     try:
-        from slate.github_achievements import get_github_tracker
         tracker = get_github_tracker()
         return tracker.get_status()
     except ImportError:
         return {"error": "GitHub achievements module not available"}
 
-
 @github_router.post("/achievements/refresh")
 async def refresh_github_achievements():
     """Refresh achievement progress from GitHub."""
     try:
-        from slate.github_achievements import get_github_tracker
         tracker = get_github_tracker()
         result = await tracker.refresh_from_github()
         return result
     except ImportError:
         return {"success": False, "error": "GitHub achievements module not available"}
 
-
 @github_router.get("/achievements/recommendations")
 async def get_github_recommendations():
     """Get personalized achievement recommendations."""
     try:
-        from slate.github_achievements import get_github_tracker
         tracker = get_github_tracker()
         return {"recommendations": tracker.get_recommendations()}
     except ImportError:
         return {"recommendations": [], "error": "GitHub achievements module not available"}
 
-
 # ── Main Router ─────────────────────────────────────────────────────────────
-
 
 def create_interactive_router() -> APIRouter:
     """Create the combined interactive router."""
@@ -537,9 +485,7 @@ def create_interactive_router() -> APIRouter:
     router.include_router(github_router)
     return router
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 def main():
     """CLI to test endpoints with uvicorn."""
@@ -587,7 +533,6 @@ def main():
     print(f"  Docs: http://{args.host}:{args.port}/docs\n")
 
     uvicorn.run(app, host=args.host, port=args.port)
-
 
 if __name__ == "__main__":
     main()

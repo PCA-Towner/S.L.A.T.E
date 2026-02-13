@@ -14,7 +14,6 @@ from slate.slate_real_multi_runner import (
     WORKSPACE_ROOT,
 )
 
-
 class TestRealRunnerDataclass:
     """Tests for the RealRunner dataclass."""
 
@@ -51,7 +50,6 @@ class TestRealRunnerDataclass:
     def test_field_count(self):
         assert len(fields(RealRunner)) == 8
 
-
 class TestRealMultiRunnerManager:
     """Tests for RealMultiRunnerManager initialization and constants."""
 
@@ -76,7 +74,6 @@ class TestRealMultiRunnerManager:
     def test_init_token_none(self):
         mgr = RealMultiRunnerManager()
         assert mgr._token is None
-
 
 class TestDiscoverLocalRunners:
     """Tests for discover_local_runners."""

@@ -1,6 +1,5 @@
 # tests/test_slate_quality_gate.py
 
-import pytest
 from unittest.mock import patch, MagicMock
 from slate.slate_quality_gate import get_github_token, github_api_get
 

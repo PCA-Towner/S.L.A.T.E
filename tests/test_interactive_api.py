@@ -33,7 +33,6 @@ class TestInteractiveAPI:
 
     def test_create_interactive_router(self):
         """Verify create_interactive_router returns a router."""
-        from fastapi import APIRouter
         router = create_interactive_router()
         assert isinstance(router, APIRouter)
 

@@ -14,7 +14,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"copilot_agent_bridge not importable: {e}", allow_module_level=True)
 
-
 class TestCopilotAgentBridge:
     """Test CopilotAgentBridge class."""
 
@@ -27,7 +26,7 @@ class TestCopilotAgentBridge:
         results_file = tmp_path / "results.json"
         with patch("slate.copilot_agent_bridge.BRIDGE_QUEUE_FILE", queue_file), \
              patch("slate.copilot_agent_bridge.BRIDGE_RESULTS_FILE", results_file):
-            bridge = CopilotAgentBridge()
+            CopilotAgentBridge()
             assert queue_file.exists()
             assert results_file.exists()
 

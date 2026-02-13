@@ -415,7 +415,9 @@ def run_stress_benchmark(json_output: bool = False) -> dict:
                     tok_info = f" ({tok_s} tok/s)" if tok_s else ""
                     print(f"  [DONE] {task_name}{tok_info}")
             except Exception as e:
-                results[name] = {"error": str(e)}
+                logger.exception("Error: %s", e)
+
+                results[name] = {"error": "Internal server error"}
                 if not json_output:
                     print(f"  [FAIL] {name}: {e}")
 

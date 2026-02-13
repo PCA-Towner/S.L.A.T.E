@@ -35,7 +35,6 @@ from slate.schematic_sdk import (
     DashedConnector,
     ComponentStatus,
     Base64Exporter,
-    DarkTheme,
 )
 
 class DashboardSchematicGenerator:
@@ -419,7 +418,6 @@ def all_schematics_base64(compact: bool = True) -> Dict[str, str]:
 
 # CLI interface
 if __name__ == "__main__":
-    import json
 
     print("SLATE Dashboard Schematic Generator")
     print("=" * 40)

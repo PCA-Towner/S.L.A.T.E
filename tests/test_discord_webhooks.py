@@ -269,12 +269,10 @@ class TestLiveDashboard:
         assert len(bar) == 10
 
     def test_progress_bar_full(self):
-        from slate.discord_live_dashboard import _progress_bar
         bar = _progress_bar(100)
         assert bar == "█" * 10
 
     def test_progress_bar_empty(self):
-        from slate.discord_live_dashboard import _progress_bar
         bar = _progress_bar(0)
         assert bar == "░" * 10
 
@@ -284,7 +282,6 @@ class TestLiveDashboard:
         assert "m" in result
 
     def test_format_uptime_hours(self):
-        from slate.discord_live_dashboard import _format_uptime
         result = _format_uptime(time.time() - 7200)  # 2 hours ago
         assert "h" in result
 
@@ -318,7 +315,6 @@ class TestLiveDashboard:
         assert not dashboard.has_message
 
     def test_live_dashboard_status(self):
-        from slate.discord_live_dashboard import LiveDashboard
         engine = DiscordWebhookEngine()
         dashboard = LiveDashboard(engine=engine)
         status = dashboard.get_status()

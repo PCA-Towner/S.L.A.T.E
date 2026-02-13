@@ -1,6 +1,5 @@
 # test_humaneval_solver.py
 
-import pytest
 from slate.humaneval_solver import has_close_elements, separate_paren_groups, truncate_number, parse_nested_parens, string_xor, all_prefixes, string_sequence, count_distinct_characters
 
 def test_has_close_elements():

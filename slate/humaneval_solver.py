@@ -593,7 +593,6 @@ SOLUTIONS = {
 
 # HumanEval/69: search
 "HumanEval/69": """\
-    from collections import Counter
     c = Counter(lst)
     result = -1
     for num, freq in c.items():
@@ -965,7 +964,6 @@ SOLUTIONS = {
 
 # HumanEval/106: f
 "HumanEval/106": """\
-    import math
     result = []
     for i in range(1, n + 1):
         if i % 2 == 0:
@@ -1028,7 +1026,6 @@ SOLUTIONS = {
     if not test:
         return {}
     words = test.split()
-    from collections import Counter
     c = Counter(words)
     max_freq = max(c.values())
     return {k: v for k, v in c.items() if v == max_freq}
@@ -1064,7 +1061,6 @@ SOLUTIONS = {
 
 # HumanEval/115: max_fill
 "HumanEval/115": """\
-    import math
     total = 0
     for row in grid:
         water = sum(row)
@@ -1190,7 +1186,6 @@ SOLUTIONS = {
     for i in range(len(lst) - 1):
         if lst[i] > lst[i + 1]:
             return False
-    from collections import Counter
     c = Counter(lst)
     for count in c.values():
         if count > 2:
@@ -1303,7 +1298,6 @@ SOLUTIONS = {
 
 # HumanEval/133: sum_squares (round up then square)
 "HumanEval/133": """\
-    import math
     return sum(math.ceil(x) ** 2 for x in lst)
 """,
 
@@ -1353,7 +1347,6 @@ SOLUTIONS = {
 
 # HumanEval/139: special_factorial
 "HumanEval/139": """\
-    import math
     result = 1
     for i in range(1, n + 1):
         result *= math.factorial(i)

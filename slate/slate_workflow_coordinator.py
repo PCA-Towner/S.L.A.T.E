@@ -131,7 +131,6 @@ OPTIMAL_SEQUENCE = [
     ["service-management.yml"],
 ]
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # DATA CLASSES
 # ═══════════════════════════════════════════════════════════════════════
@@ -147,7 +146,6 @@ class WorkflowRun:
     completed_at: Optional[str] = None
     duration_minutes: float = 0
 
-
 @dataclass
 class ExecutionPlan:
     """An execution plan for workflows."""
@@ -156,7 +154,6 @@ class ExecutionPlan:
     gpu_utilization: float
     model_switches: int
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # WORKFLOW COORDINATOR
@@ -487,7 +484,6 @@ class WorkflowCoordinator:
         print()
         print("=" * 70)
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # CLI
 # ═══════════════════════════════════════════════════════════════════════
@@ -531,7 +527,6 @@ def main():
 
     else:
         coordinator.print_status()
-
 
 if __name__ == "__main__":
     main()

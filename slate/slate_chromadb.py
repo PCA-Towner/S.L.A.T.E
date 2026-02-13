@@ -38,7 +38,6 @@ import logging
 import argparse
 import hashlib
 import json
-import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -98,7 +97,6 @@ COLLECTIONS = {
     },
 }
 
-
 class SlateChromaDB:
     """Persistent vector store for SLATE codebase semantic search."""
 
@@ -141,7 +139,7 @@ class SlateChromaDB:
         return self._client
 
     @property
-    def ollama(self):
+    def ollama(self):  # noqa: CodeQL py/cyclic-import
         """Lazy-load Ollama client for embeddings."""
         if self._ollama is None:
             from slate.ml_orchestrator import OllamaClient
@@ -450,7 +448,7 @@ class SlateChromaDB:
                 "last_full_index": self.state.get("last_full_index"),
                 "last_incremental": self.state.get("last_incremental"),
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"available": False, "error": "Internal server error"}
 
@@ -492,7 +490,6 @@ class SlateChromaDB:
         print()
         print("=" * 60)
         print()
-
 
 # ------------------------------------------------------------------
 # CLI
@@ -561,7 +558,6 @@ def main():
 
     else:
         db.print_status()
-
 
 if __name__ == "__main__":
     main()

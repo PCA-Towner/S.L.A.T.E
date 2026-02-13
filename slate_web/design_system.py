@@ -15,12 +15,11 @@ that can be injected into the dashboard HTML at build time.
 """
 
 import colorsys
-import json
 import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Tuple, List
+from typing import Dict, Tuple
 
 WORKSPACE_ROOT = Path(__file__).parent.parent
 
@@ -133,9 +132,9 @@ class SlateDesignTokens:
     @classmethod
     def generate_tokens(cls, theme: str = "dark") -> Dict[str, str]:
         """Generate CSS custom property values for the given theme."""
-        primary_palette = M3TonalPalette.generate(cls.BRAND["primary"])
-        accent_palette = M3TonalPalette.generate(cls.BRAND["accent"])
-        neutral_palette = M3TonalPalette.generate(cls.BRAND["neutral"])
+        M3TonalPalette.generate(cls.BRAND["primary"])
+        M3TonalPalette.generate(cls.BRAND["accent"])
+        M3TonalPalette.generate(cls.BRAND["neutral"])
 
         if theme == "dark":
             return {
@@ -445,7 +444,6 @@ class GeometricPatternGenerator:
     @staticmethod
     def crystalline_field(width: int = 1200, height: int = 800, facets: int = 25, seed: int = 7) -> str:
         """Generate crystalline/faceted background — Anthropic-style geometric art."""
-        import random
         rng = random.Random(seed)
         triangles = []
         points = [(rng.randint(0, width), rng.randint(0, height)) for _ in range(facets)]
@@ -529,8 +527,7 @@ class WatchmakerPatternGenerator:
     @staticmethod
     def gear_mechanism_bg(width: int = 1920, height: int = 1080, gear_count: int = 5, seed: int = 42) -> str:
         """Generate a background pattern of interlocking gears."""
-        import random
-        rng = random.Random(seed)
+        random.Random(seed)
         gears = []
 
         positions = [

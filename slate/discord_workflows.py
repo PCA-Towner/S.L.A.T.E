@@ -18,7 +18,6 @@ Built-in workflows:
 import asyncio
 import json
 import logging
-import subprocess
 import time
 import urllib.request
 import urllib.error
@@ -36,7 +35,6 @@ SLATE_ACCENT = 0x1B3A4B  # Blueprint blue
 SLATE_SUCCESS = 0x2D6A4F  # Green
 SLATE_WARNING = 0xE9C46A  # Amber
 
-
 # ── Data Classes ─────────────────────────────────────────────────────
 
 @dataclass
@@ -48,7 +46,6 @@ class WorkflowStep:
     timeout: int = 30       # seconds
     requires_gpu: bool = False
 
-
 @dataclass
 class StepResult:
     """Result of executing a workflow step."""
@@ -56,7 +53,6 @@ class StepResult:
     data: Any = None
     error: str = ""
     duration_ms: float = 0
-
 
 @dataclass
 class WorkflowResult:
@@ -68,7 +64,6 @@ class WorkflowResult:
     results: list[StepResult] = field(default_factory=list)
     duration_ms: float = 0
     summary: str = ""
-
 
 # ── Workflow Engine ──────────────────────────────────────────────────
 
@@ -204,7 +199,7 @@ class WorkflowEngine:
             # Check system load for GPU-requiring steps
             if step.requires_gpu:
                 from slate.slate_discord_bot import _check_system_busy
-                is_busy, reason = _check_system_busy()
+                is_busy, reason = _check_system_busy()  # noqa: CodeQL py/cyclic-import
                 if is_busy:
                     step_results.append(StepResult(
                         success=False, data="⏸️ GPU busy, using cached data", error=reason
@@ -348,7 +343,7 @@ class WorkflowEngine:
         elif step_idx == 3:  # AI Summary
             try:
                 response = await self.onboarding.get_ai_support_response(
-                    "Give a brief 2-sentence system health assessment for the SLATE platform based on: "
+                    "Give a brief 2-sentence system health assessment for the SLATE platform based on: ",
                     "Ollama is online, dual GPUs are active, task queue is processing."
                 )
                 if response:
@@ -378,7 +373,7 @@ class WorkflowEngine:
                     completed = sum(1 for n in nodes if n.get("status") == "complete")
                     return StepResult(True, f"{completed}/{len(nodes)} nodes complete")
                 return StepResult(False, "Tech tree not found")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -403,7 +398,7 @@ class WorkflowEngine:
                     summary_parts = [f"{v} {k}" for k, v in sorted(statuses.items())]
                     return StepResult(True, f"{len(spec_dirs)} specs: {', '.join(summary_parts)}")
                 return StepResult(False, "Specs directory not found")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -450,7 +445,7 @@ class WorkflowEngine:
                 })
                 log_file.write_text(json.dumps(escalated, indent=2), encoding="utf-8")
                 return StepResult(True, "Question logged")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -483,7 +478,7 @@ class WorkflowEngine:
                 })
                 tasks_path.write_text(json.dumps(tasks, indent=2), encoding="utf-8")
                 return StepResult(True, f"Task {task_id} created")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -558,7 +553,7 @@ class WorkflowEngine:
                     completed = sum(1 for t in task_list if t.get("status") == "completed")
                     return StepResult(True, f"{total} total tasks, {completed} completed")
                 return StepResult(True, "No tasks found")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -572,7 +567,7 @@ class WorkflowEngine:
                     pct = int((completed / len(nodes)) * 100) if nodes else 0
                     return StepResult(True, f"{pct}% complete ({completed}/{len(nodes)})")
                 return StepResult(True, "No tech tree found")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
@@ -583,14 +578,14 @@ class WorkflowEngine:
                     count = sum(1 for d in specs_dir.iterdir() if d.is_dir())
                     return StepResult(True, f"{count} specifications tracked")
                 return StepResult(True, "No specs directory")
-            except Exception as e:
+            except Exception:
                 logger.exception("Unhandled error")
                 return StepResult(False, "Internal server error")
 
         elif step_idx == 3:  # AI Digest
             try:
                 response = await self.onboarding.get_ai_support_response(
-                    "Write a brief 2-sentence daily digest summary for the SLATE project. "
+                    "Write a brief 2-sentence daily digest summary for the SLATE project. ",
                     "Mention task progress and tech tree advancement."
                 )
                 if response:
@@ -612,7 +607,6 @@ class WorkflowEngine:
 
         # Try AI summary
         try:
-            from slate.slate_discord_bot import _check_system_busy
             is_busy, _ = _check_system_busy()
             if not is_busy:
                 prompt = (

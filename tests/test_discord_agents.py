@@ -7,7 +7,6 @@ and model selection WITHOUT requiring a live Discord connection or Ollama.
 """
 # Modified: 2026-02-10T05:30:00Z | Author: COPILOT | Change: Create test suite for discord_agents.py and discord_ai_router.py
 
-import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,7 +20,6 @@ from slate.discord_ai_router import (
     AIResponse,
     MODEL_ROUTES,
 )
-
 
 # ── Agent Registry ────────────────────────────────────────────────────
 
@@ -52,7 +50,6 @@ class TestAgentRegistry:
     def test_claudecode_exists(self):
         assert "CLAUDECODE" in AGENT_REGISTRY
         assert "inference" in AGENT_REGISTRY["CLAUDECODE"]["patterns"]
-
 
 # ── Agent Bridge ──────────────────────────────────────────────────────
 
@@ -110,7 +107,6 @@ class TestAgentBridge:
         assert "active_agents" in status
         assert status["total_agents"] >= 6
 
-
 # ── FORGE.md Parsing ──────────────────────────────────────────────────
 
 class TestForgeParsing:
@@ -119,8 +115,8 @@ class TestForgeParsing:
     def test_forge_entries_returns_list(self, tmp_path):
         forge_file = tmp_path / "FORGE.md"
         forge_file.write_text(
-            "# FORGE\n\n"
-            "### [COPILOT] 2026-02-10T05:00:00Z | TASK: Test entry\n"
+            "# FORGE\n\n",
+            "### [COPILOT] 2026-02-10T05:00:00Z | TASK: Test entry\n",
             "### [ANTIGRAVITY] 2026-02-10T04:00:00Z | REFACTOR: Something\n",
             encoding="utf-8",
         )
@@ -132,8 +128,8 @@ class TestForgeParsing:
     def test_forge_entries_limit(self, tmp_path):
         forge_file = tmp_path / "FORGE.md"
         forge_file.write_text(
-            "### [COPILOT] 2026-02-10T05:00:00Z | TASK: Copilot work\n"
-            "### [ANTIGRAVITY] 2026-02-10T04:00:00Z | REFACTOR: Gemini work\n"
+            "### [COPILOT] 2026-02-10T05:00:00Z | TASK: Copilot work\n",
+            "### [ANTIGRAVITY] 2026-02-10T04:00:00Z | REFACTOR: Gemini work\n",
             "### [COPILOT] 2026-02-10T03:00:00Z | TASK: More copilot work\n",
             encoding="utf-8",
         )
@@ -163,7 +159,6 @@ class TestForgeParsing:
         with patch.object(bridge, "_forge_path", tmp_path / "nonexistent.md"):
             entries = bridge.get_forge_entries(limit=5)
             assert entries == []
-
 
 # ── AI Router ─────────────────────────────────────────────────────────
 
@@ -218,7 +213,6 @@ class TestAIRouter:
     def test_planning_route_uses_slate_planner(self):
         assert MODEL_ROUTES["planning"]["model"] == "slate-planner"
 
-
 # ── AI Response ───────────────────────────────────────────────────────
 
 class TestAIResponse:
@@ -260,7 +254,6 @@ class TestAIResponse:
             )
             assert resp.emoji == config["emoji"]
 
-
 # ── Router Stats ──────────────────────────────────────────────────────
 
 class TestRouterStats:
@@ -281,7 +274,6 @@ class TestRouterStats:
             assert "route" in model
             assert "model" in model
             assert "emoji" in model
-
 
 # ── Singleton ─────────────────────────────────────────────────────────
 

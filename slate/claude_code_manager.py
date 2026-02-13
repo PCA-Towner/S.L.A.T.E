@@ -15,7 +15,6 @@ Based on Claude Agent SDK documentation:
 https://platform.claude.com/docs/en/agent-sdk/overview
 """
 
-import json
 import logging
 import os
 import sys
@@ -36,7 +35,6 @@ from slate.instruction_loader import get_instruction_loader
 
 logger = logging.getLogger("slate.claude_code_manager")
 
-
 # ── Configuration Paths ──────────────────────────────────────────────────
 
 def get_user_claude_dir() -> Path:
@@ -45,11 +43,9 @@ def get_user_claude_dir() -> Path:
         return Path(os.environ.get("USERPROFILE", "")) / ".claude"
     return Path.home() / ".claude"
 
-
 def get_project_claude_dir(workspace: Path) -> Path:
     """Get project-level Claude Code config directory."""
     return workspace / ".claude"
-
 
 # ── Hook Types ───────────────────────────────────────────────────────────
 
@@ -62,7 +58,6 @@ class HookResult:
     system_message: Optional[str] = None
     continue_execution: bool = True
 
-
 @dataclass
 class HookContext:
     """Context passed to hook callbacks."""
@@ -72,9 +67,7 @@ class HookContext:
     session_id: Optional[str] = None
     workspace: Optional[Path] = None
 
-
 HookCallback = Callable[[HookContext], HookResult]
-
 
 # ── Hook Registry ────────────────────────────────────────────────────────
 
@@ -195,7 +188,6 @@ class HookRegistry:
             f"tool_use_id={context.tool_use_id}"
         )
         return HookResult(permission_decision="allow")
-
 
 # ── Claude Code Manager ──────────────────────────────────────────────────
 
@@ -645,11 +637,9 @@ class ClaudeCodeManager:
             ),
         }
 
-
 # ── Factory Functions ────────────────────────────────────────────────────
 
 _manager_instance: Optional[ClaudeCodeManager] = None
-
 
 def get_manager(workspace: Optional[Path] = None) -> ClaudeCodeManager:
     """Get or create the singleton manager instance."""
@@ -658,12 +648,10 @@ def get_manager(workspace: Optional[Path] = None) -> ClaudeCodeManager:
         _manager_instance = ClaudeCodeManager(workspace)
     return _manager_instance
 
-
 def reset_manager() -> None:
     """Reset the manager instance."""
     global _manager_instance
     _manager_instance = None
-
 
 # ── CLI ──────────────────────────────────────────────────────────────────
 
@@ -820,7 +808,6 @@ def main():
         print(f"\n  Active Sessions: {status['active_sessions']}")
         print(f"  Hooks Registered: {status['hooks_registered']}")
         print("=" * 60)
-
 
 if __name__ == "__main__":
     main()

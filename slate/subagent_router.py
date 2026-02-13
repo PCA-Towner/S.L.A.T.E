@@ -165,7 +165,7 @@ class SubagentRouter:
         try:
             resp = urllib.request.urlopen(req, timeout=120)
             raw = json.loads(resp.read().decode("utf-8"))
-        except Exception as e:
+        except Exception:
             # Modified: 2026-02-14T02:15:00Z | Author: COPILOT | Change: Sanitize stack trace in error response
             result = DispatchResult(
                 model=model, task_type=task_type, prompt=prompt[:500],
@@ -276,18 +276,18 @@ class SubagentRouter:
 
         # 3. Dispatch to slate-fast only if no local match
         prompt = (
-            "Classify the task below into exactly ONE category.\n"
-            "Categories: code, test, plan, docs, fix, deploy\n\n"
-            "Examples:\n"
-            "Task: Write a health check endpoint -> code\n"
-            "Task: Add unit tests for the router -> test\n"
-            "Task: Design the authentication flow -> plan\n"
-            "Task: Update the API reference docs -> docs\n"
-            "Task: Fix the 403 error in the rate limiter -> fix\n"
-            "Task: Deploy the dashboard to production -> deploy\n"
-            "Task: Add retry logic when errors occur -> fix\n"
+            "Classify the task below into exactly ONE category.\n",
+            "Categories: code, test, plan, docs, fix, deploy\n\n",
+            "Examples:\n",
+            "Task: Write a health check endpoint -> code\n",
+            "Task: Add unit tests for the router -> test\n",
+            "Task: Design the authentication flow -> plan\n",
+            "Task: Update the API reference docs -> docs\n",
+            "Task: Fix the 403 error in the rate limiter -> fix\n",
+            "Task: Deploy the dashboard to production -> deploy\n",
+            "Task: Add retry logic when errors occur -> fix\n",
             "Task: Implement a new caching layer -> code\n\n"
-            f"Task: {task_description}\n"
+            f"Task: {task_description}\n",
             "Category:"
         )
         result = self._dispatch("slate-fast", prompt, max_tokens=5, temperature=0.05,
@@ -445,24 +445,24 @@ class SubagentRouter:
 
         reduction_prompts = {
             "review": (
-                "Extract ONLY actionable findings from this code review. "
-                "For each finding: one line with severity (HIGH/MED/LOW), "
+                "Extract ONLY actionable findings from this code review. ",
+                "For each finding: one line with severity (HIGH/MED/LOW), ",
                 "the issue, and the fix. Skip praise and filler.\n\n"
             ),
             "plan": (
-                "Compress this plan into a numbered list of concrete actions. "
+                "Compress this plan into a numbered list of concrete actions. ",
                 "One line per step. Remove all explanation and justification.\n\n"
             ),
             "code": (
-                "Extract ONLY the code from this output. Remove all explanation, "
+                "Extract ONLY the code from this output. Remove all explanation, ",
                 "comments about what the code does, and preamble. Return raw code only.\n\n"
             ),
             "summarize": (
-                f"Re-summarize this in {max_sentences} sentences max. "
+                f"Re-summarize this in {max_sentences} sentences max. ",
                 "Remove all filler words and hedging.\n\n"
             ),
             "generic": (
-                f"Compress this to {max_sentences} sentences. Keep only facts, "
+                f"Compress this to {max_sentences} sentences. Keep only facts, ",
                 "findings, and actionable items. Remove all filler.\n\n"
             ),
         }

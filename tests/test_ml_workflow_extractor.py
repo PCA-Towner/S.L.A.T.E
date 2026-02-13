@@ -1,10 +1,7 @@
 # test_ml_workflow_extractor.py
 
 import pytest
-from pathlib import Path
-from collections import Counter
-from datetime import datetime
-from slate.ml_workflow_extractor import load_events, extract_transition_patterns, extract_action_sequences, extract_temporal_patterns
+from slate.ml_workflow_extractor import load_events, extract_transition_patterns, extract_action_sequences
 
 @pytest.fixture
 def sample_events():

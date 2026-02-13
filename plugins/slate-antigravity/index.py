@@ -199,7 +199,7 @@ def ollama_generate(prompt: str, model: Optional[str] = None, timeout: int = 120
                 "eval_count": data.get("eval_count", 0),
                 "eval_duration_ns": data.get("eval_duration", 0),
             }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error", "model": model}
 
@@ -317,7 +317,7 @@ def handle_dmi(action: str, payload: Optional[dict] = None) -> Dict[str, Any]:
     except ImportError as e:
         return {"agent": AGENT_NAME, "tool": "dmi", "action": action, 
                 "error": f"DMI not available: {e}", "hint": "Ensure slate/deep_magic_integrator.py exists"}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"agent": AGENT_NAME, "tool": "dmi", "action": action, "error": "Internal server error"}
 
@@ -385,7 +385,7 @@ def activate():
     # Register with agent registry if available
     try:
         from slate.instruction_loader import get_instruction_loader
-        loader = get_instruction_loader()
+        get_instruction_loader()
     except ImportError:
         pass  # Running outside full SLATE environment
 

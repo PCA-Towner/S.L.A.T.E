@@ -5,7 +5,6 @@ Tests for SLATE Install Tracker.
 All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -25,7 +24,6 @@ from slate.install_tracker import (
     unregister_sse_listener,
 )
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # StepStatus Enum Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -40,7 +38,6 @@ class TestStepStatus:
         actual = {s.value for s in StepStatus}
         # Assert
         assert actual == expected
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SLATE Installation Ethos Tests
@@ -76,7 +73,6 @@ class TestSlateInstallationEthos:
         # Assert — StepStatus inherits from str
         assert isinstance(StepStatus.PENDING, str)
         assert StepStatus.SUCCESS == "success"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # InstallStep Dataclass Tests
@@ -119,7 +115,6 @@ class TestInstallStep:
         assert d["started_at"] == "2026-02-07T00:00:00Z"
         assert d["duration_ms"] == 60000
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # InstallState Dataclass Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -145,7 +140,6 @@ class TestInstallState:
         assert d["slate_version"] == "2.4.0"
         assert d["status"] == "running"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Path Scrubbing Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -169,7 +163,6 @@ class TestScrubPath:
         result = _scrub_path(value)
         # Assert
         assert result == "hello world"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # InstallTracker Tests
@@ -260,7 +253,6 @@ class TestInstallTracker:
         # Assert
         assert tracker.state.status == "failed"
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # SSE Listener Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -275,7 +267,6 @@ class TestSSEListeners:
         register_sse_listener(callback)
         unregister_sse_listener(callback)
         # Assert — no error thrown, callback was added and removed
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

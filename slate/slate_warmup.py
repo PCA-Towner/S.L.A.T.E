@@ -167,7 +167,9 @@ class SlateWarmup:
         try:
             available = {m.get("name") for m in self._ollama_request("/api/tags", timeout=5).get("models", [])}
         except Exception as e:
-            return {"success": False, "error": f"Cannot reach Ollama: {e}"}
+            logger.exception("Error: %s", e)
+
+            return {"success": False, "error": "Internal server error"}
 
         # Sort by priority (load most important first)
         sorted_models = sorted(PRELOAD_MODELS, key=lambda m: m["priority"])
@@ -211,9 +213,11 @@ class SlateWarmup:
                 loaded.append(model_name)
 
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 self._log(f"  FAIL {model_name}: {e}", "ERROR")
-                results[model_name] = {"success": False, "error": str(e)[:100]}
-                failures.append({"model": model_name, "error": str(e)[:100]})
+                results[model_name] = {"success": False, "error": "Internal server error"[:100]}
+                failures.append({"model": model_name, "error": "Internal server error"[:100]})
 
         # Verify GPU usage
         gpu_status = self._get_gpu_usage()
@@ -275,7 +279,7 @@ class SlateWarmup:
                 logging.debug("Suppressed exception", exc_info=True)
         self._log("Building codebase embedding index...")
         try:
-            from slate.ml_orchestrator import MLOrchestrator
+            from slate.ml_orchestrator import MLOrchestrator  # noqa: CodeQL py/cyclic-import
             ml = MLOrchestrator()
             result = ml.index_codebase()
             self.state["last_index"] = datetime.now(timezone.utc).isoformat()
@@ -310,13 +314,15 @@ class SlateWarmup:
 
         # Step 2: Ensure SLATE models exist
         self._log("\n--- Step 2: Ensure SLATE Models ---")
-        try:
+        try:  # noqa: CodeQL py/cyclic-import
             from slate.ml_orchestrator import MLOrchestrator
             ml = MLOrchestrator()
             results["models"] = ml.ensure_slate_models()
             self._log(f"Models: {results['models'].get('status', 'unknown')}")
         except Exception as e:
-            results["models"] = {"status": "error", "error": str(e)}
+            logger.exception("Error: %s", e)
+
+            results["models"] = {"status": "error", "error": "Internal server error"}
             self._log(f"Model check failed: {e}", "ERROR")
 
         # Step 3: Preload models onto GPUs

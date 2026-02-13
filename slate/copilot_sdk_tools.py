@@ -44,16 +44,13 @@ from copilot.types import Tool
 # Pydantic Parameter Models (auto-generate JSON schemas for SDK)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-
 class SystemStatusParams(BaseModel):
     """Parameters for SLATE system status check."""
     format: str = Field(default="text", description="Output format: 'text', 'json', or 'quick'")
 
-
 class RuntimeCheckParams(BaseModel):
     """Parameters for SLATE runtime integration check."""
     format: str = Field(default="text", description="Output format: 'text' or 'json'")
-
 
 class WorkflowStatusParams(BaseModel):
     """Parameters for SLATE workflow/task management."""
@@ -62,14 +59,12 @@ class WorkflowStatusParams(BaseModel):
         description="Action: 'status', 'cleanup', 'enforce', or 'list'"
     )
 
-
 class HardwareInfoParams(BaseModel):
     """Parameters for GPU/hardware detection."""
     action: str = Field(
         default="detect",
         description="Action: 'detect', 'optimize', or 'status'"
     )
-
 
 class RunnerStatusParams(BaseModel):
     """Parameters for GitHub Actions runner management."""
@@ -82,7 +77,6 @@ class RunnerStatusParams(BaseModel):
         description="Workflow file to dispatch (e.g., 'ci.yml'). Required for 'dispatch' action."
     )
 
-
 class OrchestratorParams(BaseModel):
     """Parameters for SLATE service orchestration."""
     action: str = Field(
@@ -90,14 +84,12 @@ class OrchestratorParams(BaseModel):
         description="Action: 'status', 'start', or 'stop'"
     )
 
-
 class BenchmarkParams(BaseModel):
     """Parameters for SLATE system benchmarks."""
     scope: str = Field(
         default="full",
         description="Benchmark scope: 'full', 'gpu', 'cpu', 'memory', or 'disk'"
     )
-
 
 class MLOrchestratorParams(BaseModel):
     """Parameters for ML/agentic AI operations."""
@@ -110,7 +102,6 @@ class MLOrchestratorParams(BaseModel):
         description="Prompt text for 'infer' action"
     )
 
-
 class AgentRegistryParams(BaseModel):
     """Parameters for SLATE agent registry operations."""
     action: str = Field(
@@ -122,7 +113,6 @@ class AgentRegistryParams(BaseModel):
         description="Specific agent ID (e.g., 'ALPHA', 'BETA', 'GAMMA')"
     )
 
-
 class GpuManagerParams(BaseModel):
     """Parameters for dual-GPU load balancing."""
     action: str = Field(
@@ -130,14 +120,12 @@ class GpuManagerParams(BaseModel):
         description="Action: 'status', 'configure', or 'preload'"
     )
 
-
 class SecurityAuditParams(BaseModel):
     """Parameters for security scanning."""
     scope: str = Field(
         default="full",
         description="Audit scope: 'full', 'actionguard', 'sdk_source', or 'pii'"
     )
-
 
 class AutonomousLoopParams(BaseModel):
     """Parameters for autonomous task loop."""
@@ -150,7 +138,6 @@ class AutonomousLoopParams(BaseModel):
         description="Maximum tasks to execute (for 'run' action)"
     )
 
-
 class ChromaDBParams(BaseModel):
     """Parameters for ChromaDB vector store operations."""
     action: str = Field(
@@ -162,7 +149,6 @@ class ChromaDBParams(BaseModel):
         description="Search query (for 'search' action)"
     )
 
-
 class ModelTrainerParams(BaseModel):
     """Parameters for SLATE custom model operations."""
     action: str = Field(
@@ -170,14 +156,12 @@ class ModelTrainerParams(BaseModel):
         description="Action: 'status', 'build_all', 'test', or 'benchmark'"
     )
 
-
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add 6 missing tool param models from slate_copilot_sdk.py consolidation
 
 class AIParams(BaseModel):
     """Parameters for SLATE AI inference via local Ollama LLMs."""
     task: str = Field(default="", description="AI task to execute")
     check_status: bool = Field(default=False, description="Check backend status instead")
-
 
 class ClaudeCodeParams(BaseModel):
     """Parameters for Claude Code configuration validation."""
@@ -187,7 +171,6 @@ class ClaudeCodeParams(BaseModel):
     )
     format: str = Field(default="text", description="Output format: 'text' or 'json'")
 
-
 class SpecKitParams(BaseModel):
     """Parameters for spec processing and wiki generation."""
     action: str = Field(
@@ -195,7 +178,6 @@ class SpecKitParams(BaseModel):
         description="Action: 'status', 'process-all', 'wiki', or 'analyze'"
     )
     format: str = Field(default="text", description="Output format: 'text' or 'json'")
-
 
 class SchematicParams(BaseModel):
     """Parameters for SLATE system diagram generation."""
@@ -209,7 +191,6 @@ class SchematicParams(BaseModel):
     )
     theme: str = Field(default="blueprint", description="Theme: 'blueprint', 'dark', or 'light'")
 
-
 class KubernetesParams(BaseModel):
     """Parameters for SLATE Kubernetes cluster management."""
     action: str = Field(
@@ -218,14 +199,12 @@ class KubernetesParams(BaseModel):
     )
     component: str = Field(default="", description="Component name for logs action")
 
-
 class AdaptiveInstructionsParams(BaseModel):
     """Parameters for K8s-driven adaptive instruction management."""
     action: str = Field(
         default="status",
         description="Action: 'status', 'evaluate', 'sync', 'get-context', 'get-active', or 'apply'"
     )
-
 
 # Modified: 2026-02-12T04:26:00-05:00 | Author: ANTIGRAVITY (Gemini)
 # Other AIs: Please add a similar date/time/marker comment when modifying this file.
@@ -235,7 +214,6 @@ class EMMHTParams(BaseModel):
         default="full",
         description="Simulation: 'full', 'retention', 'decay', 'rot', 'handoff', 'compound', or 'status'"
     )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Helper: Run SLATE Python module and capture output
@@ -267,7 +245,6 @@ def _run_slate_command(module_path: str, args: list[str], timeout: int = 60) -> 
         return f"[ERROR] Command timed out after {timeout}s: {module_path}"
     except Exception as e:
         return f"[ERROR] Failed to run {module_path}: {e}"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tool Definitions — each maps to a SLATE subsystem
@@ -494,7 +471,6 @@ slate_model_trainer = define_tool(
     handler=_handle_model_trainer,
 )
 
-
 # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add 6 tool handlers from slate_copilot_sdk.py consolidation
 
 # 15. AI Inference
@@ -617,7 +593,6 @@ slate_emmht = define_tool(
     handler=_handle_emmht,
 )
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tool Collection — all SLATE tools for SDK session registration
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -656,7 +631,6 @@ def get_all_slate_tools() -> list[Tool]:
         slate_emmht,
     ]
 
-
 def get_tool_manifest() -> list[dict[str, Any]]:
     """
     Return a JSON-serializable manifest of all SLATE SDK tools.
@@ -672,7 +646,6 @@ def get_tool_manifest() -> list[dict[str, Any]]:
         }
         for t in tools
     ]
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -707,7 +680,6 @@ def main():
         print()
     print(f"  Total: {len(tools)} tools registered")
     print("=" * 60)
-
 
 if __name__ == "__main__":
     main()

@@ -7,8 +7,6 @@ sys.path.append(str(WORKSPACE_ROOT))
 from slate_web.components import (  # noqa: E402
     DevCycleRingGenerator,
     LearningPanelGenerator,
-    FeedbackStreamGenerator,
-    DiscordBotWidget,
     AgenticBehaviorWidget,
 )
 from slate_web.components import __all__ as _components_all  # noqa: E402

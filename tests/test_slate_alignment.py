@@ -1,6 +1,5 @@
 # test_slate_alignment.py
 
-import pytest
 from slate.slate_alignment import (
     DOCKER_CRITICAL_FILES,
     MORPH_LEVELS,

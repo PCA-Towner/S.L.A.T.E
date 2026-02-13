@@ -47,7 +47,6 @@ RESTART_BACKOFF_BASE = 2  # seconds, doubles each attempt
 PID_FILE = WORKSPACE_ROOT / ".slate_watchdog.pid"
 STATE_FILE = WORKSPACE_ROOT / ".slate_watchdog_state.json"
 
-
 class ServiceWatchdog:
     """Monitors and auto-restarts SLATE services."""
 
@@ -398,7 +397,6 @@ class ServiceWatchdog:
 
         print("  [WATCHDOG] Services restarted")
 
-
 def main():
     """CLI entry point."""
     parser = argparse.ArgumentParser(
@@ -431,7 +429,6 @@ def main():
             print(json.dumps(watchdog.status(), indent=2))
         else:
             watchdog.print_status()
-
 
 if __name__ == "__main__":
     main()

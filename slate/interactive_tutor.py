@@ -26,7 +26,6 @@ Usage:
 import asyncio
 import json
 import logging
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -41,7 +40,6 @@ from slate_core.file_lock import FileLock
 
 logger = logging.getLogger("slate.interactive_tutor")
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENUMS & CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -54,7 +52,6 @@ class StepCategory(Enum):
     PROJECT = "project"       # Mini-project
     EXPLORE = "explore"       # Self-guided exploration
 
-
 class AchievementCategory(Enum):
     """Achievement tier."""
     BEGINNER = "beginner"
@@ -62,14 +59,12 @@ class AchievementCategory(Enum):
     ADVANCED = "advanced"
     MASTERY = "mastery"
 
-
 class SessionStatus(Enum):
     """Learning session status."""
     INACTIVE = "inactive"
     ACTIVE = "active"
     PAUSED = "paused"
     COMPLETED = "completed"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DATA CLASSES
@@ -113,7 +108,6 @@ class LearningStep:
             "resources": self.resources,
         }
 
-
 @dataclass
 class Achievement:
     """An unlockable achievement."""
@@ -141,7 +135,6 @@ class Achievement:
             "unlocked": self.unlocked_at is not None,
         }
 
-
 @dataclass
 class LearningPath:
     """A complete learning path."""
@@ -167,7 +160,6 @@ class LearningPath:
             "prerequisites": self.prerequisites,
             "tags": self.tags,
         }
-
 
 @dataclass
 class LearningProgress:
@@ -208,7 +200,6 @@ class LearningProgress:
             "hints_used": self.hints_used,
             "total_time_minutes": self.total_time_minutes,
         }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # LEARNING PATHS DEFINITIONS
@@ -389,7 +380,6 @@ def _create_fundamentals_path() -> LearningPath:
         tags=["core", "beginner", "essential"],
     )
 
-
 def _create_ai_integration_path() -> LearningPath:
     """Create the AI Integration learning path."""
     steps = [
@@ -522,7 +512,6 @@ def _create_ai_integration_path() -> LearningPath:
         tags=["ai", "ollama", "claude", "autonomous"],
     )
 
-
 def _create_workflow_mastery_path() -> LearningPath:
     """Create the Workflow Mastery learning path."""
     steps = [
@@ -627,7 +616,6 @@ def _create_workflow_mastery_path() -> LearningPath:
         tags=["github", "cicd", "workflows", "runner"],
     )
 
-
 def _create_gpu_optimization_path() -> LearningPath:
     """Create the GPU Optimization learning path."""
     steps = [
@@ -719,7 +707,6 @@ def _create_gpu_optimization_path() -> LearningPath:
         prerequisites=["slate-fundamentals"],
         tags=["gpu", "cuda", "performance", "optimization"],
     )
-
 
 def _create_github_mastery_path() -> LearningPath:
     """Create the GitHub Mastery learning path for earning GitHub achievements."""
@@ -907,7 +894,6 @@ def _create_github_mastery_path() -> LearningPath:
         tags=["github", "achievements", "contributions", "community"],
     )
 
-
 # Create all paths
 LEARNING_PATHS: Dict[str, LearningPath] = {
     "slate-fundamentals": _create_fundamentals_path(),
@@ -916,7 +902,6 @@ LEARNING_PATHS: Dict[str, LearningPath] = {
     "gpu-optimization": _create_gpu_optimization_path(),
     "github-mastery": _create_github_mastery_path(),
 }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ACHIEVEMENTS DEFINITIONS
@@ -1140,7 +1125,6 @@ ACHIEVEMENTS: Dict[str, Achievement] = {
         xp_reward=400,
     ),
 }
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # INTERACTIVE TUTOR ENGINE
@@ -1702,13 +1686,11 @@ Be encouraging and reference what they've already learned when relevant."""
 
         return tech_stack
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # SINGLETON ACCESS
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _tutor_instance: Optional[InteractiveTutor] = None
-
 
 def get_tutor(
     workspace: Optional[Path] = None,
@@ -1720,12 +1702,10 @@ def get_tutor(
         _tutor_instance = InteractiveTutor(workspace, broadcast_callback)
     return _tutor_instance
 
-
 def reset_tutor() -> None:
     """Reset the tutor instance."""
     global _tutor_instance
     _tutor_instance = None
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CLI
@@ -1849,7 +1829,6 @@ async def main():
             print(f"\n  Current path: {summary['current_path']}")
 
         print("\n" + "=" * 50)
-
 
 if __name__ == "__main__":
     asyncio.run(main())

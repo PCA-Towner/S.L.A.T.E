@@ -75,7 +75,6 @@ DEFAULT_CONFIG = {
 # Supported input formats
 SUPPORTED_FORMATS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 
-
 # ==============================================================================
 # Data Classes
 # ==============================================================================
@@ -109,7 +108,6 @@ class TrellisServiceStatus:
             "uptime_seconds": self.uptime_seconds,
             "error": self.error,
         }
-
 
 @dataclass
 class GenerationRequest:
@@ -147,7 +145,6 @@ class GenerationRequest:
             "target_faces": self.target_faces,
         }
 
-
 @dataclass
 class GenerationResult:
     """Result from a 3D generation request."""
@@ -176,7 +173,6 @@ class GenerationResult:
             "error": self.error,
         }
 
-
 @dataclass
 class AssetInfo:
     """Information about a stored 3D asset."""
@@ -202,7 +198,6 @@ class AssetInfo:
                 "faces": self.faces,
             },
         }
-
 
 # ==============================================================================
 # TRELLIS.2 Client
@@ -511,7 +506,6 @@ class TrellisClient:
         """Get the default generation configuration."""
         return dict(DEFAULT_CONFIG)
 
-
 # ==============================================================================
 # Unified AI Backend Integration
 # ==============================================================================
@@ -585,7 +579,6 @@ class TrellisProvider:
             "cost": "FREE",
         }
 
-
 # ==============================================================================
 # CLI Output
 # ==============================================================================
@@ -601,7 +594,6 @@ WHITE = "\033[38;2;224;224;224m"
 DIM = "\033[38;2;128;128;128m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
-
 
 def _print_status(client: TrellisClient) -> None:
     """Print TRELLIS.2 service status."""
@@ -651,7 +643,6 @@ def _print_status(client: TrellisClient) -> None:
 
     print(f"\n{'=' * 60}")
 
-
 def _print_json(client: TrellisClient) -> None:
     """Print status as JSON."""
     status = client.get_status()
@@ -663,7 +654,6 @@ def _print_json(client: TrellisClient) -> None:
         "provider": TrellisProvider(client.host).get_status(),
     }
     print(json.dumps(output, indent=2))
-
 
 def _print_assets(client: TrellisClient) -> None:
     """Print local asset inventory."""
@@ -692,7 +682,6 @@ def _print_assets(client: TrellisClient) -> None:
 
     print(f"\n  {WHITE}Storage:{RESET} {DIM}{client.asset_dir}{RESET}")
     print(f"\n{'=' * 60}")
-
 
 # ==============================================================================
 # Main
@@ -738,7 +727,6 @@ def main() -> None:
         _print_assets(client)
     else:
         _print_status(client)
-
 
 if __name__ == "__main__":
     main()

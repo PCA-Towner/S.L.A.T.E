@@ -14,7 +14,6 @@ works, even if the specific Unicode glyphs are counterproductive.
 """
 
 import json
-import sys
 
 try:
     import tiktoken

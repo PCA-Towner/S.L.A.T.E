@@ -35,9 +35,7 @@ Usage:
 
 import logging
 import argparse
-import json
 import subprocess
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -45,7 +43,6 @@ from typing import Any, Optional
 # Modified: 2026-02-08T15:00:00Z | Author: COPILOT | Change: Initial live update implementation
 WORKSPACE_ROOT = Path(__file__).parent.parent.resolve()
 DEPLOY_STATE_FILE = WORKSPACE_ROOT / ".slate_deploy_state.json"
-
 
 class DeploymentComponent:
     """Individual service/component that can be updated."""
@@ -55,7 +52,6 @@ class DeploymentComponent:
     AI_MODELS = "ai_models"
     GIT_REPO = "git_repo"
     DEPENDENCIES = "dependencies"
-
 
 class LiveUpdateManager:
     """
@@ -160,7 +156,9 @@ class LiveUpdateManager:
                     print(f"  [{icon}] {name}")
                 return passed
             except Exception as e:
-                checks.append({"name": name, "passed": False, "error": str(e)})
+                logger.exception("Error: %s", e)
+
+                checks.append({"name": name, "passed": False, "error": "Internal server error"})
                 if verbose:
                     print(f"  [✗] {name}: {e}")
                 return False
@@ -376,7 +374,7 @@ class LiveUpdateManager:
     def _update_dependencies(self, verbose: bool) -> bool:
         """Update pip dependencies."""
         try:
-            result = subprocess.run(
+            subprocess.run(
                 [self.python, "-m", "pip", "install", "-r", "requirements.txt",
                  "--quiet", "--upgrade"],
                 capture_output=True, text=True,
@@ -453,7 +451,7 @@ class LiveUpdateManager:
     def _update_ai_models(self, verbose: bool) -> bool:
         """Update AI model context with latest codebase."""
         try:
-            result = subprocess.run(
+            subprocess.run(
                 [self.python, "slate/slate_model_trainer.py", "--update-context"],
                 capture_output=True, text=True,
                 cwd=str(self.workspace), timeout=120
@@ -469,7 +467,7 @@ class LiveUpdateManager:
     def _update_runners(self, verbose: bool) -> bool:
         """Update runner configuration (non-destructive)."""
         try:
-            result = subprocess.run(
+            subprocess.run(
                 [self.python, "slate/slate_runner_manager.py", "--status"],
                 capture_output=True, text=True,
                 cwd=str(self.workspace), timeout=15
@@ -666,7 +664,6 @@ class LiveUpdateManager:
         print("=" * 60)
         print()
 
-
 def main():
     parser = argparse.ArgumentParser(
         description="SLATE Live Update System — zero-downtime deployment manager"
@@ -704,7 +701,6 @@ def main():
         print(json.dumps(mgr.status(), indent=2))
     else:
         mgr.print_status()
-
 
 if __name__ == "__main__":
     main()

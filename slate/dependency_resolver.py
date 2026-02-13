@@ -464,7 +464,7 @@ class DependencyLinker:
             self.failed.append({"package": package_name, "reason": "no site-packages"})
             return False
 
-        source_sp = Path(source_info["site_packages"])
+        Path(source_info["site_packages"])
         pkg_dir = source_info.get("package_dir")
         dist_info = source_info.get("dist_info")
 
@@ -536,8 +536,8 @@ class DependencyLinker:
             })
             return True
 
-        except Exception as e:
-            self.failed.append({"package": package_name, "reason": str(e)})
+        except Exception:
+            self.failed.append({"package": package_name, "reason": "Error occurred"})
             return False
 
     def get_summary(self) -> dict:
@@ -705,7 +705,7 @@ class DependencyResolver:
                 }
         except subprocess.TimeoutExpired:
             return {"installed": 0, "success": False, "details": "pip install timed out"}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"installed": 0, "success": False, "details": "Internal server error"}
 
@@ -808,7 +808,7 @@ class DependencyResolver:
 
         # Enrich entries with CUDA info and compatibility
         for entry in torch_entries:
-            venv_root = Path(entry.get("venv_root", ""))
+            Path(entry.get("venv_root", ""))
             sp = Path(entry.get("site_packages", ""))
             torch_dir = sp / "torch"
 

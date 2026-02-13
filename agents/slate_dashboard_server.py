@@ -198,8 +198,10 @@ try:
     SCHEMATIC_API_AVAILABLE = True
     print("[+] Schematic Diagram API mounted at /api/schematic")
 except Exception as e:
-    SCHEMATIC_API_ERROR = str(e)
-    print(f"[-] Schematic API not available: {e}")
+    logger.exception("Error: %s", e)
+
+    SCHEMATIC_API_ERROR = "Internal server error"
+    print("Internal server error")
     import traceback
     traceback.print_exc()
 
@@ -284,7 +286,7 @@ def api_status():
         from slate.slate_status import get_status
         status = get_status()
         return JSONResponse(content=status)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "timestamp": datetime.now(timezone.utc).isoformat()})
 
@@ -299,7 +301,7 @@ def api_orchestrator():
         from slate.slate_orchestrator import SlateOrchestrator
         orch = SlateOrchestrator()
         return JSONResponse(content=orch.status(skip_dashboard_check=True))
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -324,7 +326,7 @@ def api_runner():
         except Exception:
             logging.debug("Suppressed exception", exc_info=True)
         return JSONResponse(content=detection)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -342,7 +344,7 @@ async def api_workflows():
             runs = json.loads(result.stdout)
             return JSONResponse(content={"runs": runs, "count": len(runs)})
         return JSONResponse(content={"error": result.stderr, "runs": []})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "runs": []})
 
@@ -359,7 +361,7 @@ async def api_workflow_detail(run_id: int):
         if result.returncode == 0:
             return JSONResponse(content=json.loads(result.stdout))
         return JSONResponse(content={"error": result.stderr}, status_code=404)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -396,7 +398,6 @@ async def api_workflow_pipeline():
 
         # Get runner status
         try:
-            from slate.slate_runner_manager import SlateRunnerManager
             mgr = SlateRunnerManager()
             detection = mgr.detect()
             pipeline["runner_online"] = detection.get("runner_installed", False)
@@ -406,7 +407,7 @@ async def api_workflow_pipeline():
             pipeline["runner_busy"] = False
 
         return JSONResponse(content={"pipeline": pipeline})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -426,7 +427,7 @@ async def api_github_prs():
             prs = json.loads(result.stdout) if result.stdout.strip() else []
             return JSONResponse(content={"prs": prs, "count": len(prs)})
         return JSONResponse(content={"error": result.stderr, "prs": [], "count": 0})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "prs": [], "count": 0})
 
@@ -444,7 +445,7 @@ async def api_github_commits():
             commits = json.loads(result.stdout) if result.stdout.strip() else []
             return JSONResponse(content={"commits": commits, "count": len(commits)})
         return JSONResponse(content={"error": result.stderr, "commits": [], "count": 0})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "commits": [], "count": 0})
 
@@ -462,7 +463,7 @@ async def api_github_issues():
             issues = json.loads(result.stdout) if result.stdout.strip() else []
             return JSONResponse(content={"issues": issues, "count": len(issues)})
         return JSONResponse(content={"error": result.stderr, "issues": [], "count": 0})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "issues": [], "count": 0})
 
@@ -481,7 +482,7 @@ async def api_github_releases():
             release = releases[0] if releases else None
             return JSONResponse(content={"release": release})
         return JSONResponse(content={"error": result.stderr, "release": None})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "release": None})
 
@@ -540,7 +541,7 @@ async def api_system_resources():
         })
     except ImportError:
         return JSONResponse(content={"available": False, "error": "psutil not installed"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"available": False, "error": "Internal server error"})
 
@@ -569,7 +570,7 @@ async def api_theme_set(request: Request):
         theme_file.parent.mkdir(parents=True, exist_ok=True)
         theme_file.write_text(json.dumps({"value": value}), encoding="utf-8")
         return JSONResponse(content={"success": True, "theme_value": value})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -582,7 +583,7 @@ async def api_guided_status():
         from slate.guided_mode import get_executor
         executor = get_executor()
         return JSONResponse(content=executor.get_status())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"state": "inactive", "error": "Internal server error"})
 
@@ -590,11 +591,10 @@ async def api_guided_status():
 async def api_guided_start():
     """Start guided mode."""
     try:
-        from slate.guided_mode import get_executor
         executor = get_executor()
         result = await executor.start()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -602,7 +602,6 @@ async def api_guided_start():
 async def api_guided_execute():
     """Execute the current guided step."""
     try:
-        from slate.guided_mode import get_executor
         executor = get_executor()
         result = await executor.execute_current_step()
         return JSONResponse(content={
@@ -612,7 +611,7 @@ async def api_guided_execute():
             "auto_advance": result.auto_advance,
             "delay_seconds": result.delay_seconds
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -620,11 +619,10 @@ async def api_guided_execute():
 async def api_guided_advance():
     """Advance to the next guided step."""
     try:
-        from slate.guided_mode import get_executor
         executor = get_executor()
         result = await executor.advance()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -632,11 +630,10 @@ async def api_guided_advance():
 async def api_guided_reset():
     """Reset guided mode to initial state."""
     try:
-        from slate.guided_mode import get_executor
         executor = get_executor()
         executor.reset()
         return JSONResponse(content={"success": True, "state": "inactive"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -644,11 +641,10 @@ async def api_guided_reset():
 async def api_guided_step():
     """Get current step information."""
     try:
-        from slate.guided_mode import get_executor
         executor = get_executor()
         step_info = executor.get_current_step_info()
         return JSONResponse(content={"step": step_info})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"step": None, "error": "Internal server error"})
 
@@ -666,7 +662,7 @@ async def api_logo_generate():
             theme_name = "dark" if data.get("value", 0.15) < 0.5 else "light"
         svg = generate_logo_svg(size=64, theme=theme_name, animate=False)
         return JSONResponse(content={"svg": svg, "theme": theme_name})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -677,7 +673,7 @@ async def api_logo_presets():
         from slate.logo_generator.themes import SLATE_THEMES
         presets = {name: {"primary": t.primary, "name": t.name} for name, t in SLATE_THEMES.items()}
         return JSONResponse(content={"presets": presets})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "presets": {}})
 
@@ -699,7 +695,7 @@ async def api_logo_custom(request: Request):
         logo = StarburstLogo(config)
         svg = logo.generate_svg()
         return JSONResponse(content={"svg": svg, "success": True})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "success": False})
 
@@ -720,7 +716,7 @@ async def api_design_tokens():
                 "motion": vars(tokens.motion)
             }
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -728,11 +724,10 @@ async def api_design_tokens():
 async def api_design_css():
     """Get design tokens as CSS variables."""
     try:
-        from slate.design_tokens import get_tokens
         tokens = get_tokens()
         css = tokens.to_css_variables()
         return JSONResponse(content={"css": css})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -766,7 +761,7 @@ async def api_docker_containers():
         return JSONResponse(content={"available": False, "containers": [], "error": "Docker not running"})
     except FileNotFoundError:
         return JSONResponse(content={"available": False, "containers": [], "error": "Docker not installed"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"available": False, "containers": [], "error": "Internal server error"})
 
@@ -795,7 +790,7 @@ async def api_docker_images():
                         pass
             return JSONResponse(content={"available": True, "images": images})
         return JSONResponse(content={"available": False, "images": []})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"available": False, "images": [], "error": "Internal server error"})
 
@@ -817,7 +812,7 @@ async def api_docker_action(request: Request):
             "output": result.stdout,
             "error": result.stderr if result.returncode != 0 else None
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -857,7 +852,7 @@ def api_kubernetes_status():
         })
     except FileNotFoundError:
         return JSONResponse(content={"available": False, "error": "kubectl not found"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"available": False, "error": "Internal server error"})
 
@@ -876,7 +871,7 @@ def api_kubernetes_health():
             "output": result.stdout,
             "error": result.stderr if result.returncode != 0 else None,
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -941,7 +936,7 @@ async def api_benchmark_run():
         benchmark_file.write_text(json.dumps({"history": history}, indent=2), encoding="utf-8")
 
         return JSONResponse(content={"success": True, "benchmark": benchmark_result})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"})
 
@@ -989,10 +984,8 @@ async def api_system_lmstudio():
     """Get LM Studio server status and loaded models."""
     result = {"available": False, "models": []}
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{LMSTUDIO_URL}/v1/models", timeout=2)
         if req.status == 200:
-            import json
             data = json.loads(req.read().decode())
             models = data.get("data", [])
             result["available"] = True
@@ -1011,7 +1004,6 @@ async def api_services():
 
     # Orchestrator
     try:
-        from slate.slate_orchestrator import SlateOrchestrator
         orch = SlateOrchestrator()
         status = orch.status()
         services.append({"id": "orch", "name": "Orchestrator", "online": status.get("orchestrator", {}).get("running", False)})
@@ -1020,7 +1012,6 @@ async def api_services():
 
     # GitHub Runner
     try:
-        from slate.slate_runner_manager import SlateRunnerManager
         mgr = SlateRunnerManager()
         detection = mgr.detect()
         services.append({"id": "runner", "name": "GitHub Runner", "online": detection.get("runner_installed", False)})
@@ -1029,7 +1020,6 @@ async def api_services():
 
     # Ollama
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=2)
         services.append({"id": "ollama", "name": "Ollama", "online": req.status == 200, "port": 11434})
     except Exception:
@@ -1037,7 +1027,6 @@ async def api_services():
 
     # Foundry Local
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{FOUNDRY_URL}/health", timeout=2)
         services.append({"id": "foundry", "name": "Foundry Local", "online": req.status == 200, "port": 5272})
     except Exception:
@@ -1046,7 +1035,6 @@ async def api_services():
     # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio to service health checks
     # LM Studio
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{LMSTUDIO_URL}/v1/models", timeout=2)
         services.append({"id": "lmstudio", "name": "LM Studio", "online": req.status == 200, "port": 1234})
     except Exception:
@@ -1115,7 +1103,6 @@ async def api_integrations():
 
     # Ollama
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=2)
         if req.status == 200:
             data = json.loads(req.read().decode("utf-8"))
@@ -1134,7 +1121,6 @@ async def api_integrations():
 
     # Foundry Local
     try:
-        import urllib.request
         req = urllib.request.urlopen(f"{FOUNDRY_URL}/health", timeout=2)
         integrations.append({
             "id": "foundry",
@@ -1314,7 +1300,7 @@ async def api_task_activity():
                 "streak": streak
             }
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "activity": {}, "stats": {}})
 
@@ -1359,7 +1345,7 @@ async def create_task(request: Request):
         await manager.broadcast({"type": "task_created", "task": new_task})
 
         return JSONResponse(content=new_task, status_code=201)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         raise HTTPException(status_code=400, detail="Internal server error")
 
@@ -1381,7 +1367,7 @@ async def update_task(task_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Task not found")
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         raise HTTPException(status_code=400, detail="Internal server error")
 
@@ -1461,7 +1447,7 @@ async def dispatch_workflow(workflow_name: str, request: Request):
         return JSONResponse(content={"success": False, "error": result.stderr}, status_code=400)
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -1492,7 +1478,7 @@ def _run_slate_cmd(script: str, args: str = "", timeout: int = 60) -> Dict[str, 
         }
     except subprocess.TimeoutExpired:
         return {"success": False, "output": "", "error": f"Timeout after {timeout}s"}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"success": False, "output": "", "error": "Internal server error"}
 
@@ -1525,7 +1511,9 @@ async def slate_update():
         steps.append({"step": "Git Pull", "success": git_result.returncode == 0,
                        "output": git_result.stdout.strip(), "error": git_result.stderr.strip()})
     except Exception as e:
-        steps.append({"step": "Git Pull", "success": False, "output": "", "error": str(e)})
+        logger.exception("Error: %s", e)
+
+        steps.append({"step": "Git Pull", "success": False, "output": "", "error": "Internal server error"})
     # Fork check
     result = _run_slate_cmd("slate/slate_fork_manager.py", "--status")
     steps.append({"step": "Fork Status", **result})
@@ -1646,7 +1634,7 @@ async def forge_dialogue(request: Request):
         npc_name: str — display name
         npc_icon: str — emoji icon
         tier: int — NPC tier
-        source: str — 'ollama' or 'fallback'
+        source: str — 'ollama' or 'fallback',
     """
     try:
         body = await request.json()
@@ -1682,7 +1670,6 @@ async def forge_dialogue(request: Request):
 
     # Try Ollama first
     try:
-        import urllib.request
 
         url = "http://127.0.0.1:11434/api/generate"
         payload = json.dumps({
@@ -1772,9 +1759,9 @@ async def ml_workflow_record(request: Request):
                 f.write(json.dumps(evt, separators=(",", ":")) + "\n")
 
         return {"recorded": len(events), "total_file_size": _ML_EVENTS_FILE.stat().st_size if _ML_EVENTS_FILE.exists() else 0}
-    except Exception as e:
+    except Exception:
         logging.debug("ML record error", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={"error": "Internal server error"})
 
 @app.get("/api/ml/workflow/predict")
 async def ml_workflow_predict(scene: str = "HubScene", context: str = ""):
@@ -1807,9 +1794,9 @@ async def ml_workflow_predict(scene: str = "HubScene", context: str = ""):
         }
         default = defaults.get(scene, {"prediction": "navigate_hub", "next_scene": "HubScene", "confidence": 0.1})
         return {**default, "source": "default", "pattern_id": ""}
-    except Exception as e:
+    except Exception:
         logging.debug("ML predict error", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={"error": "Internal server error"})
 
 @app.post("/api/ml/workflow/train")
 async def ml_workflow_train():
@@ -1818,7 +1805,7 @@ async def ml_workflow_train():
         if not _ML_EVENTS_FILE.exists():
             return JSONResponse(status_code=404, content={"error": "No workflow events collected yet"})
 
-        file_size = _ML_EVENTS_FILE.stat().st_size
+        _ML_EVENTS_FILE.stat().st_size
         line_count = 0
         events = []
         with open(_ML_EVENTS_FILE, "r", encoding="utf-8") as f:
@@ -1885,9 +1872,9 @@ async def ml_workflow_train():
             "patterns_extracted": len(sequences),
             "file": str(_ML_PATTERNS_FILE),
         }
-    except Exception as e:
+    except Exception:
         logging.debug("ML train error", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={"error": "Internal server error"})
 
 @app.get("/api/ml/workflow/patterns")
 async def ml_workflow_patterns():
@@ -1897,9 +1884,9 @@ async def ml_workflow_patterns():
             patterns = json.loads(_ML_PATTERNS_FILE.read_text(encoding="utf-8"))
             return patterns
         return {"sequences": [], "frequencies": {}, "total_events": 0, "status": "no_patterns_yet"}
-    except Exception as e:
+    except Exception:
         logging.debug("ML patterns error", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={"error": "Internal server error"})
 
 # ─── Agentic AI Intelligence Endpoints ────────────────────────────────────────
 # Modified: 2026-02-07T10:45:00Z | Author: COPILOT | Change: Add AI-powered control intelligence
@@ -1925,7 +1912,7 @@ async def slate_ai_recommend():
             "recommended_order": order,
             "usage_stats": stats,
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"recommendation": None, "error": "Internal server error"})
 
@@ -1933,7 +1920,6 @@ async def slate_ai_recommend():
 async def slate_ai_record(request: Request):
     """Record a control action for usage pattern learning."""
     try:
-        from slate.slate_control_intelligence import get_intelligence
         body = await request.json()
         intel = get_intelligence()
         intel.record_action(
@@ -1942,7 +1928,7 @@ async def slate_ai_record(request: Request):
             duration_ms=body.get("duration_ms", 0),
         )
         return JSONResponse(content={"recorded": True})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"recorded": False, "error": "Internal server error"})
 
@@ -1950,7 +1936,6 @@ async def slate_ai_record(request: Request):
 async def slate_ai_summarize(request: Request):
     """Get AI-generated summary of an action result."""
     try:
-        from slate.slate_control_intelligence import get_intelligence
         body = await request.json()
         intel = get_intelligence()
         summary = intel.post_action_summary(
@@ -1958,7 +1943,7 @@ async def slate_ai_summarize(request: Request):
             output=body.get("output", ""),
         )
         return JSONResponse(content={"summary": summary})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"summary": None, "error": "Internal server error"})
 
@@ -1966,7 +1951,6 @@ async def slate_ai_summarize(request: Request):
 async def slate_ai_recovery(request: Request):
     """Get AI-suggested fix for a failed action."""
     try:
-        from slate.slate_control_intelligence import get_intelligence
         body = await request.json()
         intel = get_intelligence()
         suggestion = intel.error_recovery(
@@ -1974,7 +1958,7 @@ async def slate_ai_recovery(request: Request):
             error=body.get("error", ""),
         )
         return JSONResponse(content={"suggestion": suggestion})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"suggestion": None, "error": "Internal server error"})
 
@@ -1995,7 +1979,7 @@ async def k8s_status():
             "k8s_available": False,
             "message": "K8s integration module not available"
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2003,7 +1987,6 @@ async def k8s_status():
 async def k8s_services():
     """List all SLATE services and their K8s endpoints."""
     try:
-        from slate.k8s_integration import get_k8s_integration
         integration = get_k8s_integration()
         info = integration.get_integration_status()
         return JSONResponse(content=info)
@@ -2012,7 +1995,7 @@ async def k8s_services():
             "environment": "local",
             "services": {}
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2020,7 +2003,6 @@ async def k8s_services():
 async def k8s_service_health(service_name: str):
     """Check health of a specific SLATE service."""
     try:
-        from slate.k8s_integration import get_k8s_integration
         integration = get_k8s_integration()
 
         # Find the service
@@ -2049,7 +2031,7 @@ async def k8s_service_health(service_name: str):
             "error": "K8s integration not available",
             "environment": "local"
         }, status_code=501)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2057,7 +2039,6 @@ async def k8s_service_health(service_name: str):
 async def k8s_pod_info():
     """Get current pod information (when running in K8s)."""
     try:
-        from slate.k8s_integration import get_k8s_integration
         integration = get_k8s_integration()
 
         if not integration.is_k8s_environment():
@@ -2070,14 +2051,13 @@ async def k8s_pod_info():
             "in_kubernetes": True,
             "pod": integration.get_pod_info()
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
 # Modified: 2025-07-21T10:30:00Z | Author: COPILOT | Change: Add background CLI action endpoints
 # ─── Background CLI Actions (Copilot Background Mode) ────────────────────────
 
-import threading
 _background_actions: list = []
 _background_lock = threading.Lock()
 
@@ -2093,7 +2073,6 @@ async def slate_background_action(action: str):
     gpu, autonomous-discover, autonomous-single, workflow-cleanup,
     workflow-enforce, health-check
     """
-    import subprocess
     import time
 
     WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2152,8 +2131,10 @@ async def slate_background_action(action: str):
             entry["status"] = "timeout"
             entry["error"] = "Command timed out after 120 seconds"
         except Exception as e:
+            logger.exception("Error: %s", e)
+
             entry["status"] = "failed"
-            entry["error"] = str(e)
+            entry["error"] = "Internal server error"
         entry["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     thread = threading.Thread(target=run_bg, daemon=True)
@@ -2191,7 +2172,7 @@ async def workflow_guide_status():
         from slate.guided_workflow import get_engine
         engine = get_engine()
         return JSONResponse(content=engine.get_status())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"active": False, "error": "Internal server error"})
 
@@ -2199,12 +2180,11 @@ async def workflow_guide_status():
 async def workflow_guide_start():
     """Start the guided workflow submission process."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = engine.start()
         await manager.broadcast({"type": "guided_workflow_started", "step": result.get("step")})
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2212,12 +2192,11 @@ async def workflow_guide_start():
 async def workflow_guide_select_category(category: str):
     """Select a job category in the guided workflow."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = engine.select_category(category)
         await manager.broadcast({"type": "guided_workflow_category", "category": category})
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2225,12 +2204,11 @@ async def workflow_guide_select_category(category: str):
 async def workflow_guide_select_template(template_id: str):
     """Select a job template in the guided workflow."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = engine.select_template(template_id)
         await manager.broadcast({"type": "guided_workflow_template", "template": template_id})
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2238,12 +2216,11 @@ async def workflow_guide_select_template(template_id: str):
 async def workflow_guide_configure(request: Request):
     """Configure job parameters in the guided workflow."""
     try:
-        from slate.guided_workflow import get_engine
         body = await request.json()
         engine = get_engine()
         result = engine.configure_job(body.get("parameters", {}))
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2251,7 +2228,6 @@ async def workflow_guide_configure(request: Request):
 async def workflow_guide_submit():
     """Submit the configured job to the workflow pipeline."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = await engine.submit_job()
         if result.get("success"):
@@ -2261,7 +2237,7 @@ async def workflow_guide_submit():
                 "task": result.get("task")
             })
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2269,11 +2245,10 @@ async def workflow_guide_submit():
 async def workflow_guide_pipeline():
     """Get current pipeline status for submitted job."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = await engine.get_pipeline_status()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2281,12 +2256,11 @@ async def workflow_guide_pipeline():
 async def workflow_guide_complete():
     """Complete the guided workflow session."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         result = engine.complete()
         await manager.broadcast({"type": "guided_workflow_complete", "job_id": result.get("job_id")})
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2294,11 +2268,10 @@ async def workflow_guide_complete():
 async def workflow_guide_reset():
     """Reset the guided workflow to start over."""
     try:
-        from slate.guided_workflow import get_engine
         engine = get_engine()
         engine.reset()
         return JSONResponse(content={"success": True, "reset": True})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2308,7 +2281,7 @@ async def guide_combined_status():
     try:
         from slate.guided_mode import get_combined_guide_status
         return JSONResponse(content=get_combined_guide_status())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2319,7 +2292,7 @@ async def guide_transition_to_workflow():
         from slate.guided_mode import transition_to_workflow_guide
         result = await transition_to_workflow_guide()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2329,7 +2302,7 @@ async def workflow_templates():
     try:
         from slate.guided_workflow import get_available_templates
         return JSONResponse(content={"templates": get_available_templates()})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"templates": [], "error": "Internal server error"})
 
@@ -2352,7 +2325,7 @@ async def workflow_quick_submit(template_id: str, request: Request):
                 "template": template_id
             })
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2366,7 +2339,7 @@ async def experience_status():
         from slate.slate_interactive_experience import get_experience
         exp = get_experience()
         return JSONResponse(content=exp.get_status())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2374,11 +2347,10 @@ async def experience_status():
 async def experience_navigate(node_id: str):
     """Navigate to a specific node in the experience."""
     try:
-        from slate.slate_interactive_experience import get_experience
         exp = get_experience()
         result = exp.navigate_to(node_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2386,11 +2358,10 @@ async def experience_navigate(node_id: str):
 async def experience_select_option(option_id: str):
     """Select an option from the current node."""
     try:
-        from slate.slate_interactive_experience import get_experience
         exp = get_experience()
         result = exp.select_option(option_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2398,11 +2369,10 @@ async def experience_select_option(option_id: str):
 async def experience_execute_action(action_id: str):
     """Execute a confirmed action."""
     try:
-        from slate.slate_interactive_experience import get_experience
         exp = get_experience()
         result = await exp.execute_action(action_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2410,11 +2380,10 @@ async def experience_execute_action(action_id: str):
 async def experience_learn_more(option_id: str):
     """Get expanded information about an option."""
     try:
-        from slate.slate_interactive_experience import get_experience
         exp = get_experience()
         result = exp.get_learn_more(option_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2422,13 +2391,12 @@ async def experience_learn_more(option_id: str):
 async def experience_ask_companion(request: Request):
     """Ask the AI companion a question."""
     try:
-        from slate.slate_interactive_experience import get_experience
         body = await request.json()
         question = body.get("question", "")
         exp = get_experience()
         result = await exp.ask_companion(question)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2442,7 +2410,7 @@ async def control_panel_state():
         from slate.slate_control_panel import get_panel
         panel = get_panel()
         return JSONResponse(content=panel.get_panel_state())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=500)
 
@@ -2450,11 +2418,10 @@ async def control_panel_state():
 async def control_panel_execute(action_id: str):
     """Execute a control panel action."""
     try:
-        from slate.slate_control_panel import get_panel
         panel = get_panel()
         result = await panel.execute_action(action_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2462,11 +2429,10 @@ async def control_panel_execute(action_id: str):
 async def control_panel_start_sequence(sequence_id: str):
     """Start a guided sequence."""
     try:
-        from slate.slate_control_panel import get_panel
         panel = get_panel()
         result = panel.start_sequence(sequence_id)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2474,11 +2440,10 @@ async def control_panel_start_sequence(sequence_id: str):
 async def control_panel_execute_sequence_step():
     """Execute current sequence step."""
     try:
-        from slate.slate_control_panel import get_panel
         panel = get_panel()
         result = await panel.execute_sequence_step()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2486,11 +2451,10 @@ async def control_panel_execute_sequence_step():
 async def control_panel_advance_sequence():
     """Advance to next sequence step."""
     try:
-        from slate.slate_control_panel import get_panel
         panel = get_panel()
         result = panel.advance_sequence()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2498,11 +2462,10 @@ async def control_panel_advance_sequence():
 async def control_panel_cancel_sequence():
     """Cancel current sequence."""
     try:
-        from slate.slate_control_panel import get_panel
         panel = get_panel()
         result = panel.cancel_sequence()
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2575,7 +2538,7 @@ async def api_reload(request: Request):
             content={"success": False, "error": "Hot-reload not available (watchfiles/module_registry not installed)"},
             status_code=501,
         )
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"success": False, "error": "Internal server error"}, status_code=500)
 
@@ -2583,7 +2546,6 @@ async def api_reload(request: Request):
 async def api_reload_status():
     """Get hot-reload registry status and history."""
     try:
-        from slate.module_registry import get_registry
 
         registry = get_registry()
         return JSONResponse(content={
@@ -2593,7 +2555,7 @@ async def api_reload_status():
         })
     except ImportError:
         return JSONResponse(content={"available": False, "error": "module_registry not installed"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"available": False, "error": "Internal server error"})
 
@@ -2612,7 +2574,7 @@ async def api_watcher_event(request: Request):
             "timestamp": datetime.now(timezone.utc).isoformat(),
         })
         return JSONResponse(content={"ok": True})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"}, status_code=400)
 
@@ -2647,7 +2609,7 @@ async def api_agents():
             "gpu_agents": sum(1 for a in agents if a.get("requires_gpu")),
             "cpu_agents": sum(1 for a in agents if not a.get("requires_gpu")),
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "agents": []})
 
@@ -2701,7 +2663,7 @@ async def api_forks():
             "total": len(forks),
             "forks_dir": str(forks_dir),
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "forks": []})
 
@@ -2740,7 +2702,7 @@ async def api_multirunner():
                 "total": 0,
                 "error": "No multi-runner config found"
             })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "runners": []})
 
@@ -2822,7 +2784,7 @@ async def api_workflow_stats():
             "with_concurrency": sum(1 for w in workflows if w.get("has_concurrency")),
             "run_stats": run_stats,
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "workflows": []})
 
@@ -2839,7 +2801,7 @@ async def api_modules():
             "total": status.get("registered", 0),
             "reload_history": status.get("reload_history", [])[:10],
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "modules": []})
 
@@ -2900,7 +2862,7 @@ async def api_specs():
                 "draft": sum(1 for s in specs if s.get("status") == "draft"),
             }
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "specs": []})
 
@@ -2916,7 +2878,6 @@ async def api_tech_tree():
 
     try:
         if tech_tree_file.exists():
-            import json
             with open(tech_tree_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
@@ -2948,7 +2909,7 @@ async def api_tech_tree():
                 "total": 0,
                 "error": "tech_tree.json not found"
             })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "nodes": [], "edges": []})
 
@@ -2963,7 +2924,7 @@ async def api_alignment():
         loop = asyncio.get_event_loop()
         data = await loop.run_in_executor(None, get_alignment_data)
         return JSONResponse(content=data)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error", "scores": {}})
 
@@ -2976,7 +2937,7 @@ async def api_set_morph(request: Request):
         level = body.get("level", "moderate")
         config = set_morph_level(level)
         return JSONResponse(content={"status": "ok", "config": config})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -2991,7 +2952,7 @@ async def api_analytics():
         loop = asyncio.get_event_loop()
         data = await loop.run_in_executor(None, get_analytics_data)
         return JSONResponse(content=data)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3006,7 +2967,7 @@ async def api_analytics_tokens():
             "providers": data.get("providers", {}),
             "totals": data.get("totals", {}),
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3023,7 +2984,7 @@ async def api_analytics_costs():
             "daily_costs": summary.get("daily_costs", []),
             "cost_rates": COST_RATES,
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3035,7 +2996,7 @@ async def api_system_specs():
         loop = asyncio.get_event_loop()
         specs = await loop.run_in_executor(None, get_system_specs)
         return JSONResponse(content=specs)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3055,7 +3016,7 @@ async def api_record_tokens(request: Request):
             cache_write=body.get("cache_write_tokens", 0),
         )
         return JSONResponse(content={"status": "ok", "totals": data.get("totals", {})})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3076,7 +3037,7 @@ async def api_record_sat_event(request: Request):
             "page_views": sat.get("page_views", 0),
             "analyses": sat.get("analyses_completed", 0),
         })
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3088,7 +3049,7 @@ async def api_get_sat_traffic():
         loop = asyncio.get_event_loop()
         summary = await loop.run_in_executor(None, get_sat_summary)
         return JSONResponse(content=summary)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"error": "Internal server error"})
 
@@ -3104,10 +3065,9 @@ def api_behavioral_status():
         from slate.behavioral_loop import BehavioralLoop
         bl = BehavioralLoop()
         return JSONResponse(content=bl.get_status())
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
-        return JSONResponse(content={"status": "error", "error": str(e)})
-
+        return JSONResponse(content={"status": "error", "error": "Internal server error"})
 
 @app.post("/api/behavioral/start")
 def api_behavioral_start(request: Request):
@@ -3124,23 +3084,20 @@ def api_behavioral_start(request: Request):
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
         )
         return JSONResponse(content={"status": "started", "message": "Behavioral loop started"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
-        return JSONResponse(content={"status": "error", "error": str(e)}, status_code=500)
-
+        return JSONResponse(content={"status": "error", "error": "Internal server error"}, status_code=500)
 
 @app.post("/api/behavioral/stop")
 def api_behavioral_stop():
     """Stop the behavioral loop."""
     try:
-        from slate.behavioral_loop import BehavioralLoop
         bl = BehavioralLoop()
         bl.stop()
         return JSONResponse(content={"status": "stopped", "message": "Behavioral loop stopped"})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
-        return JSONResponse(content={"status": "error", "error": str(e)}, status_code=500)
-
+        return JSONResponse(content={"status": "error", "error": "Internal server error"}, status_code=500)
 
 @app.post("/api/behavioral/single")
 def api_behavioral_single():
@@ -3163,10 +3120,9 @@ def api_behavioral_single():
         return JSONResponse(content={"status": "error", "error": result.stderr[:500]}, status_code=500)
     except subprocess.TimeoutExpired:
         return JSONResponse(content={"status": "error", "error": "Mission timed out"}, status_code=504)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
-        return JSONResponse(content={"status": "error", "error": str(e)}, status_code=500)
-
+        return JSONResponse(content={"status": "error", "error": "Internal server error"}, status_code=500)
 
 @app.get("/api/behavioral/metrics")
 def api_behavioral_metrics():
@@ -3200,10 +3156,9 @@ def api_behavioral_metrics():
                 "categories": categories,
             })
         return JSONResponse(content={"missionResults": [], "totalMissions": 0})
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
-        return JSONResponse(content={"status": "error", "error": str(e)})
-
+        return JSONResponse(content={"status": "error", "error": "Internal server error"})
 
 @app.get("/api/behavioral/heartbeat")
 def api_behavioral_heartbeat():
@@ -3215,8 +3170,9 @@ def api_behavioral_heartbeat():
         data = json.loads(hb_file.read_text(encoding="utf-8"))
         return JSONResponse(content=data)
     except Exception as e:
-        return JSONResponse(content={"status": "error", "error": str(e)})
+        logger.exception("Error: %s", e)
 
+        return JSONResponse(content={"status": "error", "error": "Internal server error"})
 
 @app.get("/api/analytics/honesty")
 async def api_get_honesty_audit():
@@ -3230,7 +3186,7 @@ async def api_get_honesty_audit():
         loop = asyncio.get_event_loop()
         result = await loop.run_in_executor(None, get_honesty_audit)
         return JSONResponse(content=result)
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse(content={"status": "error", "error": "Internal server error"})
 
@@ -3240,7 +3196,6 @@ async def api_get_honesty_audit():
 @app.get("/api/discord/status")
 async def discord_status():
     """Check Discord bot health via its HTTP API on port 8086."""
-    import urllib.request
     try:
         req = urllib.request.Request("http://127.0.0.1:8086/health", method="GET")
         with urllib.request.urlopen(req, timeout=3) as resp:
@@ -3373,7 +3328,7 @@ async def discord_webhook_status():
             "channels": engine.configured_channels,
             "stats": engine.get_stats(),
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error", "enabled": False}
 
@@ -3398,7 +3353,7 @@ async def discord_webhook_test(request: Request):
             "message_id": result.message_id,
             "error": result.error,
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
@@ -3409,7 +3364,7 @@ async def discord_live_dashboard_status():
         from slate.discord_live_dashboard import get_live_dashboard
         dashboard = get_live_dashboard()
         return dashboard.get_status()
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"error": "Internal server error", "running": False}
 
@@ -3417,7 +3372,6 @@ async def discord_live_dashboard_status():
 async def discord_live_dashboard_update():
     """Trigger a live dashboard update (spec-027 §2)."""
     try:
-        from slate.discord_live_dashboard import get_live_dashboard
         dashboard = get_live_dashboard()
         result = dashboard.create_or_update()
         return {
@@ -3426,7 +3380,7 @@ async def discord_live_dashboard_update():
             "update_count": dashboard.update_count,
             "error": result.error,
         }
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
@@ -3438,7 +3392,7 @@ async def discord_live_dashboard_preview():
         from slate.discord_live_dashboard import build_status_embed
         embed = build_status_embed(_time.time() - 3600)
         return embed.to_dict()
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
@@ -3451,7 +3405,6 @@ async def discord_webhook_notify(request: Request):
     try:
         body = await request.json()
         event_type = body.get("event", "")
-        from slate.discord_webhooks import get_webhook_engine
         engine = get_webhook_engine()
 
         handlers = {
@@ -3485,7 +3438,7 @@ async def discord_webhook_notify(request: Request):
 
         result = handler()
         return {"success": result.success, "event": event_type, "error": result.error}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
@@ -3499,7 +3452,6 @@ async def github_webhook_forward(request: Request):
     try:
         event_type = request.headers.get("X-GitHub-Event", "unknown")
         body = await request.json()
-        from slate.discord_webhooks import get_webhook_engine
         engine = get_webhook_engine()
 
         if event_type == "push":
@@ -3523,7 +3475,7 @@ async def github_webhook_forward(request: Request):
             return {"forwarded": False, "reason": f"Unhandled event: {event_type}"}
 
         return {"forwarded": result.success, "event": event_type, "error": result.error}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
@@ -3539,7 +3491,6 @@ async def _get_status_async() -> dict:
     """
     loop = asyncio.get_event_loop()
     try:
-        from slate.slate_orchestrator import SlateOrchestrator
         orch = SlateOrchestrator()
         return await loop.run_in_executor(None, lambda: orch.status(skip_dashboard_check=True))
     except Exception:
@@ -3618,9 +3569,6 @@ async def websocket_endpoint(websocket: WebSocket):
                 elif msg_type == "refresh_interactive":
                     # Refresh interactive status
                     try:
-                        from slate.dev_cycle_engine import get_dev_cycle_engine
-                        from slate.interactive_tutor import get_tutor
-                        from slate.claude_feedback_layer import get_feedback_layer
 
                         channel = msg.get("channel", "all")
                         response = {"type": "interactive_refresh"}
@@ -3647,7 +3595,9 @@ async def websocket_endpoint(websocket: WebSocket):
 
                         await websocket.send_json(response)
                     except Exception as e:
-                        await websocket.send_json({"type": "error", "message": str(e)})
+                        logger.exception("Error: %s", e)
+
+                        await websocket.send_json({"type": "error", "message": "Internal server error"})
 
             except asyncio.TimeoutError:
                 # Send periodic status update (non-blocking)
@@ -9396,7 +9346,6 @@ async def dashboard():
     2. Falls back to a redirect page that points to the Phaser dev server
     3. Last resort: serves the legacy HTML template
     """
-    import os
     workspace = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     phaser_index = os.path.join(workspace, 'src', 'slate-landing', 'dist', 'index.html')
 

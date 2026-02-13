@@ -1,8 +1,7 @@
 # test_slate_continuous_service.py
 
 import pytest
-from pathlib import Path
-from slate.slate_continuous_service import SlateContinuousService, WORKSPACE, STATE_FILE, LOG_DIR, PID_FILE
+from slate.slate_continuous_service import SlateContinuousService, WORKSPACE, STATE_FILE, LOG_DIR
 
 @pytest.fixture
 def service():

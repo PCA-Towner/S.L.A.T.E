@@ -10,7 +10,6 @@ visualization in the SLATE dashboard. Part of Generative UI protocols.
 """
 
 import logging
-import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -53,13 +52,11 @@ from slate.schematic_sdk.exporters import (
 
 router = APIRouter(prefix="/api/schematic", tags=["schematic"])
 
-
 # ── Request/Response Models ──────────────────────────────────────────────────
 
 class TemplateListResponse(BaseModel):
     """Response for template listing."""
     templates: List[Dict[str, str]]
-
 
 class SchematicResponse(BaseModel):
     """Response containing SVG schematic."""
@@ -69,13 +66,11 @@ class SchematicResponse(BaseModel):
     height: int
     format: str = "svg"
 
-
 class SchematicBase64Response(BaseModel):
     """Response with base64-encoded schematic."""
     data_uri: str
     img_tag: str
     title: str
-
 
 class CustomSchematicRequest(BaseModel):
     """Request for custom schematic generation."""
@@ -87,11 +82,9 @@ class CustomSchematicRequest(BaseModel):
     nodes: List[Dict[str, Any]] = Field(default_factory=list)
     connections: List[Dict[str, Any]] = Field(default_factory=list)
 
-
 class LiveStatusRequest(BaseModel):
     """Request for live status schematic."""
     services: Dict[str, str] = Field(default_factory=dict)  # service_id -> status
-
 
 # ── Template Endpoints ───────────────────────────────────────────────────────
 
@@ -104,7 +97,6 @@ async def get_templates() -> TemplateListResponse:
         List of template IDs with names and descriptions.
     """
     return TemplateListResponse(templates=list_templates())
-
 
 @router.get("/template/{template_id}")
 async def render_template(
@@ -152,10 +144,9 @@ async def render_template(
                 "format": "svg",
             }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         raise HTTPException(status_code=500, detail="Internal server error")
-
 
 # ── System State Endpoints ───────────────────────────────────────────────────
 
@@ -194,10 +185,9 @@ async def get_system_state_schematic(
                 "format": "svg",
             }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         raise HTTPException(status_code=500, detail="Internal server error")
-
 
 @router.get("/tech-tree")
 async def get_tech_tree_schematic(
@@ -230,10 +220,9 @@ async def get_tech_tree_schematic(
                 "format": "svg",
             }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         raise HTTPException(status_code=500, detail="Internal server error")
-
 
 @router.post("/live-status")
 async def get_live_status_schematic(
@@ -292,7 +281,6 @@ async def get_live_status_schematic(
         "services": services,
     }
 
-
 # ── Custom Schematic Endpoints ───────────────────────────────────────────────
 
 @router.post("/custom")
@@ -350,7 +338,6 @@ async def create_custom_schematic(
         "format": "svg",
     }
 
-
 # ── Embeddable Widget Endpoints ──────────────────────────────────────────────
 
 @router.get("/widget/system")
@@ -376,7 +363,6 @@ async def get_system_widget() -> Dict[str, Any]:
         "css": get_widget_css(),
         "js": get_widget_js(),
     }
-
 
 @router.get("/widget/compact")
 async def get_compact_widget(
@@ -414,7 +400,6 @@ async def get_compact_widget(
         "title": template["name"],
     }
 
-
 # ── WebSocket for Live Updates ───────────────────────────────────────────────
 
 class SchematicWebSocketManager:
@@ -438,7 +423,6 @@ class SchematicWebSocketManager:
             except Exception:
                 logging.debug("Suppressed exception", exc_info=True)
 ws_manager = SchematicWebSocketManager()
-
 
 @router.websocket("/ws/live")
 async def schematic_websocket(websocket: WebSocket):
@@ -482,7 +466,6 @@ async def schematic_websocket(websocket: WebSocket):
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket)
 
-
 async def broadcast_schematic_update(svg: str, title: str = "SLATE System"):
     """Broadcast schematic update to all connected clients."""
     await ws_manager.broadcast({
@@ -490,7 +473,6 @@ async def broadcast_schematic_update(svg: str, title: str = "SLATE System"):
         "svg": svg,
         "title": title,
     })
-
 
 # ── Helper Functions ─────────────────────────────────────────────────────────
 
@@ -567,7 +549,6 @@ def get_widget_css() -> str:
     50% { opacity: 0.5; }
 }
 """
-
 
 def get_widget_js() -> str:
     """Get JavaScript for schematic widget interactivity."""

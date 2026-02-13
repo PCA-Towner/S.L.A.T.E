@@ -75,10 +75,10 @@ class SlateDashboard:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 data: Dict[str, Any] = json.loads(resp.read().decode("utf-8"))
                 return data
-        except urllib.error.URLError as e:
+        except urllib.error.URLError:
             logger.exception("Unhandled error")
             return {"error": "Internal server error", "endpoint": path}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error", "endpoint": path}
 
@@ -95,10 +95,10 @@ class SlateDashboard:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 result: Dict[str, Any] = json.loads(resp.read().decode("utf-8"))
                 return result
-        except urllib.error.URLError as e:
+        except urllib.error.URLError:
             logger.exception("Unhandled error")
             return {"error": "Internal server error", "endpoint": path}
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"error": "Internal server error", "endpoint": path}
 

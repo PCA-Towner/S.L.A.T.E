@@ -5,7 +5,6 @@ Tests for SLATE Hardware Optimizer.
 All tests follow Arrange-Act-Assert (AAA) pattern.
 """
 
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -24,7 +23,6 @@ from slate.slate_hardware_optimizer import (
     get_optimization_config,
     get_pytorch_install_command,
 )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # GPUInfo Dataclass Tests
@@ -57,7 +55,6 @@ class TestGPUInfo:
         # Assert
         assert gpu.memory_free <= gpu.memory_total
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # GPU Architecture Constants Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -81,7 +78,6 @@ class TestConstants:
         for arch in modern:
             if arch in set(GPU_ARCHITECTURES.values()):
                 assert arch in CUDA_VERSIONS, f"Missing CUDA version for {arch}"
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # GPU Detection Tests
@@ -123,7 +119,6 @@ class TestDetectGPUs:
         # Assert
         assert gpus == []
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # PyTorch Info Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -137,7 +132,6 @@ class TestGetPytorchInfo:
         # Assert
         assert isinstance(info, dict)
         assert "installed" in info or "version" in info or len(info) > 0
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Optimization Config Tests
@@ -166,7 +160,6 @@ class TestOptimizationConfig:
         # Assert
         assert isinstance(config, dict)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # PyTorch Install Command Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -182,7 +175,6 @@ class TestPytorchInstallCommand:
         # Assert
         assert isinstance(cmd, str)
         assert "pip" in cmd or "torch" in cmd or len(cmd) > 0
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

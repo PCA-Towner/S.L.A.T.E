@@ -13,8 +13,6 @@ import time
 import json
 import logging
 import argparse
-import sys
-from pathlib import Path
 from slate.slate_arxiv import get_arxiv_client
 from slate.slate_media_generator import SlateMediaGenerator
 from slate.slate_gpu_manager import GPUManager
@@ -55,7 +53,7 @@ def benchmark_arxiv_summarization_gpu():
     
     # Get initial GPU status
     gpu_mgr = GPUManager()
-    initial_gpus = gpu_mgr.get_gpu_status()
+    gpu_mgr.get_gpu_status()
     
     start = time.perf_counter()
     summary = client.summarize_paper(paper, model="slate-fast")
@@ -110,13 +108,13 @@ def run_benchmarks():
         results["integrations"].append(benchmark_arxiv_summarization_gpu())
     except Exception as e:
         logger.error(f"GPU Summary failed: {e}")
-        results["integrations"].append({"name": "arxiv_summary_gpu", "status": "ERROR", "error": str(e)})
+        results["integrations"].append({"name": "arxiv_summary_gpu", "status": "ERROR", "error": "Internal server error"})
         
     try:
         results["integrations"].append(benchmark_media_generation())
     except Exception as e:
         logger.error(f"Media Gen failed: {e}")
-        results["integrations"].append({"name": "media_generation_hero", "status": "ERROR", "error": str(e)})
+        results["integrations"].append({"name": "media_generation_hero", "status": "ERROR", "error": "Internal server error"})
 
     return results
 

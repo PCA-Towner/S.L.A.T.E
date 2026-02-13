@@ -21,7 +21,6 @@ Usage:
 import logging
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -46,7 +45,6 @@ STATUS_ARTIFACTS = {
     "implementing": ["spec.md", "tasks.md"],
     "complete": ["spec.md"],
 }
-
 
 class SpecValidator:
     """Automated spec lifecycle management."""
@@ -333,7 +331,6 @@ class SpecValidator:
 
         return "specified"
 
-
 def main():
     """CLI entrypoint."""
     parser = argparse.ArgumentParser(description="SLATE Spec Validator")
@@ -423,7 +420,6 @@ def main():
 
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

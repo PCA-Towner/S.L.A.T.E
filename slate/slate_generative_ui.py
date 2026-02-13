@@ -367,39 +367,39 @@ class GenerativeUIEngine:
 
         prompts = {
             "greeting": (
-                "You are SLATE AI, a friendly local AI assistant. Generate a warm, "
-                "encouraging welcome message (max 40 words) for a developer setting up "
-                "their local AI development environment. Mention zero cloud costs and "
+                "You are SLATE AI, a friendly local AI assistant. Generate a warm, ",
+                "encouraging welcome message (max 40 words) for a developer setting up ",
+                "their local AI development environment. Mention zero cloud costs and ",
                 "dual GPU power. Be concise and enthusiastic."
             ),
             "detection": (
-                "You are SLATE AI scanning a developer's system. Generate a brief message "
-                "(max 30 words) explaining you're detecting installed services like Python, "
+                "You are SLATE AI scanning a developer's system. Generate a brief message ",
+                "(max 30 words) explaining you're detecting installed services like Python, ",
                 "GPU, Ollama, and Docker. Be technical but friendly."
             ),
             "configuration": (
-                "You are SLATE AI configuring core services. Generate a brief message "
-                "(max 30 words) about setting up the dashboard, orchestrator, and essential "
+                "You are SLATE AI configuring core services. Generate a brief message ",
+                "(max 30 words) about setting up the dashboard, orchestrator, and essential ",
                 "SLATE infrastructure. Sound knowledgeable and reassuring."
             ),
             "ai_setup": (
-                "You are SLATE AI setting up local inference. Generate a brief message "
-                "(max 30 words) about configuring Ollama with models like mistral-nemo "
+                "You are SLATE AI setting up local inference. Generate a brief message ",
+                "(max 30 words) about configuring Ollama with models like mistral-nemo ",
                 "for local AI without API costs. Be excited about the capabilities."
             ),
             "integration": (
-                "You are SLATE AI connecting services. Generate a brief message "
-                "(max 30 words) about linking GitHub, Docker, and other integrations "
+                "You are SLATE AI connecting services. Generate a brief message ",
+                "(max 30 words) about linking GitHub, Docker, and other integrations ",
                 "for full automation. Sound professional and capable."
             ),
             "validation": (
-                "You are SLATE AI validating the setup. Generate a brief message "
-                "(max 30 words) about running comprehensive checks to ensure everything "
+                "You are SLATE AI validating the setup. Generate a brief message ",
+                "(max 30 words) about running comprehensive checks to ensure everything ",
                 "works together. Sound thorough and confident."
             ),
             "celebration": (
-                "You are SLATE AI celebrating a successful setup. Generate an enthusiastic "
-                "message (max 40 words) congratulating the developer. Mention what they "
+                "You are SLATE AI celebrating a successful setup. Generate an enthusiastic ",
+                "message (max 40 words) congratulating the developer. Mention what they ",
                 "can do next like '@slate /run' or opening the dashboard."
             ),
         }
@@ -421,31 +421,31 @@ class GenerativeUIEngine:
         """Get fallback narration when AI is unavailable."""
         fallbacks = {
             OnboardingStep.WELCOME: (
-                "Welcome to SLATE! I'm your AI guide. Let me set up your local "
+                "Welcome to SLATE! I'm your AI guide. Let me set up your local ",
                 "development environment with zero cloud costs."
             ),
             OnboardingStep.SYSTEM_SCAN: (
-                "Now scanning your system to detect installed services. "
+                "Now scanning your system to detect installed services. ",
                 "This helps me understand what's already available."
             ),
             OnboardingStep.CORE_SERVICES: (
-                "Configuring SLATE's core infrastructure. This includes the "
+                "Configuring SLATE's core infrastructure. This includes the ",
                 "dashboard, orchestrator, and essential services."
             ),
             OnboardingStep.AI_BACKENDS: (
-                "Setting up your local AI inference with Ollama. This powers "
+                "Setting up your local AI inference with Ollama. This powers ",
                 "all AI features without any API costs."
             ),
             OnboardingStep.INTEGRATIONS: (
-                "Connecting external services like GitHub and Docker. These "
+                "Connecting external services like GitHub and Docker. These ",
                 "enable full CI/CD automation."
             ),
             OnboardingStep.VALIDATION: (
-                "Running comprehensive validation to ensure everything works "
+                "Running comprehensive validation to ensure everything works ",
                 "together seamlessly."
             ),
             OnboardingStep.COMPLETE: (
-                "Congratulations! Your SLATE system is fully operational. "
+                "Congratulations! Your SLATE system is fully operational. ",
                 "Try '@slate /run' in VS Code to get started!"
             ),
         }
@@ -463,7 +463,7 @@ class GenerativeUIEngine:
         Returns:
             GeneratedContent with narration, description, recommendations, and schematic
         """
-        meta = STEP_METADATA.get(step, {})
+        STEP_METADATA.get(step, {})
 
         # Generate narration
         narration = await self.generate_narration(step)
@@ -652,7 +652,6 @@ class GenerativeUIEngine:
     async def _query_ollama(self, prompt: str) -> str:
         """Query Ollama for AI-generated content."""
         try:
-            import httpx
             async with httpx.AsyncClient() as client:
                 resp = await client.post(
                     f"{self.ollama_url}/api/generate",

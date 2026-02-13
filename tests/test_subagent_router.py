@@ -1,7 +1,6 @@
 # test_subagent_router.py
 # Modified: 2026-02-12T22:30:00Z | Author: COPILOT | Change: Fix ReductionResult to include required fields, properties not methods, SubagentRouter init signature
 
-import pytest
 from slate.subagent_router import ReductionResult, SubagentRouter
 
 def test_reduction_result_tokens_saved():

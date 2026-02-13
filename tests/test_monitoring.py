@@ -18,7 +18,6 @@ except ImportError as e:
     MODULE_AVAILABLE = False
     pytest.skip(f"monitoring not importable: {e}", allow_module_level=True)
 
-
 class TestMetricType:
     """Test MetricType constants."""
 
@@ -33,7 +32,6 @@ class TestMetricType:
 
     def test_summary_type(self):
         assert MetricType.SUMMARY == "summary"
-
 
 class TestMetric:
     """Test Metric dataclass."""
@@ -80,7 +78,6 @@ class TestMetric:
         )
         assert m.value == 0.0
 
-
 class TestMetricsRegistry:
     """Test MetricsRegistry class."""
 
@@ -116,7 +113,6 @@ class TestMetricsRegistry:
         reg.set_gauge("test_metric", 5.0)
         d = reg.to_dict()
         assert isinstance(d, dict)
-
 
 class TestMetricsExporter:
     """Test MetricsExporter class."""

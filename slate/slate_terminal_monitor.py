@@ -11,7 +11,6 @@ logger = logging.getLogger(__name__)
     python slate/slate_terminal_monitor.py --run "python --version"
 """
 
-import logging
 import argparse
 import json
 import shlex
@@ -87,7 +86,7 @@ def run_command(command, timeout=None, background=False):
         return {"success": result.returncode == 0, "output": result.stdout[:5000]}
     except subprocess.TimeoutExpired:
         return {"success": False, "error": f"Timeout after {timeout}s"}
-    except Exception as e:
+    except Exception:
         logger.exception("Unhandled error")
         return {"success": False, "error": "Internal server error"}
 

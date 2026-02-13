@@ -160,10 +160,16 @@ export class AgentMapScene extends Scene {
             const dx = Phaser.Math.Linear(from.x, to.x, t);
             const dy = Phaser.Math.Linear(from.y, to.y, t);
 
-            const dotAlpha = Math.sin(t * Math.PI) * 0.6;
-            const dotColor = hslToHex(sampleAurora(i * 0.1 + this.elapsed * 0.02));
+            const dotAlpha = Math.sin(t * Math.PI) * 0.8;
+            const dotColor = hslToHex(sampleAurora(i * 0.1 + this.elapsed * 0.1));
+
+            // Core
             g.fillStyle(dotColor, dotAlpha);
             g.fillCircle(dx, dy, 3);
+
+            // Glow
+            g.fillStyle(dotColor, dotAlpha * 0.3);
+            g.fillCircle(dx, dy, 8);
         }
     }
 }

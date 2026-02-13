@@ -32,7 +32,6 @@ class TestLMStudioProviderImport(unittest.TestCase):
         self.assertEqual(provider.host, "http://127.0.0.1:1234")
 
     def test_import_with_custom_host(self):
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider(host="http://192.168.1.100:1234")
         self.assertEqual(provider.host, "http://192.168.1.100:1234")
 
@@ -43,7 +42,6 @@ class TestLMStudioProviderImport(unittest.TestCase):
         self.assertEqual(backend.providers["lmstudio"].name, "lmstudio")
 
     def test_six_providers_registered(self):
-        from slate.unified_ai_backend import UnifiedAIBackend
         backend = UnifiedAIBackend()
         self.assertEqual(len(backend.providers), 6)
         expected = {"ollama", "claude_code", "gemini", "copilot", "foundry", "lmstudio"}
@@ -77,7 +75,6 @@ class TestLMStudioConfig(unittest.TestCase):
         self.assertIn("1234", LMSTUDIO_HOST)
 
     def test_model_defaults_include_lmstudio(self):
-        from slate.unified_ai_backend import UnifiedAIBackend
         backend = UnifiedAIBackend()
         model = backend.get_model_for_task("code_generation", "lmstudio")
         self.assertEqual(model, "auto")
@@ -103,7 +100,6 @@ class TestLMStudioStatusCheck(unittest.TestCase):
             ]
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         status = provider.check_status()
 
@@ -118,7 +114,6 @@ class TestLMStudioStatusCheck(unittest.TestCase):
     def test_status_offline(self, mock_urlopen):
         mock_urlopen.side_effect = ConnectionRefusedError("Connection refused")
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         status = provider.check_status()
 
@@ -130,7 +125,6 @@ class TestLMStudioStatusCheck(unittest.TestCase):
     def test_status_no_models(self, mock_urlopen):
         mock_urlopen.return_value = self._mock_urlopen({"data": []})
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         status = provider.check_status()
 
@@ -158,7 +152,6 @@ class TestLMStudioGenerate(unittest.TestCase):
             "usage": {"completion_tokens": 3, "prompt_tokens": 5, "total_tokens": 8},
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.generate("Say hello")
 
@@ -178,7 +171,6 @@ class TestLMStudioGenerate(unittest.TestCase):
             "usage": {"completion_tokens": 1},
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.generate("test", model="auto")
 
@@ -198,9 +190,8 @@ class TestLMStudioGenerate(unittest.TestCase):
             "usage": {"completion_tokens": 1},
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
-        result = provider.generate("test", model="llama-3.2-3b")
+        provider.generate("test", model="llama-3.2-3b")
 
         call_args = mock_urlopen.call_args
         request_obj = call_args[0][0]
@@ -211,7 +202,6 @@ class TestLMStudioGenerate(unittest.TestCase):
     def test_generate_failure(self, mock_urlopen):
         mock_urlopen.side_effect = ConnectionRefusedError("Connection refused")
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.generate("test")
 
@@ -239,7 +229,6 @@ class TestLMStudioNativeGenerate(unittest.TestCase):
             "model_instance_id": "qwen2.5-coder-7b",
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.generate_native("Explain X")
 
@@ -258,7 +247,6 @@ class TestLMStudioNativeGenerate(unittest.TestCase):
             "stats": {"total_output_tokens": 10},
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.generate_native("test")
 
@@ -285,7 +273,6 @@ class TestLMStudioEmbed(unittest.TestCase):
             "model": "nomic-embed-text",
         })
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.embed("test text")
 
@@ -295,7 +282,6 @@ class TestLMStudioEmbed(unittest.TestCase):
     def test_embed_offline(self, mock_urlopen):
         mock_urlopen.side_effect = ConnectionRefusedError("offline")
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.embed("test text")
 
@@ -327,7 +313,6 @@ class TestLMStudioNativeStatus(unittest.TestCase):
         }
         mock_urlopen.return_value = self._mock_urlopen(native_data)
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.get_native_status()
 
@@ -338,7 +323,6 @@ class TestLMStudioNativeStatus(unittest.TestCase):
     def test_native_status_offline(self, mock_urlopen):
         mock_urlopen.side_effect = ConnectionRefusedError("offline")
 
-        from slate.unified_ai_backend import LMStudioProvider
         provider = LMStudioProvider()
         result = provider.get_native_status()
 
@@ -349,7 +333,6 @@ class TestLMStudioRouting(unittest.TestCase):
     """Test that LM Studio is properly integrated into task routing."""
 
     def test_routing_includes_lmstudio(self):
-        from slate.unified_ai_backend import UnifiedAIBackend
         backend = UnifiedAIBackend()
         for task_type in [
             "code_generation", "code_review", "test_generation",
@@ -362,7 +345,6 @@ class TestLMStudioRouting(unittest.TestCase):
                           f"lmstudio not in route for {task_type}")
 
     def test_model_for_all_tasks(self):
-        from slate.unified_ai_backend import UnifiedAIBackend
         backend = UnifiedAIBackend()
         for task_type in [
             "code_generation", "code_review", "test_generation",

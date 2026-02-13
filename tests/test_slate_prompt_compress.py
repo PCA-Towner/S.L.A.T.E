@@ -183,11 +183,11 @@ class TestSemanticAbbreviation:
     def test_real_slate_prompt_compression(self):
         """Real SLATE-style prompt compresses meaningfully."""
         text = (
-            "You are an AI agent operating within the SLATE system. "
-            "Your role is to analyze the repository and perform self-healing "
-            "error recovery with exponential backoff. Monitor system performance "
-            "and check the kubernetes container deployment via the load balancer. "
-            "Use natural language processing and machine learning for "
+            "You are an AI agent operating within the SLATE system. ",
+            "Your role is to analyze the repository and perform self-healing ",
+            "error recovery with exponential backoff. Monitor system performance ",
+            "and check the kubernetes container deployment via the load balancer. ",
+            "Use natural language processing and machine learning for ",
             "authentication token compression in the context window."
         )
         result = compress_semantic_abbreviation(text)
@@ -230,7 +230,7 @@ class TestPromptCompressorIntegration:
         """Auto strategy includes abbreviation in the pipeline."""
         compressor = PromptCompressor()
         result = compressor.compress(
-            "Monitor system performance and the kubernetes container deployment "
+            "Monitor system performance and the kubernetes container deployment ",
             "with self-healing error recovery.",
             strategy="auto",
         )
@@ -242,8 +242,8 @@ class TestPromptCompressorIntegration:
         """Compression result shows positive ratio for abbreviation."""
         compressor = PromptCompressor()
         text = (
-            "Natural language processing and machine learning for "
-            "authentication and authorization in the kubernetes cluster "
+            "Natural language processing and machine learning for ",
+            "authentication and authorization in the kubernetes cluster ",
             "with load balancer and container orchestration."
         )
         result = compressor.compress(text, strategy="abbreviation")

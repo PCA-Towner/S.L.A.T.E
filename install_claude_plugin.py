@@ -20,7 +20,6 @@ Usage:
 import argparse
 import json
 import os
-import sys
 from pathlib import Path
 
 def get_claude_dir() -> Path:
@@ -107,7 +106,7 @@ def install_marketplace(workspace: Path, claude_dir: Path) -> bool:
     if "extraKnownMarketplaces" not in settings:
         settings["extraKnownMarketplaces"] = {}
 
-    workspace_str = str(workspace).replace("\\", "/")
+    str(workspace).replace("\\", "/")
 
     # GitHub marketplace for distribution (matches VS Code plugin manager)
     settings["extraKnownMarketplaces"]["slate-marketplace"] = {

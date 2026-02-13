@@ -943,8 +943,8 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_memory_store",
                 "description": (
-                    "Store a handoff episode or knowledge chunk in EMHL "
-                    "persistent memory (ChromaDB). Semantic-chunks the content "
+                    "Store a handoff episode or knowledge chunk in EMHL ",
+                    "persistent memory (ChromaDB). Semantic-chunks the content ",
                     "and attaches EMHL metadata (conf_score, position, etc.)."
                 ),
                 "inputSchema": {
@@ -974,8 +974,8 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_memory_retrieve",
                 "description": (
-                    "Retrieve semantically relevant documents from EMHL memory "
-                    "with confidence-weighted scoring and rot mitigation. "
+                    "Retrieve semantically relevant documents from EMHL memory ",
+                    "with confidence-weighted scoring and rot mitigation. ",
                     "Returns top-k matches with effective confidence."
                 ),
                 "inputSchema": {
@@ -996,7 +996,7 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_memory_update_conf",
                 "description": (
-                    "Update confidence scores on existing EMHL memory documents. "
+                    "Update confidence scores on existing EMHL memory documents. ",
                     "Used by the RL feedback loop to strengthen/weaken stored knowledge."
                 ),
                 "inputSchema": {
@@ -1016,7 +1016,7 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_memory_rot_check",
                 "description": (
-                    "Analyze context rot for a domain. Returns rot score "
+                    "Analyze context rot for a domain. Returns rot score ",
                     "(0=fresh, 1=rotten), stale doc IDs, and recommendation."
                 ),
                 "inputSchema": {
@@ -1031,7 +1031,7 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_handoff_serialize",
                 "description": (
-                    "Serialize handoff context for cross-agent/session transfer. "
+                    "Serialize handoff context for cross-agent/session transfer. ",
                     "Stores compressed state in Chroma for MCP-style resumption."
                 ),
                 "inputSchema": {
@@ -1055,7 +1055,7 @@ class EMHLChromaMemory:
             {
                 "name": "emhl_handoff_resume",
                 "description": (
-                    "Resume from a serialized handoff context. Retrieves "
+                    "Resume from a serialized handoff context. Retrieves ",
                     "the stored state for cross-session continuation."
                 ),
                 "inputSchema": {
@@ -1102,10 +1102,12 @@ class EMHLChromaMemory:
                 }
                 total_docs += count
             except Exception as e:
+                logger.exception("Error: %s", e)
+
                 collections_status[col_name] = {
                     "description": description,
                     "documents": 0,
-                    "error": str(e),
+                    "error": "Internal server error",
                 }
 
         # Get domains from episodic collection

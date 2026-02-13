@@ -1,8 +1,7 @@
 # test_slate_gemini.py
 
 import pytest
-from pathlib import Path
-from slate.slate_gemini import GeminiClient, WORKSPACE_ROOT
+from slate.slate_gemini import GeminiClient
 
 @pytest.fixture
 def gemini_client():

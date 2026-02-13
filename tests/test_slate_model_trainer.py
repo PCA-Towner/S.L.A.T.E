@@ -17,7 +17,6 @@ from slate.slate_model_trainer import (
     WORKSPACE_ROOT,
 )
 
-
 class TestConstants:
     """Tests for module-level constants."""
 
@@ -34,7 +33,6 @@ class TestConstants:
     def test_log_dir(self):
         assert LOG_DIR.parts[-1] == "models"
         assert LOG_DIR.parts[-2] == "slate_logs"
-
 
 class TestSlateModels:
     """Tests for SLATE_MODELS configuration."""
@@ -69,7 +67,6 @@ class TestSlateModels:
         for name, cfg in SLATE_MODELS.items():
             assert "priority" in cfg, f"{name} missing priority"
             assert isinstance(cfg["priority"], int)
-
 
 class TestSlateModelTrainer:
     """Tests for SlateModelTrainer class."""

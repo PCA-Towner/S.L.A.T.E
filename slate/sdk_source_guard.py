@@ -367,7 +367,6 @@ if __name__ == "__main__":
         sys.exit(0 if result.valid else 1)
 
     elif args.check_requirements:
-        import json as _json
         from pathlib import Path
         guard = SDKSourceGuard()
         req_file = Path(__file__).parent.parent / "requirements.txt"

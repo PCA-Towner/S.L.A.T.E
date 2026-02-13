@@ -2,7 +2,6 @@
 
 import pytest
 from slate.slate_parallel_benchmark import run_inference_task, monitor_gpus, run_parallel_benchmark
-from typing import Dict, List
 import time
 import threading
 from slate.gpu_manager import GPUManager

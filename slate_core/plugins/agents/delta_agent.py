@@ -68,7 +68,7 @@ class DeltaAgent(AgentBase):
                 "result": f"MCP status checked. {result.stdout[:500]}",
                 "agent": self.AGENT_ID,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -85,7 +85,7 @@ class DeltaAgent(AgentBase):
                 "result": f"SDK info: {result.stdout[:500]}",
                 "agent": self.AGENT_ID,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -104,7 +104,7 @@ class DeltaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "model": "slate-planner",
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 

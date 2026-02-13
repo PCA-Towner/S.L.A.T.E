@@ -1,6 +1,5 @@
 # tests/test_discord_federation.py
 
-import pytest
 from slate.discord_federation import FederationPeer, hash_peer_id
 
 def test_federation_peer_init():

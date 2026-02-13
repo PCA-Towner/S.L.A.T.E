@@ -260,7 +260,7 @@ class DiscordWebhookEngine:
         except urllib.error.HTTPError as e:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, error="Internal server error")
 
@@ -302,7 +302,7 @@ class DiscordWebhookEngine:
         except urllib.error.HTTPError as e:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, status_code=e.code, error="Internal server error")
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, error="Internal server error")
 
@@ -367,7 +367,7 @@ class DiscordWebhookEngine:
                         status_code=resp.status,
                         message_id=message_id,
                     )
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, error="Internal server error")
 
@@ -389,7 +389,6 @@ class DiscordWebhookEngine:
         url = f"{ch.url}/messages/{message_id}"
 
         try:
-            import aiohttp
             async with aiohttp.ClientSession() as session:
                 async with session.patch(
                     url,
@@ -403,7 +402,7 @@ class DiscordWebhookEngine:
                         status_code=resp.status,
                         message_id=message_id,
                     )
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return WebhookResult(success=False, channel=channel, error="Internal server error")
 

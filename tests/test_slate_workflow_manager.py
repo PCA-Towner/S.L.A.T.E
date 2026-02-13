@@ -19,7 +19,6 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 
 from slate.slate_workflow_manager import SlateWorkflowManager
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Fixtures
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -65,7 +64,6 @@ def temp_workspace(tmp_path):
     (tmp_path / ".slate_archive").mkdir(exist_ok=True)
     return tmp_path
 
-
 @pytest.fixture
 def manager(temp_workspace):
     """Create a SlateWorkflowManager pointing at the temp workspace."""
@@ -81,7 +79,6 @@ def manager(temp_workspace):
             mgr.ARCHIVE_FILE.write_text('{"archived": [], "last_archive": null}', encoding="utf-8")
     return mgr
 
-
 @pytest.fixture
 def empty_workspace(tmp_path):
     """Create a workspace with no tasks."""
@@ -89,7 +86,6 @@ def empty_workspace(tmp_path):
     tasks_file.write_text(json.dumps({"tasks": []}), encoding="utf-8")
     (tmp_path / ".slate_archive").mkdir(exist_ok=True)
     return tmp_path
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Initialization Tests
@@ -114,7 +110,6 @@ class TestInit:
         # Act & Assert — ARCHIVE_FILE is a class-level attribute
         assert hasattr(SlateWorkflowManager, "ARCHIVE_FILE")
         assert hasattr(SlateWorkflowManager, "TASK_FILE")
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Task Analysis Tests
@@ -141,7 +136,6 @@ class TestAnalyzeTasks:
         # Assert — should detect the "Test Task" in fixtures
         result_str = json.dumps(result).lower()
         assert "test" in result_str or "deprecated" in result_str
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Cleanup Tests
@@ -188,7 +182,6 @@ class TestCleanup:
         after = manager.TASK_FILE.read_text(encoding="utf-8")
         assert before == after
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Enforce Completion Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -223,7 +216,6 @@ class TestEnforceCompletion:
         # Assert
         assert isinstance(result, dict)
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Stale Task Detection Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -251,7 +243,6 @@ class TestStaleDetection:
         result_str = json.dumps(result).lower()
         assert "stale" in result_str
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # Archive Tests
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -266,7 +257,6 @@ class TestArchive:
         if manager.ARCHIVE_FILE.exists():
             archived = json.loads(manager.ARCHIVE_FILE.read_text(encoding="utf-8"))
             assert isinstance(archived, (dict, list))
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

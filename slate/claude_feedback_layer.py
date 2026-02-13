@@ -37,9 +37,7 @@ sys.path.insert(0, str(WORKSPACE_ROOT))
 
 logger = logging.getLogger("slate.claude_feedback_layer")
 
-
 # ── Event Types ─────────────────────────────────────────────────────────────
-
 
 class EventType(str, Enum):
     """Types of feedback events."""
@@ -52,7 +50,6 @@ class EventType(str, Enum):
     SESSION_ENDED = "session_ended"
     ACHIEVEMENT_PROGRESS = "achievement_progress"
 
-
 class PatternType(str, Enum):
     """Types of usage patterns detected."""
     REPETITIVE_ACTION = "repetitive_action"
@@ -63,9 +60,7 @@ class PatternType(str, Enum):
     COMMON_ERROR = "common_error"
     SUCCESS_PATTERN = "success_pattern"
 
-
 # ── Data Classes ────────────────────────────────────────────────────────────
-
 
 @dataclass
 class ToolEvent:
@@ -98,7 +93,6 @@ class ToolEvent:
     @classmethod
     def from_dict(cls, data: dict) -> "ToolEvent":
         return cls(**data)
-
 
 @dataclass
 class PatternInsight:
@@ -133,7 +127,6 @@ class PatternInsight:
         data["pattern_type"] = PatternType(data["pattern_type"])
         return cls(**data)
 
-
 @dataclass
 class FeedbackEvent:
     """Event for WebSocket broadcasting."""
@@ -149,7 +142,6 @@ class FeedbackEvent:
             "timestamp": self.timestamp,
             "session_id": self.session_id,
         }
-
 
 @dataclass
 class SessionStats:
@@ -179,9 +171,7 @@ class SessionStats:
             "insights_generated": self.insights_generated,
         }
 
-
 # ── Claude Feedback Layer ───────────────────────────────────────────────────
-
 
 class ClaudeFeedbackLayer:
     """
@@ -706,7 +696,6 @@ Focus on efficiency, error reduction, or better tool usage."""
         context: Optional[dict] = None,
     ) -> Optional[str]:
         """Query Ollama for error recovery suggestion."""
-        import aiohttp
 
         context_str = ""
         if context:
@@ -829,9 +818,7 @@ Focus on the most likely fix."""
             "state_file": str(self.events_file),
         }
 
-
 # ── Hook Integration ────────────────────────────────────────────────────────
-
 
 class FeedbackCaptureHook:
     """
@@ -858,8 +845,6 @@ class FeedbackCaptureHook:
 
     def capture_tool_use(self, context) -> "HookResult":
         """Capture tool execution as a feedback event."""
-        from slate.claude_code_manager import HookResult
-        import uuid
 
         # Calculate duration
         start_time = self._start_times.pop(context.tool_use_id, None)
@@ -884,8 +869,6 @@ class FeedbackCaptureHook:
 
     def capture_tool_failure(self, context, error: str) -> "HookResult":
         """Capture failed tool execution."""
-        from slate.claude_code_manager import HookResult
-        import uuid
 
         start_time = self._start_times.pop(context.tool_use_id, None)
         duration_ms = 0
@@ -906,12 +889,9 @@ class FeedbackCaptureHook:
 
         return HookResult(permission_decision="allow")
 
-
 # ── Factory Functions ───────────────────────────────────────────────────────
 
-
 _layer_instance: Optional[ClaudeFeedbackLayer] = None
-
 
 def get_feedback_layer(workspace: Optional[Path] = None) -> ClaudeFeedbackLayer:
     """Get or create the singleton feedback layer instance."""
@@ -920,15 +900,12 @@ def get_feedback_layer(workspace: Optional[Path] = None) -> ClaudeFeedbackLayer:
         _layer_instance = ClaudeFeedbackLayer(workspace)
     return _layer_instance
 
-
 def reset_feedback_layer() -> None:
     """Reset the feedback layer instance."""
     global _layer_instance
     _layer_instance = None
 
-
 # ── CLI ─────────────────────────────────────────────────────────────────────
-
 
 async def main_async():
     """Async main entry point."""
@@ -1066,11 +1043,9 @@ async def main_async():
             print(f"  Avg Duration: {metrics['avg_duration_ms']:.0f}ms")
         print("=" * 60)
 
-
 def main():
     """CLI entry point."""
     asyncio.run(main_async())
-
 
 if __name__ == "__main__":
     main()

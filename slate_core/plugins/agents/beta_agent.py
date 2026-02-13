@@ -71,7 +71,7 @@ class BetaAgent(AgentBase):
                 "result": result.stdout[:2000],
                 "error": result.stderr[:500] if result.returncode != 0 else None,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -94,7 +94,7 @@ class BetaAgent(AgentBase):
                 "result": result.stdout[-2000:],
                 "error": result.stderr[:500] if result.returncode != 0 else None,
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
@@ -103,8 +103,8 @@ class BetaAgent(AgentBase):
         title = task.get("title", "")
         description = task.get("description", "")
         prompt = (
-            f"Task: {title}\nDescription: {description}\n"
-            "Generate pytest tests following Arrange-Act-Assert pattern.\n"
+            f"Task: {title}\nDescription: {description}\n",
+            "Generate pytest tests following Arrange-Act-Assert pattern.\n",
             "Use pytest and pytest-asyncio. Place in tests/ directory."
         )
         try:
@@ -119,7 +119,7 @@ class BetaAgent(AgentBase):
                 "agent": self.AGENT_ID,
                 "model": "slate-coder",
             }
-        except Exception as e:
+        except Exception:
             logger.exception("Unhandled error")
             return {"success": False, "error": "Internal server error"}
 
