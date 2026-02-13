@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified: 2026-02-13T07:22:00-05:00 | Author: Gemini (Antigravity) | Change: Regenerate for static HTML pages (replaces SPA hash routes) -->
+<!-- Modified: 2026-02-13T07:31:00-05:00 | Author: Gemini (Antigravity) | Change: Update dates and add learn hub page -->
 <!-- NOTE: All AIs modifying this file must add a dated comment. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <!-- Home -->
@@ -35,34 +35,41 @@
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/index.html</loc>
         <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
+        <priority>0.8</priority>
     </url>
     <!-- Learn: AI Fundamentals -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/ai-fundamentals.html</loc>
         <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <priority>0.7</priority>
     </url>
     <!-- Learn: Getting Started -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/slate-getting-started.html</loc>
         <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <priority>0.7</priority>
     </url>
     <!-- Learn: Safe Prompting -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/safe-prompting.html</loc>
         <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <priority>0.7</priority>
     </url>
     <!-- Learn: Security & Ethics -->
     <url>
         <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/learn/security-ethics.html</loc>
         <lastmod>2026-02-13</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <priority>0.7</priority>
+    </url>
+    <!-- 404 Error Page -->
+    <url>
+        <loc>https://synchronizedlivingarchitecture.github.io/S.L.A.T.E/404.html</loc>
+        <lastmod>2026-02-13</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.1</priority>
     </url>
 </urlset>

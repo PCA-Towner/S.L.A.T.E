@@ -1,5 +1,321 @@
 <!DOCTYPE html>
-<html><head>
-<meta http-equiv="refresh" content="0;url=../index.html#learn">
-<script>window.location.replace('../index.html#learn');</script>
-</head><body><a href="../index.html#learn">Redirecting...</a></body></html>
+<html lang="en">
+<!-- Modified: 2026-02-13T07:29:00-05:00 | Author: Gemini (Antigravity) | Change: Build proper Learn Hub landing page replacing redirect stub -->
+<!-- NOTE: All AIs modifying this file must add a dated comment. -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="S.L.A.T.E. Learn Center — Free courses on AI fundamentals, safe prompting, security ethics, and getting started with SLATE.">
+    <title>Learn Center — S.L.A.T.E.</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/slate-logo-v2.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/slate-v7.css">
+    <style>
+        /* Modified: 2026-02-13T07:29:00-05:00 | Author: Gemini (Antigravity) | Change: Learn Hub styles */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .course-card {
+            text-align: left;
+            padding: 32px 28px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .course-card:hover {
+            text-decoration: none;
+        }
+
+        .course-card::before {
+            background: linear-gradient(90deg, transparent, var(--accent, var(--sl-copper)), transparent);
+        }
+
+        .course-card:hover {
+            border-color: var(--accent, var(--sl-border-hover));
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 25px color-mix(in srgb, var(--accent, #B85A3C) 15%, transparent);
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .course-level {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .course-level--beginner {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #22C55E;
+        }
+
+        .course-level--intermediate {
+            background: rgba(232, 168, 76, 0.1);
+            border: 1px solid rgba(232, 168, 76, 0.25);
+            color: #E8A84C;
+        }
+
+        .course-duration {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--sl-text-muted);
+        }
+
+        .course-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .course-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--sl-text);
+        }
+
+        .course-card p {
+            font-size: 14px;
+            color: var(--sl-text-dim);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .course-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .course-topic {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--sl-border);
+            color: var(--sl-text-dim);
+        }
+
+        .learn-intro {
+            max-width: 640px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .learn-intro p {
+            font-size: 1rem;
+            color: var(--sl-text-dim);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .learn-principles {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .principle {
+            text-align: center;
+            max-width: 200px;
+        }
+
+        .principle-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .principle h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--sl-copper-light);
+            margin-bottom: 4px;
+        }
+
+        .principle p {
+            font-size: 12px;
+            color: var(--sl-text-muted);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-accent"></div>
+    <canvas id="aurora-canvas" class="aurora-canvas"></canvas>
+    <div id="slate-nav"></div>
+
+    <section class="hero">
+        <div class="container">
+            <p class="section-label reveal">LEARN CENTER</p>
+            <h1 class="reveal"><span class="gradient">Learn AI.</span><br>Build Confidence.</h1>
+            <p class="hero-sub reveal">Free, structured courses designed for everyone — from complete beginners to
+                developers integrating SLATE into their workflow.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="learn-intro reveal">
+                <p>Every course follows neuroscience-backed learning principles: <strong>spaced repetition</strong>,
+                    <strong>interactive quizzes</strong>, <strong>progressive difficulty</strong>, and
+                    <strong>real-world examples</strong>.
+                </p>
+            </div>
+
+            <div class="learn-principles reveal">
+                <div class="principle">
+                    <span class="principle-icon">🧠</span>
+                    <h4>Active Recall</h4>
+                    <p>Quizzes test understanding, not memorization</p>
+                </div>
+                <div class="principle">
+                    <span class="principle-icon">📈</span>
+                    <h4>Progressive</h4>
+                    <p>Each lesson builds on the previous one</p>
+                </div>
+                <div class="principle">
+                    <span class="principle-icon">🛡️</span>
+                    <h4>Safety First</h4>
+                    <p>Ethics and security woven into every topic</p>
+                </div>
+                <div class="principle">
+                    <span class="principle-icon">⚡</span>
+                    <h4>Practical</h4>
+                    <p>Real prompts, real tools, real results</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <p class="section-label reveal">CURRICULUM</p>
+            <h2 class="section-title reveal">Four Courses. Zero Cost.</h2>
+            <p class="section-sub reveal">From "What is AI?" to advanced SLATE integration.</p>
+
+            <div class="courses-grid">
+                <a href="ai-fundamentals.html" class="glass-card course-card reveal" style="--accent: #D4A27A">
+                    <div class="course-meta">
+                        <span class="course-level course-level--beginner">Beginner</span>
+                        <span class="course-duration">~20 min</span>
+                    </div>
+                    <span class="course-icon">🧠</span>
+                    <h3>AI Fundamentals</h3>
+                    <p>What AI is, how language models work, their capabilities and limitations. Build a mental model
+                        for understanding AI.</p>
+                    <div class="course-topics">
+                        <span class="course-topic">Neural Networks</span>
+                        <span class="course-topic">Tokens</span>
+                        <span class="course-topic">Probability</span>
+                        <span class="course-topic">Hallucination</span>
+                    </div>
+                </a>
+
+                <a href="safe-prompting.html" class="glass-card course-card reveal" style="--accent: #50C878">
+                    <div class="course-meta">
+                        <span class="course-level course-level--beginner">Beginner</span>
+                        <span class="course-duration">~25 min</span>
+                    </div>
+                    <span class="course-icon">✍️</span>
+                    <h3>Safe Prompting</h3>
+                    <p>How to write effective prompts, avoid common pitfalls, and get reliable results from AI coding
+                        agents.</p>
+                    <div class="course-topics">
+                        <span class="course-topic">Prompt structure</span>
+                        <span class="course-topic">Context setting</span>
+                        <span class="course-topic">Iteration</span>
+                        <span class="course-topic">Guardrails</span>
+                    </div>
+                </a>
+
+                <a href="security-ethics.html" class="glass-card course-card reveal" style="--accent: #E0115F">
+                    <div class="course-meta">
+                        <span class="course-level course-level--intermediate">Intermediate</span>
+                        <span class="course-duration">~30 min</span>
+                    </div>
+                    <span class="course-icon">🔒</span>
+                    <h3>Security & Ethics</h3>
+                    <p>Data privacy, PII protection, permission gates, and the ethical considerations of AI-assisted
+                        development.</p>
+                    <div class="course-topics">
+                        <span class="course-topic">PII scanning</span>
+                        <span class="course-topic">ActionGuard</span>
+                        <span class="course-topic">Sandboxing</span>
+                        <span class="course-topic">Ethics</span>
+                    </div>
+                </a>
+
+                <a href="slate-getting-started.html" class="glass-card course-card reveal" style="--accent: #0F52BA">
+                    <div class="course-meta">
+                        <span class="course-level course-level--intermediate">Intermediate</span>
+                        <span class="course-duration">~15 min</span>
+                    </div>
+                    <span class="course-icon">🚀</span>
+                    <h3>Getting Started with SLATE</h3>
+                    <p>Install SLATE, configure your agents, run your first orchestrated task, and understand the
+                        dashboard.</p>
+                    <div class="course-topics">
+                        <span class="course-topic">Installation</span>
+                        <span class="course-topic">Configuration</span>
+                        <span class="course-topic">Dashboard</span>
+                        <span class="course-topic">First task</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+        <div class="container" style="text-align: center;">
+            <div class="cta-accent"></div>
+            <h2 class="section-title reveal">Ready to start?</h2>
+            <p class="section-sub reveal">Pick any course — they're all free, forever. No signup required.</p>
+            <div class="hero-cta reveal">
+                <a href="ai-fundamentals.html" class="btn btn-primary">Start with AI Fundamentals →</a>
+                <a href="../index.html" class="btn btn-ghost">← Back to Home</a>
+            </div>
+        </div>
+    </section>
+
+    <div id="slate-footer"></div>
+    <script>window.SLATE_PAGE = 'learn'; window.SLATE_SUBDIR = true;</script>
+    <script src="../js/slate-components.js"></script>
+    <script src="../js/slate-animations.js"></script>
+</body>
+
+</html>

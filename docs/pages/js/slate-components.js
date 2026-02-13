@@ -23,14 +23,13 @@
     const ghRepo = 'https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E';
 
     // ── Navigation ──────────────────────────────────────────────────────────
+    // Modified: 2026-02-13T07:30:00-05:00 | Author: Gemini (Antigravity) | Change: Remove Game Dev stub, fix footer dead links
     const navItems = [
         { id: 'home', label: 'Home', href: prefix + 'index.html' },
         { id: 'how-it-works', label: 'How It Works', href: prefix + 'how-it-works.html' },
         { id: 'capabilities', label: 'Capabilities', href: prefix + 'status.html' },
         { id: 'tech-tree', label: 'Tech Tree', href: prefix + 'tech-tree.html' },
         { id: 'learn', label: 'Learn', href: prefix + 'learn/index.html' },
-        // Modified: 2026-02-11T14:35:00-05:00 | Author: Gemini (Antigravity) | Adding game dev hub
-        { id: 'game-dev', label: 'Game Dev', href: prefix + 'game-dev.html' }
     ];
 
     const navLinksHTML = navItems
@@ -56,6 +55,7 @@
     </nav>`;
 
     // ── Footer ──────────────────────────────────────────────────────────────
+    // Modified: 2026-02-13T07:30:00-05:00 | Author: Gemini (Antigravity) | Change: Replace dead stub links
     const footerHTML = `
     <footer class="footer">
         <div class="container">
@@ -64,10 +64,9 @@
                 <a href="${ghRepo}/wiki" target="_blank">Wiki</a>
                 <a href="${ghRepo}/discussions" target="_blank">Discussions</a>
                 <a href="${prefix}how-it-works.html">How It Works</a>
-                <a href="${prefix}architecture.html">Architecture</a>
+                <a href="${prefix}status.html">Capabilities</a>
                 <a href="${prefix}tech-tree.html">Tech Tree</a>
                 <a href="${prefix}learn/index.html">Learn</a>
-                <a href="${prefix}brand.html">Brand</a>
             </div>
             <p>
                 <strong>S.L.A.T.E.</strong> — Synchronized Living Architecture for Transformation and Evolution<br>
