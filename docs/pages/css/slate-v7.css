@@ -640,10 +640,12 @@ body {
 /* ─── Scrollbar ──────────────────────────────────────────────────────────── */
 
 /* ─── Feature Icons — Stark Copper Image Icons ───────────────────────────── */
-/* Modified: 2026-02-13T07:50:00-05:00 | Author: Gemini (Antigravity) | Change: Image-based Stark icons */
+/* Modified: 2026-02-13T07:57:00-05:00 | Author: Gemini (Antigravity) | Change: Fix icon sizing — max constraints */
 img.feature-icon {
-    width: 48px;
-    height: 48px;
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
     object-fit: contain;
     display: block;
     margin-bottom: 16px;
@@ -942,8 +944,10 @@ img.feature-icon {
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 25px color-mix(in srgb, var(--accent, #B85A3C) 15%, transparent);
 }
 
+/* Feature icon — image sizing (replaces old emoji font-size rule) */
 .feature-icon {
-    font-size: 42px;
+    width: 48px;
+    height: 48px;
     display: block;
     margin-bottom: 14px;
 }
