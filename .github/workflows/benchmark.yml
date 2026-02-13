@@ -1,0 +1,196 @@
+# Modified: 2026-02-12T00:00:00Z | Author: Claude Opus 4.6 | Change: Create benchmark workflow — regression detection, baseline management, artifact storage
+#
+# SLATE Benchmark — Performance Regression Detection
+# Runs on schedule (daily 5am UTC), on push to performance-critical paths, and on workflow_dispatch.
+# Compares against stored baseline and fails on critical regressions.
+#
+# Integration:
+#   benchmark.yml → stores baseline + results → regression detection
+#   CI/nightly → consume benchmark results → quality gates
+#
+name: SLATE Benchmark
+
+on:
+  schedule:
+    - cron: '0 5 * * *'  # Daily 5am UTC (after nightly at 4am)
+  push:
+    branches: [main]
+    paths:
+      - 'slate/slate_benchmark.py'
+      - 'slate/benchmark_suite.py'
+      - 'slate/mcp_server.py'
+      - '.github/workflows/benchmark.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'slate/**'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Benchmark suite to run'
+        required: false
+        default: 'full'
+        type: choice
+        options:
+          - quick
+          - full
+          - gpu
+          - inference
+          - regression
+      save_baseline:
+        description: 'Save as new performance baseline'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  benchmark-quick:
+    name: Quick Benchmark
+    runs-on: [self-hosted, Windows, slate]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Run quick benchmarks
+        run: |
+          python slate/slate_benchmark.py --suite=quick --json > benchmark_quick.json
+          python slate/slate_benchmark.py --suite=quick
+      - name: Upload quick results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-quick
+          path: benchmark_quick.json
+          retention-days: 30
+
+  benchmark-gpu:
+    name: GPU Benchmark
+    runs-on: [self-hosted, Windows, slate, gpu]
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: '0,1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Run GPU benchmarks
+        run: |
+          python slate/slate_benchmark.py --suite=gpu --json > benchmark_gpu.json
+          python slate/slate_benchmark.py --suite=gpu
+      - name: Upload GPU results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-gpu
+          path: benchmark_gpu.json
+          retention-days: 30
+
+  benchmark-inference:
+    name: Inference Benchmark
+    runs-on: [self-hosted, Windows, slate, gpu]
+    timeout-minutes: 15
+    env:
+      CUDA_VISIBLE_DEVICES: '0,1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Check Ollama
+        id: ollama
+        run: |
+          $available = $false
+          try {
+            $response = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 5
+            if ($response) { $available = $true; Write-Host "Ollama: $($response.models.Count) models" }
+          } catch { Write-Host "Ollama: not available" }
+          "available=$available" | Out-File -Append $env:GITHUB_OUTPUT
+      - name: Run inference benchmarks
+        if: steps.ollama.outputs.available == 'True'
+        run: |
+          python slate/slate_benchmark.py --suite=inference --json > benchmark_inference.json
+          python slate/slate_benchmark.py --suite=inference
+      - name: Upload inference results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-inference
+          path: benchmark_inference.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  benchmark-regression:
+    name: Regression Detection
+    runs-on: [self-hosted, Windows, slate, gpu]
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: '0,1'
+    needs: [benchmark-quick, benchmark-gpu, benchmark-inference]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-slate-python
+      - name: Run regression suite
+        run: |
+          $suite = "${{ github.event.inputs.suite || 'full' }}"
+          $saveFlag = ""
+          if ("${{ github.event.inputs.save_baseline }}" -eq "true") {
+            $saveFlag = "--save-baseline"
+          }
+          python slate/slate_benchmark.py --suite=regression --json $saveFlag > benchmark_regression.json
+          python slate/slate_benchmark.py --suite=regression $saveFlag
+      - name: Check for regressions
+        run: |
+          $results = Get-Content benchmark_regression.json -Raw | ConvertFrom-Json
+          $regressions = $results.regressions
+          if ($regressions -and $regressions.Count -gt 0) {
+            "## Benchmark Regressions Detected" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            "| Benchmark | Metric | Baseline | Current | Change |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            "|-----------|--------|----------|---------|--------|" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            foreach ($r in $regressions) {
+              $icon = if ($r.severity -eq "critical") { "!!!" } else { "!" }
+              "| $($r.benchmark) | $($r.metric) | $($r.baseline) | $($r.current) | $($r.change_pct)% $icon |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            }
+            $critical = ($regressions | Where-Object { $_.severity -eq "critical" })
+            if ($critical) {
+              Write-Host "CRITICAL regressions detected — failing build"
+              exit 1
+            }
+          } else {
+            "## Benchmark Results" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            "No regressions detected (within 20% tolerance)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          }
+      - name: Upload regression results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: benchmark-regression
+          path: |
+            benchmark_regression.json
+            .slate_benchmark/latest_results.json
+            .slate_benchmark/benchmark_history.json
+          retention-days: 90
+
+  summary:
+    name: Benchmark Summary
+    runs-on: [self-hosted, Windows, slate]
+    needs: [benchmark-quick, benchmark-gpu, benchmark-inference, benchmark-regression]
+    if: always()
+    steps:
+      - name: Generate summary
+        run: |
+          "## SLATE Benchmark Summary" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Suite | Status |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "|-------|--------|" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Quick (CPU/Memory/Disk) | ${{ needs.benchmark-quick.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| GPU (Memory/Compute) | ${{ needs.benchmark-gpu.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Inference (Ollama) | ${{ needs.benchmark-inference.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "| Regression Detection | ${{ needs.benchmark-regression.result }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
