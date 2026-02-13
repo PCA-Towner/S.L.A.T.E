@@ -1,5 +1,5 @@
 # SLATE Fast Model — Quick Tasks, Classification, Summarization
-# Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Initial SLATE fast Modelfile
+# Modified: 2026-02-12T12:00:00Z | Author: COPILOT | Change: Recreate Modelfile after models/ directory empty
 # Base: llama3.2:3b — fast 3B model for quick operations
 # Purpose: Task classification, summarization, quick code review
 # GPU: Runs on GPU 1 (secondary) to balance load
@@ -29,8 +29,5 @@ When classifying tasks, respond with ONLY one word:
 - complex — multi-step orchestration
 
 ## Summarization
-When summarizing, use bullet points. Max 3 bullets.
-
-## Quick Review
-When reviewing code, output only issues found. If clean, say "LGTM".
+When summarizing, use bullet points. Max 5 bullets. Be factual.
 """

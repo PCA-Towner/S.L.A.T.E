@@ -42,6 +42,7 @@ import logging
 
 import argparse
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -109,6 +110,9 @@ class SystemState:
     chromadb_available: bool = False
     dashboard_available: bool = False
     runner_online: bool = False
+    # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add GitHub Models and vLLM as tracked inference providers
+    github_models_available: bool = False
+    vllm_available: bool = False
 
     # Workflows
     pending_tasks: int = 0
@@ -121,18 +125,26 @@ class SystemState:
 
     # Metadata
     python_version: str = ""
-    slate_version: str = "2.4.0"
+    slate_version: str = "3.0.0-stable"
     timestamp: str = ""
 
     @property
     def overall_health(self) -> str:
+        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Relax health check — K8s being down is degraded, not critical, when GPU + inference are available
         """Calculate overall system health."""
-        if not self.k8s_available:
-            return "critical"
-        required_ready = self.k8s_deployments_ready >= self.k8s_deployments * 0.7
-        if self.gpu_available and self.ollama_available and required_ready:
-            return "healthy"
-        if self.gpu_available or required_ready:
+        has_inference = (
+            self.ollama_available or self.lmstudio_available
+            or self.github_models_available or self.vllm_available
+        )
+        if self.gpu_available and has_inference:
+            if self.k8s_available:
+                required_ready = self.k8s_deployments_ready >= self.k8s_deployments * 0.7
+                if required_ready:
+                    return "healthy"
+            return "degraded"  # GPU + inference but K8s down/degraded
+        if self.gpu_available or self.k8s_available:
+            return "degraded"
+        if has_inference:  # inference-only (e.g. GitHub Models, no GPU)
             return "degraded"
         return "critical"
 
@@ -284,10 +296,12 @@ class AdaptiveInstructionController:
         import urllib.request
 
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add LM Studio health check to service collection
+        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Add vLLM and GitHub Models service detection
         services = {
             "ollama": ("http://127.0.0.1:11434/api/tags", "ollama_available"),
             "lmstudio": ("http://127.0.0.1:1234/v1/models", "lmstudio_available"),
             "dashboard": ("http://127.0.0.1:8080/health", "dashboard_available"),
+            "vllm": ("http://127.0.0.1:8100/v1/models", "vllm_available"),
         }
 
         for name, (url, attr) in services.items():
@@ -331,6 +345,21 @@ class AdaptiveInstructionController:
                 state.models_loaded = [m.get("name", "") for m in data.get("models", [])]
             except Exception:
                 logging.debug("Suppressed exception", exc_info=True)
+
+        # GitHub Models — check via slate_runtime import
+        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Detect GitHub Models availability
+        # Modified: 2026-02-12T22:05:00Z | Author: COPILOT | Change: Fix check_github_models — returns bool, not dict
+        try:
+            result = subprocess.run(
+                [str(self.python_exe), "-c",
+                 "from slate.slate_runtime import check_github_models; print('ok' if check_github_models() else 'no')"],
+                capture_output=True, text=True, timeout=10,
+                cwd=str(self.workspace)
+            )
+            state.github_models_available = result.returncode == 0 and 'ok' in result.stdout
+        except Exception:
+            state.github_models_available = False
+
     def _collect_workflow_state(self, state: SystemState) -> None:
         """Collect workflow/task state."""
         try:
@@ -394,10 +423,20 @@ class AdaptiveInstructionController:
 
         # ── Determine agent availability ────────────────────────────────
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Include LM Studio as fallback inference provider for agent availability
-        inference_available = state.ollama_available or state.lmstudio_available
+        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Include GitHub Models and vLLM as valid inference providers — Ollama/LMStudio downtime should not force CPU_ONLY when other inference is available
+        inference_available = (
+            state.ollama_available
+            or state.lmstudio_available
+            or getattr(state, 'github_models_available', False)
+            or getattr(state, 'vllm_available', False)
+        )
+        # Copilot (Claude Opus) itself is an inference provider — if we're in a
+        # Copilot session, the system is never truly inference-less
+        copilot_session_active = os.environ.get('VSCODE_PID') is not None
         if state.gpu_available and inference_available:
             ctx.agent_availability = AgentAvailability.FULL
-        elif state.gpu_available:
+        elif state.gpu_available or copilot_session_active:
+            # GPUs present or Copilot is the active inference provider
             ctx.agent_availability = AgentAvailability.GPU_ONLY
         elif state.k8s_available:
             ctx.agent_availability = AgentAvailability.CPU_ONLY
@@ -440,12 +479,20 @@ class AdaptiveInstructionController:
             ctx.active_protocols.append("ci_cd_dispatch")  # Allow workflow dispatch
 
         # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: LM Studio as fallback inference provider
-        if state.ollama_available or state.lmstudio_available:
+        # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Expanded inference detection — GitHub Models, vLLM, and inference-layer instruction management
+        has_any_inference = (
+            state.ollama_available or state.lmstudio_available
+            or getattr(state, 'github_models_available', False)
+            or getattr(state, 'vllm_available', False)
+        )
+        if has_any_inference:
             ctx.active_protocols.append("local_ai_inference")  # Enable local LLM ops
+            ctx.active_protocols.append("inference_layer_management")  # SLATE manages instruction routing at inference layer
 
         # Disabled protocols
-        if not state.ollama_available and not state.lmstudio_available:
+        if not has_any_inference:
             ctx.disabled_protocols.append("local_ai_inference")
+            ctx.disabled_protocols.append("inference_layer_management")
         if not state.runner_online:
             ctx.disabled_protocols.append("ci_cd_dispatch")
         if not state.chromadb_available:
@@ -525,11 +572,43 @@ class AdaptiveInstructionController:
                 degraded_services.append("Dashboard")
             if not state.runner_online:
                 degraded_services.append("Runner")
+            if not state.k8s_available:
+                degraded_services.append("Kubernetes")
+            if not getattr(state, 'vllm_available', False):
+                degraded_services.append("vLLM")
+
+            # Modified: 2026-02-12T22:00:00Z | Author: COPILOT | Change: Inference-layer-aware directives in DEGRADED mode
+            available_inference = []
+            if state.ollama_available:
+                available_inference.append("Ollama")
+            if state.lmstudio_available:
+                available_inference.append("LM Studio")
+            if getattr(state, 'github_models_available', False):
+                available_inference.append("GitHub Models")
+            if getattr(state, 'vllm_available', False):
+                available_inference.append("vLLM")
+            # Copilot is always an inference source in interactive sessions
+            copilot_active = os.environ.get('VSCODE_PID') is not None
+            if copilot_active:
+                available_inference.append("Copilot (Claude Opus)")
+
             ctx.priority_directives = [
                 f"System degraded: {', '.join(degraded_services)} unavailable.",
-                "Non-GPU tasks can proceed. GPU-dependent operations may fail.",
-                "Consider running 'slate/slate_orchestrator.py start' to restore services.",
             ]
+            if available_inference:
+                ctx.priority_directives.append(
+                    f"Active inference: {', '.join(available_inference)}. Use copilot_dispatch or unified_ai_backend for routing."
+                )
+                ctx.priority_directives.append(
+                    "SLATE manages instruction injection at the inference layer — offload classify/summarize/plan to local models."
+                )
+            else:
+                ctx.priority_directives.append(
+                    "No inference providers available. Focus on non-AI tasks."
+                )
+            ctx.priority_directives.append(
+                "Consider running 'slate/slate_orchestrator.py start' to restore services.",
+            )
         elif ctx.mode == InstructionMode.AUTONOMOUS:
             ctx.priority_directives = [
                 f"Autonomous loop active: {state.in_progress_tasks} tasks in progress.",
@@ -934,7 +1013,7 @@ def main():
             print(f"\nActive Tools: {len(ctx.active_tools)}")
             print(f"Priority Directives: {len(ctx.priority_directives)}")
             for d in ctx.priority_directives:
-                print(f"  → {d}")
+                print(f"  -> {d}")
             if ctx.agent_routing_overrides:
                 print(f"\nRouting Overrides:")
                 for agent, status in ctx.agent_routing_overrides.items():
@@ -966,7 +1045,7 @@ def main():
             if directives := active.get("priority_directives"):
                 print(f"\nDirectives:")
                 for d in directives:
-                    print(f"  → {d}")
+                    print(f"  -> {d}")
             print()
 
     else:
@@ -975,9 +1054,9 @@ def main():
         if args.json:
             print(json.dumps(active, indent=2, default=str))
         else:
-            print("\n╔══════════════════════════════════════════════════════════════╗")
-            print("║         SLATE Adaptive Instructions — Status                 ║")
-            print("╚══════════════════════════════════════════════════════════════╝\n")
+            print("\n==============================================================")
+            print("  SLATE Adaptive Instructions -- Status")
+            print("==============================================================\n")
             print(f"  Source: {active.get('source', 'unknown')}")
             print(f"  Mode: {active.get('mode', 'unknown')}")
             print(f"  Agent Availability: {active.get('agent_availability', 'unknown')}")
@@ -986,7 +1065,7 @@ def main():
             if directives := active.get("priority_directives"):
                 print(f"\n  Directives:")
                 for d in directives:
-                    print(f"    → {d}")
+                    print(f"    -> {d}")
             print()
 
 if __name__ == "__main__":

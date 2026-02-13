@@ -84,7 +84,7 @@ export class LearnScene extends Scene {
         const { width: w, height: h } = this.scale;
         this.rs = getResolutionScale(w, h);
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         this.nodeSprites.clear();
         this.isDialogueVisible = false;

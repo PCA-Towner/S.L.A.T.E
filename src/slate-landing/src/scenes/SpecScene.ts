@@ -88,7 +88,7 @@ export class SpecScene extends Scene {
         const cx = W * 0.5;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
         this.parallax = new ParallaxManager(this);
 
         // Reset arrays from previous scene restart

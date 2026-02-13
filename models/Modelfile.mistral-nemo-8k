@@ -1,7 +1,0 @@
-# Modified: 2026-02-11T06:35:00Z | Author: COPILOT | Change: Create mistral-nemo-8k with reduced context to fit in 95GB system memory
-# mistral-nemo's default 128K context window requires ~150 GiB for KV cache.
-# This variant caps context at 8192 tokens, reducing memory to ~12 GiB.
-# Use this on systems with <128 GiB total RAM.
-
-FROM mistral-nemo
-PARAMETER num_ctx 8192

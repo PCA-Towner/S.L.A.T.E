@@ -47,7 +47,7 @@ export class GPUScene extends Scene {
 
         // Fade in for smooth transition
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         // Header
         this.add.text(30, 20, '← GPU MONITOR', {

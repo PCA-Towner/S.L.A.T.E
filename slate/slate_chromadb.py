@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # Modified: 2026-02-06T22:30:00Z | Author: COPILOT | Change: ChromaDB vector store integration for SLATE
+# Modified: 2026-02-14T08:00:00Z | Author: COPILOT | Change: Fix logger — was trapped inside docstring, causing NameError at runtime
 """
 SLATE ChromaDB Integration — Persistent Vector Store for Codebase Embeddings
 =============================================================================
-
-logger = logging.getLogger(__name__)
 
 Replaces flat-file JSON embedding storage with ChromaDB for production-grade
 semantic search across the SLATE codebase. Integrates with the ML Orchestrator's
@@ -44,6 +43,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 # Modified: 2026-02-06T22:30:00Z | Author: COPILOT | Change: workspace setup
 WORKSPACE_ROOT = Path(__file__).parent.parent

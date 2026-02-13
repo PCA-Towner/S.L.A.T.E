@@ -341,16 +341,31 @@ class UnifiedAutonomousLoop:
         # AI Note: When modifying this file, add a dated comment with your agent name.
         tasks.extend(self._discover_from_prompts())
 
-        # Deduplicate by title similarity
+        # Modified: 2026-02-12T12:00:00Z | Author: COPILOT | Change: Improve dedup — use full title hash, also filter tasks already completed in task file
+        # Deduplicate by full title (not truncated) + completed_ids + task file status
         seen_titles = set()
         unique = []
+        # Build set of completed task IDs from task file for cross-session dedup
+        completed_in_file: set[str] = set()
+        if TASK_FILE.exists():
+            try:
+                _tdata = json.loads(TASK_FILE.read_text(encoding="utf-8"))
+                for _t in _tdata.get("tasks", []):
+                    if _t.get("status") in ("completed", "failed"):
+                        completed_in_file.add(_t.get("id", ""))
+            except Exception:
+                pass
         for task in tasks:
-            key = task.get("title", "")[:50].lower()
+            key = task.get("title", "").lower().strip()
             task_id = task.get("id", "")
-            # Modified: 2026-02-09T11:35:00Z | Author: COPILOT | Change: Filter out session-completed ephemeral tasks
-            if key in seen_titles:
-                continue
+            # Filter out tasks completed in this session
             if task_id and task_id in self.completed_ids:
+                continue
+            # Filter out tasks already completed/failed in the task file
+            if task_id and task_id in completed_in_file:
+                continue
+            # Title-based dedup within the same discovery cycle
+            if key in seen_titles:
                 continue
             seen_titles.add(key)
             unique.append(task)
@@ -1198,8 +1213,19 @@ class UnifiedAutonomousLoop:
             except Exception:
                 logging.debug("Suppressed exception", exc_info=True)
             elapsed = time.time() - start
+            # Modified: 2026-02-12T12:00:00Z | Author: COPILOT | Change: Mark code tasks as failed when inference produced code but none was applied (syntax errors, blocked, etc.)
+            task_success = True
+            failure_reason = ""
+            if target_files and agent == "ALPHA":
+                code_blocks = re.findall(r'```(?:python)?\s*\n(.*?)```', response, re.DOTALL)
+                if code_blocks and not applied_changes:
+                    # Inference generated code but none was applied — this is a real failure
+                    task_success = False
+                    failure_reason = "Generated code had syntax errors or was blocked by guards"
+                    self._log(f"  FAIL: {failure_reason}", "WARN")
             return {
-                "success": True,
+                "success": task_success,
+                "error": failure_reason if not task_success else "",
                 "agent": agent,
                 "response": response[:500],
                 "model": result.get("model", ""),

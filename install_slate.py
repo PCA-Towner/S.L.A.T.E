@@ -29,11 +29,12 @@ Full ecosystem setup includes:
     - Package linking (symlinks heavy packages from existing venvs)
     - pip install (only for packages not found anywhere on the system)
     - PyTorch (GPU-aware — links existing CUDA install or downloads fresh)
-    - Ollama (local LLM inference — auto-installs via winget)
+    - vLLM (recommended local LLM inference — runs via Docker/K8s, OpenAI-compatible API)
+    - Ollama (optional/community alternative — detected if present, not auto-installed)
     - Docker (container deployment — detection + guidance)
     - VS Code extension (@slate chat participant)
     - Claude Code plugin (marketplace + MCP server)
-    - SLATE custom models (slate-coder, slate-fast, slate-planner)
+    - Local LLM models (vLLM auto-downloads from HuggingFace; Ollama custom models if available)
     - Workspace configuration + .env
 
 Architecture:
@@ -755,10 +756,74 @@ def step_pytorch_setup(tracker, args):
         return True
 
 
+# Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM setup step as recommended local inference, make Ollama optional/community
+def step_vllm_setup(tracker, args):
+    """Step 4c: Check/configure vLLM as the recommended local LLM inference engine.
+
+    vLLM serves models via an OpenAI-compatible API on port 8100.
+    It runs inside Docker/K8s with tensor parallelism across available GPUs.
+    This step validates that vLLM is accessible or provides setup guidance.
+    """
+    tracker.start_step("vllm_setup")
+    tracker.update_progress("vllm_setup", 20, "Checking vLLM availability")
+
+    vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
+
+    # Check if vLLM is already running (OpenAI-compatible /v1/models endpoint)
+    try:
+        import urllib.request
+        req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
+        req.add_header("Accept", "application/json")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                models = [m.get("id", "unknown") for m in data.get("data", [])]
+                tracker.complete_step("vllm_setup", success=True,
+                                      details=f"vLLM running at {vllm_host}, model(s): {', '.join(models) or 'loading'}")
+                return True
+    except Exception:
+        pass
+
+    # vLLM not reachable — check if Docker is available for deployment
+    tracker.update_progress("vllm_setup", 50, "vLLM not running — checking Docker/K8s for deployment")
+
+    docker_available = False
+    try:
+        docker_check = _run_cmd(["docker", "--version"], timeout=10)
+        docker_available = docker_check.returncode == 0
+    except FileNotFoundError:
+        pass
+
+    k8s_available = False
+    try:
+        k8s_check = _run_cmd(["kubectl", "cluster-info", "--request-timeout=5s"], timeout=10)
+        k8s_available = k8s_check.returncode == 0
+    except FileNotFoundError:
+        pass
+
+    guidance_parts = []
+    if k8s_available:
+        guidance_parts.append("K8s: python slate/slate_k8s_deploy.py --deploy")
+    if docker_available:
+        guidance_parts.append("Docker: docker compose up -d")
+    if not guidance_parts:
+        guidance_parts.append("Install Docker Desktop, then: docker compose up -d")
+
+    tracker.complete_step("vllm_setup", success=True, warning=True,
+                          details=f"vLLM not running. Deploy via: {' | '.join(guidance_parts)}")
+    return True
+
+
 def step_ollama_setup(tracker, args):
-    """Step 4c: Check/install Ollama for local LLM inference."""
+    """Step 4c-alt: Check Ollama (optional/community — vLLM is the recommended backend).
+
+    Ollama is supported as an alternative local LLM provider for users who prefer
+    its simplicity or are running on systems where Docker/vLLM is not available.
+    This step only detects existing installations — it does NOT auto-install.
+    """
+    # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Make Ollama optional — detect only, no auto-install
     tracker.start_step("ollama_setup")
-    tracker.update_progress("ollama_setup", 20, "Checking Ollama installation")
+    tracker.update_progress("ollama_setup", 20, "Checking for existing Ollama installation (optional)")
 
     try:
         result = _run_cmd(["ollama", "--version"], timeout=10)
@@ -769,37 +834,17 @@ def step_ollama_setup(tracker, args):
             if list_result.returncode == 0:
                 models = [l.split()[0] for l in list_result.stdout.strip().splitlines()[1:] if l.strip()]
                 tracker.complete_step("ollama_setup", success=True,
-                                      details=f"Ollama {version} running, {len(models)} model(s)")
+                                      details=f"Ollama {version} detected, {len(models)} model(s) — available as fallback provider")
             else:
                 tracker.complete_step("ollama_setup", success=True, warning=True,
-                                      details=f"Ollama {version} installed but not running — start with: ollama serve")
+                                      details=f"Ollama {version} installed but not running — optional: ollama serve")
             return True
     except FileNotFoundError:
         pass
 
-    # Not installed — try automatic install
-    tracker.update_progress("ollama_setup", 40, "Ollama not found — attempting install")
-
-    if os.name == "nt":
-        # Try winget
-        try:
-            winget_check = _run_cmd(["winget", "--version"], timeout=10)
-            if winget_check.returncode == 0:
-                tracker.update_progress("ollama_setup", 50, "Installing Ollama via winget...")
-                result = _run_cmd(
-                    ["winget", "install", "Ollama.Ollama",
-                     "--accept-package-agreements", "--accept-source-agreements"],
-                    timeout=300,
-                )
-                if result.returncode == 0:
-                    tracker.complete_step("ollama_setup", success=True,
-                                          details="Ollama installed via winget — restart terminal and run: ollama serve")
-                    return True
-        except FileNotFoundError:
-            pass
-
-    tracker.complete_step("ollama_setup", success=True, warning=True,
-                          details="Ollama not installed. Install from: https://ollama.com/download")
+    # Not installed — that's fine, vLLM is the recommended backend
+    tracker.complete_step("ollama_setup", success=True,
+                          details="Ollama not installed (optional). vLLM is the recommended local inference engine.")
     return True
 
 
@@ -1529,72 +1574,92 @@ def step_system_profile(tracker, args):
 
 
 
-# Modified: 2026-02-07T06:00:00Z | Author: COPILOT | Change: Add ecosystem steps for models, skills, ChromaDB, GPU, runner
+# Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM-first model setup, Ollama models only if Ollama is present
 def step_slate_models(tracker, args):
-    """Step: Build SLATE custom Ollama models (slate-coder, slate-fast, slate-planner)."""
+    """Step: Configure local LLM models (vLLM primary, Ollama legacy/optional).
+
+    vLLM models are served via Docker/K8s and auto-downloaded from HuggingFace.
+    Ollama custom models (slate-coder, slate-fast, slate-planner) are only built
+    if Ollama is detected and Modelfile definitions exist.
+    """
     tracker.start_step("slate_models")
-    tracker.update_progress("slate_models", 10, "Checking Ollama availability")
+    tracker.update_progress("slate_models", 10, "Checking local LLM model configuration")
 
     python_exe = _get_python_exe()
     if not python_exe.exists():
         tracker.skip_step("slate_models", "Python venv not available")
         return True
 
-    # Check if Ollama is running
+    # ── vLLM model check (primary) ──────────────────────────────────
+    vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
+    vllm_models = []
+    try:
+        import urllib.request
+        req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
+        req.add_header("Accept", "application/json")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                vllm_models = [m.get("id", "unknown") for m in data.get("data", [])]
+    except Exception:
+        pass
+
+    # ── Ollama model check (optional/legacy) ────────────────────────
+    ollama_available = False
+    ollama_models = []
     try:
         ollama_check = _run_cmd([python_exe, "-c",
             "import subprocess; r = subprocess.run(['ollama', 'list'], capture_output=True, text=True, timeout=10); "
             "print('OK' if r.returncode == 0 else 'FAIL')"], timeout=15)
-        if "OK" not in (ollama_check.stdout or ""):
-            tracker.complete_step("slate_models", success=True, warning=True,
-                                  details="Ollama not running -- models deferred to later")
-            return True
+        if "OK" in (ollama_check.stdout or ""):
+            ollama_available = True
+            list_result = _run_cmd(["ollama", "list"], timeout=15)
+            if list_result.returncode == 0:
+                ollama_models = [l.split()[0] for l in list_result.stdout.strip().splitlines()[1:] if l.strip()]
     except Exception:
-        tracker.complete_step("slate_models", success=True, warning=True,
-                              details="Ollama not available -- models deferred")
-        return True
+        pass
 
-    models_dir = WORKSPACE_ROOT / "models"
-    modelfiles = list(models_dir.glob("Modelfile.*")) if models_dir.exists() else []
-    if not modelfiles:
-        tracker.complete_step("slate_models", success=True, warning=True,
-                              details="No Modelfile definitions found in models/")
-        return True
+    parts = []
+    if vllm_models:
+        parts.append(f"vLLM: {', '.join(vllm_models)}")
+    else:
+        parts.append("vLLM: not running (deploy via Docker/K8s)")
 
-    tracker.update_progress("slate_models", 30, f"Found {len(modelfiles)} model definitions")
+    # Only attempt Ollama model building if Ollama is available and Modelfiles exist
+    if ollama_available:
+        models_dir = WORKSPACE_ROOT / "models"
+        modelfiles = list(models_dir.glob("Modelfile.*")) if models_dir.exists() else []
 
-    # Check which models need building
-    try:
-        list_result = _run_cmd(["ollama", "list"], timeout=15)
-        existing = list_result.stdout if list_result.returncode == 0 else ""
-    except Exception:
-        existing = ""
+        if modelfiles:
+            needed = []
+            existing_str = " ".join(ollama_models)
+            for mf in modelfiles:
+                model_name = mf.name.replace("Modelfile.", "")
+                if model_name not in existing_str:
+                    needed.append((model_name, mf))
 
-    needed = []
-    for mf in modelfiles:
-        model_name = mf.name.replace("Modelfile.", "")
-        if model_name not in existing:
-            needed.append((model_name, mf))
-
-    if not needed:
-        tracker.complete_step("slate_models", success=True,
-                              details=f"All {len(modelfiles)} SLATE models already built")
-        return True
-
-    tracker.update_progress("slate_models", 40, f"Building {len(needed)} model(s)")
-    built = []
-    for i, (name, mf) in enumerate(needed):
-        pct = 40 + int(50 * (i + 1) / len(needed))
-        tracker.update_progress("slate_models", pct, f"Building {name}...")
-        try:
-            result = _run_cmd(["ollama", "create", name, "-f", str(mf)], timeout=600)
-            if result.returncode == 0:
-                built.append(name)
-        except subprocess.TimeoutExpired:
-            pass
+            if needed:
+                tracker.update_progress("slate_models", 40, f"Building {len(needed)} Ollama model(s)")
+                built = []
+                for i, (name, mf) in enumerate(needed):
+                    pct = 40 + int(50 * (i + 1) / len(needed))
+                    tracker.update_progress("slate_models", pct, f"Building Ollama model: {name}...")
+                    try:
+                        result = _run_cmd(["ollama", "create", name, "-f", str(mf)], timeout=600)
+                        if result.returncode == 0:
+                            built.append(name)
+                    except subprocess.TimeoutExpired:
+                        pass
+                parts.append(f"Ollama: built {len(built)}/{len(needed)} ({', '.join(built) or 'none'})")
+            else:
+                parts.append(f"Ollama: {len(ollama_models)} model(s) ready")
+        else:
+            parts.append(f"Ollama: {len(ollama_models)} model(s), no Modelfile definitions")
+    else:
+        parts.append("Ollama: not installed (optional)")
 
     tracker.complete_step("slate_models", success=True,
-                          details=f"Built {len(built)}/{len(needed)} models: {', '.join(built) or 'none'}")
+                          details=" | ".join(parts))
     return True
 
 
@@ -2238,11 +2303,14 @@ def print_completion(success: bool, tracker=None):
         print("    • Commands:    /slate, /slate-status, /slate-workflow, /slate-gpu")
         print("    • MCP Tools:   slate_status, slate_ai, slate_workflow, slate_gpu")
         print()
-        print("  ───── GPU & AI (optional) ─────")
+        # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM-first guidance, Ollama as optional
+        print("  ───── GPU & AI ─────")
         print()
         print("    • PyTorch:     python slate/slate_hardware_optimizer.py --install-pytorch")
         print("    • GPU detect:  python slate/slate_hardware_optimizer.py --optimize")
-        print("    • Ollama:      ollama serve  (then: ollama create slate-coder -f models/Modelfile.slate-coder)")
+        print("    • vLLM (rec):  docker compose up -d  (serves Qwen2.5-Coder-32B on port 8100)")
+        print("    • K8s deploy:  python slate/slate_k8s_deploy.py --deploy")
+        print("    • Ollama (opt): ollama serve  (community alternative, not required)")
         print("    • Benchmarks:  python slate/slate_benchmark.py")
         print()
         print("  ───── Ecosystem Validation ─────")
@@ -2289,7 +2357,7 @@ Examples:
   python install_slate.py --dev             Developer mode (verbose + editable)
   python install_slate.py --update          Update from git + re-validate ecosystem
   python install_slate.py --check           Check ecosystem dependencies only
-  python install_slate.py --full            Full ecosystem install (PyTorch, Ollama, Docker, VS Code ext)
+  python install_slate.py --full            Full ecosystem install (PyTorch, vLLM, Docker, VS Code ext)
   python install_slate.py --grok-auto-fix   Auto-apply Grok-Heavy patches + log metrics
         """,
     )
@@ -2308,7 +2376,7 @@ Examples:
     parser.add_argument("--check", action="store_true",
                         help="Check ecosystem dependencies only")
     parser.add_argument("--full", action="store_true",
-                        help="Full ecosystem install (PyTorch, Ollama, Docker, VS Code extension)")
+                        help="Full ecosystem install (PyTorch, vLLM, Docker, VS Code extension)")
     parser.add_argument("--no-scan", action="store_true",
                         help="Disable dependency scanning — always install fresh (skip link-from-existing)")
     # Modified: 2026-02-10T20:38:00-05:00 | Author: Antigravity | Change: Add --grok-auto-fix per Grok-Heavy handoff brief
@@ -2428,6 +2496,8 @@ def main():
         ("benchmark",      step_benchmark),       # Benchmark-first: run BEFORE pytorch/ollama
         ("system_profile", step_system_profile),   # Generate persistent HW profile
         ("pytorch_setup",  step_pytorch_setup),
+        # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM is primary, Ollama is optional detect-only
+        ("vllm_setup",     step_vllm_setup),
         ("ollama_setup",   step_ollama_setup),
         ("docker_check",   step_docker_check),
         ("sdk_validate",   step_sdk_validate),

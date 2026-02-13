@@ -88,7 +88,7 @@ export class OnboardingScene extends Scene {
     create(): void {
         const { width, height } = this.scale;
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         // Reset state for re-entry
         this.scanBars = [];

@@ -81,7 +81,8 @@ def test_endpoint(name: str, url: str, timeout: int = 5) -> dict:
 
 
 def run_live_tests() -> dict:
-    """Run all live tests: Dashboard, MCP Bridge, Java WS, Ollama."""
+    """Run all live tests: Dashboard, MCP Bridge, Java WS, vLLM, Ollama (optional)."""
+    # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM endpoint as primary, Ollama as optional
     print("\n  ── Live Endpoint Tests ──────────────────────────────────")
     tests = [
         ("Dashboard /health", "http://127.0.0.1:8080/health"),
@@ -91,7 +92,8 @@ def run_live_tests() -> dict:
         ("MCP Bridge /health", "http://127.0.0.1:8081/health"),
         ("MCP Bridge /tools", "http://127.0.0.1:8081/tools"),
         ("MCP Bridge /tool/status", "http://127.0.0.1:8081/tool/status"),
-        ("Ollama API", "http://127.0.0.1:11434/api/tags"),
+        ("vLLM API (recommended)", "http://127.0.0.1:8100/v1/models"),
+        ("Ollama API (optional)", "http://127.0.0.1:11434/api/tags"),
         ("Foundry Local", "http://127.0.0.1:5272/health"),
     ]
 
@@ -139,8 +141,11 @@ def run_live_tests() -> dict:
 #  METRICS LOGGING
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def log_metrics(analysis_id: str, duration_ms: int, test_results: dict = None,
-                patches_applied: int = 0, errors: list = None) -> dict:
+from typing import Optional
+
+
+def log_metrics(analysis_id: str, duration_ms: int, test_results: Optional[dict] = None,
+                patches_applied: int = 0, errors: Optional[list] = None) -> dict:
     """Append Grok-Heavy performance metrics to JSONL log."""
     entry = {
         "analysis_id": analysis_id,
@@ -170,7 +175,7 @@ def log_metrics(analysis_id: str, duration_ms: int, test_results: dict = None,
     return entry
 
 
-def _generate_suggestions(duration_ms: int, test_results: dict = None) -> list:
+def _generate_suggestions(duration_ms: int, test_results: Optional[dict] = None) -> list:
     """Auto-generate improvement suggestions based on run data."""
     suggestions = []
     if duration_ms > TARGET_RUNTIME_MS:

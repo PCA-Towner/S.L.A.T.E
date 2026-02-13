@@ -58,10 +58,12 @@ services:
       - LMSTUDIO_HOST=http://host.docker.internal:1234
       - CHROMADB_HOST=chromadb
       - CHROMADB_PORT=8000
+      - VLLM_HOST=http://vllm:8000
+      # Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: Remove OLLAMA_HOST, vLLM is now sole inference backend
       - PYTHONPATH=/slate:/workspace
       - PYTHONUNBUFFERED=1
     depends_on:
-      ollama:
+      vllm:
         condition: service_healthy
       chromadb:
         # Modified: 2026-02-12T18:00:00Z | Author: COPILOT | Change: Upgrade to service_healthy — wait for ChromaDB API readiness
@@ -116,39 +118,52 @@ services:
       chromadb:
         condition: service_started
 
-  # ─── Ollama Local LLM Service ──────────────────────────────────────────
-  ollama:
+  # ─── DEPRECATED: Ollama removed 2026-02-12 — replaced by vLLM ──────────────
+  # Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: Remove Ollama, vLLM is sole backend
+
+  # ─── vLLM High-Concurrency Inference Server (PRIMARY BACKEND) ──────────
+  # Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: Promote vLLM to primary, dual-GPU tensor parallel
+  # AI contributors: Add date/time + marker when modifying this service.
+  vllm:
     <<: *slate-common
-    image: ollama/ollama:latest
-    container_name: ollama
-    hostname: ollama
+    image: vllm/vllm-openai:latest
+    container_name: slate-vllm
+    hostname: vllm
     ports:
-      - "127.0.0.1:11434:11434"
+      - "127.0.0.1:8100:8000"  # OpenAI-compatible API — local only
     volumes:
-      - ollama_data:/root/.ollama
+      - vllm_models:/root/.cache/huggingface
     environment:
-      # 0.0.0.0 required inside Docker bridge for inter-container comms.
-      # Host port binding is 127.0.0.1 — local-only policy enforced.
-      - OLLAMA_HOST=0.0.0.0
-      - OLLAMA_NUM_PARALLEL=4
-      - OLLAMA_SCHED_SPREAD=true
-      - OLLAMA_MAX_LOADED_MODELS=3
+      - CUDA_VISIBLE_DEVICES=0,1  # Both GPUs — tensor parallel
+      - VLLM_WORKER_MULTIPROC_METHOD=spawn
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: 1
+              count: all
               capabilities: [ gpu ]
         limits:
-          memory: 16G
-    # Modified: 2026-02-11T22:00:00Z | Author: COPILOT | Change: Fix healthcheck — use ollama CLI only (no curl in image), increase retries
+          memory: 30G
+          cpus: "8.0"
+    # Model: Qwen2.5-Coder-32B-Instruct-AWQ — state-of-art code gen, AWQ fits 32GB TP=2
+    # Alternatives: Qwen2.5-14B-Instruct (single GPU), DeepSeek-Coder-V2-Lite (16B)
+    command: >
+      --model Qwen/Qwen2.5-Coder-32B-Instruct-AWQ
+      --quantization awq
+      --dtype bfloat16
+      --tensor-parallel-size 2
+      --gpu-memory-utilization 0.90
+      --max-num-seqs 128
+      --max-model-len 32768
+      --port 8000
+      --host 0.0.0.0
     healthcheck:
-      test: [ "CMD", "ollama", "list" ]
-      interval: 20s
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)\"" ]
+      interval: 30s
       timeout: 10s
-      retries: 15
-      start_period: 60s
+      retries: 10
+      start_period: 180s
 
   # ─── ChromaDB Vector Store ─────────────────────────────────────────────
   chromadb:
@@ -192,7 +207,7 @@ services:
       - SLATE_WORKSPACE=/workspace
       - SLATE_MODE=prod
       - SLATE_DOCKER=1
-      - OLLAMA_HOST=ollama:11434
+      - VLLM_HOST=http://vllm:8000
       - CHROMADB_HOST=chromadb
       - CHROMADB_PORT=8000
       - PYTHONPATH=/slate:/workspace
@@ -235,10 +250,10 @@ services:
       - DISCORD_PORT=8086
       - SLATE_MODE=prod
       - SLATE_DOCKER=1
-      - OLLAMA_HOST=ollama:11434
+      - VLLM_HOST=http://vllm:8000
       - LOG_LEVEL=INFO
     depends_on:
-      ollama:
+      vllm:
         condition: service_healthy
     deploy:
       resources:
@@ -303,8 +318,9 @@ volumes:
     name: slate_data
   slate_prompts:
     name: slate_prompts
-  ollama_data:
-    name: ollama_data
+  # Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: Remove ollama_data, add vllm_models
+  vllm_models:
+    name: vllm_models
   chroma_data:
     name: chroma_data
   grafana_data:

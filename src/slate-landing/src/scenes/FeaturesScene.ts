@@ -26,7 +26,7 @@ export class FeaturesScene extends Scene {
         const cx = width * 0.5;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
         this.parallax = new ParallaxManager(this);
 
         // ── Section header ─────────────────────────────────────

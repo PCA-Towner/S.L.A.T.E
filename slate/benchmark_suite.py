@@ -121,75 +121,81 @@ class ThermalConfig:
 # ─── GPU Benchmarks ────────────────────────────────────────────────────
 
 def benchmark_gpu_inference() -> BenchmarkResult:
-    """Benchmark Ollama inference throughput (tok/s)."""
+    """Benchmark vLLM inference throughput (tok/s) via OpenAI-compatible API.
+    
+    Modified: 2026-02-12T05:23:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama CLI with vLLM API
+    AI contributors: Add date/time + marker when modifying this function.
+    """
+    import json
+    import urllib.request
+
+    vllm_host = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
+
     result = BenchmarkResult(
         category=BenchmarkCategory.GPU_INFERENCE.value,
-        name="Ollama Inference Throughput"
+        name="vLLM Inference Throughput"
     )
     try:
-        # Check Ollama availability
-        check = subprocess.run(
-            ["ollama", "list"], capture_output=True, text=True, timeout=10
-        )
-        if check.returncode != 0:
-            result.available = False
-            result.error = "Ollama not running"
-            return result
-
-        models = [l.split()[0] for l in check.stdout.strip().splitlines()[1:]
-                   if l.strip() and not l.startswith("NAME")]
+        # Check vLLM availability via /v1/models
+        models_url = f"{vllm_host}/v1/models"
+        req = urllib.request.Request(models_url)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            models = [m.get("id", "") for m in data.get("data", [])]
 
         if not models:
             result.available = False
-            result.error = "No models available"
+            result.error = "No models loaded in vLLM"
             return result
 
-        # Pick a small model for benchmarking
-        test_model = None
-        preferred = ["qwen2.5:0.5b", "qwen2.5:1.5b", "phi3:mini", "llama3.2:1b", "gemma2:2b"]
-        for pref in preferred:
-            if any(pref in m for m in models):
-                test_model = next(m for m in models if pref in m)
-                break
-        if not test_model:
-            test_model = models[0]
+        test_model = models[0]
 
-        # Run inference benchmark
+        # Run inference benchmark via /v1/chat/completions
         prompt = "Write a brief summary of the benefits of local AI inference in exactly three sentences."
+        payload = json.dumps({
+            "model": test_model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 256,
+            "temperature": 0.7,
+        }).encode("utf-8")
+
+        chat_url = f"{vllm_host}/v1/chat/completions"
+        req = urllib.request.Request(chat_url, data=payload, method="POST")
+        req.add_header("Content-Type", "application/json")
+
         start = time.perf_counter()
-        resp = subprocess.run(
-            ["ollama", "run", test_model, prompt],
-            capture_output=True, text=True, timeout=120
-        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8"))
         elapsed = time.perf_counter() - start
 
-        if resp.returncode != 0:
-            result.available = False
-            result.error = f"Inference failed: {resp.stderr[:200]}"
-            return result
+        choices = resp_data.get("choices", [])
+        output = choices[0]["message"]["content"] if choices else ""
+        usage = resp_data.get("usage", {})
+        completion_tokens = usage.get("completion_tokens", max(len(output) // 4, 1))
+        prompt_tokens = usage.get("prompt_tokens", 0)
+        total_tokens = usage.get("total_tokens", completion_tokens + prompt_tokens)
 
-        output = resp.stdout.strip()
-        # Rough token count: ~4 chars per token
-        approx_tokens = max(len(output) // 4, 1)
-        tok_per_sec = approx_tokens / elapsed if elapsed > 0 else 0
+        tok_per_sec = completion_tokens / elapsed if elapsed > 0 else 0
 
         result.value = round(tok_per_sec, 1)
         result.unit = "tok/s"
         result.duration_sec = round(elapsed, 2)
         result.details = {
             "model": test_model,
-            "prompt_length": len(prompt),
+            "backend": "vllm",
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": total_tokens,
             "output_length": len(output),
-            "approx_tokens": approx_tokens,
         }
 
         # Score: 0-100 based on tok/s (100 = 100+ tok/s)
         result.score = min(100, round(tok_per_sec))
 
-    except FileNotFoundError:
+    except (urllib.error.URLError, ConnectionRefusedError):
         result.available = False
-        result.error = "Ollama not installed"
-    except subprocess.TimeoutExpired:
+        result.error = "vLLM not running (connection refused)"
+    except TimeoutError:
         result.available = False
         result.error = "Inference timed out (>120s)"
     except Exception as e:

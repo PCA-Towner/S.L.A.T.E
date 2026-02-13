@@ -1,40 +1,42 @@
 #!/usr/bin/env python3
-# Modified: 2026-02-10T18:00:00Z | Author: COPILOT | Change: Add Gemini CLI, Copilot CLI providers, cross-verification pipeline, GPU-first routing
+# Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: Replace Ollama with vLLM as primary backend — full routing migration
+# AI contributors: Add date/time + marker when modifying this file.
 """
 SLATE Unified AI Backend
 ==========================
 Central routing for all AI inference tasks across SLATE providers.
 
 Providers (priority order, all FREE / local):
-1. Ollama (localhost:11434) — GPU Primary: slate-coder 12B, slate-fast 3B, slate-planner 7B
+1. vLLM (localhost:8100) — GPU Primary: Qwen2.5-Coder-32B-Instruct-AWQ (TP=2, dual-GPU)
 2. Claude Code CLI (E:\\.tools\\npm-global\\claude.cmd) — Complex reasoning, code gen
 3. Gemini CLI (E:\\.tools\\npm-global\\gemini.cmd) — Analysis, verification, review
 4. Copilot CLI (gh copilot) — Code suggestions, explanations
 5. Foundry Local (localhost:5272) — ONNX-optimized Phi-3, Mistral-7B
+6. LM Studio (localhost:1234) — GGUF runtime, speculative decoding
+7. Ollama (localhost:11434) — DEPRECATED, failover only
 
 Cross-verification pipeline:
     Work produced by one provider is verified by another.
     Primary generates code/analysis → Verifier reviews/confirms/flags discrepancies.
 
 Task routing:
-    code_generation    → ollama (slate-coder)     | verify: gemini
-    code_review        → gemini                   | verify: ollama
-    test_generation    → ollama (slate-coder)     | verify: gemini
-    bug_fix            → claude_code              | verify: gemini
-    refactoring        → claude_code              | verify: gemini
-    documentation      → ollama (slate-fast)      | verify: copilot
-    analysis           → gemini                   | verify: ollama
-    research           → gemini                   | verify: ollama
-    planning           → ollama (slate-planner)   | verify: gemini
-    classification     → ollama (slate-fast)
-    prompt_engineering → claude_code              | verify: gemini
-    verification       → gemini                   | (meta-verify)
+    code_generation    → vllm (Qwen2.5-Coder) | verify: gemini
+    code_review        → gemini               | verify: vllm
+    test_generation    → vllm (Qwen2.5-Coder) | verify: gemini
+    bug_fix            → claude_code          | verify: gemini
+    refactoring        → claude_code          | verify: gemini
+    documentation      → vllm                 | verify: copilot
+    analysis           → gemini               | verify: vllm
+    research           → gemini               | verify: vllm
+    planning           → vllm                 | verify: gemini
+    classification     → vllm
+    prompt_engineering → claude_code          | verify: gemini
+    verification       → gemini               | (meta-verify)
 
 Usage:
     python slate/unified_ai_backend.py --status
     python slate/unified_ai_backend.py --task "your task"
-    python slate/unified_ai_backend.py --task "your task" --provider gemini
-    python slate/unified_ai_backend.py --task "your task" --provider copilot
+    python slate/unified_ai_backend.py --task "your task" --provider vllm
     python slate/unified_ai_backend.py --verify "code to verify" --verifier gemini
     python slate/unified_ai_backend.py --providers
     python slate/unified_ai_backend.py --route "code_generation"
@@ -122,6 +124,8 @@ OLLAMA_HOST = _ensure_http(os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434
 FOUNDRY_HOST = _ensure_http(os.environ.get("FOUNDRY_HOST", "http://127.0.0.1:5272"))
 LMSTUDIO_HOST = _ensure_http(os.environ.get("LMSTUDIO_HOST", "http://127.0.0.1:1234"))
 TRELLIS_HOST = _ensure_http(os.environ.get("TRELLIS_HOST", "http://127.0.0.1:8086"))
+# Modified: 2026-02-12T04:54:00-05:00 | Author: Gemini (Antigravity) | Change: Add vLLM host for CrushSpec-001
+VLLM_HOST = _ensure_http(os.environ.get("VLLM_HOST", "http://127.0.0.1:8100"))
 
 # CLI tool paths — everything on E:\ drive
 TOOLS_DIR = Path(os.environ.get("SLATE_TOOLS_DIR", str(WORKSPACE_ROOT / ".tools" / "npm-global")))
@@ -129,58 +133,59 @@ CLAUDE_CMD = str(TOOLS_DIR / ("claude.cmd" if sys.platform == "win32" else "clau
 GEMINI_CMD = str(TOOLS_DIR / ("gemini.cmd" if sys.platform == "win32" else "gemini"))
 GH_CMD = os.environ.get("GH_PATH", "gh")  # gh is in system PATH
 
-# Modified: 2026-02-11T06:01:00Z | Author: COPILOT | Change: Replace gemini-2.5-pro with gemini-2.5-flash (pro returns 429 quota exceeded, 0/4 success rate)
-# Model mapping per task type (6 providers)
+# Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: vLLM-first model mapping, Ollama demoted to failover
+# Model mapping per task type (7 providers — vLLM primary)
 TASK_MODELS = {
-    "code_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto"},
-    "code_review":        {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-coder", "lmstudio": "auto"},
-    "test_generation":    {"ollama": "slate-coder",   "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
-    "bug_fix":            {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
-    "refactoring":        {"claude_code": "opus-4.6", "ollama": "slate-coder",    "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
-    "documentation":      {"ollama": "slate-fast",    "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto"},
-    "analysis":           {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
-    "research":           {"gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "ollama": "slate-planner", "lmstudio": "auto"},
-    "planning":           {"ollama": "slate-planner", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
-    "classification":     {"ollama": "slate-fast", "lmstudio": "auto"},
-    "prompt_engineering": {"claude_code": "opus-4.6", "ollama": "slate-planner",  "gemini": "gemini-2.5-flash", "lmstudio": "auto"},
-    "verification":       {"gemini": "gemini-2.5-flash", "copilot": "gpt-4o",      "ollama": "slate-planner", "lmstudio": "auto"},
-    "game_content":       {"ollama": "slate-fast",    "claude_code": "opus-4.6",  "lmstudio": "auto"},
+    "code_generation":    {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto", "ollama": "codellama"},
+    "code_review":        {"vllm": "auto", "gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "lmstudio": "auto", "ollama": "codellama"},
+    "test_generation":    {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto", "ollama": "codellama"},
+    "bug_fix":            {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto", "ollama": "codellama"},
+    "refactoring":        {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto", "ollama": "codellama"},
+    "documentation":      {"vllm": "auto", "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto", "ollama": "codellama"},
+    "analysis":           {"vllm": "auto", "gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "lmstudio": "auto", "ollama": "codellama"},
+    "research":           {"vllm": "auto", "gemini": "gemini-2.5-flash", "claude_code": "opus-4.6", "lmstudio": "auto", "ollama": "codellama"},
+    "planning":           {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto", "ollama": "codellama"},
+    "classification":     {"vllm": "auto", "lmstudio": "auto", "ollama": "codellama"},
+    "prompt_engineering": {"vllm": "auto", "claude_code": "opus-4.6",  "gemini": "gemini-2.5-flash", "lmstudio": "auto", "ollama": "codellama"},
+    "verification":       {"vllm": "auto", "gemini": "gemini-2.5-flash", "copilot": "gpt-4o", "lmstudio": "auto", "ollama": "codellama"},
+    "game_content":       {"vllm": "auto", "claude_code": "opus-4.6",  "lmstudio": "auto", "ollama": "codellama"},
 }
 
-# Modified: 2026-02-11T06:05:00Z | Author: COPILOT | Change: Default to Pattern A (Ollama-first) routing — 69% faster than Pattern B (external-first), gemini-2.5-pro was 0/4 success
-# Provider priority per task type (first = preferred, lmstudio = failover for GPU tasks)
+# Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: vLLM-first routing, Ollama demoted to last-resort failover
+# Provider priority per task type (first = preferred, vLLM is primary GPU backend)
 TASK_ROUTING = {
-    "code_generation":    ["ollama", "claude_code", "gemini", "lmstudio", "foundry"],
-    "code_review":        ["ollama", "claude_code", "gemini", "lmstudio"],
-    "test_generation":    ["ollama", "claude_code", "gemini", "lmstudio"],
-    "bug_fix":            ["ollama", "claude_code", "gemini", "lmstudio"],
-    "refactoring":        ["ollama", "claude_code", "gemini", "lmstudio"],
-    "documentation":      ["ollama", "gemini", "copilot", "lmstudio"],
-    "analysis":           ["ollama", "claude_code", "gemini", "lmstudio"],
-    "research":           ["ollama", "claude_code", "gemini", "lmstudio"],
-    "planning":           ["ollama", "claude_code", "gemini", "lmstudio"],
-    "classification":     ["ollama", "lmstudio"],
-    "prompt_engineering": ["ollama", "claude_code", "gemini", "lmstudio"],
-    "verification":       ["ollama", "gemini", "copilot", "lmstudio"],
-    "game_content":       ["ollama", "claude_code", "lmstudio"],
+    "code_generation":    ["vllm", "claude_code", "gemini", "lmstudio", "foundry", "ollama"],
+    "code_review":        ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "test_generation":    ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "bug_fix":            ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "refactoring":        ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "documentation":      ["vllm", "gemini", "copilot", "lmstudio", "ollama"],
+    "analysis":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "research":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "planning":           ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "classification":     ["vllm", "lmstudio", "ollama"],
+    "prompt_engineering": ["vllm", "claude_code", "gemini", "lmstudio", "ollama"],
+    "verification":       ["vllm", "gemini", "copilot", "lmstudio", "ollama"],
+    "game_content":       ["vllm", "claude_code", "lmstudio", "ollama"],
     "3d_generation":      ["trellis2"],
     "avatar_generation":  ["trellis2"],
     "asset_generation":   ["trellis2"],
 }
 
 # Cross-verification mapping: task_type → which provider verifies the work
+# Modified: 2026-02-12T05:05:00-05:00 | Author: Gemini (Antigravity) | Change: vLLM replaces Ollama as verifier
 VERIFICATION_ROUTING = {
     "code_generation":    "gemini",
-    "code_review":        "ollama",
+    "code_review":        "vllm",
     "test_generation":    "gemini",
     "bug_fix":            "gemini",
     "refactoring":        "gemini",
     "documentation":      "copilot",
-    "analysis":           "ollama",
-    "research":           "ollama",
+    "analysis":           "vllm",
+    "research":           "vllm",
     "planning":           "gemini",
     "prompt_engineering": "gemini",
-    "verification":       "ollama",  # meta-verify
+    "verification":       "vllm",  # meta-verify
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -994,6 +999,105 @@ class CopilotCliProvider:
                 error=str(e),
             )
 
+# Modified: 2026-02-12T04:54:00-05:00 | Author: Gemini (Antigravity) | Change: Add VLLMProvider for CrushSpec-001
+class VLLMProvider:
+    """vLLM high-concurrency inference provider — OpenAI-compatible API.
+
+    vLLM provides PagedAttention, continuous batching, and CUDA Graph
+    acceleration for significantly higher throughput than Ollama on
+    the same GPU hardware. Ideal for batch inference and benchmarking.
+
+    Default port: 8100 (host) → 8000 (container)  |  Env var: VLLM_HOST
+    Docker: vllm/vllm-openai:latest on GPU 1
+    """
+
+    def __init__(self, host: str = VLLM_HOST):
+        self.host = host
+        self.name = "vllm"
+
+    def check_status(self) -> ProviderStatus:
+        """Check vLLM server availability and list models."""
+        start = time.time()
+        try:
+            url = f"{self.host}/v1/models"
+            req = urllib.request.Request(url)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                models = [m.get("id", "") for m in data.get("data", [])]
+                latency = (time.time() - start) * 1000
+                return ProviderStatus(
+                    name=self.name,
+                    available=True,
+                    endpoint=self.host,
+                    models=models,
+                    latency_ms=latency,
+                    cost="FREE",
+                )
+        except Exception as e:
+            return ProviderStatus(
+                name=self.name,
+                available=False,
+                endpoint=self.host,
+                error=str(e),
+            )
+
+    def generate(self, prompt: str, model: str = "auto",
+                 max_tokens: int = 2048, temperature: float = 0.7) -> InferenceResult:
+        """Generate via vLLM OpenAI-compatible /v1/chat/completions API.
+
+        When model='auto', uses whatever model is loaded in the vLLM server.
+        """
+        start = time.time()
+        try:
+            # Resolve model name if 'auto'
+            actual_model = model
+            if model == "auto":
+                status = self.check_status()
+                if status.models:
+                    actual_model = status.models[0]
+                else:
+                    return InferenceResult(
+                        success=False, provider=self.name, model=model,
+                        response="", error="No models loaded in vLLM",
+                    )
+
+            url = f"{self.host}/v1/chat/completions"
+            payload = json.dumps({
+                "model": actual_model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+            }).encode("utf-8")
+
+            req = urllib.request.Request(url, data=payload, method="POST")
+            req.add_header("Content-Type", "application/json")
+
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+                choices = result.get("choices", [])
+                response_text = choices[0]["message"]["content"] if choices else ""
+                usage = result.get("usage", {})
+                duration = (time.time() - start) * 1000
+                return InferenceResult(
+                    success=True,
+                    provider=self.name,
+                    model=actual_model,
+                    response=response_text,
+                    tokens=usage.get("completion_tokens", 0),
+                    prompt_tokens=usage.get("prompt_tokens", 0),
+                    duration_ms=duration,
+                    cost="FREE",
+                )
+        except Exception as e:
+            return InferenceResult(
+                success=False,
+                provider=self.name,
+                model=model,
+                response="",
+                error=str(e),
+            )
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Unified Backend
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1003,7 +1107,8 @@ class UnifiedAIBackend:
 
     # Modified: 2026-02-11T06:30:00Z | Author: COPILOT | Change: Add AIScheduler for GPU scheduling enforcement across IDEs/CLIs
     # Local GPU providers that MUST go through the scheduler
-    LOCAL_GPU_PROVIDERS = {"ollama", "lmstudio", "foundry"}
+    # Modified: 2026-02-12T04:54:00-05:00 | Author: Gemini (Antigravity) | Change: Add vLLM to GPU providers
+    LOCAL_GPU_PROVIDERS = {"ollama", "lmstudio", "foundry", "vllm"}
 
     def __init__(self, enforce_scheduling: bool = True):
         self.providers = {
@@ -1013,6 +1118,8 @@ class UnifiedAIBackend:
             "copilot": CopilotCliProvider(),
             "foundry": FoundryProvider(),
             "lmstudio": LMStudioProvider(),
+            # Modified: 2026-02-12T04:54:00-05:00 | Author: Gemini (Antigravity) | Change: Add vLLM as 7th provider
+            "vllm": VLLMProvider(),
         }
         self._status_cache: dict[str, ProviderStatus] = {}
         self._cache_time: float = 0
@@ -1081,12 +1188,13 @@ class UnifiedAIBackend:
         """Get the recommended model for a task type and provider."""
         models = TASK_MODELS.get(task_type, {})
         defaults = {
-            "ollama": "slate-fast",
+            "vllm": "auto",  # Primary — Qwen2.5-Coder-32B-Instruct-AWQ
             "claude_code": "opus-4.6",
-            "gemini": "gemini-2.5-pro",
+            "gemini": "gemini-2.5-flash",
             "copilot": "gpt-4o",
             "foundry": "phi-3.5",
             "lmstudio": "auto",
+            "ollama": "codellama",  # DEPRECATED failover
         }
         return models.get(provider, defaults.get(provider, "slate-fast"))
 

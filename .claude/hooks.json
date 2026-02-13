@@ -42,6 +42,17 @@
         "timeout": 2000,
         "onError": "ignore",
         "background": true
+      },
+      {
+        "name": "slate-benchmark-on-workflow",
+        "description": "Auto-run quick benchmark after workflow dispatch or runner setup to ensure performance baselines are tracked",
+        "matcher": {
+          "tool": "mcp__slate__slate_runner"
+        },
+        "command": "${CLAUDE_PLUGIN_ROOT}/.venv/Scripts/python.exe ${CLAUDE_PLUGIN_ROOT}/slate/slate_benchmark.py --suite=quick --json",
+        "timeout": 15000,
+        "onError": "ignore",
+        "background": true
       }
     ],
 
@@ -56,6 +67,14 @@
     ],
 
     "Stop": [
+      {
+        "name": "slate-session-benchmark-snapshot",
+        "description": "Run quick benchmark snapshot on session end for regression tracking history",
+        "command": "${CLAUDE_PLUGIN_ROOT}/.venv/Scripts/python.exe ${CLAUDE_PLUGIN_ROOT}/slate/slate_benchmark.py --suite=quick --json",
+        "timeout": 15000,
+        "onError": "ignore",
+        "background": true
+      },
       {
         "name": "slate-session-cleanup",
         "description": "Clean up SLATE session state on stop",

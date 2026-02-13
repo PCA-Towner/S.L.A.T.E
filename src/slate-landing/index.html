@@ -228,10 +228,13 @@
             iconDark.classList.toggle('active', val < 0.5);
             iconLight.classList.toggle('active', val >= 0.5);
 
-            // Morph the HTML background
-            const bg = val < 0.5
-                ? `rgb(${Math.round(val * 20)}, ${Math.round(val * 20)}, ${Math.round(val * 30)})`
-                : `rgb(${Math.round(200 + val * 55)}, ${Math.round(200 + val * 50)}, ${Math.round(200 + val * 45)})`;
+            // Perceptual HSL background morph — matches AuroraTheme color science
+            // Smoothstep for perceptually even brightness transitions
+            const t = val * val * (3 - 2 * val); // Hermite smoothstep
+            const h = 220 - t * 12; // Hue: 220° (midnight) → 208° (arctic)
+            const s = Math.max(0, 30 - t * 22 + Math.sin(val * Math.PI) * 4); // Bell saturation
+            const l = 2 + t * 94; // Lightness: 2% → 96% perceptually even
+            const bg = `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
             document.body.style.background = bg;
             document.getElementById('game-container').style.background = bg;
         });

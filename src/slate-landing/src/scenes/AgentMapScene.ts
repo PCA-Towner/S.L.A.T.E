@@ -37,7 +37,7 @@ export class AgentMapScene extends Scene {
 
         // Fade in for smooth transition
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         // Connection lines (drawn behind nodes)
         this.connectionGraphics = this.add.graphics();

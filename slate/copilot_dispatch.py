@@ -312,6 +312,44 @@ def cmd_breakthroughs(router: SubagentRouter, args: list[str]):
 
     print(f"\nCost: $0.00")
 
+# Modified: 2026-02-12T04:26:00-05:00 | Author: ANTIGRAVITY (Gemini)
+# Other AIs: Please add a similar date/time/marker comment when modifying this file.
+def cmd_emmht(router: SubagentRouter, args: list[str]):
+    """Run EMMHT (Empirical Magic Memory Handoff Theory) simulations."""
+    action = args[0] if args else "full"
+    action_map = {
+        "full": "--emmht-full",
+        "retention": "--retention",
+        "decay": "--decay",
+        "rot": "--rot",
+        "handoff": "--handoff",
+        "compound": "--compound",
+        "all": "--all",
+    }
+    flag = action_map.get(action, "--emmht-full")
+    _print_header("emmht", f"emmht_simulation {action}")
+
+    import subprocess, time as _time
+    workspace = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    python_exe = os.path.join(workspace, ".venv", "Scripts", "python.exe")
+    if not os.path.exists(python_exe):
+        python_exe = os.path.join(workspace, ".venv", "bin", "python")
+    script = os.path.join(workspace, "slate", "emmht_simulation.py")
+
+    t0 = _time.time()
+    result = subprocess.run(
+        [python_exe, script, flag],
+        capture_output=True, text=True, cwd=workspace, timeout=120,
+        encoding="utf-8",
+    )
+    elapsed = _time.time() - t0
+    print(result.stdout)
+    if result.stderr:
+        print(f"[stderr]: {result.stderr}", file=sys.stderr)
+    stats = {"dispatches": 1, "total_tokens": 0, "total_time_s": elapsed, "avg_tok_per_s": 0}
+    _print_footer(stats)
+
+
 COMMANDS = {
     "classify": cmd_classify,
     "plan": cmd_plan,
@@ -325,6 +363,7 @@ COMMANDS = {
     "reduce": cmd_reduce,
     "status": cmd_status,
     "breakthroughs": cmd_breakthroughs,
+    "emmht": cmd_emmht,
 }
 
 def main():

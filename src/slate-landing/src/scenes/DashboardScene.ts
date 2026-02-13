@@ -101,7 +101,7 @@ export class DashboardScene extends Scene {
         const { width, height } = this.scale;
 
         this.cameras.main.fadeIn(DASHBOARD_CONFIG.SCENE_FADE_MS, 0, 0, 0);
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         // Subtle background grid
         this.drawGrid(width, height);

@@ -227,6 +227,16 @@ class AdaptiveInstructionsParams(BaseModel):
     )
 
 
+# Modified: 2026-02-12T04:26:00-05:00 | Author: ANTIGRAVITY (Gemini)
+# Other AIs: Please add a similar date/time/marker comment when modifying this file.
+class EMMHTParams(BaseModel):
+    """Parameters for EMMHT (Empirical Magic Memory Handoff Theory) simulation."""
+    action: str = Field(
+        default="full",
+        description="Simulation: 'full', 'retention', 'decay', 'rot', 'handoff', 'compound', or 'status'"
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Helper: Run SLATE Python module and capture output
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -585,6 +595,28 @@ slate_adaptive_instructions = define_tool(
     handler=_handle_adaptive_instructions,
 )
 
+# Modified: 2026-02-12T04:26:00-05:00 | Author: ANTIGRAVITY (Gemini)
+# 21. EMMHT Simulation
+def _handle_emmht(params: EMMHTParams) -> str:
+    """Handle EMMHT simulation execution."""
+    action_map = {
+        "full": ["--emmht-full"],
+        "retention": ["--retention"],
+        "decay": ["--decay"],
+        "rot": ["--rot"],
+        "handoff": ["--handoff"],
+        "compound": ["--compound"],
+        "status": ["--all"],
+    }
+    args = action_map.get(params.action, ["--emmht-full"])
+    return _run_slate_command("slate/emmht_simulation.py", args, timeout=120)
+
+slate_emmht = define_tool(
+    name="slate_emmht",
+    description="Run EMMHT simulations — memory retention, failure decay, context rot, compound gains, unified equation proofs",
+    handler=_handle_emmht,
+)
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tool Collection — all SLATE tools for SDK session registration
@@ -599,7 +631,7 @@ def get_all_slate_tools() -> list[Tool]:
     Returns:
         List of Tool objects ready for SessionConfig.tools
     """
-    # Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add 6 consolidated tools to collection (20 total)
+    # Modified: 2026-02-12T04:26:00-05:00 | Author: ANTIGRAVITY (Gemini) | Change: Add EMMHT tool (21 total)
     return [
         slate_system_status,
         slate_runtime_check,
@@ -621,6 +653,7 @@ def get_all_slate_tools() -> list[Tool]:
         slate_schematic,
         slate_kubernetes,
         slate_adaptive_instructions,
+        slate_emmht,
     ]
 
 

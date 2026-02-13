@@ -187,20 +187,95 @@ class SlateModelTrainer:
         start = time.time()
 
         try:
-            # Use ollama create with -f flag pointing to Modelfile
-            # Note: FROM directives must NOT use colon (:) in model names
-            # on Windows, as Windows treats colons as drive letter separators
-            result = subprocess.run(
-                ["ollama", "create", model_name, "-f",
-                 str(modelfile_path.relative_to(self.workspace))],
-                capture_output=True, text=True, timeout=600,
-                cwd=str(self.workspace),
-                encoding="utf-8", errors="replace",
-            )
+            # Modified: 2026-02-12T12:00:00Z | Author: COPILOT | Change: Use Ollama HTTP API instead of CLI to avoid Windows path colon issue
+            # The CLI `ollama create -f` resolves FROM directives relative to the Modelfile
+            # directory, appending `:latest` to model names, creating invalid Windows paths
+            # (e.g. E:\models\mistral-nemo:latest — colon is illegal in Windows filenames).
+            # The HTTP API (v0.15+) uses structured fields: 'from', 'system', 'parameters'.
+            modelfile_content = modelfile_path.read_text(encoding="utf-8")
+
+            # Parse Modelfile into structured API fields
+            from_model = ""
+            system_prompt = ""
+            parameters = {}
+            in_system = False
+            system_lines = []
+
+            for mf_line in modelfile_content.splitlines():
+                stripped = mf_line.strip()
+                if stripped.startswith("#") or not stripped:
+                    continue
+                if in_system:
+                    if stripped == '"""':
+                        in_system = False
+                        system_prompt = "\n".join(system_lines)
+                    else:
+                        system_lines.append(mf_line)
+                    continue
+                if stripped.upper().startswith("FROM "):
+                    from_model = stripped.split(None, 1)[1].strip()
+                elif stripped.upper().startswith("PARAMETER "):
+                    parts = stripped.split(None, 2)
+                    if len(parts) >= 3:
+                        pname, pval = parts[1], parts[2].strip('"')
+                        # 'stop' must be an array in Ollama v0.15+
+                        if pname == "stop":
+                            if pname not in parameters:
+                                parameters[pname] = []
+                            parameters[pname].append(pval)
+                        else:
+                            # Convert numeric values
+                            try:
+                                pval = int(pval)
+                            except ValueError:
+                                try:
+                                    pval = float(pval)
+                                except ValueError:
+                                    pass
+                            parameters[pname] = pval
+                elif stripped.upper().startswith("SYSTEM "):
+                    rest = stripped[7:].strip()
+                    if rest.startswith('"""'):
+                        in_system = True
+                        first = rest[3:]
+                        if first:
+                            system_lines.append(first)
+
+            if not from_model:
+                return {"success": False, "error": "No FROM directive in Modelfile"}
+
+            api_url = f"{OLLAMA_BASE}/api/create"
+            create_payload = {"model": model_name, "from": from_model, "stream": False}
+            if system_prompt:
+                create_payload["system"] = system_prompt
+            if parameters:
+                create_payload["parameters"] = parameters
+
+            payload_bytes = json.dumps(create_payload).encode("utf-8")
+            req = urllib.request.Request(api_url, data=payload_bytes,
+                                        headers={"Content-Type": "application/json"})
+            resp = urllib.request.urlopen(req, timeout=600)
+            resp_body = resp.read().decode("utf-8", errors="replace").strip()
+            resp.close()
 
             elapsed = time.time() - start
 
-            if result.returncode == 0:
+            # Parse response — may be JSON or NDJSON
+            error_msg = ""
+            last_status = ""
+            for resp_line in resp_body.splitlines():
+                resp_line = resp_line.strip()
+                if not resp_line:
+                    continue
+                try:
+                    status_obj = json.loads(resp_line)
+                    last_status = status_obj.get("status", last_status)
+                    if status_obj.get("error"):
+                        error_msg = status_obj["error"]
+                except json.JSONDecodeError:
+                    pass
+
+            if not error_msg and last_status == "success":
                 self._log(f"Built {model_name} in {elapsed:.1f}s")
                 self.state["models_built"][model_name] = {
                     "built_at": datetime.now(timezone.utc).isoformat(),
@@ -220,11 +295,14 @@ class SlateModelTrainer:
                 self._save_state()
                 return {"success": True, "model": model_name, "elapsed_s": round(elapsed, 1)}
             else:
-                error = result.stderr.strip()[:200]
-                self._log(f"Build failed for {model_name}: {error}", "ERROR")
-                return {"success": False, "error": error}
+                if not error_msg:
+                    error_msg = f"Build did not complete successfully (last_status={last_status})"
+                self._log(f"Build failed for {model_name}: {error_msg[:200]}", "ERROR")
+                return {"success": False, "error": error_msg[:200]}
 
-        except subprocess.TimeoutExpired:
+        except (urllib.error.URLError, urllib.error.HTTPError) as e:
+            return {"success": False, "error": f"Ollama API error: {e}"}
+        except TimeoutError:
             return {"success": False, "error": "Build timed out (600s)"}
         except Exception as e:
             logger.exception("Unhandled error")

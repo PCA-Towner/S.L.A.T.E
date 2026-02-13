@@ -56,7 +56,7 @@ export class NavBarScene extends Scene {
 
         // Reset state for re-entry
         this.buttons = [];
-        AuroraSliderBridge.wire(this);
+        AuroraSliderBridge.wire(this, 'restart');
 
         // Listen for programmatic navigation
         const navHandler = (idx: number) => this.switchTo(idx);

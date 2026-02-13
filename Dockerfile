@@ -126,12 +126,11 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 
 WORKDIR /slate
 
-# Copy complete SLATE codebase
+# Modified: 2026-02-12T05:14:00-05:00 | Author: Gemini (Antigravity) | Change: Remove models/ (Ollama Modelfiles deleted, vLLM uses HuggingFace cache)
 COPY slate/ ./slate/
 COPY agents/ ./agents/
 COPY slate_core/ ./slate_core/
 COPY slate_web/ ./slate_web/
-COPY models/ ./models/
 COPY skills/ ./skills/
 COPY plugins/ ./plugins/
 COPY vendor/ ./vendor/

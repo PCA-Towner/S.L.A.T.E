@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Modified: 2026-02-11T13:10:00-05:00 | Author: Gemini (Antigravity)
 # Change: Tests for benchmark_safety.py — thermal guards, VRAM protection, safe runner
+# Modified: 2026-02-12T08:00:00Z | Author: COPILOT | Change: Fix Ollama-dependent test — mock urllib.request.urlopen in safe_benchmark_session test
 # NOTE: All AIs modifying this file must add a dated comment.
 """Tests for slate/benchmark_safety.py — GPU safety module."""
 
@@ -238,14 +239,18 @@ def test_warmup_profile_returned(mock_run):
 
 # ─── Convenience Functions ─────────────────────────────────────────────
 
+@patch("urllib.request.urlopen")
 @patch("subprocess.run")
-def test_safe_benchmark_session_and_teardown(mock_run):
+def test_safe_benchmark_session_and_teardown(mock_run, mock_urlopen):
     """Full session lifecycle should work without crashes."""
     from slate.benchmark_safety import safe_benchmark_session, safe_benchmark_teardown
     mock_run.return_value = MagicMock(
         returncode=0,
         stdout=_make_gpu_snapshots([50, 45], [60, 55])
     )
+    mock_resp = MagicMock()
+    mock_resp.read.return_value = b'{"response": "OK"}'
+    mock_urlopen.return_value = mock_resp
 
     guard, runner, warmup = safe_benchmark_session()
     assert runner.report.preflight_passed is True

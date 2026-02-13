@@ -46,6 +46,14 @@ ai = [
     "peft>=0.10.0,<1",
     "sentence-transformers>=5.0.0,<6",
 ]
+# Modified: 2026-02-12T14:10:00Z | Author: COPILOT | Change: Add EMMHT deps (LangGraph + MCP + LangChain)
+emmht = [
+    "langgraph>=1.0.8,<2",
+    "langchain-mcp-adapters>=0.2.1,<1",
+    "langchain-ollama>=1.0.1,<2",
+    "langchain-community>=0.4.1,<1",
+    "mcp>=1.26.0,<2",
+]
 security = [
     "msticpy>=2.18.0,<3",
     "azure-mgmt-security>=7.0.0,<8",

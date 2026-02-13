@@ -347,17 +347,24 @@ class MLOrchestrator:
         self._save_state()
 
         # Trace inference (non-blocking — failures here don't affect inference)
+        # Modified: 2026-02-12T12:00:00Z | Author: COPILOT | Change: Derive gpu_index from GPU_STRATEGY model mapping instead of hardcoding 0
         tracer = _get_inference_tracer()
         if tracer:
             try:
                 routing_reason = f"task_type={task_type} -> model={model}"
+                # Determine actual GPU index from model placement strategy
+                _gpu_idx = 0
+                for _gid, _ginfo in GPU_STRATEGY.items():
+                    if model in _ginfo.get("preferred_models", []):
+                        _gpu_idx = _gid
+                        break
                 tracer.trace_inference(
                     model=model,
                     task_type=task_type,
                     prompt=prompt,
                     result=result,
                     elapsed=elapsed,
-                    gpu_index=0,
+                    gpu_index=_gpu_idx,
                     temperature=temperature,
                     max_tokens=max_tokens,
                     routing_reason=routing_reason,

@@ -4,8 +4,8 @@
 S.L.A.T.E. Ecosystem Installer
 ================================
 Comprehensive installer that sets up the entire SLATE ecosystem on a new system.
-Handles: git clone, venv, pip deps, PyTorch (GPU-aware), Ollama, Docker, VS Code
-extension, personalization, and system validation.
+Handles: git clone, venv, pip deps, PyTorch (GPU-aware), vLLM (recommended local LLM),
+Ollama (optional/community), Docker, VS Code extension, personalization, and validation.
 
 Triggered by:
     - @slate /install   → Full fresh install from git
@@ -46,8 +46,10 @@ SLATE_BETA_REPO = "https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E.-
 SLATE_VERSION = "2.4.0"
 EXTENSION_ID = "slate.slate-copilot"
 EXTENSION_VERSION = "2.6.1"
-OLLAMA_DOWNLOAD_WIN = "https://ollama.com/download/OllamaSetup.exe"
-OLLAMA_DOWNLOAD_LINUX = "https://ollama.ai/install.sh"
+# Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM as recommended, Ollama URLs kept for optional/community use
+VLLM_DEFAULT_HOST = os.environ.get("VLLM_HOST", "http://127.0.0.1:8100")
+OLLAMA_DOWNLOAD_WIN = "https://ollama.com/download/OllamaSetup.exe"  # Optional/community
+OLLAMA_DOWNLOAD_LINUX = "https://ollama.ai/install.sh"  # Optional/community
 DOCKER_DOWNLOAD_WIN = "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe"
 
 
@@ -631,11 +633,45 @@ class SlateInstaller:
             self.results["pytorch"] = {"status": "timeout"}
             return True
 
-    # ── Step 5: Ollama ───────────────────────────────────────────────────
+    # ── Step 5a: vLLM (Recommended) ────────────────────────────────────
+    # Modified: 2026-02-14T08:00:00Z | Author: COPILOT | Change: Add step_vllm_setup — vLLM is the recommended local LLM backend
+
+    def step_vllm_setup(self) -> bool:
+        """Check vLLM availability — recommended local LLM inference backend."""
+        _print_header("Step 5a: vLLM Setup (Recommended)")
+
+        vllm_host = VLLM_DEFAULT_HOST
+        self._log("ℹ", f"Checking vLLM at {vllm_host}/v1/models ...")
+
+        try:
+            import urllib.request
+            req = urllib.request.Request(f"{vllm_host}/v1/models", method="GET")
+            req.add_header("Accept", "application/json")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                import json as _json
+                data = _json.loads(resp.read().decode("utf-8"))
+                models = data.get("data", [])
+                model_ids = [m.get("id", "unknown") for m in models]
+                self._log("✓", f"vLLM is running — {len(model_ids)} model(s) available")
+                for mid in model_ids[:5]:
+                    self._log("  ", f"  • {mid}")
+                self.results["vllm"] = {"status": "running", "models": model_ids}
+                return True
+        except Exception:
+            self._log("⚠", "vLLM not detected (this is OK if running via Docker/K8s)")
+            self._log("ℹ", "  vLLM is the recommended inference backend for SLATE.")
+            self._log("ℹ", "  Deploy via K8s:  kubectl apply -k k8s/overlays/local/")
+            self._log("ℹ", "  Deploy via Docker: docker-compose up -d")
+            self._log("ℹ", f"  Default endpoint: {vllm_host}")
+            self.results["vllm"] = {"status": "not_detected"}
+            return True  # Non-fatal
+
+    # ── Step 5b: Ollama (Optional/Community) ─────────────────────────────
+    # Modified: 2026-02-14T08:00:00Z | Author: COPILOT | Change: Ollama is now detect-only, no auto-install
 
     def step_ollama_setup(self) -> bool:
-        """Check/install Ollama for local LLM inference."""
-        _print_header("Step 5: Ollama Setup")
+        """Detect Ollama if installed — optional community LLM backend."""
+        _print_header("Step 5b: Ollama Setup (Optional)")
 
         ollama = detect_ollama()
 
@@ -649,39 +685,12 @@ class SlateInstaller:
             else:
                 self._log("ℹ", "Ollama installed but not running. Start with: ollama serve")
             self.results["ollama"] = {"status": "installed", **ollama}
-            return True
-
-        # Not installed — guide user
-        self._log("⚠", "Ollama not detected")
-        if _is_windows():
-            self._log("ℹ", "  Install Ollama for Windows:")
-            self._log("ℹ", f"  → Download: {OLLAMA_DOWNLOAD_WIN}")
-            self._log("ℹ", "  → Or run: winget install Ollama.Ollama")
-
-            # Try winget install
-            if _cmd_exists("winget"):
-                self._log("→", "Attempting automatic install via winget...")
-                try:
-                    result = _run(
-                        ["winget", "install", "Ollama.Ollama", "--accept-package-agreements",
-                         "--accept-source-agreements"],
-                        timeout=300,
-                    )
-                    if result.returncode == 0:
-                        self._log("✓", "Ollama installed via winget!")
-                        self._log("ℹ", "  You may need to restart your terminal and run: ollama serve")
-                        self.results["ollama"] = {"status": "auto_installed"}
-                        return True
-                    else:
-                        self._log("ℹ", "  Automatic install failed — please install manually")
-                except subprocess.TimeoutExpired:
-                    self._log("ℹ", "  Install timed out — please install manually")
         else:
-            self._log("ℹ", "  Install Ollama:")
-            self._log("ℹ", "  → curl -fsSL https://ollama.ai/install.sh | sh")
+            self._log("ℹ", "Ollama not detected (optional — vLLM is the recommended backend)")
+            self._log("ℹ", "  If you want Ollama: https://ollama.ai/download")
+            self.results["ollama"] = {"status": "not_installed"}
 
-        self.results["ollama"] = {"status": "not_installed"}
-        return True  # Non-fatal
+        return True  # Always non-fatal
 
     # ── Step 6: Docker ───────────────────────────────────────────────────
 
@@ -878,57 +887,73 @@ class SlateInstaller:
 
     # ── Step 9: SLATE Models (Ollama) ────────────────────────────────────
 
+    # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM-first model setup, Ollama models only if available
     def step_slate_models(self) -> bool:
-        """Build SLATE custom Ollama models if Ollama is available."""
-        _print_header("Step 9: SLATE Custom Models")
+        """Configure local LLM models (vLLM primary, Ollama optional/legacy)."""
+        _print_header("Step 9: Local LLM Models")
 
+        parts: list[str] = []
+
+        # vLLM model check (primary)
+        try:
+            import urllib.request
+            req = urllib.request.Request(f"{VLLM_DEFAULT_HOST}/v1/models", method="GET")
+            req.add_header("Accept", "application/json")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    vllm_models = [m.get("id", "unknown") for m in data.get("data", [])]
+                    self._log("✓", f"vLLM models: {', '.join(vllm_models)}")
+                    parts.append(f"vLLM: {', '.join(vllm_models)}")
+        except Exception:
+            self._log("ℹ", "vLLM not running — models auto-download on first Docker/K8s deploy")
+            parts.append("vLLM: not running")
+
+        # Ollama model check (optional/legacy)
         ollama = detect_ollama()
-        if not ollama["installed"] or not ollama["running"]:
-            self._log("ℹ", "Ollama not available — skipping model setup")
-            self._log("ℹ", "  Run this later: python slate/slate_model_trainer.py --build-all")
-            self.results["slate_models"] = {"status": "skipped"}
-            return True
+        if ollama["installed"] and ollama["running"]:
+            models_dir = self.workspace / "models"
+            modelfiles = list(models_dir.glob("Modelfile.*")) if models_dir.exists() else []
 
-        models_dir = self.workspace / "models"
-        modelfiles = list(models_dir.glob("Modelfile.*")) if models_dir.exists() else []
+            if modelfiles:
+                existing = set(ollama.get("models", []))
+                needed = []
+                for mf in modelfiles:
+                    model_name = mf.name.replace("Modelfile.", "")
+                    if model_name not in existing and f"{model_name}:latest" not in existing:
+                        needed.append((model_name, mf))
 
-        if not modelfiles:
-            self._log("ℹ", "No Modelfile definitions found — skipping")
-            self.results["slate_models"] = {"status": "no_modelfiles"}
-            return True
-
-        # Check which models already exist
-        existing = set(ollama.get("models", []))
-        needed = []
-        for mf in modelfiles:
-            model_name = mf.name.replace("Modelfile.", "")
-            if model_name not in existing and f"{model_name}:latest" not in existing:
-                needed.append((model_name, mf))
-
-        if not needed:
-            self._log("✓", f"All {len(modelfiles)} SLATE models already built")
-            self.results["slate_models"] = {"status": "exists", "models": [m.name.replace("Modelfile.", "") for m in modelfiles]}
-            return True
-
-        self._log("→", f"Building {len(needed)} SLATE model(s)...")
-        built = []
-        for name, mf in needed:
-            self._log("→", f"  Building {name}...")
-            try:
-                result = _run(
-                    ["ollama", "create", name, "-f", str(mf)],
-                    timeout=600, cwd=str(self.workspace),
-                )
-                if result.returncode == 0:
-                    self._log("✓", f"  {name} built")
-                    built.append(name)
+                if needed:
+                    self._log("→", f"Building {len(needed)} Ollama model(s)...")
+                    built = []
+                    for name, mf in needed:
+                        self._log("→", f"  Building {name}...")
+                        try:
+                            result = _run(
+                                ["ollama", "create", name, "-f", str(mf)],
+                                timeout=600, cwd=str(self.workspace),
+                            )
+                            if result.returncode == 0:
+                                self._log("✓", f"  {name} built")
+                                built.append(name)
+                            else:
+                                self._log("⚠", f"  {name} failed: {result.stderr.strip()[:100]}")
+                        except subprocess.TimeoutExpired:
+                            self._log("⚠", f"  {name} build timed out")
+                    parts.append(f"Ollama: built {len(built)}/{len(needed)}")
                 else:
-                    self._log("⚠", f"  {name} failed: {result.stderr.strip()[:100]}")
-            except subprocess.TimeoutExpired:
-                self._log("⚠", f"  {name} build timed out")
+                    self._log("✓", f"Ollama: all {len(modelfiles)} models ready")
+                    parts.append(f"Ollama: {len(ollama.get('models', []))} models")
+            else:
+                parts.append(f"Ollama: {len(ollama.get('models', []))} models")
+        elif ollama["installed"]:
+            self._log("ℹ", "Ollama installed but not running — models deferred")
+            parts.append("Ollama: not running")
+        else:
+            self._log("ℹ", "Ollama not installed (optional)")
+            parts.append("Ollama: not installed")
 
-        self._log("✓" if built else "⚠", f"{len(built)}/{len(needed)} models built")
-        self.results["slate_models"] = {"status": "built", "built": built, "total": len(needed)}
+        self.results["slate_models"] = {"status": "configured", "summary": " | ".join(parts)}
         return True
 
     # ── Step 10: Personalization (Fork Identity) ─────────────────────────
@@ -1411,6 +1436,8 @@ class SlateInstaller:
             ("Virtual Environment", self.step_venv_setup),
             ("Core Dependencies", self.step_core_deps),
             ("PyTorch Setup", self.step_pytorch_setup),
+            # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: vLLM primary, Ollama optional detect-only
+            ("vLLM Setup", self.step_vllm_setup),
             ("Ollama Setup", self.step_ollama_setup),
             ("Docker Setup", self.step_docker_setup),
             ("SLATE SDK", self.step_slate_sdk),
@@ -1659,12 +1686,28 @@ class SlateInstaller:
         else:
             _print_step("✗", "PyTorch not installed")
 
+        # Modified: 2026-02-13T15:00:00Z | Author: COPILOT | Change: Add vLLM check, mark Ollama as optional
+        # vLLM check
+        try:
+            import urllib.request
+            req = urllib.request.Request(f"{VLLM_DEFAULT_HOST}/v1/models", method="GET")
+            req.add_header("Accept", "application/json")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    vmodels = [m.get("id", "unknown") for m in data.get("data", [])]
+                    _print_step("✓", f"vLLM running — {', '.join(vmodels)} (recommended)")
+                else:
+                    _print_step("⚠", "vLLM not responding (deploy via Docker/K8s)")
+        except Exception:
+            _print_step("ℹ", "vLLM not running (deploy via Docker/K8s)")
+
         ol = deps["ollama"]
         if ol["installed"]:
             run_str = "running" if ol["running"] else "not running"
-            _print_step("✓", f"Ollama {ol['version']} ({run_str})")
+            _print_step("✓", f"Ollama {ol['version']} ({run_str}) [optional]")
         else:
-            _print_step("✗", "Ollama not installed")
+            _print_step("ℹ", "Ollama not installed (optional — vLLM is recommended)")
 
         dk = deps["docker"]
         if dk["installed"]:
@@ -1699,12 +1742,12 @@ class SlateInstaller:
             from slate.slate_setup_validator import SlateSetupValidator
             validator = SlateSetupValidator(workspace=self.workspace)
             vresult = validator.validate_all()
-            req = vresult.get("required", {})
-            opt = vresult.get("optional", {})
-            req_passed = req.get("passed", 0)
-            req_total = req.get("total", 0)
-            opt_passed = opt.get("passed", 0)
-            opt_total = opt.get("total", 0)
+            req_info = vresult.get("required", {})
+            opt_info = vresult.get("optional", {})
+            req_passed = req_info.get("passed", 0)
+            req_total = req_info.get("total", 0)
+            opt_passed = opt_info.get("passed", 0)
+            opt_total = opt_info.get("total", 0)
             total_passed = req_passed + opt_passed
             total_all = req_total + opt_total
             ready = vresult.get("ready", False)
