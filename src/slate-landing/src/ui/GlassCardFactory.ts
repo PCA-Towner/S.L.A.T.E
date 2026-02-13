@@ -78,7 +78,7 @@ export class GlassCardFactory {
 
         // ── Background fill (CLEAR GLASS — visibly frosted) ──
         const bg = scene.add.graphics();
-        bg.fillStyle(0xFFFFFF, GLASS.BG_ALPHA);
+        bg.fillStyle(0xFFFFFF, aurora.getSurfaceAlpha());
         bg.fillRoundedRect(-halfW, -halfH, width, height, radius);
         container.add(bg);
 

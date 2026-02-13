@@ -112,6 +112,30 @@ export class AgentMapScene extends Scene {
 
         // Draw static connections
         this.drawConnections();
+
+        // ─── BRANDING GRID (Swarm Intelligence) ──────────────────
+        // Recovered asset: branding_a.png (Agent Grid)
+        const grid = this.add.image(width / 2, height / 2, 'branding_a')
+            .setAlpha(0)
+            .setScale(Math.max(width / 1024, height / 662) * 0.8) // Cover most of screen
+            .setBlendMode(Phaser.BlendModes.ADD);
+
+        this.tweens.add({
+            targets: grid,
+            alpha: 0.15, // Subtle background integration
+            duration: 2000,
+            ease: 'Sine.easeInOut'
+        });
+
+        // Rotate grid slowly for "living" feel
+        this.tweens.add({
+            targets: grid,
+            angle: 3,
+            duration: 8000,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
     }
 
     update(_time: number, delta: number): void {

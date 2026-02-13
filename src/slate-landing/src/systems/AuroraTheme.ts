@@ -611,6 +611,13 @@ export class AuroraTheme {
         return hslToHex({ h, s: Math.max(0, sat), l });
     }
 
+    /** Alpha for glass surfaces (0.0 - 1.0) */
+    getSurfaceAlpha(): number {
+        const s = this._slider;
+        // Dark mode: nearly transparent (0.05). Light mode: frosted (0.8)
+        return 0.05 + this.smooth(s) * 0.75;
+    }
+
     getSurfaceElevated(): number {
         const s = this._slider;
         const t = this.smooth(s);
