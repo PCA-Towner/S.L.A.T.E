@@ -398,7 +398,7 @@ export class DashboardScene extends Scene {
     }
 
     private createButton(x: number, y: number, label: string, callback: () => void): GameObjects.Container {
-        const bg = this.add.rectangle(0, 0, 80, 24, aurora.getSurface(), 0.6)
+        const bg = this.add.rectangle(0, 0, 80, 24, aurora.getSurface(), aurora.getSurfaceAlpha())
             .setStrokeStyle(1, aurora.getBorderColor(), 0.4)
             .setInteractive({ useHandCursor: true });
         const text = this.add.text(0, 0, label, {
@@ -406,8 +406,8 @@ export class DashboardScene extends Scene {
             color: hexToCSS(aurora.getBrandColors('slate').accent),
         }).setOrigin(0.5);
         const container = this.add.container(x + 40, y + 12, [bg, text]);
-        bg.on('pointerover', () => bg.setFillStyle(aurora.getSurface(), 0.8));
-        bg.on('pointerout', () => bg.setFillStyle(aurora.getSurface(), 0.6));
+        bg.on('pointerover', () => bg.setFillStyle(aurora.getSurface(), 0.8)); // Hover stays more visible
+        bg.on('pointerout', () => bg.setFillStyle(aurora.getSurface(), aurora.getSurfaceAlpha()));
         bg.on('pointerdown', callback);
         return container;
     }

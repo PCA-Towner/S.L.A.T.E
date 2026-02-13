@@ -69,7 +69,7 @@ export class NavBarScene extends Scene {
 
         // ─── Background bar ───────────────────────────────────────
         const bgColor = aurora.getSurface();
-        this.barBg = this.add.rectangle(width / 2, barY + barH / 2, width, barH, bgColor, 0.95)
+        this.barBg = this.add.rectangle(width / 2, barY + barH / 2, width, barH, bgColor, aurora.getSurfaceAlpha())
             .setStrokeStyle(1, aurora.getBorderColor(), 0.2);
         this.barBg.setDepth(100);
 
