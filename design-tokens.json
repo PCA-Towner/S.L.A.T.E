@@ -69,14 +69,15 @@
                 "pending": "#9CA3AF",
                 "error": "#EF4444"
             },
-            "watchmaker": {
-                "copper": "#B87333",
-                "brass": "#C9A959",
-                "steel": "#71797E",
-                "gold": "#DAA520",
-                "jewel-ruby": "#E0115F",
-                "jewel-emerald": "#50C878",
-                "jewel-sapphire": "#0F52BA"
+            "strata": {
+                "$comment": "Modified: 2026-02-15T08:30:00Z | Author: Antigravity | Change: Rename watchmaker → strata — SLATE's native design philosophy. Layers of stone, layers of intelligence.",
+                "copper-vein": "#B87333",
+                "brass-mineral": "#C9A959",
+                "steel-core": "#71797E",
+                "gold-seam": "#DAA520",
+                "bearing-ruby": "#E0115F",
+                "bearing-emerald": "#50C878",
+                "bearing-sapphire": "#0F52BA"
             },
             "glassmorphism": {
                 "glass-bg": "rgba(255,255,255,0.05)",
@@ -242,27 +243,40 @@
         },
         "interaction": {
             "_comment": "Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add awwwards-inspired interaction tokens",
+            "$safety-notice": "Modified: 2026-02-15T08:38:00Z | Author: Antigravity | Change: LOCKED — 3D illusion/tilt/false-depth disabled for photosensitive seizure safety (WCAG 2.2 §2.3.1)",
             "tilt": {
-                "max-angle": "12deg",
-                "perspective": "1000px",
-                "scale-hover": "1.02",
-                "transition": "400ms cubic-bezier(0.03, 0.98, 0.52, 0.99)"
+                "$locked": true,
+                "$reason": "False depth effects can trigger photosensitive seizures — permanently disabled",
+                "max-angle": "0deg",
+                "perspective": "none",
+                "scale-hover": "1.0",
+                "transition": "none"
             },
             "magnetic": {
-                "radius": "120px",
-                "strength": "0.35",
-                "return-speed": "600ms"
+                "radius": "0px",
+                "strength": "0",
+                "return-speed": "0ms"
             },
             "ripple": {
-                "color": "rgba(184, 115, 51, 0.25)",
-                "duration": "600ms",
-                "scale": "4"
+                "color": "rgba(184, 115, 51, 0.15)",
+                "duration": "400ms",
+                "scale": "2"
             },
             "cursor": {
                 "lerp-factor": "0.1",
                 "size-default": "20px",
-                "size-hover": "60px",
-                "blend-mode": "difference"
+                "size-hover": "40px",
+                "blend-mode": "normal"
+            },
+            "safety": {
+                "$locked": true,
+                "prefers-reduced-motion": "respect",
+                "max-flash-frequency-hz": 3,
+                "max-animation-duration-ms": 5000,
+                "no-autoplay-video": true,
+                "no-parallax-depth": true,
+                "no-3d-transforms": true,
+                "wcag-motion-level": "AAA"
             }
         },
         "texture": {
@@ -308,11 +322,13 @@
         },
         "scroll": {
             "_comment": "Modified: 2026-02-10T12:00:00Z | Author: COPILOT | Change: Add scroll-linked animation tokens",
-            "parallax-factor-slow": "0.05",
-            "parallax-factor-medium": "0.15",
-            "parallax-factor-fast": "0.3",
-            "reveal-threshold": "0.12",
-            "reveal-offset": "-80px"
+            "$locked": true,
+            "$reason": "Modified: 2026-02-15T08:38:00Z | Author: Antigravity | Change: Parallax disabled — false depth illusion, seizure risk",
+            "parallax-factor-slow": "0",
+            "parallax-factor-medium": "0",
+            "parallax-factor-fast": "0",
+            "reveal-threshold": "0.15",
+            "reveal-offset": "0px"
         }
     }
 }

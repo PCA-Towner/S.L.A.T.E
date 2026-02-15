@@ -35,7 +35,7 @@ Complete installation guide for **SLATE** (Synchronized Living Architecture for 
 | Tool | Version | Purpose |
 |------|---------|---------|
 | Docker Desktop | 24+ | Container deployment (GPU mode requires NVIDIA Container Toolkit) |
-| Ollama | 0.5+ | Local LLM inference (GPU-accelerated) |
+| vLLM | latest | Local LLM inference (GPU-accelerated, tensor-parallel) |
 | VS Code | 1.96+ | Development IDE + @slate chat participant |
 | kubectl | 1.28+ | Kubernetes deployment |
 | NVIDIA GPU | CUDA 12.0+ | GPU inference (16GB+ VRAM recommended) |
@@ -103,7 +103,7 @@ The installer performs 26 steps including:
 - Virtual environment creation (`.venv/`)
 - Dependency installation from `requirements.txt`
 - Instruction file generation (from templates)
-- Ollama model setup (if available)
+- vLLM model setup (if available)
 - GPU detection and PyTorch configuration
 - VS Code extension build (if VS Code is available)
 - Security configuration (ActionGuard, PII scanner)
@@ -209,7 +209,7 @@ SLATE provides Docker images for containerized deployment with full GPU support.
 # Build the local image
 docker build -t slate:local .
 
-# Start all services (SLATE, Ollama, ChromaDB, Grafana)
+# Start all services (SLATE, vLLM, ChromaDB, Grafana)
 docker compose up -d
 
 # Check status
@@ -238,7 +238,7 @@ docker compose --profile cpu up -d
 | Copilot Bridge | `127.0.0.1:8083` | VS Code extension ↔ containers |
 | Workflow Manager | `127.0.0.1:8084` | Task lifecycle management |
 | Prometheus Metrics | `127.0.0.1:9090` | Metrics collection |
-| Ollama | `127.0.0.1:11434` | LLM inference |
+| vLLM | `127.0.0.1:8100` | LLM inference |
 | ChromaDB | `127.0.0.1:8000` | Vector store |
 | Grafana | `127.0.0.1:3000` | Monitoring dashboards |
 
@@ -309,9 +309,9 @@ python slate/slate_k8s_deploy.py --teardown          # Remove everything
 
 All resources deploy to the `slate` namespace:
 
-- **9 Deployments:** core, dashboard, agent-router, autonomous-loop, copilot-bridge, workflow-manager, instruction-controller, ollama, chromadb
+- **9 Deployments:** core, dashboard, agent-router, autonomous-loop, copilot-bridge, workflow-manager, instruction-controller, vllm, chromadb
 - **CronJobs:** Codebase indexer (daily), inference benchmarks (weekly), model trainer (weekly), nightly health check, workflow cleanup (4h)
-- **HPA:** Auto-scaling on agent-router and ollama
+- **HPA:** Auto-scaling on agent-router and vllm
 - **PDB:** Pod disruption budgets for high-availability services
 - **NetworkPolicies:** Default deny with explicit allow rules
 - **Secrets:** Template secrets — populate with your own credentials
@@ -551,11 +551,11 @@ Error: Python 3.11+ required
 ```
 Install Python 3.11+ from https://python.org. On Ubuntu: `sudo apt install python3.11 python3.11-venv`.
 
-#### Ollama not found
+#### vLLM not found
 ```
-Warning: Ollama not installed
+Warning: vLLM not installed
 ```
-Install from https://ollama.com. SLATE will work without Ollama but GPU inference features require it.
+Install from https://docs.vllm.ai. SLATE will work without vLLM but GPU inference features require it.
 
 #### Docker GPU not available
 ```

@@ -1,9 +1,0 @@
-{
-  "name": "slate-install",
-  "displayName": "SLATE Install",
-  "description": "Install or reinstall the complete SLATE ecosystem — 29-step pipeline with dashboard tracking, dependency scanning, GPU detection, and service setup",
-  "version": "1.0.0",
-  "publisher": "slate",
-  "prompts": ["SKILL.md"],
-  "tools": ["slate_status", "slate_runtime", "slate_hardware"]
-}

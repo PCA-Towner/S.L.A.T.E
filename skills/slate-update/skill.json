@@ -1,9 +1,0 @@
-{
-  "name": "slate-update",
-  "displayName": "SLATE Update",
-  "description": "Update SLATE to latest version — pull changes, re-validate dependencies, sync forks, verify all services",
-  "version": "1.0.0",
-  "publisher": "slate",
-  "prompts": ["SKILL.md"],
-  "tools": ["slate_status", "slate_runtime"]
-}

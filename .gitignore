@@ -1,5 +1,9 @@
-# Python
-# Modified: 2026-02-07T20:00:00Z | Author: COPILOT | Change: Add .slate_identity to gitignore - personal fork data per user
+# S.L.A.T.E. — Synchronized Living Architecture for Transformation and Evolution
+# Modified: 2026-02-15 | Author: Claude Opus 4.6 | Change: SDK restructure — track only docs, specs, SDK interfaces, and brand assets
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PYTHON
+# ═══════════════════════════════════════════════════════════════════════════════
 __pycache__/
 *.py[cod]
 *$py.class
@@ -21,232 +25,274 @@ wheels/
 .installed.cfg
 *.egg
 
-# Virtual environments
-# Modified: 2026-02-09T02:00:00Z | Author: COPILOT | Change: Add extra venv patterns for antigravity/slate_ag environments
+# ═══════════════════════════════════════════════════════════════════════════════
+# VIRTUAL ENVIRONMENTS
+# ═══════════════════════════════════════════════════════════════════════════════
 .venv/
 .venv_*/
 venv/
 ENV/
 env/
 
+# ═══════════════════════════════════════════════════════════════════════════════
 # IDE
+# ═══════════════════════════════════════════════════════════════════════════════
 .idea/
 *.swp
 *.swo
 *~
+.vscode/
 
-# VS Code — track workspace config (tasks, settings, extensions, MCP)
-# but ignore user-specific transient files
-.vscode/*.log
-.vscode/.ropeproject/
-.vscode/ipch/
-
-# Testing
+# ═══════════════════════════════════════════════════════════════════════════════
+# TESTING
+# ═══════════════════════════════════════════════════════════════════════════════
 .pytest_cache/
 .coverage
 htmlcov/
 .tox/
 .nox/
-
-# Type checking
 .mypy_cache/
 
-# SLATE specific
-.slate_pids/
-.slate_community/
-.slate_terminal_monitor/
-.slate_hardware_config.json
-*.log
+# ═══════════════════════════════════════════════════════════════════════════════
+# SLATE SOURCE CODE (Local Only — GitHub is inference-only SDK)
+# SLATE harmonizes existing AI services. Source stays local.
+# ═══════════════════════════════════════════════════════════════════════════════
 
-# SLATE runtime data (not source)
-.dmi_traces/
-wisdom/
-.slate_pids_legacy/
-.slate_analytics/
-.slate_archive/
-.slate_cas/
-.slate_copilot_feedback/
-.slate_dev_tracker/
-.slate_gpu/
-.slate_hash_chain/
-.slate_metrics/
-.slate_reviews/
-.slate_specs/
-.slate_task_archive/
-.slate_traces/
-.slate_training/
-.tools/
+# Core engine modules
+slate/
+slate_core/
+slate_web/
+
+# Agents and services
+agents/
+
+# Test suite
+tests/
+
+# Frontend source
+src/
+
+# Plugins
+plugins/
+
+# Infrastructure
+k8s/
+helm/
+docker/
+docker-compose*.yml
+
+# Data and benchmarks
+data/
+benchmarks/
+
+# Scripts and tools
+scripts/
+tools/
+
+# Vendor dependencies (managed locally)
+vendor/
+
+# Prompts and instructions
+prompts/
+instructions/
+collections/
+
+# Internal documentation (not public-facing)
+CLAUDE.md
+AGENTS.md
+SLATE.md
+FORGE.md
+GROK_SLATE_RUNTIME.md
+GEMINI.md
+grok-slate.html
+grok_self_ingest_prompt.txt
+workspace_manifest.json
+
+# Root-level scripts and configs
+install_slate.py
+install_slate_fixed.py
+slate_startup.py
+test_slate.sh
+launch_bot.ps1
+current_tasks.json
+pyproject.toml
+uv.lock
+requirements*.txt
+
+# Agent/AI config directories
+.claude/
+.agent/
+.copilot/
+.specify/
+.mcp.json
+.claude-plugin/
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SLATE RUNTIME STATE (Never track)
+# ═══════════════════════════════════════════════════════════════════════════════
+.slate_*/
 slate_logs/
 slate_memory/
-_PipelineMapping/
+*.log
+*.pid
+nul
 
-# GitHub Actions self-hosted runner (contains credentials)
+# Actions runner
 actions-runner/
 actions-runner-*/
 
-# Fork identity (generated per-user during install — never share upstream)
-.slate_identity/
-
-# Fork manager state (contains user PII: name, email, fork URLs — never commit)
-# Modified: 2026-02-12T20:00:00Z | Author: COPILOT | Change: Add .slate_fork/ and fork intelligence state to gitignore for PII protection
-.slate_fork/
-
-# Fork intelligence state (contains downstream fork owner usernames — never commit)
-.slate_fork_intelligence.json
-
-# Modified: 2026-02-09T14:01:00-05:00 | Author: Gemini (Antigravity)
-# User config (populated during onboarding with personal data: ZIP code, provider, budgets)
-# Track templates in templates/.slate_config/ for reference
-.slate_config/
-
-# Runtime state files
-.slate_orchestrator.pid
-.slate_orchestrator_state.json
-.slate_watchdog.pid
-.slate_watchdog_state.json
-.slate_gpu_state.json
-.slate_autonomous_state.json
-.slate_integrated_state.json
-.slate_ml_state.json
-.slate_model_state.json
-.slate_copilot_runner.json
-.slate_copilot_runner.pid
-.slate_copilot_queue.json
-.slate_runner_costs.json
-.slate_runners.json
-.slate_warmup_state.json
-.slate_gpu_config.json
-.slate_install/
-.slate_scheduler_state.json
-.slate_task_queue.json
-
-# Copilot Agent Bridge (runtime task queue - source code is in slate/copilot_agent_bridge.py)
-.slate_copilot_bridge.json
-.slate_copilot_bridge_results.json
-vscode_errors.json
-vscode_code_actions.json
-vscode_debug_state.json
-nul
-
-# Runtime logs
-slate_logs/
-
-# Discussion state (runtime)
-.slate_discussions/
-
-# Claude — track commands for fork compatibility
-# Only ignore user-specific settings
-.claude/settings.local.json
-.claude/todos.json
-.claude/keybindings.json
-
-# Secrets (NEVER commit)
-.env
-*.pem
-*.key
-secrets/
-
-# Large model files (keep Modelfile definitions, ignore binaries)
-*.onnx
-*.gguf
-*.safetensors
-*.pt
-*.bin
-
-# Installer artifacts
-.slate_install/
-install_state.json
-
-# Additional runtime state
-.slate_chromadb_state.json
-.slate_startup_state.json
-.slate_startup.pid
-.slate_spec_kit.json
-
-# Adaptive instruction runtime state
-# Modified: 2026-02-09T02:00:00Z | Author: COPILOT | Change: Add instruction state files to gitignore
-.slate_instruction_state.json
-.slate_instruction_context.json
-
-# Updater runtime state
-# Modified: 2026-02-09T23:50:00Z | Author: COPILOT | Change: Add updater state file to gitignore
-.slate_update_state.json
-
-# Extension build artifacts (root level)
-*.vsix
-
-# Extension build artifacts (plugins)
-plugins/**/out/
-plugins/**/dist/
-
-# Temp developer scripts (contains tokens + scratch files)
-_temp/
-
-# Node modules (plugin build dependencies)
-node_modules/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Transient test output
-test_results.txt
-test_results_full.txt
-test_out.txt
-test_run_output.txt
-full_suite_temp.txt
-
-tools/helm.exe
-dashboard_err.txt
-dashboard_out.txt
-temp_spec.json
-
-# SLATE Token Store (NEVER commit)
-.slate_tokens/
-
-# NPM cache artifacts (Gemini CLI install)
-.pip_tmp/
-
-# Test deploy state artifacts
-.slate_deploy_state.json
-
-# Restored file backups
-*.restored
-
-# Discord bot secrets
-.env
-
-# ═══════════════════════════════════════════════════════════════════════════
-# SLATE DEVELOPMENT (Local Only - Never Push to GitHub)
-# Modified: 2026-02-10 | Author: Claude Opus 4.5 | Change: Add SLATE hierarchy separation
-# ═══════════════════════════════════════════════════════════════════════════
-
-# Development environment (SLATE Dev - local only)
+# ═══════════════════════════════════════════════════════════════════════════════
+# SLATE DEVELOPMENT (Local Only)
+# ═══════════════════════════════════════════════════════════════════════════════
 .slate_dev/
 slate_dev_only/
 .dev_tasks.json
 .dev_notes/
-
-# Development-specific configs and overrides
 *.dev.json
 *.dev.yaml
 dev_*.py
 experimental_*.py
-
-# Development cruft
 *.prof
 *.pstats
 debug_*.log
 trace_*.log
 dev_scratch/
 
-# SLATE project containers (user-specific)
-.slate_projects/
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECRETS (NEVER commit)
+# ═══════════════════════════════════════════════════════════════════════════════
+.env
+*.pem
+*.key
+secrets/
+.slate_tokens/
 
-# Local development state
-.slate_dev_state.json
-.slate_promote_queue.json
+# ═══════════════════════════════════════════════════════════════════════════════
+# LARGE FILES
+# ═══════════════════════════════════════════════════════════════════════════════
+*.onnx
+*.gguf
+*.safetensors
+*.pt
+*.bin
+*.mp4
+*.vsix
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# GAME / 3D PROJECTS (Local only — Unity, Unreal, etc.)
+# ═══════════════════════════════════════════════════════════════════════════════
+MetaHumans/
+UnityProject/
 
-# Benchmark scratch data
-.slate_benchmark/
+# ═══════════════════════════════════════════════════════════════════════════════
+# TEMPORARY / DIAGNOSTIC FILES
+# ═══════════════════════════════════════════════════════════════════════════════
+_temp/
+_tmp_*
+*.restored
+test_results*.txt
+test_out.txt
+full_suite_temp.txt
+dashboard_err.txt
+dashboard_out.txt
+temp_spec.json
+*.txt
+!README.txt
+
+# Diagnostic dumps
+cmd_*.txt
+diag_*.txt
+docker_*.txt
+nvidia_*.txt
+ollama_*.txt
+vllm_*.txt
+
+# Root-level Python scripts (source stays local)
+*.py
+!sdk/**/*.py
+
+# Root-level PowerShell scripts
+*.ps1
+
+# Root-level shell scripts
+*.sh
+
+# Root-level config files
+*.sln
+*.rules
+firebase*.json
+
+# Internal docs (local only)
+docs/report/
+docs/architecture/
+docs/api/
+docs/guides/
+docs/specs/
+docs/dashboard/
+docs/raptor_mini.md
+
+# Skills, templates, plans, hooks (internal)
+skills/
+templates/
+plans/
+hooks
+models/
+
+# Cache
+.cache/
+
+# Node modules
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# GITHUB WORKFLOWS (Keep only pages.yml and minimal ci.yml)
+# ═══════════════════════════════════════════════════════════════════════════════
+.github/workflows/agentic.yml
+.github/workflows/ai-maintenance.yml
+.github/workflows/ai-training.yml
+.github/workflows/benchmark.yml
+.github/workflows/contributor-pr.yml
+.github/workflows/discussion-automation.yml
+.github/workflows/fork-intelligence.yml
+.github/workflows/fork-validation.yml
+.github/workflows/git-intelligence.yml
+.github/workflows/k8s.yml
+.github/workflows/nightly.yml
+.github/workflows/pr.yml
+.github/workflows/project-automation.yml
+.github/workflows/service-management.yml
+.github/workflows/slate.yml
+.github/workflows/stable-release.yml
+.github/workflows/workflow-hub.yml
+.github/workflows/docs.yml
+
+# GitHub agent/copilot configs (internal)
+.github/agents/
+.github/copilot-instructions.md
+.github/prompts/
+.github/slate.config.yaml
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# KEEP TRACKED (What remains on GitHub)
+# ═══════════════════════════════════════════════════════════════════════════════
+# README.md           — Research overview (home-user runtime narrative)
+# LICENSE             — EOSL-2.0
+# SETUP.md            — Generic AI workflow guide
+# SECURITY.md         — Security policy
+# CONTRIBUTING.md     — How to contribute research
+# CHANGELOG.md
+# AUTHOR.md
+# design-tokens.json  — Brand identity (public reference)
+# sdk/                — Interface definitions only
+# specs/              — Research specifications (all 51)
+# docs/pages/         — GitHub Pages site
+# docs/wiki/          — Rewritten wiki (inference-based)
+# docs/assets/        — Brand assets and schematics
+# docs/social-preview.svg
+# .github/workflows/ci.yml     — Markdown validation
+# .github/CODEOWNERS
+# .github/PULL_REQUEST_TEMPLATE.md

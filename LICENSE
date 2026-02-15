@@ -1,6 +1,6 @@
-# S.L.A.T.E. Experimental Open Source License (EOSL-1.0)
+# S.L.A.T.E. Experimental Open Source License (EOSL-2.0)
 
-**Version 1.0 -- February 2026**
+**Version 2.0 -- February 2026**
 
 ## Copyright and Ownership
 
@@ -10,9 +10,15 @@ S.L.A.T.E. (Synchronized Living Architecture for Transformation and Evolution) i
 
 ## Preamble
 
-This license is designed to encourage open experimentation, community contribution, and local-first AI development while ensuring fair compensation to the creator and contributors when the software or its derivatives generate significant commercial revenue.
+**WARNING: SLATE IS EXPERIMENTAL SOFTWARE. IT SHOULD NOT BE USED FOR BUSINESS.**
+
+SLATE is a home-user runtime for interfacing between existing AI services. It is not a replacement for any AI service — it is a harmonizer. SLATE is a tool and an attempt to build trustable projects that allow users to create and work on their own SLATE instances based on SLATE's constitution.
+
+This license is designed to encourage open experimentation, community contribution, and local-first AI development while ensuring fair compensation to the creator and contributors if the software or its derivatives ever generate significant commercial revenue in the future.
 
 SLATE was built as a one-person project with AI assistance, powered by local hardware. The creator accepts hardware donations (DGX units, GPUs, compute resources) to expand the local processing layer so that users benefit from stronger local AI infrastructure without cloud dependency.
+
+**SLATE's primary goal is precision perfected.** Every provision of this license serves that goal.
 
 ## 1. Grant of Rights
 
@@ -23,10 +29,10 @@ Subject to the terms of this license, you are granted the following rights:
 You may freely:
 
 - **Use** S.L.A.T.E. for personal, educational, research, or non-commercial purposes
-- **Study** the source code to learn from it
+- **Study** the documentation and specifications to learn from them
 - **Modify** the code for your own use
 - **Fork** the repository and create derivative works
-- **Distribute** copies and derivative works under the same EOSL-1.0 license
+- **Distribute** copies and derivative works under the same EOSL-2.0 license
 - **Contribute** improvements back to the project via pull requests
 
 ### 1.2 Commercial Use (Conditional)
@@ -34,10 +40,10 @@ You may freely:
 You may use S.L.A.T.E. commercially (in products, services, or internal tools that generate revenue) subject to the following conditions:
 
 #### Small-Scale Commercial Use (FREE)
-If your annual gross revenue derived from or substantially enabled by S.L.A.T.E. or its derivatives is **less than $1,000,000 USD**, no payment is required. You must retain attribution (see Section 4).
+If your annual gross revenue derived from or substantially enabled by S.L.A.T.E. or its derivatives is **less than $1,000,000 USD** (adjusted for inflation per Section 1.3), no payment is required. You must retain attribution (see Section 4).
 
 #### Large-Scale Commercial Use (Fair Compensation Required)
-If your annual gross revenue derived from or substantially enabled by S.L.A.T.E. or its derivatives **equals or exceeds $1,000,000 USD**, the following **progressive** compensation schedule applies:
+If your annual gross revenue derived from or substantially enabled by S.L.A.T.E. or its derivatives **equals or exceeds $1,000,000 USD** (adjusted for inflation per Section 1.3), the following **progressive** compensation schedule applies:
 
 | Revenue Band | Rate | Applied To | Example at $30M |
 |-------------|------|-----------|-----------------|
@@ -55,7 +61,7 @@ Royalty = 0% * min(R, $1M)
        + 3% * max(0, min(R, $25M) - $5M)
        + 5% * max(0, R - $25M)
 
-Where R = Annual SLATE-derived revenue in USD
+Where R = Annual SLATE-derived revenue in USD (inflation-adjusted thresholds)
 ```
 
 **Worked examples**:
@@ -73,12 +79,28 @@ Where R = Annual SLATE-derived revenue in USD
 
 **"SLATE-derived revenue"** means revenue directly attributable to products or services that incorporate, depend on, or are substantially enabled by S.L.A.T.E. code, architecture, or derivative works. Revenue from products that merely coexist with SLATE (e.g., a company uses SLATE internally but sells unrelated products) is excluded.
 
+#### Creator Success Fee
+
+If a licensee's SLATE-derived revenue exceeds **$10,000,000 USD** (inflation-adjusted) in any fiscal year, a one-time **Creator Success Fee** of **$50,000 USD** (inflation-adjusted) is owed in addition to ongoing royalties. This fee is triggered once per licensee, not annually. It recognizes the creator's foundational contribution to the licensee's commercial success.
+
 The **Creator Fund** is managed by Daniel Perry and allocated as follows:
 - 60% to the project creator (Daniel Perry)
 - 25% to the Contributor Compensation Pool (see CONTRIBUTORS.md)
 - 15% to project maintenance, infrastructure, and hardware expansion
 
 Payment terms: Annual, within 90 days of fiscal year end, with auditable records.
+
+### 1.3 Inflation Adjustment
+
+All dollar thresholds in this license ($1M, $5M, $10M, $25M, $50K Creator Success Fee) adjust annually by the **Consumer Price Index (CPI)** as published by Statistics Canada (Table 18-10-0004-01, All-items, Canada, annual average).
+
+**Base year**: 2026.
+
+**Formula**: `Adjusted_Threshold = Base_Threshold * (CPI_Current_Year / CPI_2026)`
+
+**Example**: If CPI rises 3% by 2027, the $1M threshold becomes $1,030,000. If CPI rises 15% by 2031, the $1M threshold becomes $1,150,000. The Creator Success Fee of $50,000 becomes $57,500.
+
+This ensures that the creator's compensation maintains purchasing power parity without requiring license renegotiation. If Statistics Canada discontinues this table, the closest equivalent Canadian federal CPI measure shall be used.
 
 ## 2. Contributor Compensation
 
@@ -120,7 +142,7 @@ Established fork maintainers who create and maintain high-quality forks with ori
 | **Silver** (20+ stars, regular updates, useful modifications) | 1.5x base share |
 | **Bronze** (active maintenance, meaningful contributions) | 1x base share |
 
-Fork quality is assessed quarterly using the SLATE fork analysis tools (`slate/slate_fork_sync.py --analyze`).
+Fork quality is assessed quarterly.
 
 ## 3. Experimental Software Disclaimer
 
@@ -159,7 +181,7 @@ Any use, fork, or derivative work **must** retain:
    > "Powered by S.L.A.T.E. -- Created by Daniel Perry"
    (May be placed in an About page, footer, or documentation)
 
-## 5. Ethical Use and SLATE Laws of Robotics
+## 5. Ethical Use, SLATE Laws of Robotics, and Foundational Bedrock
 
 SLATE incorporates Asimov-inspired Laws of Robotics, enforced at the code level:
 
@@ -176,17 +198,78 @@ SLATE may **NOT** be used for:
 - Creating, distributing, or deploying malware, ransomware, or viruses
 - Password cracking, brute force attacks, or credential theft
 - Phishing, social engineering, or identity spoofing
-- Mass surveillance, unauthorized tracking, or keylogging
+- Mass surveillance of civilian populations or unauthorized tracking
 - DDoS attacks or network flooding
 - Cryptocurrency mining without operator consent
-- Weapons systems, military targeting, or autonomous weapons
 - Generating deceptive or fraudulent content at scale
 - Circumventing security controls on systems you do not own
 - Any activity that violates applicable local, national, or international law
 
-These restrictions are enforced by ActionGuard (`slate/action_guard.py`) and the SLATE Constitution (`.specify/memory/constitution.md`).
+### 5.2 Explicitly Prohibited — Human Rights and Dignity
 
-### 5.2 General Restrictions
+SLATE must **NEVER** be used for:
+
+- **Euthanasia or end-of-life automation** — SLATE must not make or automate decisions about ending human life, including assisted suicide systems, end-of-life decision automation, or any system that determines when a human being should die
+- **Slavery, forced labor, or human trafficking** — SLATE must not be used to facilitate, track, manage, or optimize any form of slavery, forced labor, human trafficking, or worker exploitation
+- **Genocide, ethnic cleansing, or mass atrocity** — any use in systems that facilitate, enable, plan, or execute genocide, ethnic cleansing, or crimes against humanity is an immediate license violation subject to criminal referral to relevant international authorities
+- **Autonomous weapons** — SLATE must not be integrated into kill chains, targeting systems, drone strike authorization, autonomous weapons platforms, or any system that makes autonomous decisions about lethal force
+- **Military offensive operations** — SLATE must not be weaponized or used for offensive military operations, cyber attacks against other nations, or offensive intelligence operations
+- **Social credit scoring** — SLATE must not be used to assign social scores to individuals that determine access to services, movement, or rights
+- **Psychological manipulation** — SLATE must not be used to manipulate human psychology, manufacture consent, conduct psy-ops on civilian populations, deploy persuasion systems against citizens, or engage in mass behavioral modification
+- **Genetic discrimination** — SLATE must not be used in systems that discriminate against individuals based on genetic information
+- **Deepfake deception** — SLATE must not generate deepfakes intended to deceive (artistic/entertainment use with clear disclosure is permitted)
+
+### 5.3 Government and Institutional Use — Conditional on Ethical Bedrock
+
+Government entities (federal, provincial/state, municipal, military, intelligence, law enforcement) and their contractors **MAY** use SLATE, but **ONLY** if their use fully complies with SLATE's foundational ethical bedrock:
+
+1. **NO human rights abuses** — SLATE must never be used in systems that violate the Universal Declaration of Human Rights
+2. **NO targeting groups** — SLATE must never be used to target, profile, surveil, or discriminate against groups of people based on race, religion, ethnicity, gender, sexuality, disability, political affiliation, or any protected characteristic
+3. **NO genocide or ethnic cleansing** — any use in systems that facilitate or enable genocide, ethnic cleansing, or mass atrocity is an immediate license violation with criminal referral
+4. **NO psychological manipulation** — SLATE must not be used to manipulate human psychology, manufacture consent, conduct psy-ops on civilian populations, or deploy persuasion systems against citizens
+5. **ALL SLATE agents, bots, and AI must operate in the open** — when used on social media or in interactions with other humans, SLATE-powered systems MUST identify themselves as AI. No covert bot operations. No impersonation. No astroturfing. Full transparency.
+6. **DEFENSIVE USE ONLY** — SLATE may be used for network intrusion detection, cybersecurity defense, infrastructure protection, threat analysis, and security monitoring. It MUST NOT be used offensively — no offensive cyber operations, no attack tools, no weapons systems, no offensive intelligence gathering against civilian populations
+7. **SLATE is not a weapon** — it must never be militarized, weaponized, or integrated into kill chains, targeting systems, autonomous weapons, drone strike authorization, or offensive military operations of any kind
+8. **Precision perfected** — government use must align with SLATE's core goal: improving accuracy, reducing errors, enhancing public services, protecting citizens, and advancing human welfare — not controlling, surveilling, or subjugating them
+
+**Violation** of any ethical condition constitutes immediate license termination plus **treble damages** (3x all fees that would have been owed under the commercial use provisions).
+
+**Educational institutions** (universities, colleges, public schools, trade schools) are explicitly welcome to use SLATE without restriction for teaching, research, and academic purposes.
+
+**Government healthcare** (public hospitals, health agencies, disease tracking, public health systems) is explicitly permitted and encouraged — SLATE enhancing healthcare saves lives.
+
+### 5.4 Permitted Beneficial Uses
+
+SLATE is explicitly encouraged for:
+
+- **Medical analysis and enhancement** — diagnostic support, research acceleration, drug discovery, patient record management, clinical workflow optimization, and healthcare improvement. SLATE must operate as a TOOL for medical professionals, not a replacement for clinical judgment.
+- **Fair market analysis** — financial research, business intelligence, market trend analysis, and economic modeling. SLATE must not be designed to manipulate markets, engage in insider trading, or conduct predatory algorithmic trading.
+- **Defensive cybersecurity** — network protection, intrusion detection, vulnerability assessment, incident response, and security monitoring.
+- **Education and research** — AI literacy, computer science education, scientific research, and academic exploration.
+- **Accessibility enhancement** — tools that help people with disabilities, language translation, assistive technology.
+- **Environmental monitoring** — climate data analysis, pollution tracking, conservation planning.
+
+### 5.5 Artist Empowerment Clause
+
+SLATE is designed to **EMPOWER** artists, creators, musicians, writers, designers, and builders — not replace them.
+
+1. Any derivative work that uses SLATE must not be deployed to **replace** human artists, musicians, writers, or creators in their employment. SLATE is a tool that enhances human creative output — it does not eliminate the need for human creativity.
+
+2. SLATE may be used **by artists** to:
+   - Enhance their creative workflow
+   - Increase their creative output
+   - Expand their capabilities into new mediums
+   - Automate tedious production tasks so they can focus on creative decisions
+   - Learn new skills and techniques
+
+3. If a derivative work generates **$1,000,000+ USD** (inflation-adjusted) in annual revenue, the entity must be able to demonstrate that SLATE enhanced human creative output rather than eliminated creative positions. Commercial licensees must report upon request:
+   - Number of creative positions before SLATE adoption
+   - Number of creative positions after SLATE adoption
+   - How SLATE augmented (not replaced) creative work
+
+4. Using SLATE to mass-produce creative works (art, music, writing, design) that are then passed off as human-created without disclosure is a violation of this license.
+
+### 5.6 General Restrictions
 
 You may **NOT**:
 
@@ -196,8 +279,8 @@ You may **NOT**:
 - Redistribute modified versions as "S.L.A.T.E." without explicit written permission from Daniel Perry
 - Sublicense this software under different terms
 - Use S.L.A.T.E. to build competing AI infrastructure platforms without complying with the commercial use provisions (Section 1.2)
-- Strip the EOSL-1.0 license from derivative works (copyleft: derivatives must use EOSL-1.0)
-- Disable, circumvent, or weaken the ethical enforcement mechanisms (ActionGuard, SDK Source Guard, PII Scanner)
+- Strip the EOSL-2.0 license from derivative works (copyleft: derivatives must use EOSL-2.0)
+- Disable, circumvent, or weaken the ethical enforcement mechanisms
 
 ## 6. Hardware Donations and Sponsorship
 
@@ -217,24 +300,26 @@ Contact: slate.git@proton.me
 
 ## 7. Copyleft Provision
 
-Any derivative work, fork, or product that incorporates substantial portions of S.L.A.T.E. code **must** be licensed under EOSL-1.0 or a compatible license that preserves:
+Any derivative work, fork, or product that incorporates substantial portions of S.L.A.T.E. code **must** be licensed under EOSL-2.0 or a compatible license that preserves:
 - The fair compensation provisions (Section 1.2)
+- The inflation adjustment mechanism (Section 1.3)
 - The contributor compensation framework (Section 2)
 - The attribution requirements (Section 4)
+- The ethical use provisions (Section 5) in their entirety
+- The artist empowerment clause (Section 5.5)
 
-This ensures the open-source ecosystem benefits fairly from commercial success built on community contributions.
+This ensures the open-source ecosystem benefits fairly from commercial success built on community contributions, and that SLATE's ethical bedrock cannot be stripped from derivative works.
 
 ## 8. Third-Party Components
 
-S.L.A.T.E. incorporates third-party open-source components, each governed by their respective licenses. The EOSL-1.0 terms apply only to original S.L.A.T.E. code. See individual component licenses for details.
-
-A full list of third-party dependencies is maintained in `pyproject.toml` and `requirements.txt`.
+S.L.A.T.E. incorporates third-party open-source components, each governed by their respective licenses. The EOSL-2.0 terms apply only to original S.L.A.T.E. code. See individual component licenses for details.
 
 ## 9. Termination
 
 This license is automatically terminated if you:
 - Fail to comply with any of its terms
 - Fail to pay required commercial royalties within 180 days of the due date
+- Violate any provision of Section 5 (Ethical Use)
 - Initiate patent litigation against the project or its contributors
 
 Upon termination, you must cease all use and distribution of S.L.A.T.E. and its derivatives.
@@ -243,9 +328,79 @@ Upon termination, you must cease all use and distribution of S.L.A.T.E. and its 
 
 This license shall be governed by and construed in accordance with the laws of Canada, specifically the Province of Alberta. Any disputes arising under this license shall be resolved in the courts of Alberta, Canada.
 
+For ethical violations under Section 5.2 and 5.3, the creator reserves the right to refer matters to relevant international authorities including but not limited to the International Criminal Court, the United Nations Human Rights Council, or appropriate national law enforcement.
+
 ## 11. Amendments
 
-This license may be updated by the creator. Each version will be clearly numbered (EOSL-1.0, EOSL-1.1, etc.). Users may choose to comply with any version of EOSL-1.x for works created under that version.
+This license may be updated by the creator. Each version will be clearly numbered (EOSL-2.0, EOSL-2.1, etc.). Users may choose to comply with any version of EOSL-2.x for works created under that version.
+
+## 12. Mandatory Revenue Notification and Derivative Work Enforcement
+
+### 12.1 Mandatory Notification Trigger
+
+Any individual, organization, or entity that uses S.L.A.T.E. code, architecture, algorithms, or derivative works to generate **cumulative gross revenue exceeding $1,000,000 USD** (inflation-adjusted per Section 1.3) is **contractually required** to:
+
+1. **Notify the Creator** (Daniel Perry) in writing within 30 calendar days of crossing the threshold
+2. **Disclose** the nature of the product or service built on S.L.A.T.E. technology
+3. **Enter a commercial licensing agreement** per Section 1.2 within 90 days of notification
+4. **Provide auditable revenue records** annually for the duration of commercial use
+
+Notification must be sent to: **slate.git@proton.me**
+
+Failure to notify constitutes a material breach of this license and triggers automatic termination (Section 9) plus liability for all owed royalties from the date the threshold was crossed, with 12% per annum interest.
+
+### 12.2 Stolen, Rebranded, and Concealed Derivative Works
+
+This section addresses the specific case where an entity copies, forks, or otherwise acquires S.L.A.T.E. source code and:
+
+- **Removes copyright notices, attribution, or license files**
+- **Rebrands** the software under a different name
+- **Claims original authorship** of code derived from S.L.A.T.E.
+- **Conceals** the S.L.A.T.E. origin to avoid royalty obligations
+- **Builds a different product** using S.L.A.T.E. as its foundation
+
+**Regardless of rebranding, renaming, or modification**, any work that incorporates substantial S.L.A.T.E. code (defined as 200 or more lines of code or 3 or more architectural patterns originating from S.L.A.T.E.) is a **derivative work** under this license and is subject to:
+
+1. **All royalty obligations** under Section 1.2, retroactive to first commercial use
+2. **Treble damages** (3x owed royalties) as a penalty for concealment
+3. **Attribution restoration** -- the derivative must prominently display:
+   > "Built on S.L.A.T.E. technology -- Created by Daniel Perry"
+4. **License restoration** -- the derivative must be relicensed under EOSL-2.0
+
+**Burden of Proof**: If a product is found to contain S.L.A.T.E. code patterns or architectural signatures, the burden shifts to the accused party to prove independent creation.
+
+## 13. Git-Locked Deployments
+
+### 13.1 Repository Connection Requirement
+
+Any SLATE instance built from the GitHub repository **MUST** maintain a verifiable connection to the source repository:
+
+1. The deployment must originate from a git clone or fork of the official S.L.A.T.E. repository (https://github.com/SynchronizedLivingArchitecture/S.L.A.T.E)
+2. Fork deployments must maintain their fork relationship to the upstream repository -- detached forks (those that sever the GitHub fork connection) lose license rights under this agreement
+3. The git remote origin must remain configured and resolvable
+
+### 13.2 Owner Management Rights
+
+The creator (Daniel Perry) retains full and exclusive git management authority over the official repository, including but not limited to:
+- Push, force-push, and branch management
+- Tag management and release creation
+- Repository settings, access controls, and webhook configuration
+- Workflow and automation management
+- The right to accept or reject any pull request for any reason
+
+### 13.3 Rationale
+
+This provision ensures that all SLATE deployments remain traceable to their source, that the community benefits from shared improvements, and that the creator maintains oversight of how SLATE evolves in the ecosystem.
+
+## 14. Community Support and Charitable Giving
+
+S.L.A.T.E. is built on principles of service and community. Users who benefit from SLATE are encouraged to:
+
+1. **Contribute back** to the project via pull requests, bug reports, documentation, or community support
+2. **Donate** to support ongoing development (hardware, compute, maintainer time) via the project's GitHub Sponsors or direct contact
+3. **Pay it forward** -- if donating to the project is not feasible, consider donating to a **local charity** that supports veterans, education, or technology access in underserved communities
+
+Charitable giving is entirely voluntary and carries no license obligation. It is mentioned here because the creator believes in the principle: *"Service before self."*
 
 ---
 
@@ -255,5 +410,7 @@ Created by Daniel Perry -- Canadian Forces Veteran -- Afghanistan Veteran
 
 *"Service before self"*
 
+*"Precision perfected"*
+
 Copyright (c) 2024-2026 Daniel Perry. All Rights Reserved.
-Licensed under EOSL-1.0.
+Licensed under EOSL-2.0.
