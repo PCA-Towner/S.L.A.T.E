@@ -25,10 +25,10 @@ SLATE is a **home-user runtime** that interfaces between existing AI services on
 
 Think of SLATE as a conductor in an orchestra. Claude Code, GitHub Copilot, Ollama, vLLM, Foundry Local — these are the instruments. SLATE coordinates them so they work together instead of in isolation.
 
-**SLATE is currently being developed into an art application with AI integration** — powered by Unity 6, driven by design tokens, and governed by the SLATE constitution. The goal is a creative tool where AI services assist artists, not replace them.
+**SLATE is currently being developed into an art application with AI integration** — for managing GitHub projects for developers, integrating local AI services to do it. Powered by Unity 6, driven by design tokens, and governed by the SLATE constitution. The goal is a creative tool where AI services assist artists and developers, not replace them.
 
 **SLATE is:**
-- An **art app in development** with AI integration (Unity 6 + local inference)
+- An **art app in development** for managing GitHub projects with AI integration (Unity 6 + local inference)
 - A **tool** for home users who run local AI inference
 - An **interface layer** between your existing AI services
 - A **harmonizer** — if systems degrade, SLATE stabilizes them (old systems become fallbacks, never removed)
